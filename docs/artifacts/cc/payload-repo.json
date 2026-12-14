@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T01:18:55Z",
+  "generatedAt": "2026-12-14T01:07:10Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,18 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-12T02:36:28Z",
-    "sha": "33eefa4ecdd86202091410a5bb331531048b2807",
+    "date": "2026-12-13T01:19:04Z",
+    "sha": "5f9cf6b69dfa4ed945f511e9b67a0fd41f743955",
     "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/33eefa4ecdd86202091410a5bb331531048b2807"
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/5f9cf6b69dfa4ed945f511e9b67a0fd41f743955"
   },
   "commits": [
+    {
+      "date": "2026-12-13T01:19:04Z",
+      "sha": "5f9cf6b69dfa4ed945f511e9b67a0fd41f743955",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/5f9cf6b69dfa4ed945f511e9b67a0fd41f743955"
+    },
     {
       "date": "2026-12-12T02:36:28Z",
       "sha": "33eefa4ecdd86202091410a5bb331531048b2807",
@@ -84,12 +90,6 @@
       "sha": "35aab35b75401cf64aeb2f88b4e6ce38cd27a60b",
       "subject": "cc: nightly snapshot refresh",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/35aab35b75401cf64aeb2f88b4e6ce38cd27a60b"
-    },
-    {
-      "date": "2026-11-29T17:58:48Z",
-      "sha": "fa7db8e8ea73dc21a73a7d26d75b9c905f8d598a",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/fa7db8e8ea73dc21a73a7d26d75b9c905f8d598a"
     }
   ],
   "openPRs": [
@@ -325,9 +325,9 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-13T01:18:51Z",
-    "durationSeconds": 3,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/49050401730",
+    "runStartedAt": "2026-12-14T01:07:06Z",
+    "durationSeconds": 2,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/49189509111",
     "headBranch": "main"
   },
   "velocity": {
