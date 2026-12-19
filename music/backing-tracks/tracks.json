@@ -1469,5 +1469,112 @@
       "phish",
       "jam"
     ]
+  },
+  {
+    "yt": "QAsjDW4G_dw",
+    "title": "Whiffing Skunk Groove Jam Track in B Minor Dorian",
+    "artist": "Gecko Jam Tracks",
+    "genre": "funk",
+    "key": "B",
+    "mode": "dorian",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "jam",
+      "groove"
+    ]
+  },
+  {
+    "yt": "ZRcth7W8_oM",
+    "title": "Reggae Backing Track B minor (Bm)",
+    "artist": "Backing Track",
+    "genre": "reggae",
+    "key": "B",
+    "mode": "minor",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "jam"
+    ]
+  },
+  {
+    "yt": "o7cqxD3k3gc",
+    "title": "Dorian Funk Fusion Guitar Backing Track Jam in Am | 130 BPM",
+    "artist": "Alan Iarussi",
+    "genre": "funk",
+    "key": "A",
+    "mode": "dorian",
+    "bpm": 130,
+    "capo": 0,
+    "tags": [
+      "jam"
+    ]
+  },
+  {
+    "yt": "okek7yAZzN8",
+    "title": "Fire Funk Fusion Backing Track in Bm | 126 BPM",
+    "artist": "Jam Along Backing Tracks",
+    "genre": "funk",
+    "key": "B",
+    "mode": "minor",
+    "bpm": 126,
+    "capo": 0,
+    "tags": [
+      "jam"
+    ]
+  },
+  {
+    "yt": "GPOSiyqh9II",
+    "title": "Burning Blues Rock Backing Track in Gm | 92 BPM",
+    "artist": "Jam Along Backing Tracks",
+    "genre": "blues",
+    "key": "G",
+    "mode": "minor",
+    "bpm": 92,
+    "capo": 0,
+    "tags": [
+      "jam"
+    ]
+  },
+  {
+    "yt": "UgN4XZPzIH4",
+    "title": "Late Night Slow Blues Backing Track in C Minor | Guitar Jam \u2013 Into the Night",
+    "artist": "SoloGuitarSessions",
+    "genre": "blues",
+    "key": "C",
+    "mode": "minor",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "slow",
+      "jam"
+    ]
+  },
+  {
+    "yt": "f884QzqtIUc",
+    "title": "Crisp Smooth Jazz Guitar Backing Track | D Minor Jam",
+    "artist": "Jam Along Backing Tracks",
+    "genre": "jazz",
+    "key": "D",
+    "mode": "minor",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "jam"
+    ]
+  },
+  {
+    "yt": "cOsn1T9jMng",
+    "title": "Spacey Fusion Backing Track in D Minor",
+    "artist": "Jam'in Backing Tracks",
+    "genre": "jazz",
+    "key": "D",
+    "mode": "minor",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "fusion",
+      "jam"
+    ]
   }
 ]
