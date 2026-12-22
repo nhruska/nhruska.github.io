@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T19:13:54Z",
+  "generatedAt": "2026-12-22T16:58:21Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,72 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-20T15:19:36Z",
-    "sha": "32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2",
-    "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2"
+    "date": "2026-12-22T15:59:14Z",
+    "sha": "01d553f65f4287c6e0a41d2e85ba6bea18ed4560",
+    "subject": "fix(music): Mixolydian and Dorian keys start Solo on their own scale (music-v381) (#381)",
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/01d553f65f4287c6e0a41d2e85ba6bea18ed4560"
   },
   "commits": [
+    {
+      "date": "2026-12-22T15:59:14Z",
+      "sha": "01d553f65f4287c6e0a41d2e85ba6bea18ed4560",
+      "subject": "fix(music): Mixolydian and Dorian keys start Solo on their own scale (music-v381) (#381)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/01d553f65f4287c6e0a41d2e85ba6bea18ed4560"
+    },
+    {
+      "date": "2026-12-22T15:56:32Z",
+      "sha": "0d28dd6cad62df9eee4339c634cc2713f3dec009",
+      "subject": "feat(music): in Compose, tap a chord to hear it and + to add it (#379)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/0d28dd6cad62df9eee4339c634cc2713f3dec009"
+    },
+    {
+      "date": "2026-12-22T15:37:27Z",
+      "sha": "4548ec58b2fe955ba0c5421a97d788fb75626156",
+      "subject": "feat(music): keep the chords you tap under the circle and send them to Compose (#377)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/4548ec58b2fe955ba0c5421a97d788fb75626156"
+    },
+    {
+      "date": "2026-12-22T15:34:54Z",
+      "sha": "ed2c1719f4d83f110211fa16240dc8033c87a9ea",
+      "subject": "fix(music): restore the Musician profile and backup warning (music-v380) (#380)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/ed2c1719f4d83f110211fa16240dc8033c87a9ea"
+    },
+    {
+      "date": "2026-12-22T11:55:39Z",
+      "sha": "60b28d4ab00321b53d0307881638987a4fad4fff",
+      "subject": "Run the main Music journeys in the browser on every PR (#378)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/60b28d4ab00321b53d0307881638987a4fad4fff"
+    },
+    {
+      "date": "2026-12-22T11:52:26Z",
+      "sha": "e8a2e54fb9cf8f0af727dcee8287339a0615fc15",
+      "subject": "ui/ux: nh-pages polish enhancements mission (plan + execution) (#372)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/e8a2e54fb9cf8f0af727dcee8287339a0615fc15"
+    },
+    {
+      "date": "2026-12-22T10:10:44Z",
+      "sha": "828b365fe932b8534c9729eb48f8633e8b55cc4a",
+      "subject": "music: add 8 missing backing tracks from YouTube playlist (#376)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/828b365fe932b8534c9729eb48f8633e8b55cc4a"
+    },
+    {
+      "date": "2026-12-22T10:08:29Z",
+      "sha": "1253f071ad64eea81b551611649aa3a22e0f2054",
+      "subject": "fix(music): NH-12 save truth - roll back failed saves and tell the user on all 5 save paths (#374)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/1253f071ad64eea81b551611649aa3a22e0f2054"
+    },
+    {
+      "date": "2026-12-22T10:08:10Z",
+      "sha": "88eb60fc6c19e410598f0f325dda8798b62b7135",
+      "subject": "docs: enforce engineering-wiki lifecycle integrity (#347)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/88eb60fc6c19e410598f0f325dda8798b62b7135"
+    },
+    {
+      "date": "2026-12-21T19:14:04Z",
+      "sha": "935ee4f96627424a8af4f203b6f7f81d38956add",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/935ee4f96627424a8af4f203b6f7f81d38956add"
+    },
     {
       "date": "2026-12-20T15:19:36Z",
       "sha": "32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2",
@@ -30,99 +90,15 @@
       "sha": "a01087d887e3bbc110569c16df368798394b7979",
       "subject": "cc: nightly snapshot refresh",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/a01087d887e3bbc110569c16df368798394b7979"
-    },
-    {
-      "date": "2026-12-18T15:51:21Z",
-      "sha": "4aab155d8a54a106b17274bb7fe823a658223fe5",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/4aab155d8a54a106b17274bb7fe823a658223fe5"
-    },
-    {
-      "date": "2026-12-17T15:53:28Z",
-      "sha": "cfe7d19640e2726a4b005fbb84910e58f566aade",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/cfe7d19640e2726a4b005fbb84910e58f566aade"
-    },
-    {
-      "date": "2026-12-16T19:30:56Z",
-      "sha": "a89c6ab88e9c9ab2a18e0c24d81be535b0fede07",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/a89c6ab88e9c9ab2a18e0c24d81be535b0fede07"
-    },
-    {
-      "date": "2026-12-16T04:25:15Z",
-      "sha": "3b97538098b7095bb1c2e8547b4dd28591b96cf4",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/3b97538098b7095bb1c2e8547b4dd28591b96cf4"
-    },
-    {
-      "date": "2026-12-15T06:49:29Z",
-      "sha": "122788bb9ce2b42d3536816b88e34b36dbd86591",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/122788bb9ce2b42d3536816b88e34b36dbd86591"
-    },
-    {
-      "date": "2026-12-14T01:07:18Z",
-      "sha": "6fa93fe79296da0e5db0a3b53d436d70bb6e9ae7",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/6fa93fe79296da0e5db0a3b53d436d70bb6e9ae7"
-    },
-    {
-      "date": "2026-12-13T01:19:04Z",
-      "sha": "5f9cf6b69dfa4ed945f511e9b67a0fd41f743955",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/5f9cf6b69dfa4ed945f511e9b67a0fd41f743955"
-    },
-    {
-      "date": "2026-12-12T02:36:28Z",
-      "sha": "33eefa4ecdd86202091410a5bb331531048b2807",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/33eefa4ecdd86202091410a5bb331531048b2807"
-    },
-    {
-      "date": "2026-12-11T02:44:26Z",
-      "sha": "23ab9ca416bce099a51dae81e3f7075c7c24aecf",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/23ab9ca416bce099a51dae81e3f7075c7c24aecf"
-    },
-    {
-      "date": "2026-12-10T00:12:37Z",
-      "sha": "6731be94f52c40bba317b5364a5d87b0e5a0c1fc",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/6731be94f52c40bba317b5364a5d87b0e5a0c1fc"
     }
   ],
   "openPRs": [
     {
-      "number": 376,
-      "title": "music: add 8 missing backing tracks from YouTube playlist",
-      "branch": "music/backing-tracks-playlist-sync-20261219",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/376",
+      "number": 382,
+      "title": "music: add 4 new backing tracks from the YouTube playlist",
+      "branch": "claude/project-thread-vvy1v9",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/382",
       "draft": false,
-      "ciState": "red",
-      "checks": [
-        {
-          "name": "unit",
-          "workflow": "tests",
-          "status": "COMPLETED",
-          "conclusion": "FAILURE",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50534891872/job/155929437471"
-        },
-        {
-          "name": "preview",
-          "workflow": "PR preview link",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50534891856/job/155929437500"
-        }
-      ]
-    },
-    {
-      "number": 374,
-      "title": "fix(music): NH-12 save truth - roll back failed saves and tell the user on all 5 save paths",
-      "branch": "claude/project-thread-p0dabp-nh12",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/374",
-      "draft": true,
       "ciState": "green",
       "checks": [
         {
@@ -130,38 +106,21 @@
           "workflow": "PR preview link",
           "status": "COMPLETED",
           "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37731522007/job/113161477776"
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51103251997/job/157803789270"
         },
         {
           "name": "unit",
           "workflow": "tests",
           "status": "COMPLETED",
           "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37731522023/job/113161477853"
-        }
-      ]
-    },
-    {
-      "number": 372,
-      "title": "ui/ux: nh-pages polish enhancements mission (plan + execution)",
-      "branch": "ccr-7629291c-9rjcyy",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/372",
-      "draft": true,
-      "ciState": "green",
-      "checks": [
-        {
-          "name": "preview",
-          "workflow": "PR preview link",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37873281665/job/113635957900"
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51103251749/job/157803789027"
         },
         {
-          "name": "unit",
+          "name": "journeys",
           "workflow": "tests",
           "status": "COMPLETED",
           "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37873281670/job/113635958176"
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51103251749/job/157803788390"
         }
       ]
     },
@@ -212,39 +171,71 @@
           "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37958677557/job/113915628939"
         }
       ]
-    },
-    {
-      "number": 347,
-      "title": "docs: enforce engineering-wiki lifecycle integrity",
-      "branch": "propose/engineering-wiki-lifecycle",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/347",
-      "draft": false,
-      "ciState": "green",
-      "checks": [
-        {
-          "name": "preview",
-          "workflow": "PR preview link",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/38464242091/job/115526938017"
-        },
-        {
-          "name": "unit",
-          "workflow": "tests",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/38464242095/job/115526937981"
-        }
-      ]
     }
   ],
   "recentMerges": [
+    {
+      "createdAt": "2026-12-22T11:59:07Z",
+      "mergedAt": "2026-12-22T15:59:15Z",
+      "number": 381,
+      "title": "fix(music): Mixolydian and Dorian keys start Solo on their own scale (music-v381)",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/381"
+    },
+    {
+      "createdAt": "2026-12-22T11:54:49Z",
+      "mergedAt": "2026-12-22T15:34:55Z",
+      "number": 380,
+      "title": "fix(music): restore the Musician profile and backup warning (music-v380)",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/380"
+    },
+    {
+      "createdAt": "2026-12-22T11:45:45Z",
+      "mergedAt": "2026-12-22T15:56:32Z",
+      "number": 379,
+      "title": "feat(music): in Compose, tap a chord to hear it and + to add it",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/379"
+    },
+    {
+      "createdAt": "2026-12-22T10:12:16Z",
+      "mergedAt": "2026-12-22T11:55:40Z",
+      "number": 378,
+      "title": "Run the main Music journeys in the browser on every PR",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/378"
+    },
+    {
+      "createdAt": "2026-12-22T10:02:53Z",
+      "mergedAt": "2026-12-22T15:37:28Z",
+      "number": 377,
+      "title": "feat(music): keep the chords you tap under the circle and send them to Compose",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/377"
+    },
+    {
+      "createdAt": "2026-12-19T20:17:11Z",
+      "mergedAt": "2026-12-22T10:10:44Z",
+      "number": 376,
+      "title": "music: add 8 missing backing tracks from YouTube playlist",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/376"
+    },
+    {
+      "createdAt": "2026-10-08T05:16:05Z",
+      "mergedAt": "2026-12-22T10:08:29Z",
+      "number": 374,
+      "title": "fix(music): NH-12 save truth - roll back failed saves and tell the user on all 5 save paths",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/374"
+    },
     {
       "createdAt": "2026-10-08T00:33:34Z",
       "mergedAt": "2026-10-08T02:41:57Z",
       "number": 373,
       "title": "docs(queue): NH-7 groom - move shipped NOW/SHORT rows to a DONE archive with verified merged-PR citations",
       "url": "https://github.com/nhruska/nhruska.github.io/pull/373"
+    },
+    {
+      "createdAt": "2026-10-08T00:27:27Z",
+      "mergedAt": "2026-12-22T11:52:27Z",
+      "number": 372,
+      "title": "ui/ux: nh-pages polish enhancements mission (plan + execution)",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/372"
     },
     {
       "createdAt": "2026-10-06T04:05:02Z",
@@ -287,79 +278,23 @@
       "number": 366,
       "title": "fix(tune): landscape mini-player no longer buries the bottom string row (music-v366)",
       "url": "https://github.com/nhruska/nhruska.github.io/pull/366"
-    },
-    {
-      "createdAt": "2026-10-05T22:00:39Z",
-      "mergedAt": "2026-10-06T19:31:16Z",
-      "number": 365,
-      "title": "cc: REST fallback so the session-start sweep sees open PRs; stop run-all dropping test summaries; reconcile QUEUE and the handoff doc",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/365"
-    },
-    {
-      "createdAt": "2026-10-05T21:40:20Z",
-      "mergedAt": "2026-10-06T17:08:54Z",
-      "number": 364,
-      "title": "docs(plans): nh-pages Project handoff 2026-10-05",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/364"
-    },
-    {
-      "createdAt": "2026-10-05T13:02:09Z",
-      "mergedAt": "2026-10-05T13:17:15Z",
-      "number": 363,
-      "title": "fix(check-cache-bump): judge uncommitted changes, not just HEAD",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/363"
-    },
-    {
-      "createdAt": "2026-09-28T00:11:52Z",
-      "mergedAt": "2026-10-03T20:37:01Z",
-      "number": 361,
-      "title": "fix(check-cache-bump): skip pre-Math commits in the Math per-commit walk",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/361"
-    },
-    {
-      "createdAt": "2026-09-26T16:14:09Z",
-      "mergedAt": "2026-10-05T13:01:05Z",
-      "number": 360,
-      "title": "verify: adopt the verification runtime at V2 for the Music app",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/360"
-    },
-    {
-      "createdAt": "2026-09-26T11:19:58Z",
-      "mergedAt": "2026-10-06T01:00:35Z",
-      "number": 358,
-      "title": "docs: propose Thought-Ware method v0.1 (base of the #346/#347 stack)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/358"
-    },
-    {
-      "createdAt": "2026-09-26T11:19:52Z",
-      "mergedAt": "2026-10-04T23:17:58Z",
-      "number": 357,
-      "title": "test(pw): salvage the setlist-scroll regression gate from #350",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/357"
-    },
-    {
-      "createdAt": "2026-09-25T04:35:26Z",
-      "mergedAt": "2026-09-27T23:14:34Z",
-      "number": 355,
-      "title": "Math app v1: timed workouts + skills path at /math/, landing lists 2 apps",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/355"
     }
   ],
   "lastCiRun": {
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-21T19:13:42Z",
-    "durationSeconds": 9,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50877981436",
+    "runStartedAt": "2026-12-22T16:58:10Z",
+    "durationSeconds": 8,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51116426132",
     "headBranch": "main"
   },
   "velocity": {
     "window_days": 7,
-    "merged_count": 0,
+    "merged_count": 9,
     "loc": null,
     "loc_note": "checkout history is too shallow to cover the 7-day window - LOC omitted, never guessed",
-    "typical_merge_hours": 18.38,
+    "typical_merge_hours": 4.0,
     "weekly": null
   },
   "deploy": {
@@ -369,8 +304,8 @@
       "sourceBranch": "main",
       "buildType": "legacy"
     },
-    "liveCacheVersion": "music-v371",
-    "localCacheVersion": "music-v371",
+    "liveCacheVersion": "music-v381-2",
+    "localCacheVersion": "music-v381-2",
     "cacheMatch": true
   },
   "missions": [
@@ -433,6 +368,36 @@
   "queue": {
     "NOW": [
       {
+        "Mission": "**M-UI-POLISH-1008: UI/UX polish pass**",
+        "State": "PR [#372](https://github.com/nhruska/nhruska.github.io/pull/372) OPEN (draft) - 6 LAUNCH units (touch floors, icon SVG, tune copy, chord-chip primitive, lyric clip, docs reconcile) + 4 GATED picks",
+        "Spec": "[goal spec](ui-ux-polish-20261008.md)"
+      },
+      {
+        "Mission": "**S-TUNER-MODE-CHIPS (bug, found 2026-10-08 by G2)**",
+        "State": "The Tune card's Guided / Any string chips have NO click handler: `Tuner.setMode` is only called from `Tuner._sim.start` (tuner.js ~790), so \"Any string\" (free mode) is unreachable from the UI and its idle placeholder path is untested. Pre-existing, not touched by #372. Fix: wire `.micModes .chip[data-mode]` to `setMode`, add a scenario that taps Any string and asserts the free-mode hint.",
+        "Spec": "[tuner.md](../../music/engineering-wiki/systems/tuner.md)"
+      },
+      {
+        "Mission": "**S-GUIDE-CONTEXT (picked 2026-10-08)**",
+        "State": "LAUNCH-READY: in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away. Next polish PR after #372.",
+        "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
+      },
+      {
+        "Mission": "**S-POSTPROG-FLOW (picked 2026-10-08)**",
+        "State": "LAUNCH-READY: after a progression is built the primary action is \"practice over a track\" (Studio bridge), save/name secondary.",
+        "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
+      },
+      {
+        "Mission": "**S-AUDITION-CAPTURE (picked 2026-10-08)**",
+        "State": "SEQUENCED behind S-POSTPROG-FLOW (same Studio <-> Compose bridge). Spec: [design-audition-first-composing-20260903](design-audition-first-composing-20260903.md).",
+        "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
+      },
+      {
+        "Mission": "**M-13 tutor-guided entry + desktop layout**",
+        "State": "INTERVIEW NEXT (picked 2026-10-08): each gets its own vision interview session. M-PERFORM stays parked.",
+        "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
+      },
+      {
         "Mission": "**Sprint (Math + Music), 10 PRs**",
         "State": "**8 of 10 done** (re-verified 2026-10-08 against GitHub): #350 closed; #355, #348, #357, #360, #351, #358, **[#346](https://github.com/nhruska/nhruska.github.io/pull/346) (2026-10-06)** merged. Remaining: [#347](https://github.com/nhruska/nhruska.github.io/pull/347) (open, ready) - Nik merges; [#356](https://github.com/nhruska/nhruska.github.io/pull/356) SBS plan (draft) last. Owned by the nh-pages Project since the sprint orchestrator retired.",
         "Spec": "[handoff](project-handoff-20261005.md)"
@@ -453,9 +418,9 @@
       },
       {
         "#": "S9",
-        "Mission": "S-CHIPS-PLUS residue: evaluate bar-by-bar target emphasis (3rd/b7/root) after ghost dots. The Mixolydian chip + degrees line SHIPPED in [#130](https://github.com/nhruska/nhruska.github.io/pull/130) (v88->v90)",
-        "Trigger / launch condition": "**go chips-plus**",
-        "Spec state": "Spec = P5 W3 verdict items (fold doc)"
+        "Mission": "S-CHIPS-PLUS: P5 enhancement asks - Dom7-arpeggio or Mixolydian chip in the Blues-key Compose preview + degrees line under the preview notes; evaluate bar-by-bar target emphasis (3rd/b7/root) remainder after ghost dots",
+        "Trigger / launch condition": "**SHIPPED v90 (2026-07-04, change-history.md:20):** Mixolydian chip + degrees line, music/shared/songbook.js:448 and :4743/:4816",
+        "Spec state": "Spec = P5 W3 verdict items (fold doc); ghost dots + card rewrites already folded in-mission"
       },
       {
         "#": "S10",
@@ -477,7 +442,7 @@
       },
       {
         "#": "S-AUDITION-CAPTURE",
-        "Finding": "**SPEC'D 2026-09-03, awaiting operator pick (operator: \"the chords shown under the circle of fifths have been a surprisingly nice tool for me to write progressions before using compose tab. what is the pattern here we can enable?\")**. Pattern named: **audition-first composing** - the Studio's chords-in-key strip is a PALETTE (zero commitment per tap, 7 chips all correct by construction, auditioned against a live key, circle co-present) where Compose is a CANVAS (commit-first). The gap: `renderChordChips()` plays the tap and DISCARDS it, so an ordered by-ear chord sequence - real creative output - is lost and re-entered by hand. Proposal, ranked: (1) **tap-trail capture** - remember the last N taps, offer \"Keep these N -> Compose\" via the existing seedKey bridge, trail clears on key change/close; (2) **name the pattern** - match the trail against songwriting-coach's proven families via `Circle.romanFor` and say \"that is the Axis loop\" + offer the canonical completion (teaches while he plays); (3) next-chord emphasis on the strip, **emphasis ONLY, never reordering** (the strip's calm comes from the 7 chips never moving - ux-coach recognition-over-recall); (4) audition-vs-commit mode in Compose = operator vision call, not assumed. Recommend building 1+2 as one feature. Full analysis: [design-audition-first-composing-20260903.md](design-audition-first-composing-20260903.md)",
+        "Finding": "**(1) tap-trail + (2) pattern naming IN REVIEW: [#377](https://github.com/nhruska/nhruska.github.io/pull/377) (operator pick 2026-12-22). STILL OPEN: (4) hear-first tapping inside Compose, which the operator put first on 2026-09-17, then (3).** Original spec: **SPEC'D 2026-09-03 (operator: \"the chords shown under the circle of fifths have been a surprisingly nice tool for me to write progressions before using compose tab. what is the pattern here we can enable?\")**. Pattern named: **audition-first composing** - the Studio's chords-in-key strip is a PALETTE (zero commitment per tap, 7 chips all correct by construction, auditioned against a live key, circle co-present) where Compose is a CANVAS (commit-first). The gap: `renderChordChips()` plays the tap and DISCARDS it, so an ordered by-ear chord sequence - real creative output - is lost and re-entered by hand. Proposal, ranked: (1) **tap-trail capture** - remember the last N taps, offer \"Keep these N -> Compose\" via the existing seedKey bridge, trail clears on key change/close; (2) **name the pattern** - match the trail against songwriting-coach's proven families via `Circle.romanFor` and say \"that is the Axis loop\" + offer the canonical completion (teaches while he plays); (3) next-chord emphasis on the strip, **emphasis ONLY, never reordering** (the strip's calm comes from the 7 chips never moving - ux-coach recognition-over-recall); (4) audition-vs-commit mode in Compose = operator vision call, not assumed. Recommend building 1+2 as one feature. Full analysis: [design-audition-first-composing-20260903.md](design-audition-first-composing-20260903.md)",
         "Source": "operator question 2026-09-02"
       },
       {
@@ -560,7 +525,7 @@
       {
         "#": "M-4",
         "Candidate": "Music-app regression suite in CI (Playwright journeys J1-J4 + T-plans as automation)",
-        "Vision source": "Sprint-1 harness + test plan exist; needs CI-shape decision (box OOM rule -> CI-dispatched)"
+        "Vision source": "IN REVIEW [#378](https://github.com/nhruska/nhruska.github.io/pull/378): five `journey-*.json` scenarios, PR-only `journeys` job in tests.yml"
       },
       {
         "#": "M-5",
@@ -632,8 +597,8 @@
     ]
   },
   "suite": {
-    "testFileCount": 81,
-    "testCaseCount": 4345,
+    "testFileCount": 89,
+    "testCaseCount": 4447,
     "testFailedCount": 0,
     "workflow": ".github/workflows/tests.yml",
     "runner": "node test/run-all.js"
