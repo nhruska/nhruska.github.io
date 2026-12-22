@@ -1,0 +1,143 @@
+{
+  "name": "compose-hear-first",
+  "note": "S-COMPOSE-HEAR, operator decision 2026-09-17: 'it should be in the compose section'. Persona: a strummer hunting for the next chord by ear. Trying a chord must cost nothing (tap = hear, the progression stays put), and keeping it is a separate act (the + on the chord). Holds for the diagram tiles, the suggested chords, and the compact chips at the advanced level; a real pointer tap is used, so a + that is covered or too small fails here. At the 12-chord cap adding stops and hearing does not.",
+  "url": "/music/play/?p=ukulele-gcea",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "localStorage": {
+    "music.welcomeDone.v1": "1",
+    "music.guidanceLevel.v1": "beginner"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=compose]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".inKeyLead .chordAdd"
+    },
+    {
+      "action": "hearChord",
+      "name": "F"
+    },
+    {
+      "action": "hearChord",
+      "name": "G"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(6) .chord"
+    },
+    {
+      "action": "evalAssert",
+      "label": "three chords heard, nothing added",
+      "js": "document.querySelectorAll('#prog .slot').length===0"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-hear-nothing-added"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(1) .chordAdd"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the + added exactly one chord, C",
+      "js": "(function(){var s=document.querySelectorAll('#prog .slot');return s.length===1&&s[0].querySelector('.chord-name').textContent==='C'})()"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#suggest .chordPair"
+    },
+    {
+      "action": "tap",
+      "selector": "#suggest .chordPair .suggChip"
+    },
+    {
+      "action": "evalAssert",
+      "label": "hearing a suggested chord adds nothing",
+      "js": "document.querySelectorAll('#prog .slot').length===1"
+    },
+    {
+      "action": "tap",
+      "selector": "#suggest .chordPair .chordAdd"
+    },
+    {
+      "action": "evalAssert",
+      "label": "its + adds it",
+      "js": "document.querySelectorAll('#prog .slot').length===2"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every hear and add target is at least 44px wide and tall",
+      "js": "(function(){var ok=true;document.querySelectorAll('.composeChords .chordAdd').forEach(function(b){if(b.offsetWidth<44||b.offsetHeight<44)ok=false;var p=b.closest('.chordPair');if(p&&(p.offsetWidth-b.offsetWidth<44))ok=false;});return ok;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-hear-then-add"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(1) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(2) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(3) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(4) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(5) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(6) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(1) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(2) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(3) .chordAdd"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(4) .chordAdd"
+    },
+    {
+      "action": "evalAssert",
+      "label": "twelve chords: every + is off",
+      "js": "(function(){return document.querySelectorAll('#prog .slot').length===12&&Array.from(document.querySelectorAll('.composeChords .chordAdd')).every(function(b){return getComputedStyle(b).pointerEvents==='none'})})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "record the chord that lights up when heard (the flash lasts 220ms)",
+      "js": "(function(){window.__heard=0;new MutationObserver(function(m){m.forEach(function(x){if(x.target.classList.contains('sel'))window.__heard++})}).observe(document.querySelector('.inKeyLead'),{subtree:true,attributes:true,attributeFilter:['class']});return true})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-child(2) .chord"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a chord can still be heard at the cap",
+      "js": "window.__heard>0&&document.querySelectorAll('#prog .slot').length===12"
+    }
+  ]
+}

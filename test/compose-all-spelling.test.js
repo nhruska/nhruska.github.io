@@ -139,7 +139,8 @@ function switchToAllView(m) {
   var seg = m.elMap.catChips.children[0]; // .chordSeg, appended fresh by the last buildGrid()
   seg.children[1].onclick(); // ['In key', 'All'] -> 'All'
 }
-function allViewTiles(m) { return m.elMap.buildGrid.children; }
+// Each palette entry is a .chordTile pair: the chord, then its + (S-COMPOSE-HEAR).
+function allViewTiles(m) { return m.elMap.buildGrid.children.map(function (p) { return p.children[0]; }); }
 
 test('Compose > All (non-chip tiles, key = F major): the A#-token tile respells to Bb, matching the In-key view', function () {
   var m = mountForAllViewTest();
@@ -168,7 +169,7 @@ test('Compose > All (non-chip tiles, key = F major): no tile leaks a raw sharp t
 test('Compose > In-key (baseline, unaffected by this fix): the same A#-token chord already shows Bb', function () {
   var m = mountForAllViewTest();
   pickKeyF(m); // lands on the In-key view by default once a key is picked
-  var tiles = m.elMap.buildGrid.children;
+  var tiles = allViewTiles(m);
   var shown = tiles.map(function (t) { return t._label.textContent; });
   assert.ok(shown.indexOf('Bb') >= 0, 'expected the In-key palette (F major) to include a Bb tile (the IV chord); got ' + JSON.stringify(shown));
   assert.ok(shown.indexOf('A#') === -1, 'the In-key palette must never leak the raw A# token; got ' + JSON.stringify(shown));

@@ -242,11 +242,11 @@ def run_one_config(browser, base_url, width, height, font_scale, failures_all):
     # small progression by tapping a few in-key tiles.
     page.wait_for_selector('.inKeyLead .keyPalette .chordCell', timeout=12000)
     n_inkey = check_no_overlap(page, '.inKeyLead .keyPalette', '.chordCell', f'{label} [in-key palette]', failures)
-    check_no_spill(page, '.keyPalette .chordCell > .chord', 'svg', f'{label} [in-key palette]', failures)
+    check_no_spill(page, '.keyPalette .chordCell .chord', 'svg', f'{label} [in-key palette]', failures)
     if n_inkey == 0:
         failures.append(f'{label}: in-key palette rendered zero tiles (expected diatonic chords for the chosen key)')
 
-    tiles = page.query_selector_all('.keyPalette .chordCell .chord')
+    tiles = page.query_selector_all('.keyPalette .chordCell .chordAdd')
     for t in tiles[: min(4, len(tiles))]:
         t.click()
     page.wait_for_timeout(80)
