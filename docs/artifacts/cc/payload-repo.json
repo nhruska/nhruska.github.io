@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-13T17:00:18Z",
+  "generatedAt": "2026-12-21T19:13:54Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,107 +13,107 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-10-12T19:08:53Z",
-    "sha": "20f67a126f3428bc2ecd518fadbd8fc995f370cf",
+    "date": "2026-12-20T15:19:36Z",
+    "sha": "32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2",
     "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/20f67a126f3428bc2ecd518fadbd8fc995f370cf"
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2"
   },
   "commits": [
     {
-      "date": "2026-10-12T19:08:53Z",
-      "sha": "20f67a126f3428bc2ecd518fadbd8fc995f370cf",
+      "date": "2026-12-20T15:19:36Z",
+      "sha": "32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2",
       "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/20f67a126f3428bc2ecd518fadbd8fc995f370cf"
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2"
     },
     {
-      "date": "2026-10-11T15:48:28Z",
-      "sha": "df37ecdcc67dd5347c41ef71e8d5492bb23897c3",
+      "date": "2026-12-19T15:03:48Z",
+      "sha": "a01087d887e3bbc110569c16df368798394b7979",
       "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/df37ecdcc67dd5347c41ef71e8d5492bb23897c3"
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/a01087d887e3bbc110569c16df368798394b7979"
     },
     {
-      "date": "2026-10-10T15:27:38Z",
-      "sha": "17c9607dd9a6914cafa374b5ff4588dab0b485d0",
+      "date": "2026-12-18T15:51:21Z",
+      "sha": "4aab155d8a54a106b17274bb7fe823a658223fe5",
       "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/17c9607dd9a6914cafa374b5ff4588dab0b485d0"
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/4aab155d8a54a106b17274bb7fe823a658223fe5"
     },
     {
-      "date": "2026-10-09T16:20:50Z",
-      "sha": "b48508a79b2589a4dfdcc05a2d6278ec611dfa7c",
+      "date": "2026-12-17T15:53:28Z",
+      "sha": "cfe7d19640e2726a4b005fbb84910e58f566aade",
       "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/b48508a79b2589a4dfdcc05a2d6278ec611dfa7c"
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/cfe7d19640e2726a4b005fbb84910e58f566aade"
     },
     {
-      "date": "2026-10-08T16:37:23Z",
-      "sha": "e69213554b0ab6689cff3d9022e328bdaf4c88e5",
+      "date": "2026-12-16T19:30:56Z",
+      "sha": "a89c6ab88e9c9ab2a18e0c24d81be535b0fede07",
       "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/e69213554b0ab6689cff3d9022e328bdaf4c88e5"
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/a89c6ab88e9c9ab2a18e0c24d81be535b0fede07"
     },
     {
-      "date": "2026-10-08T02:41:57Z",
-      "sha": "196ec3fb1adeee40990e2c423ebb43b5206cdd79",
-      "subject": "docs(queue): NH-7 groom - move 64 shipped NOW/SHORT rows to a DONE archive (#373)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/196ec3fb1adeee40990e2c423ebb43b5206cdd79"
-    },
-    {
-      "date": "2026-10-07T16:39:20Z",
-      "sha": "b1cba9c4ec4dce26178da2cf5dde879d1550f2fc",
+      "date": "2026-12-16T04:25:15Z",
+      "sha": "3b97538098b7095bb1c2e8547b4dd28591b96cf4",
       "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/b1cba9c4ec4dce26178da2cf5dde879d1550f2fc"
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/3b97538098b7095bb1c2e8547b4dd28591b96cf4"
     },
     {
-      "date": "2026-10-06T19:31:29Z",
-      "sha": "c475aac16508dd0900d5b34e47b3b8aa712ad6a2",
-      "subject": "docs: calibrate Thought-Ware public claims (#346)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/c475aac16508dd0900d5b34e47b3b8aa712ad6a2"
+      "date": "2026-12-15T06:49:29Z",
+      "sha": "122788bb9ce2b42d3536816b88e34b36dbd86591",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/122788bb9ce2b42d3536816b88e34b36dbd86591"
     },
     {
-      "date": "2026-10-06T19:31:15Z",
-      "sha": "38f98b1e894ff5506f4ae67343d1e0e36011ff31",
-      "subject": "cc: REST fallback so the session-start sweep sees open PRs; stop run-all dropping test summaries; reconcile QUEUE and the handoff doc (#365)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/38f98b1e894ff5506f4ae67343d1e0e36011ff31"
+      "date": "2026-12-14T01:07:18Z",
+      "sha": "6fa93fe79296da0e5db0a3b53d436d70bb6e9ae7",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/6fa93fe79296da0e5db0a3b53d436d70bb6e9ae7"
     },
     {
-      "date": "2026-10-06T19:31:09Z",
-      "sha": "87c89a1d61c6347a6805794636e4f78966adc14b",
-      "subject": "test(pw): bring 4 stale scenarios up to the shipped app (#370)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/87c89a1d61c6347a6805794636e4f78966adc14b"
+      "date": "2026-12-13T01:19:04Z",
+      "sha": "5f9cf6b69dfa4ed945f511e9b67a0fd41f743955",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/5f9cf6b69dfa4ed945f511e9b67a0fd41f743955"
     },
     {
-      "date": "2026-10-06T19:31:03Z",
-      "sha": "9b342a2538d0b4943523ba8acba3794394551ae7",
-      "subject": "fix(theory): F major's B tile reads B, not Cb (music-v371) (#371)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/9b342a2538d0b4943523ba8acba3794394551ae7"
+      "date": "2026-12-12T02:36:28Z",
+      "sha": "33eefa4ecdd86202091410a5bb331531048b2807",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/33eefa4ecdd86202091410a5bb331531048b2807"
     },
     {
-      "date": "2026-10-06T17:08:53Z",
-      "sha": "e7d52a40cc9b26db77b4fa51ce9b49bdc6a86bc8",
-      "subject": "docs(plans): nh-pages Project coordinator handoff (2026-10-05) (#364)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/e7d52a40cc9b26db77b4fa51ce9b49bdc6a86bc8"
+      "date": "2026-12-11T02:44:26Z",
+      "sha": "23ab9ca416bce099a51dae81e3f7075c7c24aecf",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/23ab9ca416bce099a51dae81e3f7075c7c24aecf"
+    },
+    {
+      "date": "2026-12-10T00:12:37Z",
+      "sha": "6731be94f52c40bba317b5364a5d87b0e5a0c1fc",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/6731be94f52c40bba317b5364a5d87b0e5a0c1fc"
     }
   ],
   "openPRs": [
     {
-      "number": 375,
-      "title": "cc: snapshot refresh after the sprint close",
-      "branch": "claude/cc-snapshot-20261009",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/375",
-      "draft": true,
-      "ciState": "green",
+      "number": 376,
+      "title": "music: add 8 missing backing tracks from YouTube playlist",
+      "branch": "music/backing-tracks-playlist-sync-20261219",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/376",
+      "draft": false,
+      "ciState": "red",
       "checks": [
+        {
+          "name": "unit",
+          "workflow": "tests",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50534891872/job/155929437471"
+        },
         {
           "name": "preview",
           "workflow": "PR preview link",
           "status": "COMPLETED",
           "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37958967716/job/113916616349"
-        },
-        {
-          "name": "unit",
-          "workflow": "tests",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37958967653/job/113916616652"
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50534891856/job/155929437500"
         }
       ]
     },
@@ -226,14 +226,14 @@
           "workflow": "PR preview link",
           "status": "COMPLETED",
           "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37519898302/job/112462320287"
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/38464242091/job/115526938017"
         },
         {
           "name": "unit",
           "workflow": "tests",
           "status": "COMPLETED",
           "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37519898310/job/112462319043"
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/38464242095/job/115526937981"
         }
       ]
     }
@@ -349,14 +349,14 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-10-13T17:00:11Z",
-    "durationSeconds": 4,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/38435103336",
+    "runStartedAt": "2026-12-21T19:13:42Z",
+    "durationSeconds": 9,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50877981436",
     "headBranch": "main"
   },
   "velocity": {
     "window_days": 7,
-    "merged_count": 12,
+    "merged_count": 0,
     "loc": null,
     "loc_note": "checkout history is too shallow to cover the 7-day window - LOC omitted, never guessed",
     "typical_merge_hours": 18.38,
