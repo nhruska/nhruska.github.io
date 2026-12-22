@@ -386,6 +386,14 @@ test('migrateUrls re-keys a modal overlay saved under the old coarsened-major id
   assert.strictEqual(T.migrateUrls(o), true);
   assert.deepStrictEqual(o, { 'santana dorian jam in e minor|search|E|dorian': 'vidD' });
 });
+test('the Dm Dorian funk track keeps a url saved while it was filed as minor', function () {
+  var seed = require('../music/backing-tracks/tracks.json');
+  var now = T.trackKey(seed.filter(function (t) { return t.yt === 'npH2V-M0QO0'; })[0]);
+  var o = {};
+  o[now.replace(/\|dorian$/, '|minor')] = 'vidF';
+  assert.strictEqual(T.migrateUrls(o), true);
+  assert.strictEqual(o[now], 'vidF');
+});
 
 // --- modal tracks in the keyed finder (the invisible-dorian bug) -----------
 test('a dorian track surfaces in its minor-family keyed search', function () {

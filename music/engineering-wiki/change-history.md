@@ -774,5 +774,6 @@ both operator playlists. PLeqWgsYsf6p7gpIKkoHKCmfHNJ1_Lr7XW (29 items)
 had 4 new Gecko Jam Tracks videos: B dorian, D mixolydian, A minor, F
 minor, all title-stated; bpm null (no title states one). The 46-item
 PLPn0Gj4u_mDk had nothing new. No row removed. Catalog 116 -> 120.
-[#382]
+"Dorian Funk Fusion ... in Dm" (npH2V-M0QO0) corrected minor -> dorian per
+its title, with a LEGACY_TRACKKEYS remap so saved urls follow. [#382]
 ```
