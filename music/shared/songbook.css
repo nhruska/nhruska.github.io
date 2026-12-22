@@ -1280,29 +1280,63 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .suggChip .scRn{font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;color:var(--txt-dim);letter-spacing:.04em;}
 .suggChip.complete{border-color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent),0 4px 12px rgba(94,234,212,.18);}
 /* S-SUGG-DIFFERENTIATE: the ranked "Suggested Chords" row carries a small
-   recommended-marker dot (top-right) so the recommendation reads apart from
+   recommended-marker dot (top-left: the + owns the right side) so the recommendation reads apart from
    the browse palette by SHAPE too, not color alone - a shape-blind reader
    still sees it. .complete (above) already wins visually when both apply. */
 .suggChip.sugg-reco{position:relative;}
-.suggChip.sugg-reco::after{content:'';position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--accent);}
+.suggChip.sugg-reco::after{content:'';position:absolute;top:4px;left:4px;width:5px;height:5px;border-radius:50%;background:var(--accent);}
 .suggChip.sugg-reco.complete::after{background:var(--accent-ink);}
 /* Advanced guidance level: the Compose palettes render the SAME suggChip token in
    a dense auto-fill grid (.ccChips = the in-key lead's wrapper; .chordGrid.ccMode
    = #buildGrid re-tracked while chips are on). width:100% + min-width:0 mirrors
    the .prog fill-row/grid6 carve-out so chips fill their track instead of
-   centering at 58px. The 56px track floor keeps ~6 columns at a 412px viewport.
+   centering at 58px. The 104px track floor holds a name plus the 44px + and keeps
+   3 columns at a 360-412px viewport, so a key's six chords are two short rows.
    min-height comes from .suggChip (48px >= the 44px tap floor).
    S-SUGG-DIFFERENTIATE: this is the browse palette (chord-collapse.js's
    .ccChip), so it stays QUIET/neutral instead of sharing the ranked row's
    accent-deep/accent-ink tint - the recommended chips (sugg-reco, above) are
    the only ones that read "recommended". Active state still flashes toward
    accent-ink (matches .progPick's tap feedback) so a tap here still confirms. */
+.ccChips{display:grid;gap:var(--tile-gap);touch-action:pan-y;}
+.ccChips,
+.chordGrid.ccMode{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));}
 .ccChips .suggChip,
 .chordGrid.ccMode .suggChip{width:100%;min-width:0;padding:7px 6px;background:var(--surface-2);border-color:var(--line-strong);}
 .ccChips .suggChip .scName,
 .chordGrid.ccMode .suggChip .scName{color:var(--txt);}
 .ccChips .suggChip:active,
 .chordGrid.ccMode .suggChip:active{background:var(--surface-2);border-color:var(--accent-ink);}
+/* ---- Hear, then add (S-COMPOSE-HEAR) ----
+   Every chord you can choose has two targets: the body SOUNDS it, .chordAdd puts it
+   in the progression. .chordAdd mirrors the strip's remove handle (.prog .slot .rm):
+   same 44px target, same 24px badge, same corner - + brings a chord in, x takes it out.
+   No transform press-feedback, for the .rm reason: a shrinking target drops edge taps. */
+.chordAdd{position:absolute;top:0;right:0;z-index:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:none;font-family:inherit;font-size:20px;font-weight:700;line-height:1;color:var(--accent-ink);cursor:pointer;touch-action:pan-y;}
+.chordAdd:active{color:var(--on-accent);}
+.chordTile{position:relative;display:flex;min-width:0;max-width:100%;}
+.chordTile .chord{flex:1 1 auto;}
+.chordTile .chordAdd{padding:3px 3px 17px 17px;}
+.chordTile .chordAdd::before{content:'';position:absolute;top:3px;right:3px;width:24px;height:24px;z-index:-1;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);box-sizing:border-box;}
+.chordTile .chordAdd:active::before{background:var(--accent);border-color:var(--accent-ink);}
+/* The + owns the top-right corner, so the name moves to the left edge: centred, a long
+   name (C#maj7) ran under the badge. */
+.chordTile .chord .chord-name{align-self:flex-start;}
+/* Compact chip: one split control. The PAIR carries the border and fill; chip and +
+   sit side by side inside it, never overlapping, so each half is a full 44px target. */
+.chordPair{display:flex;min-width:0;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-2);}
+.suggRow .chordPair{border-color:var(--accent-ink);background:var(--accent-deep);}
+.chordPair .suggChip,
+.ccChips .chordPair .suggChip,
+.chordGrid.ccMode .chordPair .suggChip{flex:1 1 auto;width:auto;min-width:44px;padding:7px 2px;border:none;border-radius:11px 0 0 11px;background:none;box-shadow:none;}
+.chordPair .suggChip:active{transform:none;}
+.chordPair .suggChip.sel,
+.ccChips .chordPair .suggChip:active,
+.chordGrid.ccMode .chordPair .suggChip:active{background:var(--accent-dim);}
+.chordPair:has(.complete){box-shadow:0 0 0 1px var(--accent),0 4px 12px rgba(94,234,212,.18);}
+.chordPair .chordAdd{position:static;flex:0 0 44px;height:auto;min-height:44px;border-left:1px solid var(--line-strong);border-radius:0 11px 11px 0;}
+.suggRow .chordPair .chordAdd{border-left-color:var(--accent-dim);}
+.chordPair .chordAdd:active{background:var(--accent);}
 .progPicks{margin-top:14px;}
 .progPickRow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;touch-action:pan-x;}
 .progPickRow::-webkit-scrollbar{display:none;}
@@ -1378,7 +1412,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .chordGrid .chord{display:flex;flex-direction:column;align-items:center;gap:5px;box-sizing:border-box;cursor:pointer;border-radius:12px;padding:8px 6px 6px;border:1px solid var(--line-strong);background:var(--surface-2);transition:transform .08s,background .15s,border-color .15s;}
 /* The All-view #buildGrid tiles render .chord DIRECTLY as the grid item (no
    wrapping .chordCell like the in-key view above), so they never got that view's
-   min-width:0 + max-width:100% clamp (.keyPalette .chordCell > .chord, above).
+   min-width:0 + max-width:100% clamp (.keyPalette .chordCell .chord, below).
    This adds the same clamp so a diagram wider than its column shrinks to fit
    instead of bleeding into the next tile. */
 .chordGrid .chord{min-width:0;}
@@ -1462,7 +1496,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    makes the in-key card behave the same. It is the ADDITIONAL clamp layer the in-key
    view needs because of its extra .chordCell wrapper (see the geometry token block
    above; music/engineering-wiki/systems/layout-tokens.md). */
-.keyPalette .chordCell > .chord{max-width:100%;box-sizing:border-box;}
+.keyPalette .chordCell .chord{max-width:100%;box-sizing:border-box;}
 .keyPalette .chordCell .rn{font-family:'Space Mono',monospace;font-size:.62rem;font-weight:700;color:var(--txt-dim);letter-spacing:.04em;}
 /* ---- Adaptive chord surface ----
    #catChips in the Chords panel becomes a vertical stack: the in-key lead palette (or
@@ -1665,24 +1699,11 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 /* Visual-only resequence (DOM/tab order unchanged - this app is touch-first; see
    composeWireTap/wireTap for the actual tap-safety layer). */
 .ctrlBar #cClear{order:-1;}
-/* 8-chord cap: gray ALL the choosers so it reads as "no more allowed". .maxed sits on
-   .composeWrap so it covers both regions: the all-chords tiles (#buildGrid .chord), the
-   IN-KEY cells (.chordCell) and starters (.progPick), and the next-chord suggestion
-   chips. */
+/* At the chord cap only ADDING stops: every + grays out, and a tap still sounds the
+   chord. Starters (.progPick) load chords, so they gray out too. */
 .maxNote{flex:0 0 auto;font-size:.7rem;color:var(--warn);font-weight:600;margin:0 2px 10px;}
-.composeWrap.maxed .keyView .chordGrid .chord,
-.composeWrap.maxed #buildGrid .chord,
-.composeWrap.maxed .inKeyLead .chordCell,
-.composeWrap.maxed .progPick,
-.composeWrap.maxed .suggChip{opacity:.35;pointer-events:none;}
-/* The compact progression token reuses .suggChip verbatim (same class - not a 4th
-   chip variant), but the maxed-dim rule above targets the NEXT-CHORD suggestion
-   chip's "add more" role, which must NOT extend to a chord already IN the
-   progression - the cap's point is "remove one to add another," so the
-   progression's own slots (whichever of full/fill-row/grid6 is active) stay
-   tappable at the cap. 4 class selectors beats the 3-class rule above regardless
-   of source order. */
-.composeWrap.maxed .prog .suggChip{opacity:1;pointer-events:auto;}
+.composeWrap.maxed .chordAdd,
+.composeWrap.maxed .progPick{opacity:.35;pointer-events:none;}
 /* mode toggle chips are primary controls -> 44px thumb floor (touch target) */
 /* solo-scale preview chips - same 44px thumb floor */
 /* keyboard focus ring. No border-radius here: the outline follows each element's

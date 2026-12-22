@@ -1372,7 +1372,8 @@
         // KeyExplorer.renderChords (that helper's cell+diagram+roman shape
         // no longer fits; Compose's own use of renderChords is untouched).
         + '<div class="bt-st-sec"><div class="bt-st-lbl">Chords in this key - tap to hear</div>'
-        + '<div class="bt-st-chords" data-chords></div></div>'
+        + '<div class="bt-st-chords" data-chords></div>'
+        + '<div class="bt-st-trail" data-trail hidden></div></div>'
         // m-guide-ia-20260704.md section 5 chrome-trim (4): the "walk the cycle" link
         // and the "why these notes" toggle merge onto one row (.bt-st-linkrow) instead
         // of each owning its own row - saves vertical space in the scrollable body.
@@ -1949,6 +1950,7 @@
         // first tap. renderCofHero owns that re-attach (see its body).
         renderCofHero();
         renderChordChips();            // th.chords -> the new key
+        if (chordTrail) { chordTrail.clear(); renderTrail(); } // old-key taps do not belong to the new key
         wireScaleChips({ forceMode: true }); // rebuild chip set for new key, default 'mode'
         renderFretboard(th, 'mode');   // th.rootPc (live) -> the new key
         renderGuide(th.scaleMode, th.notes);
@@ -2198,6 +2200,40 @@
       // the chord (pack.playChord) AND toggles the fretboard chord-tone
       // target (toggleTarget) - only the visual weight changed.
       // S-COF-INTERACTIVE: named function (was an IIFE) so a circle retune re-runs it.
+      // The taps, in order, so a progression found by ear can move to Compose
+      // instead of being re-entered there. Lives and dies with this Studio open.
+      var chordTrail = (global.ChordTrail && opts.onKeepChords) ? global.ChordTrail.create() : null;
+      // Sits BELOW the chips and never touches them: the strip works because its
+      // seven chips do not move or re-sort under the player's fingers.
+      function renderTrail() {
+        var box = elPlayer.querySelector('[data-trail]');
+        if (!box) return;
+        var offer = chordTrail && chordTrail.offer(th.key, th.scaleMode);
+        box.hidden = !offer;
+        if (!offer) { box.innerHTML = ''; return; }
+        var show = function (c) { return esc(dispChord(c, th.key, th.scaleMode)); };
+        var p = offer.pattern;
+        box.innerHTML = '<div class="bt-st-trailrow"><span class="bt-st-trailseq">' + offer.chords.map(show).join(' ') + '</span>'
+          + '<button class="bt-st-trailx" data-trailclear type="button" aria-label="Forget these chords">&#215;</button></div>'
+          + (p ? '<div class="bt-st-trailrow">'
+            + (p.next ? '<button class="bt-st-trailnext" data-trailnext type="button">Add ' + show(p.next) + '</button>' : '')
+            + '<span class="bt-st-trailname" role="status">' + (p.next ? 'for the pattern: ' : p.whole ? 'Pattern: ' : 'Ends with: ')
+            + '<b>' + esc(p.name) + '</b></span></div>' : '')
+          + '<button class="btn bt-st-trailkeep" data-trailkeep type="button">Keep these ' + offer.chords.length + ' in Compose</button>';
+        box.querySelector('[data-trailclear]').onclick = function () { chordTrail.clear(); renderTrail(); };
+        box.querySelector('[data-trailkeep]').onclick = function (e) {
+          // Keeping folds the Studio to the mini bar, whose own tap handler sits
+          // above this button - let the tap through and it re-opens the Studio.
+          e.stopPropagation();
+          chordTrail.clear(); renderTrail();
+          opts.onKeepChords(offer.chords, th.key, SCALE_MODE_TO_RECORD_MODE[th.scaleMode] || th.scaleMode);
+        };
+        var next = box.querySelector('[data-trailnext]');
+        if (next) next.onclick = function () {
+          try { pack.playChord(p.next); } catch (e) {}
+          chordTrail.push(p.next); renderTrail();
+        };
+      }
       function renderChordChips() {
         var chordsEl = elPlayer.querySelector('[data-chords]');
         if (!chordsEl || !th.chords) return;
@@ -2229,6 +2265,7 @@
             // M-GUIDE W3a (section 2): one target surface - tap toggles the fretboard
             // chord-tone target in addition to the existing play behavior.
             toggleTarget(c, d);
+            if (chordTrail) { chordTrail.push(c); renderTrail(); }
           };
         });
       }

@@ -123,6 +123,11 @@
      padding-bottom (bar top = safe+120; +16 breathing). */
   .bt-player.studio:not(.mini){inset:0;}
   .bt-player.studio:not(.mini) .bt-st-body{padding-bottom:calc(max(env(safe-area-inset-bottom,0px), 8px) + 152px);}
+  /* The docked video floats above the bar in portrait: leave room to scroll the
+     last controls clear of it. In landscape it docks inside the bar. */
+  @media (orientation:portrait){
+    body.pipdock .bt-player.studio:not(.mini) .bt-st-body{padding-bottom:calc(max(env(safe-area-inset-bottom,0px), 8px) + 274px);}
+  }
   /* Default = single centered column matching the app shell width (540px) so the
      Studio reads like the rest of the app on desktop/large browsers. The
      landscape-phone two-pane split (short-height media query below) overrides this. */
@@ -522,6 +527,17 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
   /* Active chord-tone target: persistent outline on the tapped chords-in-key chip
      (composes the .sel accent-outline language above, but does not auto-clear). */
   .bt-st-chordchip.targeted{outline:2px solid var(--accent-ink);outline-offset:2px;}
+  /* Tap-trail: the chords just played, under the chips so the chips never move. */
+  .bt-st-trail{margin-top:8px;}
+  .bt-st-trailrow{display:flex;align-items:center;gap:8px;min-height:44px;}
+  .bt-st-trailseq{flex:1 1 auto;min-width:0;font-family:'Space Mono',monospace;font-weight:700;font-size:.82rem;
+    color:var(--txt);word-spacing:.35em;overflow-wrap:anywhere;}
+  .bt-st-trailname{flex:1 1 auto;min-width:0;font-size:.82rem;color:var(--txt);}
+  .bt-st-trailname b{color:var(--accent-ink);}
+  .bt-st-trailx{flex:none;width:44px;height:44px;border:0;background:none;color:var(--txt);font-size:1.2rem;cursor:pointer;}
+  .bt-st-trailnext{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line-strong);border-radius:var(--r-btn-sm);
+    background:var(--surface-2);color:var(--txt);font-family:'Space Mono',monospace;font-weight:700;font-size:.82rem;cursor:pointer;}
+  .bt-st-trailkeep{width:100%;min-height:44px;margin-top:6px;}
   /* Style the "Walk the full cycle up the neck" link (.hsrMore, styled globally in
      songbook.css for the Compose tab) and the "Why these notes" toggle as matching
      accent-colored underlined links, scoped to the Studio (.bt-studio .hsrMore) so

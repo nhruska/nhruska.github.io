@@ -1168,7 +1168,7 @@ function throughIntentRow(m) {
 }
 function buildAndSave(m) {
   var tile = m.elMap.buildGrid.children[0];
-  tile.onclick(); tile.onclick();
+  tapAdd(tile); tapAdd(tile);
   m.elMap.cSave.onclick();
   var composeRow = throughIntentRow(m);
   var setCheck = composeRow.children[1].children[0]; // setLabel -> its checkbox
@@ -1237,7 +1237,7 @@ test('A1: the update-in-place branch ("Updated ...") is equally truthful on a th
   // Add one more chord, then start failing storage, then Save again -> the
   // "Updated ..." branch, not the create branch.
   var tile = m.elMap.buildGrid.children[0];
-  tile.onclick();
+  tapAdd(tile);
   var warned = 0;
   var origWarn = console.warn;
   console.warn = function () { warned++; };
@@ -1276,7 +1276,7 @@ test('A1: the update-in-place branch ("Updated ...") is equally truthful on a th
  * ===================================================================== */
 function buildAndSaveAddToSetlist(m) {
   var tile = m.elMap.buildGrid.children[0];
-  tile.onclick(); tile.onclick();
+  tapAdd(tile); tapAdd(tile);
   m.elMap.cSave.onclick();
   var composeRow = throughIntentRow(m); // #265-A: drive the intent row's "Save progression" branch
   // setCheck defaults to checked=true (openSaveNameRow) - leave it as-is so
@@ -1845,7 +1845,7 @@ function suggLbl(m) {
 }
 test('F30: renderSuggest labels the suggested-chords row at every progression length, including past the 4th chord', function () {
   var m = mountForGridTests();
-  function tap() { m.elMap.buildGrid.children[0].onclick(); }
+  function tap() { tapAdd(m.elMap.buildGrid.children[0]); }
   // Issue #264 (operator UAT 2026-07-17): the row leads with "Suggested" so it
   // names its INTENT; the ordinal keeps the where-am-I scaffold.
   tap(); // 1 chord
@@ -2026,6 +2026,12 @@ function fireListeners(el, type, evt) {
 // fn(e) - matching the dedicated wireTapCancel suite's own "mouse click with
 // no touch events at all still fires" case.
 function tapWired(el) { fireListeners(el, 'click', { stopPropagation: function () {} }); }
+// S-COMPOSE-HEAR: a palette chord's body only sounds it; adding is the + on it.
+// `host` is the pair (.chordTile or .chordPair) that holds the chord and its +.
+function addBtnOf(host) {
+  return host.children.filter(function (c) { return c.className === 'chordAdd'; })[0];
+}
+function tapAdd(host) { tapWired(addBtnOf(host)); }
 
 // Tap the first "All chords" tile (the C major tile - deterministic, per
 // buildGrid's default 'all' view + Major-first CATS ordering) N times to
@@ -2035,7 +2041,7 @@ function tapWired(el) { fireListeners(el, 'click', { stopPropagation: function (
 // DOM shape are what's under test.
 function tapChords(m, n) {
   var tile = m.elMap.buildGrid.children[0];
-  for (var i = 0; i < n; i++) tile.onclick();
+  for (var i = 0; i < n; i++) tapAdd(tile);
 }
 function stageClasses(prog) {
   return ['full', 'fill-row', 'grid6'].filter(function (c) { return prog.classList.contains(c); });
@@ -3009,7 +3015,7 @@ test('UAT r2: teaching cues are dismissible one-shot tips - a dismissal persists
   // Reload: same store, fresh mount - the lesson stays learned.
   var m2 = freshMountSharedStore();
   var t2 = songTrayNodes(m2);
-  var tile2 = m2.elMap.buildGrid.children[0]; tile2.onclick(); // progression exists again
+  var tile2 = m2.elMap.buildGrid.children[0]; tapAdd(tile2); // progression exists again
   assert.strictEqual(t2.tray.children[0].hidden, true, 'a dismissed cue never returns after reload');
 });
 
@@ -3142,7 +3148,7 @@ test('S-SUGG-DIFFERENTIATE: ranked "Suggested Chords" chips carry sugg-reco (not
   var m = mountForSuggDifferentiateTests();
   var paletteChip = collectByClass([m.elMap.buildGrid, m.elMap.composeChords], 'ccChip')[0];
   assert.ok(paletteChip, 'expected at least one browse-palette chip to tap');
-  paletteChip.onclick(); // add + play a palette chord -> addChord -> renderProg -> renderSuggest
+  tapAdd(paletteChip.parentNode); // the pair's + adds + plays a palette chord -> addChord -> renderProg -> renderSuggest
   var suggRow = null;
   m.elMap.suggest.children.forEach(function (c) { if (c.className === 'suggRow') suggRow = c; });
   assert.ok(suggRow, 'expected the "Suggested Chords" row to render once a progression exists');
@@ -3152,11 +3158,79 @@ test('S-SUGG-DIFFERENTIATE: ranked "Suggested Chords" chips carry sugg-reco (not
   // marker on every chip in that DOM order (display only; ranking itself
   // is sugg.test.js / the mergeSuggestionRow unit coverage's job, not this
   // suite's - no ranking logic was touched).
-  suggRow.children.forEach(function (chip, i) {
+  suggRow.children.forEach(function (pair, i) {
+    var chip = pair.children[0]; // .chordPair = the chip + its add button
     assert.ok(/\bsuggChip\b/.test(chip.className), 'a ranked suggestion is still a suggChip');
     assert.ok(/\bsugg-reco\b/.test(chip.className), 'every ranked suggestion chip must carry the sugg-reco marker class - chip #' + i);
     assert.ok(!/\bccChip\b/.test(chip.className), 'a ranked suggestion chip must not carry the browse-palette ccChip class');
   });
+});
+
+/* ---------- S-COMPOSE-HEAR (operator decision 2026-09-17: "it should be in
+ * the compose section") ----------
+ * Tap = hear, + = add, on every chooser. "Heard" is asserted through the pack's
+ * own playChord, so a chooser that went silent fails here too. */
+function mountForHearTests(chips) {
+  global.localStorage = lsReset.fakeStore();
+  var CC = require('../music/shared/chord-collapse.js');
+  var savedCC = global.ChordCollapse, savedWin = global.window && global.window.ChordCollapse;
+  var stub = { active: function () { return !!chips; }, chip: CC.chip };
+  global.ChordCollapse = stub; if (global.window) global.window.ChordCollapse = stub;
+  var heard = [];
+  var progEl = makeStubEl('div'), wrapper = makeStubEl('div');
+  wrapper.appendChild(progEl);
+  var elMap = { prog: progEl, catChips: makeStubEl('div'), buildGrid: makeStubEl('div'),
+    cSave: makeStubEl('button'), composeChords: makeStubEl('div'), suggest: makeStubEl('div') };
+  Songbook.mount({ storagePrefix: 'heartest', el: elMap, chordPack: {
+    playChord: function (c) { heard.push(c); },
+    diagram: function () { var d = makeStubEl('div'); d.className = 'chord'; return d; }
+  } });
+  return { elMap: elMap, heard: heard, restore: function () {
+    global.ChordCollapse = savedCC; if (global.window) global.window.ChordCollapse = savedWin;
+  } };
+}
+function hearHosts(m) {
+  return collectByClass([m.elMap.buildGrid, m.elMap.composeChords], 'chordAdd').map(function (b) { return b.parentNode; });
+}
+[['diagram tile', false], ['compact chip', true]].forEach(function (v) {
+  test('S-COMPOSE-HEAR: ' + v[0] + ' - tapping it sounds the chord and adds nothing; its + adds exactly one and sounds it', function () {
+    var m = mountForHearTests(v[1]);
+    try {
+      var host = hearHosts(m)[0];
+      assert.ok(host, 'expected a palette chord with a + on it');
+      var body = host.children[0];
+      body.onclick(); body.onclick();
+      assert.strictEqual(m.heard.length, 2, 'both taps must sound');
+      assert.strictEqual(m.elMap.prog.children.length, 0, 'hearing must never add to the progression');
+      tapAdd(host);
+      assert.strictEqual(m.elMap.prog.children.length, 1, 'the + adds one chord');
+      assert.strictEqual(m.heard.length, 3, 'adding sounds the chord once, not twice');
+      assert.ok(/^Add [A-G]/.test(addBtnOf(host).attrs['aria-label']), 'the + names the chord it adds');
+    } finally { m.restore(); }
+  });
+});
+test('S-COMPOSE-HEAR: a suggested chord follows the same rule - tap hears, + adds', function () {
+  var m = mountForHearTests(false);
+  try {
+    tapAdd(hearHosts(m)[0]);
+    var pair = collectByClass([m.elMap.suggest], 'chordPair')[0];
+    assert.ok(pair, 'expected a suggested chord');
+    var before = m.heard.length;
+    pair.children[0].onclick();
+    assert.strictEqual(m.heard.length, before + 1);
+    assert.strictEqual(m.elMap.prog.children.length, 1, 'hearing a suggestion must not add it');
+    tapAdd(pair);
+    assert.strictEqual(m.elMap.prog.children.length, 2);
+  } finally { m.restore(); }
+});
+test('S-COMPOSE-HEAR: the + is never nested inside the chord it adds (a phone snaps a tap to the innermost control, so the middle of the tile would add)', function () {
+  var m = mountForHearTests(false);
+  try {
+    hearHosts(m).forEach(function (host) {
+      assert.strictEqual(host.onclick, null, 'the pair itself must not respond to taps');
+      assert.ok(!addBtnOf(host.children[0]), 'the chord node must not contain the +');
+    });
+  } finally { m.restore(); }
 });
 
 /* ---------- S-SETLIST-GESTURES (operator UAT 2026-09-03: "change drag to
