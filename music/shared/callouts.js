@@ -51,7 +51,7 @@
     compose: {
       // The build grid is empty on first open (0 height); the suggested chords
       // are the one-tap way in - that's the first job.
-      primary: { sel: '#suggest', text: 'Tap a suggested chord to start your progression' },
+      primary: { sel: '#suggest', text: 'Start with one of these - or tap a chord to hear it, then + to add it' },
       secondary: [
         { sel: '#keyChipSlot', text: 'Set a key to filter the chords' },
         { sel: '#cSave', text: 'Save keeps what sounds good' }

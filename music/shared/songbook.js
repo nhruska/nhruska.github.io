@@ -2923,6 +2923,47 @@
     // move). Name kept - test/songbook.test.js asserts this call site is wired
     // through composeWireTap by name, not a raw onclick.
     function composeWireTap(el, fn) { return global.ListItem.wireTap(el, fn); }
+    // S-COMPOSE-HEAR (operator decision 2026-09-17: audition lives IN Compose):
+    // a palette chord has TWO targets. Its body only SOUNDS the chord, so
+    // trying one costs nothing; the + on it is the separate act that puts it in
+    // the progression. Every chooser (In key, All, Suggested, diagram or compact
+    // chip) goes through these two helpers, so the verbs cannot drift apart.
+    function flashPick(node) {
+      node.classList.add('sel');
+      setTimeout(function () { node.classList.remove('sel'); }, 220);
+    }
+    function wireHear(node, c) {
+      node.onclick = function () { packPlayChord(c); flashPick(node); };
+      return node;
+    }
+    // composeWireTap (movement-cancelled), not a raw onclick: a scroll that starts
+    // on the + must not add.
+    function chordAddBtn(c, tile) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chordAdd';
+      b.textContent = '+';
+      b.setAttribute('aria-label', 'Add ' + dispChordName(c));
+      composeWireTap(b, function () { addChord(c); packPlayChord(c); flashPick(tile); });
+      return b;
+    }
+    // The + is a SIBLING of the chord, never its child. Android Chrome snaps a
+    // finger tap to the innermost clickable thing near it, so with the + nested
+    // in the tile a tap on the MIDDLE of a guitar tile landed on the + and added.
+    function chordPair(node, c, cls) {
+      var pair = document.createElement('div');
+      pair.className = cls;
+      pair.appendChild(wireHear(node, c));
+      pair.appendChild(chordAddBtn(c, node));
+      return pair;
+    }
+    // Diagram tile: the + floats over its top-right corner.
+    function chooserTile(c) {
+      var d = packDiagram(c, 'small', dispChordName(c));
+      return d ? chordPair(d, c, 'chordTile') : d;
+    }
+    // Compact chip: chip and + side by side, one split control.
+    function chooserChip(chip, c) { return chordPair(chip, c, 'chordPair'); }
     function packDiagram(name, size, displayName) {
       // FORK-4 removal: `name` is ALWAYS the canonical-sharp TOKEN (keys the
       // voicing pack, audio, storage); `displayName` is the key-aware label to
@@ -3046,7 +3087,8 @@
       if (!el.prog) return;
       // Only offer Clear when there's a progression to clear (UAT: Nik).
       if (el.cClear) el.cClear.hidden = progression.length === 0;
-      // Gray out the choosers once the COMPOSE_MAX cap (addChord, D-CAP12) is reached.
+      // Gray out the choosers' + once the COMPOSE_MAX cap (addChord, D-CAP12) is
+      // reached - hearing a chord still works at the cap, only adding stops.
       // The .maxed class sits on .composeWrap so it covers BOTH regions: the fixed top
       // (controls + key chip; starters render in the scrolling #suggest now) AND the
       // scrolling chord list (in-key cells + all-chords tiles).
@@ -3115,10 +3157,8 @@
             // verbatim, not a 4th chip variant. Built via createElement +
             // textContent (not innerHTML, unlike suggChip() itself) so the
             // remove button below stays a plain sibling and content is
-            // trivially inspectable. .composeWrap.maxed dims THIS class's
-            // chooser role at the cap (see songbook.css); the progression's
-            // OWN slots must stay interactive at cap (remove one to add
-            // another) - the `.prog .suggChip` CSS carve-out exempts them.
+            // trivially inspectable. At the cap .composeWrap.maxed dims only
+            // the choosers' + (.chordAdd), which these slots never carry.
             var tok = document.createElement('button'); tok.type = 'button'; tok.className = 'suggChip';
             var nameSpan = document.createElement('span'); nameSpan.className = 'scName'; nameSpan.textContent = dispChordName(c);
             tok.appendChild(nameSpan);
@@ -4488,12 +4528,6 @@
         });
       }
       var view = effectiveChordView();
-      // tap handler shared by every chord tile: add to the progression + play, with a
-      // brief selected flash for feedback.
-      function wireTap(d, c) {
-        d.onclick = function () { addChord(c); packPlayChord(c); d.classList.add('sel'); setTimeout(function () { d.classList.remove('sel'); }, 220); };
-        return d;
-      }
       // Segmented control: In key | All. One tap pins the view (chordView), then re-render.
       // Stays in the FIXED #catChips.
       var seg = document.createElement('div'); seg.className = 'chordSeg';
@@ -4511,8 +4545,8 @@
       // S-CHORD-COLLAPSE (operator friction 2026-07-16): at the ADVANCED
       // guidance level both palette grids render the compact suggChip token
       // (letter + roman) instead of full diagram tiles - the diagrams were
-      // pushing the palette well below the fold. The tap verb is UNCHANGED
-      // (one tap = add + play, the G1 persona goalpost encodes it); the
+      // pushing the palette well below the fold. The two verbs are the SAME as
+      // the diagram tiles' (tap = hear, + = add; S-COMPOSE-HEAR); the
       // Shapes toggle below flips the whole grid back to diagram tiles on
       // demand, so a shape is one tap away, never a scroll away.
       // Method-level guard (Volley 2 Medium #1): mirror reserveLabelSlot's
@@ -4529,7 +4563,7 @@
       // flip can never leave a stale chip-sizing class on the persistent grid.
       grid.classList.toggle('ccMode', useChips);
       // Compact chip for one palette chord: the shared ChordCollapse primitive
-      // + the SAME wireTap add/play/flash every diagram tile gets. Roman is
+      // + the SAME hear/add pair every diagram tile gets. Roman is
       // gated on an ACTUAL key (explicit or inferred - the key chip displays
       // it either way): labelRoman's own no-key fallback labels vs
       // progression[0] (labelTonic), which on a cleared-key All view would be
@@ -4537,7 +4571,7 @@
       // (Volley 2 High #2; the suggest row / progression slots keep their
       // pre-existing fallback semantics - out of this feature's scope).
       function chipTile(c) {
-        return wireTap(global.ChordCollapse.chip({
+        return chooserChip(global.ChordCollapse.chip({
           chord: c, roman: songKey.root ? labelRoman(c) : '', display: dispChordName(c)
         }), c);
       }
@@ -4594,16 +4628,14 @@
           });
           // No 'label' opt: the key/mode chip already names the key, so no list header.
           global.KeyExplorer.renderChords(leadWrap, keItems, {
-            diagram: function (cc, sz) { return packDiagram(cc, sz, dispChordName(cc)); },
-            onTap: function (c, d) { addChord(c); packPlayChord(c); d.classList.add('sel'); setTimeout(function () { d.classList.remove('sel'); }, 220); }
+            diagram: chooserTile // wires its own hear + add, so no onTap here
           });
         } else {
           // Fallback when KeyExplorer isn't loaded: render the diatonic palette as plain
           // chord tiles into #buildGrid (mirrors the All view's tile render) so In-key is
-          // never blank and degrades gracefully. wireTap is movement-cancelled like every
-          // other chord tile.
+          // never blank and degrades gracefully.
           diatonicChords(keyRoot, keyMode).forEach(function (c) {
-            grid.appendChild(wireTap(packDiagram(c, 'small', dispChordName(c)), c));
+            grid.appendChild(chooserTile(c));
           });
         }
         if (scroller) scroller.insertBefore(leadWrap, grid);
@@ -4636,7 +4668,7 @@
         // chip branch and the In-key view showed the key-aware Bb on the same
         // screen. dispChordName no-ops (returns c unchanged) when no key is set,
         // so this is safe for the keyless All-browse case too.
-        grid.appendChild(useChips ? chipTile(c) : wireTap(packDiagram(c, 'small', dispChordName(c)), c));
+        grid.appendChild(useChips ? chipTile(c) : chooserTile(c));
       });
       // UAT U6 (2026-07-04, operator Pixel walkthrough): tapping a quality filter
       // (Major/Minor/7th/Maj7/Min7) rebuilds #catTabRow + #buildGrid in place, but
@@ -5096,8 +5128,7 @@
       var html = '<span class="scName">' + escHTML(dispChordName(c)) + '</span>';
       if (rn) html += '<span class="scRn">' + escHTML(rn) + '</span>';
       chip.innerHTML = html;
-      chip.onclick = function () { addChord(c); packPlayChord(c); };
-      return chip;
+      return chooserChip(chip, c);
     }
     function renderSuggest() {
       if (!el.suggest) return;

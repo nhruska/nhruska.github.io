@@ -36,7 +36,8 @@ in scenarios):
                                          Synthetic KeyboardEvents from evalAssert never
                                          activate a focused button, so keyboard-activation
                                          bugs need this verb to be seen at all
-  tapChord {name}                      - click the #buildGrid tile whose .chord-name == name
+  tapChord {name}                      - ADD the palette chord whose shown name == name (its +)
+  hearChord {name}                     - tap that palette chord's body: sounds it, adds nothing
   waitFor {selector, state?}           - wait for attached+visible (default) / hidden
   assertVisible {selector}             - offsetParent-based + rendered
   assertHidden {selector}              - not rendered
@@ -251,17 +252,17 @@ def run(scenario_path, base_url=None):
                                 page.wait_for_timeout(250)
                         except Exception:
                             pass
-                    elif act == 'tapChord':
+                    elif act in ('tapChord', 'hearChord'):
                         # exact chord-name match anywhere in the compose palette (the
                         # In-key tiles live in .inKeyLead via KeyExplorer; the All view
                         # fills #buildGrid - search the compose screen, visible tiles only).
                         # S-CHORD-COLLAPSE: at the advanced persona the palettes render
                         # compact chips (.suggChip > .scName) instead of diagram tiles
-                        # (.chord > .chord-name) - same one-tap add semantics, so this
-                        # verb matches either token. The .prog filmstrip's own chips are
+                        # (.chord > .chord-name) - same hear/add pair, so these
+                        # verbs match either token. The .prog filmstrip's own chips are
                         # excluded (a progression slot is not a palette tile).
                         ok = page.evaluate(
-                            """(name) => {
+                            """([name, add]) => {
                                  var grid = document.getElementById('s-compose') || document.body;
                                  var tiles = grid.querySelectorAll('.chord-name, .scName');
                                  for (var i = 0; i < tiles.length; i++) {
@@ -274,12 +275,16 @@ def run(scenario_path, base_url=None):
                                    if (!tiles[i].offsetParent) continue;
                                    if (tiles[i].textContent.trim() === name) {
                                      var t = tiles[i].closest('.chord, .suggChip') || tiles[i].parentElement;
+                                     if (add) {
+                                       t = t.parentElement.querySelector('.chordAdd');
+                                       if (!t) return 'no + on chord: ' + name;
+                                     }
                                      t.click();
                                      return true;
                                    }
                                  }
                                  return 'chord not found: ' + name;
-                               }""", step['name'])
+                               }""", [step['name'], act == 'tapChord'])
                         if ok is not True:
                             raise AssertionError(str(ok))
                     elif act == 'waitFor':

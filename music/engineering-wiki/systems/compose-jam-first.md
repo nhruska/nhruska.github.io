@@ -38,6 +38,15 @@ idempotent. Anchors: `songbook.js` `setComposeMode`/`rawSetMode`.
 
 ## Contracts
 
+- **Tap = hear, + = add (S-COMPOSE-HEAR).** Operator decision 2026-09-17
+  (docs/plans/design-audition-first-composing-20260903.md): audition lives in
+  Compose. Every chooser (In key, All, Suggested, diagram or compact chip) is a
+  pair built by `chordPair`: the chord (`wireHear`, sound only) and `.chordAdd`
+  (adds, then sounds). Starter progressions still load on one tap.
+  - The + is a SIBLING of the chord, never nested in it: Android Chrome snaps a
+    finger tap to the innermost control nearby, and a nested + took taps aimed
+    at the middle of a guitar tile. Pinned in `test/songbook.test.js`.
+  - Each half is a 44px target. Journey: `test/pw/scenarios/compose-hear-first.json`.
 - **Compose ALWAYS lands in Chords.** The persisted
   `<prefix>.composeMode.v1` key is abandoned (defensive readers, no schema
   bump). Draft survives reloads (`builderBuffer.v1`); the view does not.

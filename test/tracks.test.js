@@ -835,6 +835,12 @@ test('inferSoloDefault: minor progression with a MAJOR IV -> dorian', function (
   // A minor with a D major (major IV, the raised-6) is the Dorian tell
   assert.strictEqual(T.inferSoloDefault('A', 'Minor', ['Am', 'D', 'Am', 'Em']), 'dorian');
 });
+test('inferSoloDefault: a Mixolydian or Dorian key starts on its own scale, with or without chords', function () {
+  assert.strictEqual(T.inferSoloDefault('E', 'mixolydian', ['E', 'D', 'A', 'E']), 'mode');
+  assert.strictEqual(T.inferSoloDefault('E', 'Mixolydian', []), 'mode');
+  assert.strictEqual(T.inferSoloDefault('D', 'dorian', ['Dm', 'G', 'Am', 'Dm']), 'mode');
+  assert.strictEqual(T.inferSoloDefault('D', 'Dorian', null), 'mode');
+});
 test('inferSoloDefault: no seq falls back to the key-quality pentatonic', function () {
   assert.strictEqual(T.inferSoloDefault('C', 'Major', null), 'pentMajor');
   assert.strictEqual(T.inferSoloDefault('A', 'Minor', []), 'pentMinor');

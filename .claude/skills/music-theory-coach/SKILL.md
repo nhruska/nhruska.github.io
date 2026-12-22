@@ -36,7 +36,7 @@ The default is the **safest home base a player of ANY level can't sound wrong ov
 | Mixolydian | **Mixolydian** | Major pent, Blues | - | Use the mode's own scale; major pent is the safe subset. |
 | Dorian | **Dorian** | Minor pent, Blues | Major pent | The mode's own scale; minor pent is the safe subset. |
 
-**Rule of thumb:** pentatonic of the tonic's quality (major-key -> major pent, minor-key -> minor pent) is the default every time - it is the choice that is never wrong. The full mode and the blues/rub scales are compatible color, ranked after. An option whose characteristic tone clashes with the key's tonic triad (major pent over minor, and vice-versa) is incompatible - disable it rather than let a beginner pick a clash.
+**Rule of thumb:** pentatonic of the tonic's quality (major-key -> major pent, minor-key -> minor pent) is the default for Major and Minor keys - it is the choice that is never wrong. Exception (operator decision 2026-12-22): a Mixolydian or Dorian key starts on its own mode scale. The full mode and the blues/rub scales are compatible color, ranked after. An option whose characteristic tone clashes with the key's tonic triad (major pent over minor, and vice-versa) is incompatible - disable it rather than let a beginner pick a clash.
 
 ## Progression-aware default: read the actual chords, not just the key
 
