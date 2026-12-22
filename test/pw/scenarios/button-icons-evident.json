@@ -1,6 +1,6 @@
 {
   "name": "button-icons-evident",
-  "description": "S-ICON-EVIDENT (operator UAT 2026-07-17: 'increase the size of icons in buttons everywhere to make it more evident'). The glyphs inside the bottom-tab buttons and the per-row + add button must render visibly larger than the pre-bump sizes. Red-first: thresholds below PASS on the bumped sizes (tab icon 1.28rem, li-add 1.35rem) and FAIL on the pre-fix sizes (tab 1.05rem/~16.8px, li-add 1.1rem/~17.6px).",
+  "description": "S-ICON-EVIDENT (operator UAT 2026-07-17: 'increase the size of icons in buttons everywhere to make it more evident'). The glyphs inside the bottom-tab buttons and the per-row + add button must render visibly larger than the pre-bump sizes. Red-first: thresholds below PASS on the bumped sizes (tab icon a 22px SVG since the G1 pick, li-add 1.35rem) and FAIL on the pre-fix sizes (tab 1.05rem/~16.8px, li-add 1.1rem/~17.6px).",
   "url": "/music/play/",
   "steps": [
     {
@@ -10,7 +10,7 @@
     {
       "action": "evalAssert",
       "label": "bottom-tab icon glyphs are enlarged (>= 19px; pre-fix 1.05rem ~16.8px FAILS)",
-      "js": "(function(){var ic=document.querySelector('.tabbar button .icn');return !!ic && parseFloat(getComputedStyle(ic).fontSize) >= 19;})()"
+      "js": "(function(){var s=[].slice.call(document.querySelectorAll('.tabbar button .icn svg'));return s.length>0 && s.every(function(e){var r=e.getBoundingClientRect();return r.width>=19&&r.height>=19;});})()"
     },
     {
       "action": "evalAssert",
