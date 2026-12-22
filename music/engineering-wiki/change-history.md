@@ -769,7 +769,7 @@ injected from the skills mount closure, guarded for older shells).
 Red-first pins in agent-manifest.test.js (proven failing before the
 change); settings-agent scenario asserts the row leads the section.
 [#339]
-M-PLAYLIST-REFRESH (2026-12-22, PR #382): v380->v382-2 - live re-read of
+M-PLAYLIST-REFRESH (2026-12-22, PR #382): v380->v382-4 - live re-read of
 both operator playlists. PLeqWgsYsf6p7gpIKkoHKCmfHNJ1_Lr7XW (29 items)
 had 4 new Gecko Jam Tracks videos: B dorian, D mixolydian, A minor, F
 minor, all title-stated; bpm null (no title states one). The 46-item
