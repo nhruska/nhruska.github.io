@@ -1,16 +1,156 @@
 {
-  "fetchedAt": "2026-12-22T15:34:58.986Z",
-  "playlistId": "PLeqWgsYsf6p7gpIKkoHKCmfHNJ1_Lr7XW",
+  "fetchedAt": "2026-12-22T15:36:31.254Z",
+  "playlistId": "PLPn0Gj4u_mDk",
   "entries": [
     {
-      "yt": "f6rMnMQBvz0",
-      "title": "Shadow Pocket Frog Jazz Funk Jam Track in B Dorian",
-      "author": "Gecko Jam Tracks",
+      "yt": "igpb3p8emMI",
+      "title": "Blues Backing Track in Bm | B.B King | 90 BPM",
+      "author": "Evergreen Jam Track",
       "proposed": {
-        "yt": "f6rMnMQBvz0",
-        "title": "Shadow Pocket Frog Jazz Funk Jam Track in B Dorian",
-        "artist": "Gecko Jam Tracks",
+        "yt": "igpb3p8emMI",
+        "title": "Blues Backing Track in Bm | B.B King | 90 BPM",
+        "artist": "Evergreen Jam Track",
+        "genre": "blues",
+        "key": "B",
+        "mode": "minor",
+        "bpm": 90,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "npH2V-M0QO0",
+      "title": "Dorian Funk Fusion Guitar Backing Track Jam in Dm | 108 BPM",
+      "author": "Alan Iarussi",
+      "proposed": {
+        "yt": "npH2V-M0QO0",
+        "title": "Dorian Funk Fusion Guitar Backing Track Jam in Dm | 108 BPM",
+        "artist": "Alan Iarussi",
         "genre": "funk",
+        "key": "D",
+        "mode": "minor",
+        "bpm": 108,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "cC7LluQmtLw",
+      "title": "[BackingTrack] Bossanova 1-6-2-5 in G major",
+      "author": "Studio Closet",
+      "proposed": {
+        "yt": "cC7LluQmtLw",
+        "title": "[BackingTrack] Bossanova 1-6-2-5 in G major",
+        "artist": "Studio Closet",
+        "genre": "jam",
+        "key": "G",
+        "mode": "major",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "IeIHSm2DHyk",
+      "title": "Silky Funk Groove Guitar Backing Track Jam in Gm | 99 BPM",
+      "author": "Alan Iarussi",
+      "proposed": {
+        "yt": "IeIHSm2DHyk",
+        "title": "Silky Funk Groove Guitar Backing Track Jam in Gm | 99 BPM",
+        "artist": "Alan Iarussi",
+        "genre": "funk",
+        "key": "G",
+        "mode": "minor",
+        "bpm": 99,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "5j0sBFLM8Bg",
+      "title": "Atmospheric Pink Floyd Style Jam in B Minor | Guitar Backing Track",
+      "author": "Now YOU Shred Backing Tracks",
+      "proposed": {
+        "yt": "5j0sBFLM8Bg",
+        "title": "Atmospheric Pink Floyd Style Jam in B Minor | Guitar Backing Track",
+        "artist": "Now YOU Shred Backing Tracks",
+        "genre": "jam",
+        "key": "B",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "D9dxJNRSOJY",
+      "title": "Cool Mixolydian Jam Track in C 🎸 Guitar Backing Track",
+      "author": "SubFunc Jam Tracks",
+      "proposed": {
+        "yt": "D9dxJNRSOJY",
+        "title": "Cool Mixolydian Jam Track in C 🎸 Guitar Backing Track",
+        "artist": "SubFunc Jam Tracks",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "XB6g4L8MORM",
+      "title": "Saintly Grateful Dead Style Jam in E Mixolydian | Guitar Backing Track",
+      "author": "Now YOU Shred Backing Tracks",
+      "proposed": {
+        "yt": "XB6g4L8MORM",
+        "title": "Saintly Grateful Dead Style Jam in E Mixolydian | Guitar Backing Track",
+        "artist": "Now YOU Shred Backing Tracks",
+        "genre": "jam",
+        "key": "E",
+        "mode": "mixolydian",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "sP3MaQZB7OA",
+      "title": "Althea Style Jam in B Dorian | Guitar Backing Track",
+      "author": "Now YOU Shred Backing Tracks",
+      "proposed": {
+        "yt": "sP3MaQZB7OA",
+        "title": "Althea Style Jam in B Dorian | Guitar Backing Track",
+        "artist": "Now YOU Shred Backing Tracks",
+        "genre": "jam",
         "key": "B",
         "mode": "dorian",
         "bpm": null,
@@ -19,19 +159,39 @@
           "jam"
         ]
       },
-      "status": "new",
-      "note": ""
+      "status": "existing",
+      "note": "yt id already in catalog"
     },
     {
-      "yt": "EsQzw5MSKoM",
-      "title": "Sunday Drive 70's Southern Rock Jam Band Jam Track in D Mixolydian",
-      "author": "Gecko Jam Tracks",
+      "yt": "22mWUkAi0PI",
+      "title": "Blues in A minor Backing Track",
+      "author": "Gilad Perry",
       "proposed": {
-        "yt": "EsQzw5MSKoM",
-        "title": "Sunday Drive 70's Southern Rock Jam Band Jam Track in D Mixolydian",
-        "artist": "Gecko Jam Tracks",
-        "genre": "rock",
-        "key": "D",
+        "yt": "22mWUkAi0PI",
+        "title": "Blues in A minor Backing Track",
+        "artist": "Gilad Perry",
+        "genre": "blues",
+        "key": "A",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "IYoQ9BD01RE",
+      "title": "Funk Groove Jam Track in F mixolydian \"Step It Up\" - BJT #3",
+      "author": "Ben's Jam Tracks",
+      "proposed": {
+        "yt": "IYoQ9BD01RE",
+        "title": "Funk Groove Jam Track in F mixolydian \"Step It Up\" - BJT #3",
+        "artist": "Ben's Jam Tracks",
+        "genre": "funk",
+        "key": "F",
         "mode": "mixolydian",
         "bpm": null,
         "capo": 0,
@@ -39,17 +199,37 @@
           "jam"
         ]
       },
-      "status": "new",
-      "note": ""
+      "status": "existing",
+      "note": "yt id already in catalog"
     },
     {
-      "yt": "Ltir3u5btYQ",
-      "title": "Up in Smoke Latin Jazz Funk Jam Track in A Minor",
-      "author": "Gecko Jam Tracks",
+      "yt": "ZP6-uFer3EE",
+      "title": "Smooth Jazz Guitar Backing Track in Dm 95 BPM I Deep Groove Jam Track",
+      "author": "JamTracksChannel",
       "proposed": {
-        "yt": "Ltir3u5btYQ",
-        "title": "Up in Smoke Latin Jazz Funk Jam Track in A Minor",
-        "artist": "Gecko Jam Tracks",
+        "yt": "ZP6-uFer3EE",
+        "title": "Smooth Jazz Guitar Backing Track in Dm 95 BPM I Deep Groove Jam Track",
+        "artist": "JamTracksChannel",
+        "genre": "jazz",
+        "key": "D",
+        "mode": "minor",
+        "bpm": 95,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "bBxgmzGcpug",
+      "title": "Smooth Jazz Funk Jam Track in A minor \"That Friday Feeling\" - BJT #10",
+      "author": "Ben's Jam Tracks",
+      "proposed": {
+        "yt": "bBxgmzGcpug",
+        "title": "Smooth Jazz Funk Jam Track in A minor \"That Friday Feeling\" - BJT #10",
+        "artist": "Ben's Jam Tracks",
         "genre": "funk",
         "key": "A",
         "mode": "minor",
@@ -59,137 +239,17 @@
           "jam"
         ]
       },
-      "status": "new",
-      "note": ""
-    },
-    {
-      "yt": "h6xcAsq81Nc",
-      "title": "Spicy Latin Groove Jam Track in F Minor",
-      "author": "Gecko Jam Tracks",
-      "proposed": {
-        "yt": "h6xcAsq81Nc",
-        "title": "Spicy Latin Groove Jam Track in F Minor",
-        "artist": "Gecko Jam Tracks",
-        "genre": "jam",
-        "key": "F",
-        "mode": "minor",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "new",
-      "note": ""
-    },
-    {
-      "yt": "QAsjDW4G_dw",
-      "title": "Whiffing Skunk Groove Jam Track in B Minor Dorian",
-      "author": "Gecko Jam Tracks",
-      "proposed": {
-        "yt": "QAsjDW4G_dw",
-        "title": "Whiffing Skunk Groove Jam Track in B Minor Dorian",
-        "artist": "Gecko Jam Tracks",
-        "genre": "jam",
-        "key": "B",
-        "mode": "minor",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
       "status": "existing",
       "note": "yt id already in catalog"
     },
     {
-      "yt": "ZRcth7W8_oM",
-      "title": "Reggae Backing Track B minor (Bm)",
-      "author": "Backing Track",
+      "yt": "O-JeedeAxaw",
+      "title": "Jazz Fusion Minor Blues Jam Track in C minor \"Right Angles\" - BJT #58",
+      "author": "Ben's Jam Tracks",
       "proposed": {
-        "yt": "ZRcth7W8_oM",
-        "title": "Reggae Backing Track B minor (Bm)",
-        "artist": "Backing Track",
-        "genre": "reggae",
-        "key": "B",
-        "mode": "minor",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "o7cqxD3k3gc",
-      "title": "Dorian Funk Fusion Guitar Backing Track Jam in Am | 130 BPM",
-      "author": "Alan Iarussi",
-      "proposed": {
-        "yt": "o7cqxD3k3gc",
-        "title": "Dorian Funk Fusion Guitar Backing Track Jam in Am | 130 BPM",
-        "artist": "Alan Iarussi",
-        "genre": "funk",
-        "key": "A",
-        "mode": "minor",
-        "bpm": 130,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "okek7yAZzN8",
-      "title": "Fire Funk Fusion Backing Track in Bm | 126 BPM",
-      "author": "Jam Along Backing Tracks - Topic",
-      "proposed": {
-        "yt": "okek7yAZzN8",
-        "title": "Fire Funk Fusion Backing Track in Bm | 126 BPM",
-        "artist": "Jam Along Backing Tracks - Topic",
-        "genre": "funk",
-        "key": "B",
-        "mode": "minor",
-        "bpm": 126,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "GPOSiyqh9II",
-      "title": "Burning Blues Rock Backing Track in Gm | 92 BPM",
-      "author": "Jam Along Backing Tracks - Topic",
-      "proposed": {
-        "yt": "GPOSiyqh9II",
-        "title": "Burning Blues Rock Backing Track in Gm | 92 BPM",
-        "artist": "Jam Along Backing Tracks - Topic",
-        "genre": "blues",
-        "key": "G",
-        "mode": "minor",
-        "bpm": 92,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "UgN4XZPzIH4",
-      "title": "Late Night Slow Blues Backing Track in C Minor | Guitar Jam – Into the Night",
-      "author": "SoloGuitarSessions",
-      "proposed": {
-        "yt": "UgN4XZPzIH4",
-        "title": "Late Night Slow Blues Backing Track in C Minor | Guitar Jam – Into the Night",
-        "artist": "SoloGuitarSessions",
+        "yt": "O-JeedeAxaw",
+        "title": "Jazz Fusion Minor Blues Jam Track in C minor \"Right Angles\" - BJT #58",
+        "artist": "Ben's Jam Tracks",
         "genre": "blues",
         "key": "C",
         "mode": "minor",
@@ -203,36 +263,16 @@
       "note": "yt id already in catalog"
     },
     {
-      "yt": "f884QzqtIUc",
-      "title": "Crisp Smooth Jazz Guitar Backing Track | D Minor Jam",
-      "author": "Jam Along Backing Tracks",
-      "proposed": {
-        "yt": "f884QzqtIUc",
-        "title": "Crisp Smooth Jazz Guitar Backing Track | D Minor Jam",
-        "artist": "Jam Along Backing Tracks",
-        "genre": "jazz",
-        "key": "D",
-        "mode": "minor",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "wKbg6iDSXJQ",
-      "title": "Rock Pop Backing Track F Major | 70 BPM | Guitar Backing Track",
+      "yt": "jtGIVM3nz8g",
+      "title": "Rock Pop BACKING TRACK B Minor | Bm G D A | 70 BPM | Guitar Backing Track",
       "author": "TGuitar",
       "proposed": {
-        "yt": "wKbg6iDSXJQ",
-        "title": "Rock Pop Backing Track F Major | 70 BPM | Guitar Backing Track",
+        "yt": "jtGIVM3nz8g",
+        "title": "Rock Pop BACKING TRACK B Minor | Bm G D A | 70 BPM | Guitar Backing Track",
         "artist": "TGuitar",
         "genre": "rock",
-        "key": "F",
-        "mode": "major",
+        "key": "B",
+        "mode": "minor",
         "bpm": 70,
         "capo": 0,
         "tags": [
@@ -243,14 +283,294 @@
       "note": "yt id already in catalog"
     },
     {
-      "yt": "cOsn1T9jMng",
-      "title": "Spacey Fusion Backing Track in D Minor",
-      "author": "Jam'in Backing Tracks - Topic",
+      "yt": "imPQ4PCgrI4",
+      "title": "Modern Jazz Fusion Jam Track in C minor \"Supernova\" - BJT #38",
+      "author": "Ben's Jam Tracks",
       "proposed": {
-        "yt": "cOsn1T9jMng",
-        "title": "Spacey Fusion Backing Track in D Minor",
-        "artist": "Jam'in Backing Tracks - Topic",
-        "genre": "jam",
+        "yt": "imPQ4PCgrI4",
+        "title": "Modern Jazz Fusion Jam Track in C minor \"Supernova\" - BJT #38",
+        "artist": "Ben's Jam Tracks",
+        "genre": "jazz",
+        "key": "C",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "45fyACZz8OI",
+      "title": "Miles Davis Style - Dorian Jazz Backing Track in Em (E Dorian) - BPM164↓Solo Start 0:54〜",
+      "author": "TK JAM TRACKS",
+      "proposed": {
+        "yt": "45fyACZz8OI",
+        "title": "Miles Davis Style - Dorian Jazz Backing Track in Em (E Dorian) - BPM164↓Solo Start 0:54〜",
+        "artist": "TK JAM TRACKS",
+        "genre": "jazz",
+        "key": "E",
+        "mode": "dorian",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "-_RsqV7MsR0",
+      "title": "A Major Rock Blues Backing Track - 95 BPM - 4/4",
+      "author": "JamRoomBackingTracks",
+      "proposed": {
+        "yt": "-_RsqV7MsR0",
+        "title": "A Major Rock Blues Backing Track - 95 BPM - 4/4",
+        "artist": "JamRoomBackingTracks",
+        "genre": "blues",
+        "key": "A",
+        "mode": "major",
+        "bpm": 95,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "0KxEL4zIlFQ",
+      "title": "Neo Soul Groove Jam Track in Ab minor \"Cognition\" - BJT #59",
+      "author": "Ben's Jam Tracks",
+      "proposed": {
+        "yt": "0KxEL4zIlFQ",
+        "title": "Neo Soul Groove Jam Track in Ab minor \"Cognition\" - BJT #59",
+        "artist": "Ben's Jam Tracks",
+        "genre": "soul",
+        "key": "G#",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "W2di07GWDO4",
+      "title": "Ab Major Progressive Smooth Fusion Soul Backing Track - 101 BPM - 4/4",
+      "author": "JamRoomBackingTracks",
+      "proposed": {
+        "yt": "W2di07GWDO4",
+        "title": "Ab Major Progressive Smooth Fusion Soul Backing Track - 101 BPM - 4/4",
+        "artist": "JamRoomBackingTracks",
+        "genre": "soul",
+        "key": "Ab",
+        "mode": "major",
+        "bpm": 101,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "DxxsgM4zSzo",
+      "title": "Jazz Fusion Funk Jam Track in G minor \"A New Beginning\" - BJT #61",
+      "author": "Ben's Jam Tracks",
+      "proposed": {
+        "yt": "DxxsgM4zSzo",
+        "title": "Jazz Fusion Funk Jam Track in G minor \"A New Beginning\" - BJT #61",
+        "artist": "Ben's Jam Tracks",
+        "genre": "funk",
+        "key": "G",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "bUKMBezUMbM",
+      "title": "Power Funk Jam Track in B minor \"Power Up\" - BJT #62",
+      "author": "Ben's Jam Tracks",
+      "proposed": {
+        "yt": "bUKMBezUMbM",
+        "title": "Power Funk Jam Track in B minor \"Power Up\" - BJT #62",
+        "artist": "Ben's Jam Tracks",
+        "genre": "funk",
+        "key": "B",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "2YWdzio0yWQ",
+      "title": "Disco Funk Jam Track in G minor \"Down On The Dancefloor\" - BJT #76",
+      "author": "Ben's Jam Tracks",
+      "proposed": {
+        "yt": "2YWdzio0yWQ",
+        "title": "Disco Funk Jam Track in G minor \"Down On The Dancefloor\" - BJT #76",
+        "artist": "Ben's Jam Tracks",
+        "genre": "funk",
+        "key": "G",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "d3kaLiPr7Do",
+      "title": "Super Seductive Slow Blues in Ab minor | Guitar Backing Track",
+      "author": "AUsher Jam Tracks",
+      "proposed": {
+        "yt": "d3kaLiPr7Do",
+        "title": "Super Seductive Slow Blues in Ab minor | Guitar Backing Track",
+        "artist": "AUsher Jam Tracks",
+        "genre": "blues",
+        "key": "G#",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "1vBsK0_BEYU",
+      "title": "HALF STEP HEAVEN Slow Blues backing track - JAM in Eb minor",
+      "author": "Maran Guitar Jam Tracks",
+      "proposed": {
+        "yt": "1vBsK0_BEYU",
+        "title": "HALF STEP HEAVEN Slow Blues backing track - JAM in Eb minor",
+        "artist": "Maran Guitar Jam Tracks",
+        "genre": "blues",
+        "key": "D#",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "6347qPo3p0g",
+      "title": "HALF STEP DOWN Mississipi Delta Blues backing track in Eb",
+      "author": "Maran Guitar Jam Tracks",
+      "proposed": {
+        "yt": "6347qPo3p0g",
+        "title": "HALF STEP DOWN Mississipi Delta Blues backing track in Eb",
+        "artist": "Maran Guitar Jam Tracks",
+        "genre": "blues",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "BrVKQ4iAu4k",
+      "title": "Miles Davis Style - Aranjuez Jazz Backing Track in Ebm (Eb Dorian)↓SOLOTIME (Solo Start 0:50~)",
+      "author": "TK JAM TRACKS",
+      "proposed": {
+        "yt": "BrVKQ4iAu4k",
+        "title": "Miles Davis Style - Aranjuez Jazz Backing Track in Ebm (Eb Dorian)↓SOLOTIME (Solo Start 0:50~)",
+        "artist": "TK JAM TRACKS",
+        "genre": "jazz",
+        "key": "Eb",
+        "mode": "dorian",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "YizDCFgY72A",
+      "title": "Miles Davis Style - Space Jazz Backing Track in Gm ( G Dorian ) Solo Start 1:15〜",
+      "author": "TK JAM TRACKS",
+      "proposed": {
+        "yt": "YizDCFgY72A",
+        "title": "Miles Davis Style - Space Jazz Backing Track in Gm ( G Dorian ) Solo Start 1:15〜",
+        "artist": "TK JAM TRACKS",
+        "genre": "jazz",
+        "key": "G",
+        "mode": "dorian",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "kv_EJpIt4jQ",
+      "title": "Smooth Acid Jazz Jam Track in D major \"Balcony View\" - BJT #14",
+      "author": "Ben's Jam Tracks",
+      "proposed": {
+        "yt": "kv_EJpIt4jQ",
+        "title": "Smooth Acid Jazz Jam Track in D major \"Balcony View\" - BJT #14",
+        "artist": "Ben's Jam Tracks",
+        "genre": "jazz",
+        "key": "D",
+        "mode": "major",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "_3WbtMIsMTE",
+      "title": "Acid Jazz Funk Jam Track in D minor \"Prismic\" - BJT #28",
+      "author": "Ben's Jam Tracks",
+      "proposed": {
+        "yt": "_3WbtMIsMTE",
+        "title": "Acid Jazz Funk Jam Track in D minor \"Prismic\" - BJT #28",
+        "artist": "Ben's Jam Tracks",
+        "genre": "funk",
         "key": "D",
         "mode": "minor",
         "bpm": null,
@@ -263,52 +583,12 @@
       "note": "yt id already in catalog"
     },
     {
-      "yt": "6y75xmcKZ8g",
-      "title": "Sweet D Mixolydian Guitar Backing Track",
-      "author": "Quist",
-      "proposed": {
-        "yt": "6y75xmcKZ8g",
-        "title": "Sweet D Mixolydian Guitar Backing Track",
-        "artist": "Quist",
-        "genre": "jam",
-        "key": "D",
-        "mode": "mixolydian",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "36X3wecT2z8",
-      "title": "Blues in E (90bpm) : Backing track",
-      "author": "Guitare Improvisation",
-      "proposed": {
-        "yt": "36X3wecT2z8",
-        "title": "Blues in E (90bpm) : Backing track",
-        "artist": "Guitare Improvisation",
-        "genre": "blues",
-        "key": null,
-        "mode": null,
-        "bpm": 90,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "WJ63FZfCzM8",
-      "title": "Harry Hood (Jam) » Backing Track » Phish",
+      "yt": "-AhHhtgICw8",
+      "title": "Chalkdust Torture » Backing Track (Jam) » Phish",
       "author": "Jeff Williams Guitar",
       "proposed": {
-        "yt": "WJ63FZfCzM8",
-        "title": "Harry Hood (Jam) » Backing Track » Phish",
+        "yt": "-AhHhtgICw8",
+        "title": "Chalkdust Torture » Backing Track (Jam) » Phish",
         "artist": "Jeff Williams Guitar",
         "genre": "jam",
         "key": null,
@@ -323,17 +603,17 @@
       "note": "yt id already in catalog"
     },
     {
-      "yt": "XsDru5g676M",
-      "title": "Jazz Blues Backing Track - Eb 120 bpm",
-      "author": "Benys Backing Tracks",
+      "yt": "xye-srApfYg",
+      "title": "Weekapaug Groove » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
       "proposed": {
-        "yt": "XsDru5g676M",
-        "title": "Jazz Blues Backing Track - Eb 120 bpm",
-        "artist": "Benys Backing Tracks",
-        "genre": "blues",
+        "yt": "xye-srApfYg",
+        "title": "Weekapaug Groove » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
         "key": null,
         "mode": null,
-        "bpm": 120,
+        "bpm": null,
         "capo": 0,
         "tags": [
           "jam"
@@ -343,76 +623,276 @@
       "note": "yt id already in catalog"
     },
     {
-      "yt": "gfx5wHi_4cE",
-      "title": "II-V-I Jazz Play-along | F Major",
-      "author": "Backing Tracks Channel",
+      "yt": "KzMcEo0iHws",
+      "title": "Sand » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
       "proposed": {
-        "yt": "gfx5wHi_4cE",
-        "title": "II-V-I Jazz Play-along | F Major",
-        "artist": "Backing Tracks Channel",
+        "yt": "KzMcEo0iHws",
+        "title": "Sand » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "p_YydXxb13Q",
+      "title": "Ghost » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "p_YydXxb13Q",
+        "title": "Ghost » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "Azwy5YNH_Zo",
+      "title": "Possum » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "Azwy5YNH_Zo",
+        "title": "Possum » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "XrQ8fZ1elAk",
+      "title": "Down With Disease (Jam) » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "XrQ8fZ1elAk",
+        "title": "Down With Disease (Jam) » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "zvS3jE7cVjg",
+      "title": "Julius (Jam) » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "zvS3jE7cVjg",
+        "title": "Julius (Jam) » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "KtgSI1MtAWg",
+      "title": "Tweezer (Jam) » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "KtgSI1MtAWg",
+        "title": "Tweezer (Jam) » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "H124VmglViE",
+      "title": "Slave To The Traffic Light » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "H124VmglViE",
+        "title": "Slave To The Traffic Light » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "xEiDBNWH4Bg",
+      "title": "You Enjoy Myself (JAM) » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "xEiDBNWH4Bg",
+        "title": "You Enjoy Myself (JAM) » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "X4pZPwf0GXQ",
+      "title": "2001 » Backing Track (5min version) » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "X4pZPwf0GXQ",
+        "title": "2001 » Backing Track (5min version) » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "GVfOpVacU0g",
+      "title": "Reba (Jam) » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "GVfOpVacU0g",
+        "title": "Reba (Jam) » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "QRtAE0J-VcA",
+      "title": "Stash (Jam) » Backing Track » Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "QRtAE0J-VcA",
+        "title": "Stash (Jam) » Backing Track » Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "TJYRu-jq3bs",
+      "title": "Tube - Backing Track - Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "TJYRu-jq3bs",
+        "title": "Tube - Backing Track - Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "3VZI7AV-GA0",
+      "title": "Mike's Song (Jam) - Backing Track - Phish",
+      "author": "Jeff Williams Guitar",
+      "proposed": {
+        "yt": "3VZI7AV-GA0",
+        "title": "Mike's Song (Jam) - Backing Track - Phish",
+        "artist": "Jeff Williams Guitar",
+        "genre": "jam",
+        "key": null,
+        "mode": null,
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "vNyxo5i4Ge4",
+      "title": "John Coltrane Style - Dorian Jazz Backing Track in Em ( E dorian ) ↓Solo Time Detail",
+      "author": "TK JAM TRACKS",
+      "proposed": {
+        "yt": "vNyxo5i4Ge4",
+        "title": "John Coltrane Style - Dorian Jazz Backing Track in Em ( E dorian ) ↓Solo Time Detail",
+        "artist": "TK JAM TRACKS",
         "genre": "jazz",
-        "key": "F",
-        "mode": "major",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "YzuMzRhRTPE",
-      "title": "Blues in F (jazz) : Backing Track",
-      "author": "Guitare Improvisation",
-      "proposed": {
-        "yt": "YzuMzRhRTPE",
-        "title": "Blues in F (jazz) : Backing Track",
-        "artist": "Guitare Improvisation",
-        "genre": "blues",
-        "key": null,
-        "mode": null,
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "4cs1NwbZp2w",
-      "title": "Funky Blues In C | Backing Track In The Style Of John Mayer",
-      "author": "Freddie Edwards",
-      "proposed": {
-        "yt": "4cs1NwbZp2w",
-        "title": "Funky Blues In C | Backing Track In The Style Of John Mayer",
-        "artist": "Freddie Edwards",
-        "genre": "blues",
-        "key": null,
-        "mode": null,
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "go2NlmO5pzM",
-      "title": "Peaceful Mellow Guitar Backing Track in E Minor",
-      "author": "Jam'in Backing Tracks",
-      "proposed": {
-        "yt": "go2NlmO5pzM",
-        "title": "Peaceful Mellow Guitar Backing Track in E Minor",
-        "artist": "Jam'in Backing Tracks",
-        "genre": "jam",
         "key": "E",
-        "mode": "minor",
+        "mode": "dorian",
         "bpm": null,
         "capo": 0,
         "tags": [
@@ -423,156 +903,16 @@
       "note": "yt id already in catalog"
     },
     {
-      "yt": "nbtHwKTRUcg",
-      "title": "SLOW ROCK BALLAD Backing Track in C/Am (64 bpm)",
-      "author": "Jam Tracks Galaxy",
+      "yt": "L3bgwghr0pM",
+      "title": "Grateful Dead China Cat Sunflower Backing Track in G Mixolydian",
+      "author": "Petti Music Studios",
       "proposed": {
-        "yt": "nbtHwKTRUcg",
-        "title": "SLOW ROCK BALLAD Backing Track in C/Am (64 bpm)",
-        "artist": "Jam Tracks Galaxy",
-        "genre": "rock",
-        "key": "A",
-        "mode": "minor",
-        "bpm": 64,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "FWbdZSBW9Vo",
-      "title": "POP ROCK ACOUSTIC GUITAR BALLAD Guitar Jam Backing Track/Type Beat in G (66 bpm)",
-      "author": "Jam Tracks Galaxy",
-      "proposed": {
-        "yt": "FWbdZSBW9Vo",
-        "title": "POP ROCK ACOUSTIC GUITAR BALLAD Guitar Jam Backing Track/Type Beat in G (66 bpm)",
-        "artist": "Jam Tracks Galaxy",
-        "genre": "rock",
-        "key": null,
-        "mode": null,
-        "bpm": 66,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "MJIMlr8tI2s",
-      "title": "Funky Jam Backing Track [Fm]",
-      "author": "Instrumental Avenue",
-      "proposed": {
-        "yt": "MJIMlr8tI2s",
-        "title": "Funky Jam Backing Track [Fm]",
-        "artist": "Instrumental Avenue",
-        "genre": "funk",
-        "key": "F",
-        "mode": "minor",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "3stpZKNF_jQ",
-      "title": "Rock Pop Backing Track G Major | 70 BPM | Guitar Backing Track",
-      "author": "TGuitar",
-      "proposed": {
-        "yt": "3stpZKNF_jQ",
-        "title": "Rock Pop Backing Track G Major | 70 BPM | Guitar Backing Track",
-        "artist": "TGuitar",
-        "genre": "rock",
-        "key": "G",
-        "mode": "major",
-        "bpm": 70,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "LJeCVSiteNU",
-      "title": "Guitar backing track in G Major  - Pop style",
-      "author": "Pier Gonella Jam",
-      "proposed": {
-        "yt": "LJeCVSiteNU",
-        "title": "Guitar backing track in G Major  - Pop style",
-        "artist": "Pier Gonella Jam",
-        "genre": "pop",
-        "key": "G",
-        "mode": "major",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "4q7h2SwIyLg",
-      "title": "Guitar backing track in C Major  - Pop style",
-      "author": "Pier Gonella Jam",
-      "proposed": {
-        "yt": "4q7h2SwIyLg",
-        "title": "Guitar backing track in C Major  - Pop style",
-        "artist": "Pier Gonella Jam",
-        "genre": "pop",
-        "key": "C",
-        "mode": "major",
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "existing",
-      "note": "yt id already in catalog"
-    },
-    {
-      "yt": "yTr-RFBekuY",
-      "title": "A SIMPLE Practice Method To Memorize Major Scales",
-      "author": "Piano From Scratch",
-      "proposed": {
-        "yt": "yTr-RFBekuY",
-        "title": "A SIMPLE Practice Method To Memorize Major Scales",
-        "artist": "Piano From Scratch",
+        "yt": "L3bgwghr0pM",
+        "title": "Grateful Dead China Cat Sunflower Backing Track in G Mixolydian",
+        "artist": "Petti Music Studios",
         "genre": "jam",
-        "key": null,
-        "mode": null,
-        "bpm": null,
-        "capo": 0,
-        "tags": [
-          "jam"
-        ]
-      },
-      "status": "skip",
-      "note": "no key/mode parsed - not a keyed backing track? operator to confirm"
-    },
-    {
-      "yt": "y9jm5L6g3ng",
-      "title": "Time Jam in F# Minor | Pink Floyd Style Guitar Backing Track",
-      "author": "Now YOU Shred Backing Tracks",
-      "proposed": {
-        "yt": "y9jm5L6g3ng",
-        "title": "Time Jam in F# Minor | Pink Floyd Style Guitar Backing Track",
-        "artist": "Now YOU Shred Backing Tracks",
-        "genre": "jam",
-        "key": "F#",
-        "mode": "minor",
+        "key": "G",
+        "mode": "mixolydian",
         "bpm": null,
         "capo": 0,
         "tags": [
