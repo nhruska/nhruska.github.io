@@ -6263,6 +6263,38 @@
       showClearUndoBanner(bannerMsg);
     }
     if (el.cClear) el.cClear.onclick = function () { clearProgression(); };
+    // Chords tapped by ear in the Studio arrive here as a new progression. Any
+    // progression already on the canvas is replaced, so it gets the same Undo
+    // Clear gives - sending a sketch over must never cost earlier work.
+    function receiveChords(chords, root, mode) {
+      if (!chords || !chords.length) return;
+      var land = function () {
+        switchTab('compose');
+        setComposeMode('chords');
+        var prior = progression.length ? buildClearSnapshot(progression, cTpose, songKey, savedComposeId) : null;
+        invalidateClearUndo();
+        hideComposeRow();
+        editingSectionIdx = null;
+        savedComposeId = null; // a new progression - never overwrite the saved song that was open
+        progression = chords.slice(0, COMPOSE_MAX);
+        cTpose = 0;
+        chordView = null;
+        var m = canonMode(mode);
+        songKey.defaulted = false;
+        songKey.explicit = !!(rootPc(root) != null && MODES[m]);
+        if (songKey.explicit) { songKey.root = root; songKey.mode = m; } else reinferKey();
+        keyPopoverOpen = false;
+        renderProg(); renderKey();
+        if (el.keyRoots) { buildKeyPicker(); renderKeyView(); }
+        buildGrid();
+        if (prior) { clearUndoSnapshot = prior; showClearUndoBanner('Your tapped chords replaced the ones here.'); }
+      };
+      // Same exit as a tab tap: the Studio folds to the mini player and the
+      // backing track keeps playing under the chords.
+      if (getStudioExpandedCb && getStudioExpandedCb() && collapseStudioRawCb && window.NavHistory) {
+        NavHistory.settleAfter(collapseStudioRawCb, land);
+      } else land();
+    }
     // S-SONG-MODE UAT-1: with a song draft buffered, "Save" must ASK, not guess
     // (see openSaveChoiceRow). Draft + no progression -> the song is the only
     // thing to save, go straight there. No draft -> the original flow untouched
@@ -7182,6 +7214,7 @@
       // compose mutation. Both callees no-op safely when Compose isn't wired
       // (buildGrid checks el.catChips/el.buildGrid, renderProg checks el.prog).
       refreshCompose: function () { buildGrid(); renderProg(); },
+      receiveChords: receiveChords,
       // PLAYER-FEEL v6: the player's prev/next/auto-advance entry (see
       // playablePool/playNeighbor above; wired via Tracks.mount's `advance`).
       playNeighbor: playNeighbor,

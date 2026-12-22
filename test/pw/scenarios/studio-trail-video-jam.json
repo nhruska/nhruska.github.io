@@ -1,0 +1,131 @@
+{
+  "name": "studio-trail-video-jam",
+  "note": "S-AUDITION-CAPTURE over a playing video jam on a small phone: the trail buttons clear the docked video, a circle key change forgets the old taps, and Keep leaves the jam playing in the mini bar instead of re-opening the Studio.",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "[data-npkey^='funky jam backing track [fm]'] .li-lead",
+      "timeoutMs": 10000
+    },
+    {
+      "action": "tap",
+      "selector": "[data-npkey^='funky jam backing track [fm]'] .li-lead"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".bt-player.studio:not(.mini) .bt-st-body"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "dock the video",
+      "js": "(function(){document.querySelector('[data-vidscrim]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "[data-stview=\"cof\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip[data-chord=\"Fm\"]"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip[data-chord=\"D#\"]"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip[data-chord=\"C#\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "names read in the key (Eb Db, never D# C#) and the finish is the major V the strip does not show",
+      "js": "document.querySelector('.bt-st-trailseq').textContent==='Fm Eb Db' && document.querySelector('[data-trailnext]').textContent==='Add C'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "scrolled to the end, no trail button is under the docked video or the player bar",
+      "js": "(function(){var b=document.querySelector('.bt-st-body');b.scrollTop=b.scrollHeight;return Array.prototype.every.call(document.querySelectorAll('[data-trail] button'),function(e){var r=e.getBoundingClientRect();return [[r.left+4,r.top+4],[r.right-4,r.top+4],[r.left+4,r.bottom-4],[r.right-4,r.bottom-4]].every(function(p){return e.contains(document.elementFromPoint(p[0],p[1]));});});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "trail-with-video"
+    },
+    {
+      "action": "evalAssert",
+      "label": "explore another key on the circle",
+      "js": "(function(){var g=document.querySelectorAll('[data-cofhero] .cofWedge')[0];g.dispatchEvent(new MouseEvent('click',{bubbles:true}));return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "a key change forgets the old key's taps",
+      "js": "document.querySelector('[data-trail]').hidden===true && !document.querySelector('.bt-st-chordchip[data-chord=\"Fm\"]')"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip:nth-child(1)"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip:nth-child(4)"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip:nth-child(5)"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "remember the sketch",
+      "js": "(function(){window.__seq=document.querySelector('.bt-st-trailseq').textContent;return window.__seq.split(' ').length===3;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-trailkeep]"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "evalAssert",
+      "label": "the Studio folds to the mini bar and STAYS folded, with the video still mounted",
+      "js": "(function(){var p=document.querySelector('.bt-player.studio');return !!p && p.classList.contains('mini') && !!p.querySelector('iframe');})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Compose is showing the sketch in the explored key",
+      "js": "document.querySelector('#prog').offsetParent!==null && (Array.prototype.map.call(document.querySelectorAll('#prog .slot .scName, #prog .slot .chord-name'),function(e){return e.textContent.trim();}).join(' '))===window.__seq"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-with-jam-playing"
+    }
+  ]
+}
