@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T15:03:39Z",
+  "generatedAt": "2026-12-21T19:13:54Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,24 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-18T15:51:21Z",
-    "sha": "4aab155d8a54a106b17274bb7fe823a658223fe5",
+    "date": "2026-12-20T15:19:36Z",
+    "sha": "32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2",
     "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/4aab155d8a54a106b17274bb7fe823a658223fe5"
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2"
   },
   "commits": [
+    {
+      "date": "2026-12-20T15:19:36Z",
+      "sha": "32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2"
+    },
+    {
+      "date": "2026-12-19T15:03:48Z",
+      "sha": "a01087d887e3bbc110569c16df368798394b7979",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/a01087d887e3bbc110569c16df368798394b7979"
+    },
     {
       "date": "2026-12-18T15:51:21Z",
       "sha": "4aab155d8a54a106b17274bb7fe823a658223fe5",
@@ -78,21 +90,33 @@
       "sha": "6731be94f52c40bba317b5364a5d87b0e5a0c1fc",
       "subject": "cc: nightly snapshot refresh",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/6731be94f52c40bba317b5364a5d87b0e5a0c1fc"
-    },
-    {
-      "date": "2026-12-08T21:27:30Z",
-      "sha": "f45f7fd91455fa5eaa0d9ade57f65fc168fbbc3d",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/f45f7fd91455fa5eaa0d9ade57f65fc168fbbc3d"
-    },
-    {
-      "date": "2026-12-07T23:01:46Z",
-      "sha": "2c70a2faceca76d83da1ce4e8978a89d9098f0ef",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/2c70a2faceca76d83da1ce4e8978a89d9098f0ef"
     }
   ],
   "openPRs": [
+    {
+      "number": 376,
+      "title": "music: add 8 missing backing tracks from YouTube playlist",
+      "branch": "music/backing-tracks-playlist-sync-20261219",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/376",
+      "draft": false,
+      "ciState": "red",
+      "checks": [
+        {
+          "name": "unit",
+          "workflow": "tests",
+          "status": "COMPLETED",
+          "conclusion": "FAILURE",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50534891872/job/155929437471"
+        },
+        {
+          "name": "preview",
+          "workflow": "PR preview link",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50534891856/job/155929437500"
+        }
+      ]
+    },
     {
       "number": 374,
       "title": "fix(music): NH-12 save truth - roll back failed saves and tell the user on all 5 save paths",
@@ -325,9 +349,9 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-19T15:03:31Z",
-    "durationSeconds": 6,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50502439060",
+    "runStartedAt": "2026-12-21T19:13:42Z",
+    "durationSeconds": 9,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/50877981436",
     "headBranch": "main"
   },
   "velocity": {
