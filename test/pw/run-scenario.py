@@ -7,6 +7,7 @@ committed JSON scenario in test/pw/scenarios/, executable on demand:
 
     python3 test/pw/run-scenario.py test/pw/scenarios/solo-skip-mixolydian.json
     python3 test/pw/run-scenario.py --all          # every scenario, SEQUENTIALLY
+    python3 test/pw/run-scenario.py --journeys     # journey-*.json only (the CI gate)
 
 Design constraints (music/CLAUDE.md):
   - ONE scenario per process, run sequentially - the dev box OOMs on parallel suites.
@@ -29,6 +30,7 @@ in scenarios):
                                          INITIAL size
   tap {selector}                       - click first match
   tapText {text, scope?}               - click element whose exact trimmed text matches
+  fill {selector, text}                - type into the first matching input (fires 'input')
   press {key}                          - a REAL keyboard press on whatever has focus
                                          (Playwright key name: 'Enter', '7', 'Backspace').
                                          Synthetic KeyboardEvents from evalAssert never
@@ -89,7 +91,7 @@ IGNORE_CONSOLE = re.compile(
 def chrome_path():
     if os.environ.get('PW_CHROME'):
         return os.environ['PW_CHROME']
-    hits = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux/chrome'))
+    hits = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome'))
     return hits[-1] if hits else None  # None -> playwright default (laptop)
 
 
@@ -226,6 +228,8 @@ def run(scenario_path, base_url=None):
                             page.mouse.move(sx + (dx - sx) * k / 6, sy + (dy - sy) * k / 6)
                             page.wait_for_timeout(40)
                         page.mouse.up()
+                    elif act == 'fill':
+                        page.locator(step['selector']).first.fill(step['text'], timeout=TAP_TIMEOUT_MS)
                     elif act == 'press':
                         page.keyboard.press(step['key'])
                     elif act == 'tapText':
@@ -377,8 +381,12 @@ def main():
     for a in sys.argv[1:]:
         if a.startswith('--base-url='):
             base = a.split('=', 1)[1]
-    if '--all' in sys.argv:
-        paths = sorted(glob.glob(os.path.join(REPO, 'test', 'pw', 'scenarios', '*.json')))
+    pattern = '*.json' if '--all' in sys.argv else 'journey-*.json' if '--journeys' in sys.argv else None
+    if pattern:
+        paths = sorted(glob.glob(os.path.join(REPO, 'test', 'pw', 'scenarios', pattern)))
+        if not paths:  # an empty selection must never read as green
+            print('FAIL: no scenarios match %s' % pattern)
+            sys.exit(2)
         rc = 0
         for pth in paths:  # sequential by design - never parallel (OOM)
             rc |= run(pth, base)

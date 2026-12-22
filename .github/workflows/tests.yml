@@ -41,3 +41,46 @@ jobs:
             exit 0
           fi
           bash scripts/check-cache-bump.sh "$BASE"
+
+  # Browser journeys (QUEUE M-4): the main Music flows, one Chromium per
+  # scenario, sequentially. Its own job so a red names the layer that broke.
+  # PR-only on purpose: main receives only merged PRs that already ran it.
+  journeys:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # A docs-only PR must not pay for a browser. Steps are guarded (not the
+      # job) so the check still reports.
+      - name: does this PR touch the app or its journeys?
+        id: scope
+        run: |
+          changed=$(git diff --name-only "origin/${{ github.event.pull_request.base.ref }}...HEAD")
+          if printf '%s\n' "$changed" | grep -qE '^(music/.*\.(js|html|css|json|webmanifest)$|test/pw/|\.github/workflows/tests\.yml$)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "no app or journey change - skipping the browser"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.scope.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - name: install Playwright + Chromium
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+      - name: journeys
+        if: steps.scope.outputs.run == 'true'
+        env:
+          PW_TAP_TIMEOUT_MS: '10000'
+        run: python test/pw/run-scenario.py --journeys
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: journey-screenshots
+          path: test/pw/evidence/journey-*/
+          retention-days: 7
