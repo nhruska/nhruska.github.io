@@ -1,6 +1,6 @@
 {
   "name": "save-flow-build-song",
-  "note": "Issue #265-A, the other intent branch: from a fresh progression, Save -> 'Build a song with it' captures the strip as the dropdown's section (Verse default) and lands on the Song canvas with the strip INTACT (the edit-the-verse workflow - returnToSong path, no clear). Written red-first against main (no intent row exists there).",
+  "note": "Issue #265-A, the other intent branch: from a fresh progression, Save -> 'Grow it into a song' captures the strip as the dropdown's section (Verse default) and lands on the Song canvas with the strip CLEARED (#279: capture clears on every path, Undo restores it). Written red-first against main (no intent row exists there).",
   "viewport": {
     "width": 412,
     "height": 915
@@ -40,7 +40,7 @@
     },
     {
       "action": "tapText",
-      "text": "Build a song with it"
+      "text": "Grow it into a song"
     },
     {
       "action": "wait",
@@ -48,8 +48,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "#265-A song branch: the Song canvas is open with exactly ONE section (Verse) holding the strip's chords, and the strip itself is intact (2 slots)",
-      "js": "(function(){var cards=document.querySelectorAll('.songSect');if(cards.length!==1)return false;if(!/Verse/.test(cards[0].textContent))return false;var slots=document.querySelectorAll('#prog .slot').length;return slots===2;})()"
+      "label": "#265-A song branch: the Song canvas is open with exactly ONE section (Verse) holding the strip's chords, and the captured strip is cleared",
+      "js": "(function(){var cards=document.querySelectorAll('.songSect');if(cards.length!==1)return false;if(!/Verse/.test(cards[0].textContent))return false;var slots=document.querySelectorAll('#prog .slot').length;return slots===0;})()"
     },
     {
       "action": "evalAssert",

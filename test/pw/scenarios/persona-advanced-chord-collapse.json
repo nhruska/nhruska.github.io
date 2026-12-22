@@ -1,6 +1,6 @@
 {
   "name": "persona-advanced-chord-collapse",
-  "description": "S-CHORD-COLLAPSE goalpost (operator friction 2026-07-16: chord charts too big at advanced, scroll off page): ADVANCED renders the Compose palettes as compact letter+roman chips (suggChip token), tap still adds+plays in ONE tap, the Shapes toggle flips the grid to full diagrams and back, and the whole in-key palette fits the viewport without scrolling. Level changes drive the #257 guidance segmented control (direct segment taps).",
+  "description": "S-CHORD-COLLAPSE goalpost (operator friction 2026-07-16: chord charts too big at advanced, scroll off page): ADVANCED renders the Compose palettes as compact letter+roman chips (suggChip token), tap still adds+plays in ONE tap, the Settings chord-chart choice flips the grid to full diagrams and back, and the whole in-key palette fits the viewport without scrolling. Level changes drive the #257 guidance segmented control (direct segment taps).",
   "persona": "advanced",
   "url": "/music/play/",
   "steps": [
@@ -22,10 +22,7 @@
       "label": "EVERY in-key chip carries its roman (key context = default C; count-strict, not some())",
       "js": "document.querySelectorAll('.inKeyLead .suggChip .scRn').length >= 6 && Array.from(document.querySelectorAll('.inKeyLead .suggChip .scRn')).some(function(e){return e.textContent.trim()==='I'})"
     },
-    {
-      "action": "assertVisible",
-      "selector": "#catChips .ccShapes"
-    },
+    {"action": "evalAssert", "label": "no in-surface Shapes chip: chart display is a Settings choice (#281)", "js": "!document.querySelector('.ccShapes')"},
     {
       "action": "assertInViewport",
       "selector": ".inKeyLead .ccChips .suggChip:last-child"
@@ -62,36 +59,38 @@
       "action": "screenshot",
       "name": "advanced-chips"
     },
-    {
-      "action": "tap",
-      "selector": "#catChips .ccShapes"
-    },
+    {"action": "tap", "selector": "#settingsBtn"},
+    {"action": "tap", "selector": "#accBtnPrefs"},
+    {"action": "tap", "selector": "#chordChartsSeg .thSeg[data-m=charts]"},
+    {"action": "tap", "selector": "#setClose"},
+    {"action": "wait", "ms": 300},
     {
       "action": "evalAssert",
-      "label": "Shapes toggle ON: full diagram tiles are back, one tap away",
+      "label": "Charts chosen: full diagram tiles are back, one tap away",
       "js": "document.querySelectorAll('.inKeyLead .chord').length >= 6 && document.querySelectorAll('.inKeyLead .ccChips .suggChip').length === 0"
     },
     {
       "action": "evalAssert",
-      "label": "Shapes ON restores the progression filmstrip's diagram cards too (Volley 2 High #1)",
+      "label": "Charts restores the progression filmstrip's diagram cards too (Volley 2 High #1)",
       "js": "document.querySelectorAll('#prog .slot .chord').length === 2 && document.querySelectorAll('#prog .slot .suggChip').length === 0"
     },
     {
       "action": "screenshot",
       "name": "advanced-shapes-on"
     },
-    {
-      "action": "tap",
-      "selector": "#catChips .ccShapes"
-    },
+    {"action": "tap", "selector": "#settingsBtn"},
+    {"action": "tap", "selector": "#accBtnPrefs"},
+    {"action": "tap", "selector": "#chordChartsSeg .thSeg[data-m=chips]"},
+    {"action": "tap", "selector": "#setClose"},
+    {"action": "wait", "ms": 300},
     {
       "action": "evalAssert",
-      "label": "Shapes toggle OFF: back to chips",
+      "label": "Compact chosen: back to chips",
       "js": "document.querySelectorAll('.inKeyLead .ccChips .suggChip').length >= 6"
     },
     {
       "action": "evalAssert",
-      "label": "Shapes OFF returns the filmstrip to compact tokens",
+      "label": "Compact returns the filmstrip to compact tokens",
       "js": "document.querySelectorAll('#prog .slot .suggChip').length === 2 && document.querySelectorAll('#prog .slot .chord').length === 0"
     },
     {
@@ -106,19 +105,21 @@
       "action": "tapChord",
       "name": "Dm"
     },
-    {
-      "action": "tap",
-      "selector": "#catChips .ccShapes"
-    },
+    {"action": "tap", "selector": "#settingsBtn"},
+    {"action": "tap", "selector": "#accBtnPrefs"},
+    {"action": "tap", "selector": "#chordChartsSeg .thSeg[data-m=charts]"},
+    {"action": "tap", "selector": "#setClose"},
+    {"action": "wait", "ms": 300},
     {
       "action": "evalAssert",
-      "label": "Shapes ON at 5 chords keeps the S-PROG-WRAP-2 compact ladder (density ladder never overridden - Volley 3 High #2 semantics pinned) while the palette shows diagrams",
+      "label": "Charts at 5 chords keeps the S-PROG-WRAP-2 compact ladder (density ladder never overridden - Volley 3 High #2 semantics pinned) while the palette shows diagrams",
       "js": "document.querySelectorAll('#prog .slot .suggChip').length === 5 && document.querySelectorAll('#prog .slot .chord').length === 0 && document.querySelectorAll('.inKeyLead .chord').length >= 6"
     },
-    {
-      "action": "tap",
-      "selector": "#catChips .ccShapes"
-    },
+    {"action": "tap", "selector": "#settingsBtn"},
+    {"action": "tap", "selector": "#accBtnPrefs"},
+    {"action": "tap", "selector": "#chordChartsSeg .thSeg[data-m=chips]"},
+    {"action": "tap", "selector": "#setClose"},
+    {"action": "wait", "ms": 300},
     {
       "action": "tapText",
       "text": "All",
@@ -164,6 +165,7 @@
       "action": "screenshot",
       "name": "advanced-keyless-letter-only"
     },
+    {"action": "evalAssert", "label": "clear the explicit chart choice so the level drives the display again", "js": "(localStorage.removeItem('music.chordCharts.v1'), true)"},
     {
       "action": "tap",
       "selector": "#settingsBtn"

@@ -133,4 +133,21 @@ test('play/index.html: the OFFLINE pill + one-shot saved-for-offline cue are wir
   assert.ok(/not saved for offline yet/.test(playSrc), 'the Settings readiness line must answer "ready for offline?" in plain words, with the fix stated');
 });
 
+// (b) only follows the tags that exist, so deleting a tag AND its CORE entry
+// together passed it: #367 re-merged a stale branch and silently dropped
+// musician-profile.js that way. This asserts from the files on disk instead.
+test('play/index.html: every shared/*.js module is script-tagged (a dropped tag silently turns its feature off)', function () {
+  var NOT_SCRIPT_TAGGED = ['chords-guitar.js', 'chords-ukulele.js'];
+  var page = fs.readFileSync(path.join(__dirname, '..', 'music', 'play', 'index.html'), 'utf8');
+  var missing = fs.readdirSync(path.join(__dirname, '..', 'music', 'shared'))
+    .filter(function (f) { return /\.js$/.test(f) && NOT_SCRIPT_TAGGED.indexOf(f) < 0; })
+    .filter(function (f) { return page.indexOf('<script src="../shared/' + f + '?') < 0; });
+  assert.deepStrictEqual(missing, [], 'shared modules with no script tag: ' + missing.join(', '));
+});
+
+test('play/index.html: the restore dialog warns before it replaces the Musician profile', function () {
+  var page = fs.readFileSync(path.join(__dirname, '..', 'music', 'play', 'index.html'), 'utf8');
+  assert.ok(/Backup\.restoreProfileWarning\(payload\.data\)/.test(page), 'the restore confirm must call restoreProfileWarning');
+});
+
 run();
