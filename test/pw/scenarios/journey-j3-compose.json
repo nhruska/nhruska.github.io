@@ -1,0 +1,256 @@
+{
+  "name": "journey-j3-compose",
+  "description": "J3 compose loop: key E Mixolydian -> 4 chords -> T1 Clear + Undo -> T2 slot remover (arm, delete, undo) -> T3 save dialog -> Solo -> Studio scale walk -> the save survives a reload.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "persona": "intermediate",
+  "dismissNotables": [
+    "composeintro",
+    "transposetip",
+    "pulljam",
+    "backup",
+    "savebasics",
+    "chordtap"
+  ],
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#keyPickerCompact"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#keyRoots"
+    },
+    {
+      "action": "tapText",
+      "text": "E",
+      "scope": "#keyRoots"
+    },
+    {
+      "action": "tapText",
+      "text": "Mixolydian",
+      "scope": "#keyModes"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".composeWrap.keyOpen",
+      "state": "hidden"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the key chip reads E Mixolydian",
+      "js": "/E\\s*Mix/i.test(document.getElementById('keyPickerCompact').textContent)"
+    },
+    {
+      "action": "tapChord",
+      "name": "E"
+    },
+    {
+      "action": "tapChord",
+      "name": "D"
+    },
+    {
+      "action": "tapChord",
+      "name": "A"
+    },
+    {
+      "action": "tapChord",
+      "name": "E"
+    },
+    {
+      "action": "evalAssert",
+      "label": "four chords in the progression",
+      "js": "document.querySelectorAll('#prog .slot').length===4"
+    },
+    {
+      "action": "screenshot",
+      "name": "built"
+    },
+    {
+      "action": "tap",
+      "selector": "#cClear"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "T1: Clear empties and offers Undo",
+      "js": "document.querySelectorAll('#prog .slot').length===0 && Array.from(document.querySelectorAll('button')).some(function(b){return b.offsetParent && b.textContent.trim()==='Undo'})"
+    },
+    {
+      "action": "tapText",
+      "text": "Undo"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "T1: Undo restores all four in the same key",
+      "js": "document.querySelectorAll('#prog .slot').length===4 && /E\\s*Mix/i.test(document.getElementById('keyPickerCompact').textContent)"
+    },
+    {
+      "action": "tap",
+      "selector": "#prog .slot .rm"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "T2: first tap only arms the remover",
+      "js": "document.querySelectorAll('#prog .slot').length===4 && !!document.querySelector('#prog .slot .rm.armed')"
+    },
+    {
+      "action": "tap",
+      "selector": "#prog .slot .rm.armed"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "T2: second tap removes one chord",
+      "js": "document.querySelectorAll('#prog .slot').length===3"
+    },
+    {
+      "action": "tapText",
+      "text": "Undo"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "T2: Undo restores it",
+      "js": "document.querySelectorAll('#prog .slot').length===4"
+    },
+    {
+      "action": "tap",
+      "selector": "#cSave"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".composeRow.asModal"
+    },
+    {
+      "action": "tapText",
+      "text": "Save progression",
+      "scope": ".composeRow"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".composeRowInput"
+    },
+    {
+      "action": "evalAssert",
+      "label": "T3: name input and buttons are all on screen",
+      "js": "Array.from(document.querySelectorAll('.composeRow.asModal .composeRowInput, .composeRow.asModal button')).every(function(e){var r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth})"
+    },
+    {
+      "action": "screenshot",
+      "name": "save-dialog"
+    },
+    {
+      "action": "fill",
+      "selector": ".composeRowInput",
+      "text": "Journey Three"
+    },
+    {
+      "action": "tapText",
+      "text": "Save",
+      "scope": ".composeRow"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "T3: the progression is stored in the Library",
+      "js": "(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'').indexOf('Journey Three')>=0"
+    },
+    {
+      "action": "tap",
+      "selector": "#soloBackingBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tapIfVisible",
+      "text": "Just practice",
+      "scope": ".composeRow"
+    },
+    {
+      "action": "waitFor",
+      "selector": "[data-scalechips]",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "evalAssert",
+      "label": "the Studio offers the scale chips, with the key's own mode first",
+      "js": "(function(){var c=document.querySelectorAll('[data-scalechips] .bt-st-scalechip');return c.length>=3 && /Mixo/i.test(c[0].textContent);})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-scalechips] .bt-st-scalechip[data-scaleid=\"mode\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "E Mixolydian notes carry D natural",
+      "js": "(window.__n=document.querySelector('.bt-st-notes').textContent.trim(), /(^|[^A-G#b])D(?![#b\\w])/.test(window.__n))"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-scalechips] .bt-st-scalechip[data-scaleid=\"pentMajor\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "switching scale re-renders the notes",
+      "js": "document.querySelector('.bt-st-notes').textContent.trim()!==window.__n"
+    },
+    {
+      "action": "screenshot",
+      "name": "studio"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "the save survives a reload",
+      "js": "(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'').indexOf('Journey Three')>=0"
+    }
+  ]
+}
