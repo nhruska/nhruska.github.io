@@ -176,13 +176,15 @@
   // guesses. The two common modal signals:
   //   - a bVII MAJOR in a major-key progression  -> Mixolydian (the b7 rock/backdoor color)
   //   - a major IV in a minor-key progression      -> Dorian (the raised-6 color)
+  // A key that IS Mixolydian or Dorian starts on its own mode scale (operator
+  // decision 2026-12-22): the player stated the color, so don't hide it.
   // Otherwise the safe pentatonic of the key's quality (the home a player of any level
   // cannot sound wrong over). A Blues key keeps its own scale (its mode chip IS blues).
   // The result maps 1:1 onto a chip wireScaleChips offers for that key (guarded there).
   // Pure + module-scope + exported so tests drive the SAME function the Studio wiring calls.
   function inferSoloDefault(key, mode, seq) {
     var scaleMode = resolveScaleMode(mode);
-    if (scaleMode === 'blues') return 'mode';
+    if (scaleMode === 'blues' || scaleMode === 'mixolydian' || scaleMode === 'dorian') return 'mode';
     var C = circleRef();
     var fam = (C && C.modeInfo) ? ((C.modeInfo(scaleMode) || {}).family) : null;
     var base = fam === 'minor' ? 'pentMinor' : 'pentMajor';
@@ -190,12 +192,11 @@
     var tonicChord = normRoot(key) + (fam === 'minor' ? 'm' : '');
     var romans = seq.map(function (ch) { return C.romanFor(ch, tonicChord); }).filter(Boolean);
     if (fam === 'major') {
-      // a bVII MAJOR (uppercase = major quality) is the Mixolydian tell; only offer it
-      // when the key is not ALREADY mixolydian (its own mode chip covers that).
-      if (scaleMode !== 'mixolydian' && romans.indexOf('bVII') >= 0) return 'mixolydian';
+      // a bVII MAJOR (uppercase = major quality) is the Mixolydian tell.
+      if (romans.indexOf('bVII') >= 0) return 'mixolydian';
     } else {
       // a MAJOR IV (uppercase) over a minor tonic is the Dorian tell (raised 6th).
-      if (scaleMode !== 'dorian' && romans.indexOf('IV') >= 0) return 'dorian';
+      if (romans.indexOf('IV') >= 0) return 'dorian';
     }
     return base;
   }

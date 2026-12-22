@@ -1,0 +1,103 @@
+{
+  "name": "solo-own-mode-default",
+  "description": "A key that IS Mixolydian opens the Studio on its own scale, not Pent major (operator decision 2026-12-22).",
+  "url": "/music/play/",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=compose]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tapIfVisible",
+      "text": "I know some chords",
+      "scope": "#guidanceAskSlot"
+    },
+    {
+      "action": "tap",
+      "selector": "#keyPickerCompact"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#keyRoots"
+    },
+    {
+      "action": "tapText",
+      "text": "E",
+      "scope": "#keyRoots"
+    },
+    {
+      "action": "tapText",
+      "text": "Mixolydian",
+      "scope": "#keyModes"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".composeWrap.keyOpen",
+      "state": "hidden"
+    },
+    {
+      "action": "tapText",
+      "text": "All",
+      "scope": "#catChips"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "tapChord",
+      "name": "E"
+    },
+    {
+      "action": "tapChord",
+      "name": "D"
+    },
+    {
+      "action": "tapChord",
+      "name": "A"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#soloBackingBtn"
+    },
+    {
+      "action": "screenshot",
+      "name": "progression-built"
+    },
+    {
+      "action": "tap",
+      "selector": "#soloBackingBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".composeRow.asModal"
+    },
+    {
+      "action": "tapText",
+      "text": "Just practice",
+      "scope": ".composeRow"
+    },
+    {
+      "action": "waitFor",
+      "selector": "[data-scalechips]"
+    },
+    {
+      "action": "assertChipOn",
+      "selector": "[data-scalechips] .bt-st-scalechip",
+      "text": "Mixolydian"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the lit chip is the key's own scale, not Pent major",
+      "js": "(function(){var on=document.querySelector('[data-scalechips] .bt-st-scalechip.on');return !!on && on.getAttribute('data-scaleid')==='mode';})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "studio-own-mode"
+    }
+  ]
+}
