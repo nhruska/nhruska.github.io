@@ -1,0 +1,239 @@
+{
+  "name": "journey-j4-setlist",
+  "description": "J4 setlist prep: search -> add 3 songs -> reorder -> perform view -> reload -> T7 Clear is arm-then-confirm, with Undo.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "persona": "intermediate",
+  "dismissNotables": [
+    "composeintro",
+    "transposetip",
+    "pulljam",
+    "backup",
+    "savebasics",
+    "chordtap"
+  ],
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#songsList .listItem"
+    },
+    {
+      "action": "tap",
+      "selector": "#filterBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#search"
+    },
+    {
+      "action": "fill",
+      "selector": "#search",
+      "text": "Riptide"
+    },
+    {
+      "action": "tap",
+      "selector": "#filterDone"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem .li-add"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#filterClear"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:not(.inSet) .li-add"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:not(.inSet) .li-add"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "three songs in the set",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.setlist.v1')||'[]').length===3"
+    },
+    {
+      "action": "tap",
+      "selector": "#segSet"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "the Setlist view lists three",
+      "js": "document.querySelectorAll('#setBody .listItem').length===3"
+    },
+    {
+      "action": "evalAssert",
+      "label": "note the order",
+      "js": "(window.__o=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.setlist.v1')||'[]')).length===3"
+    },
+    {
+      "action": "evalAssert",
+      "label": "scroll the first row into view",
+      "js": "(document.querySelector('#setBody .listItem').scrollIntoView({block:'center'}),window.getSelection().removeAllRanges(),true)"
+    },
+    {
+      "action": "dragReorder",
+      "from": "#setBody .listItem:nth-child(1)",
+      "to": "#setBody .listItem:nth-child(3)",
+      "side": "below"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "drag reorder persists",
+      "js": "JSON.stringify(JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.setlist.v1')||'[]'))===JSON.stringify([window.__o[1],window.__o[2],window.__o[0]])"
+    },
+    {
+      "action": "screenshot",
+      "name": "reordered"
+    },
+    {
+      "action": "tap",
+      "selector": "#performBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "evalAssert",
+      "label": "perform view opens with a sheet",
+      "js": "document.getElementById('perform').classList.contains('on') && document.getElementById('pSheet').textContent.trim().length>0"
+    },
+    {
+      "action": "evalAssert",
+      "label": "note the first title",
+      "js": "(window.__t=document.getElementById('pTitle').textContent.trim()).length>0"
+    },
+    {
+      "action": "tap",
+      "selector": "#pNext"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "Next moves to another song",
+      "js": "document.getElementById('pTitle').textContent.trim()!==window.__t"
+    },
+    {
+      "action": "screenshot",
+      "name": "perform"
+    },
+    {
+      "action": "tap",
+      "selector": "#pClose"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "tap",
+      "selector": "#segSet"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "the set survives a reload",
+      "js": "document.querySelectorAll('#setBody .listItem').length===3"
+    },
+    {
+      "action": "tap",
+      "selector": "#setClear"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "T7: first tap only arms Clear",
+      "js": "document.querySelectorAll('#setBody .listItem').length===3 && document.getElementById('setClear').classList.contains('armed')"
+    },
+    {
+      "action": "tap",
+      "selector": "#setClear"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "T7: second tap clears the set",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.setlist.v1')||'[]').length===0 && document.querySelectorAll('#setBody .listItem').length===0"
+    },
+    {
+      "action": "tapText",
+      "text": "Undo",
+      "scope": "#s-library"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "T7: Undo brings the set back",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.setlist.v1')||'[]').length===3 && document.querySelectorAll('#setBody .listItem').length===3"
+    }
+  ]
+}
