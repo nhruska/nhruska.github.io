@@ -1,0 +1,172 @@
+{
+  "name": "studio-trail-to-compose",
+  "note": "S-AUDITION-CAPTURE: chords tapped by ear under the circle are remembered, the pattern is named with the one chord that finishes it, and Keep hands them to Compose in order. The chips never move, and work already in Compose comes back with Undo.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tapChord",
+      "name": "C"
+    },
+    {
+      "action": "tapChord",
+      "name": "F"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "tap",
+      "selector": "#soloBackingBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".composeRow.asModal .composeRowBtns button"
+    },
+    {
+      "action": "tap",
+      "selector": ".composeRow.asModal .composeRowBtns button:nth-child(1)"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".composeRow .composeRowInput"
+    },
+    {
+      "action": "tap",
+      "selector": ".composeRow .btn.red"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".bt-player.studio .bt-st-body",
+      "timeoutMs": 10000
+    },
+    {
+      "action": "tap",
+      "selector": "[data-stview=\"cof\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "nothing is offered before the player taps",
+      "js": "document.querySelector('[data-trail]').hidden===true"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip[data-chord=\"C\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "one chord is not a progression yet; remember where the chips sit",
+      "js": "(function(){window.__chips=JSON.stringify(Array.prototype.map.call(document.querySelectorAll('.bt-st-chordchip'),function(c){var r=c.getBoundingClientRect();return [c.dataset.chord,Math.round(r.left),Math.round(r.top)];}));return document.querySelector('[data-trail]').hidden===true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip[data-chord=\"G\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "two chords: they can be kept, and no pattern is guessed",
+      "js": "(function(){return document.querySelector('[data-trailkeep]').textContent==='Keep these 2 in Compose' && !document.querySelector('.bt-st-trailname');})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-chordchip[data-chord=\"Am\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "three chords: the pattern is named with the one chord that finishes it",
+      "js": "(function(){return document.querySelector('.bt-st-trailseq').textContent==='C G Am' && document.querySelector('.bt-st-trailname').textContent==='for the pattern: 4-chord song' && document.querySelector('[data-trailnext]').textContent==='Add F';})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "trail-one-more"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-trailnext]"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "the finished pattern is named",
+      "js": "(function(){return document.querySelector('.bt-st-trailseq').textContent==='C G Am F' && document.querySelector('.bt-st-trailname').textContent==='Pattern: 4-chord song' && !document.querySelector('[data-trailnext]');})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the seven chips never moved or re-ordered while the trail grew",
+      "js": "JSON.stringify(Array.prototype.map.call(document.querySelectorAll('.bt-st-chordchip'),function(c){var r=c.getBoundingClientRect();return [c.dataset.chord,Math.round(r.left),Math.round(r.top)];}))===window.__chips"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every trail control is a real tap target",
+      "js": "Array.prototype.every.call(document.querySelectorAll('[data-trail] button'),function(b){return b.offsetWidth>=44&&b.offsetHeight>=44;})"
+    },
+    {
+      "action": "screenshot",
+      "name": "trail-named"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-trailkeep]"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the Studio steps aside and Compose holds the tapped chords in order",
+      "js": "(function(){return !document.querySelector('.bt-player.studio:not(.mini)') && document.querySelector('#prog').offsetParent!==null && (Array.prototype.map.call(document.querySelectorAll('#prog .slot .scName, #prog .slot .chord-name'),function(e){return e.textContent.trim();}).join(' '))==='C G Am F';})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-received"
+    },
+    {
+      "action": "tapText",
+      "text": "Undo"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo brings back the progression that was there",
+      "js": "(Array.prototype.map.call(document.querySelectorAll('#prog .slot .scName, #prog .slot .chord-name'),function(e){return e.textContent.trim();}).join(' '))==='C F'"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-undone"
+    }
+  ]
+}

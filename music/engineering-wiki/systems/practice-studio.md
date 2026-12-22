@@ -48,6 +48,14 @@ A static caption renders under the fretboard while a target is active ("Showing 
 
 **U2 fix (operator UAT 2026-07-04):** the position-pager (`key-explorer.js` `.scalePosCtrl`/`.scalePosBtn`) is now an explicit 44px box (was 42px, below the app's GRIP touch floor) with a less extreme disabled-state fade, so back/forward read as equal-size in both states - override lives in tracks.css (loads after songbook.css's base rule).
 
+## Tap-trail: chords-in-key taps become a progression (S-AUDITION-CAPTURE)
+
+The strip stays a palette (a tap commits nothing, the seven chips never move). `chord-trail.js` (`ChordTrail`, pure) keeps the tap order for this Studio open only: re-tapping the last chord is re-listening, exact loop repeats fold, the cap is Compose's `COMPOSE_MAX`. From 2 chords `[data-trail]` below the chips offers **Keep these N in Compose** (`opts.onKeepChords` -> songbook `receiveChords`), which replaces the Compose progression with an Undo. Cleared by a circle retune, the x, and Keep.
+
+Pattern names come from `SongbookSuggest.PROGRESSIONS` plus three borrowed-chord families, matched with `Circle.romanFor`. A completion is offered only when exactly one chord is missing (two chords fit several families). Blues keys are never named, for the reason `completions()` excludes them.
+
+Trap: Keep must `stopPropagation()`. It folds the Studio to the mini bar, and the bar's own tap handler on `elPlayer` would re-open it in the same click (only visible with a video mounted).
+
 ## Named box positions (S-BLUES-BOXES, D-BLUES-BOXES) [STABLE]
 
 When the active solo scale is pentMajor/pentMinor/blues, the position-pager (above) snaps its back/forward walk to the 5 named box starts computed by `KeyExplorer.boxes(rootPc, scaleId, openPcs)` (key-explorer.js) instead of the fixed 0/5/10 step - 7-note mode scales (ionian/aeolian/dorian/mixolydian) keep the classic fixed walk unchanged. `Tracks.boxScaleIdFor(scaleId, th.scaleMode)` decides eligibility per the currently active chip: an explicit pentMajor/pentMinor/blues chip is always box-eligible; the 'mode' chip is box-eligible ONLY when the track's own key IS the M-GUIDE W2 Blues key (its scale already IS the SOLO_SCALES.blues set). `renderScale`'s `opts.boxScaleId` carries this through; it derives the tuning's open pitch classes from the pack's own `meta.stringNames` via `openPcsFromPack` - no separate profile plumbing needed by the caller, and it degrades silently to the classic walk if that metadata is missing.

@@ -340,6 +340,10 @@
         "music/shared/tracks*.js",
         "music/shared/tracks.css",
         "music/shared/studio-theory.js",
+        "music/shared/chord-trail.js",
+        "test/chord-trail.test.js",
+        "test/pw/scenarios/studio-trail-to-compose.json",
+        "test/pw/scenarios/studio-trail-video-jam.json",
         "music/shared/yt-info.js",
         "music/shared/playlist-import.js",
         "music/backing-tracks/**",
@@ -354,7 +358,19 @@
       "checks": [
         {
           "id": "unit",
-          "cmd": "node test/tracks.test.js && node test/tracks-catalog.test.js && node test/yt-info.test.js && node test/playlist-import.test.js && node test/solo-scales.test.js",
+          "cmd": "node test/chord-trail.test.js && node test/tracks.test.js && node test/tracks-catalog.test.js && node test/yt-info.test.js && node test/playlist-import.test.js && node test/solo-scales.test.js",
+          "timeout_s": 120
+        },
+        {
+          "id": "scenario-studio-trail-to-compose",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/studio-trail-to-compose.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 120
+        },
+        {
+          "id": "scenario-studio-trail-video-jam",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/studio-trail-video-jam.json --base-url={url}",
+          "needs_runtime": true,
           "timeout_s": 120
         },
         {
