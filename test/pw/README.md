@@ -7,7 +7,24 @@ headless with the same steps and screenshots the proof.
 ```
 python3 test/pw/run-scenario.py test/pw/scenarios/solo-skip-mixolydian.json
 python3 test/pw/run-scenario.py --all        # every scenario, SEQUENTIALLY
+python3 test/pw/run-scenario.py --journeys   # the journeys CI runs on every PR
 ```
+
+**Journeys** (`journey-*.json`) are the CI gate (the `journeys` job in
+`.github/workflows/tests.yml`). J1-J4 come from
+[ux-personas](../../docs/plans/ux-personas-20260703.md), T1-T7 from the
+[sprint-1 test plan](../../docs/plans/ux-sprint-1-test-plan.md).
+
+| Journey | Covers |
+|---|---|
+| journey-j1-cold-start | J1 first run to first song, T5 first-run cue |
+| journey-j2-tune | J2 guided tuning of all six strings (simulated mic) |
+| journey-j3-compose | J3 compose to Solo, T1 Clear undo, T2 slot remover, T3 save dialog |
+| journey-j4-setlist | J4 search, add, reorder, perform, T7 setlist Clear |
+| journey-settings | T4 Settings panel and theme |
+
+T6 (one-time scale hint) stays with the `persona-*-studio` scenarios and T8 is
+in the node suite. Real mic input, real audio and phone feel stay manual.
 
 - Self-contained: spawns its own `http.server` at the repo root, fresh browser
   context per scenario (clean localStorage/SW), kills the server after.

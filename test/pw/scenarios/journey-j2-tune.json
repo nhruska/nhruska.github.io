@@ -1,0 +1,62 @@
+{
+  "name": "journey-j2-tune",
+  "description": "J2 tune all six guitar strings and leave. Headless Chromium has no microphone, so cents frames are fed through Tuner._sim; TuneFlow and the rendering are production code. Real mic input still needs the phone.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "url": "/music/play/?p=guitar-standard",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"tune\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#micToggle"
+    },
+    {
+      "action": "evalAssert",
+      "label": "six guitar strings render",
+      "js": "document.querySelectorAll('#tStrings .tStr').length===6"
+    },
+    {
+      "action": "tap",
+      "selector": "#tStrings .tStr"
+    },
+    {
+      "action": "evalAssert",
+      "label": "guided run lands every string in order",
+      "js": "(function(){var S=window.Tuner._sim,t=0;S.start();for(var i=0;i<6;i++){if(S.state().index!==i)return false;var n=0;while(S.state().phase!=='landed'&&S.state().phase!=='done'&&n<400){S.feed(0,t);t+=16;n++;}if(!S.state().progress[i])return false;n=0;while(i<5&&S.state().index===i&&n<400){S.feed(null,t);t+=16;n++;}}return S.state().progress.filter(Boolean).length===6;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "all six strings wear the done mark",
+      "js": "document.querySelectorAll('#tStrings .tStr.done').length===6"
+    },
+    {
+      "action": "screenshot",
+      "name": "all-tuned"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#s-library.on"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"tune\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#tStrings .tStr"
+    }
+  ]
+}

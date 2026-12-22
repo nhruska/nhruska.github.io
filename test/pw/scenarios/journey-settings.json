@@ -1,0 +1,122 @@
+{
+  "name": "journey-settings",
+  "description": "T4 Settings panel: title and Done stay put while the body scrolls, the theme switches and persists, and the build line shows the served version.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "persona": "intermediate",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": "#settingsBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#settingsBody .accSec"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "resize",
+      "width": 412,
+      "height": 560
+    },
+    {
+      "action": "tap",
+      "selector": "#accBtnBackup"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "note header and footer positions; the body overflows",
+      "js": "(window.__p=[document.getElementById('setClose').getBoundingClientRect().top,document.getElementById('setDone').getBoundingClientRect().top], document.getElementById('settingsBody').scrollHeight>document.getElementById('settingsBody').clientHeight)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "scroll the settings body",
+      "js": "(document.getElementById('settingsBody').scrollTop=9999, document.getElementById('settingsBody').scrollTop>0)"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "T4: close and Done do not move while the body scrolls",
+      "js": "document.getElementById('setClose').getBoundingClientRect().top===window.__p[0] && document.getElementById('setDone').getBoundingClientRect().top===window.__p[1]"
+    },
+    {
+      "action": "resize",
+      "width": 412,
+      "height": 915
+    },
+    {
+      "action": "evalAssert",
+      "label": "T4: build line matches the served build stamp",
+      "js": "document.getElementById('setMetaLine').textContent.indexOf(window.BuildStamp.VERSION.replace('music-',''))>=0"
+    },
+    {
+      "action": "tap",
+      "selector": "#accBtnAppearance"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "note the theme",
+      "js": "(window.__bg=getComputedStyle(document.body).backgroundColor).length>0"
+    },
+    {
+      "action": "tapText",
+      "text": "Dark",
+      "scope": "#themeSeg"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "T4: Dark theme applies at once",
+      "js": "getComputedStyle(document.body).backgroundColor!==window.__bg"
+    },
+    {
+      "action": "evalAssert",
+      "label": "note the dark colour",
+      "js": "(sessionStorage.setItem('bg',getComputedStyle(document.body).backgroundColor),true)"
+    },
+    {
+      "action": "screenshot",
+      "name": "dark"
+    },
+    {
+      "action": "tap",
+      "selector": "#setDone"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "the theme persists over a reload",
+      "js": "getComputedStyle(document.body).backgroundColor===sessionStorage.getItem('bg')"
+    }
+  ]
+}
