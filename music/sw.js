@@ -17,7 +17,7 @@
  * cache-bump history lives in git log + engineering-wiki/change-history.md.
  * ===================================================================== */
 'use strict';
-var CACHE = 'music-v382-5';
+var CACHE = 'music-v387';
 // Everything precached for offline use. Every shared/*.js that play/index.html
 // or play/triad-inversions.html script-tags MUST appear here, or an offline
 // install 404s on it (test/sw-verify.test.js guards this). The list order is
@@ -61,6 +61,7 @@ var CORE = [
   './shared/chord-collapse.js',
  './shared/theme.js', './shared/audio.js',
   './shared/sound.js',
+  './shared/practice-engine.js', './shared/practice-theory.js', './shared/note-listener.js',
   './shared/jam-queries.js',
   './shared/backup.js',
   './shared/songbook.css', './shared/tracks.css', './shared/songs.json',
