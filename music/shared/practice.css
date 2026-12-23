@@ -1,0 +1,129 @@
+/* =====================================================================
+ * practice.css  -  the Practice tab (three drills). practice.js renders
+ * into #drill; every rule here is scoped under .drill / .dr-*.
+ *
+ * Composes songbook.css: its tokens (--accent*, --surface*, --line*,
+ * --txt*, --r-*), and its primitives (.btn, .btn.red, .btn.ghost,
+ * .modeSwitch, .sub) are used as they are, never restyled. What is new
+ * here is only what the drills add: the question card, the answer
+ * choices, the bar slots, the chord palette, the mic status row.
+ *
+ * Right and wrong are carried by WORDS and an icon. The fixed status
+ * colors (--good / --bad) only tint the icon and the border, so the
+ * meaning survives any accent theme and any color vision.
+ * Every control is at least 44px tall (most are taller: these are tapped
+ * with an instrument in the other hand).
+ * ===================================================================== */
+#s-drill.on{display:flex;flex-direction:column;}
+.drill{display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px;margin:0 auto;padding-bottom:12px;}
+.drill p{margin:0;}
+.dr-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
+
+/* ---- home ---- */
+.dr-home{display:flex;flex-direction:column;gap:10px;}
+.dr-lvl .sub{margin-bottom:6px;}
+.dr-seg button{min-height:44px;font-size:.8rem;}
+.dr-note{font-size:.78rem;color:var(--txt-soft);line-height:1.45;}
+.dr-lvl .dr-note{margin:6px 2px 0;}
+.dr-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:78px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,border-color .15s;}
+.dr-card:active{transform:scale(.985);border-color:var(--accent-dim);}
+.dr-cardT{font-weight:700;font-size:1.05rem;letter-spacing:-.01em;}
+.dr-cardS{font-size:.85rem;color:var(--txt-soft);line-height:1.4;}
+.dr-cardM{font-size:.78rem;color:var(--accent-ink);line-height:1.4;margin-top:2px;}
+
+/* ---- a session ---- */
+.dr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.dr-title{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;margin:0;}
+.dr-title:focus{outline:none;}
+.drill .dr-stop{flex:0 0 auto;min-width:84px;padding:10px 16px;}
+.dr-body{display:flex;flex-direction:column;gap:10px;}
+
+.dr-ask{text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 12px;}
+.dr-askK{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--txt-dim);}
+/* the note name: music data, so Space Mono, and never uppercased (a flat's b must stay a b) */
+.dr-askNote{font-family:'Space Mono',monospace;font-size:3.2rem;font-weight:700;line-height:1.1;color:var(--accent-ink);margin:2px 0;}
+.dr-askStr{font-size:1rem;font-weight:600;line-height:1.35;}
+.dr-askForm{font-size:1.2rem;font-weight:700;line-height:1.25;margin-top:4px;}
+.dr-askHint{font-size:.78rem;color:var(--txt-soft);line-height:1.4;margin-top:6px;}
+.dr-pattern{font-family:'Space Mono',monospace;}
+
+/* feedback keeps its height when empty so the buttons below never jump */
+.dr-fb{display:flex;align-items:flex-start;gap:8px;min-height:46px;padding:11px 12px;border:1px solid transparent;border-radius:var(--r-card);font-size:.92rem;font-weight:600;line-height:1.4;color:var(--txt);}
+.dr-fb svg{flex:0 0 auto;margin-top:1px;}
+.dr-fb.is-good{border-color:var(--good);background:var(--surface);}
+.dr-fb.is-good svg{color:var(--good);}
+.dr-fb.is-bad{border-color:var(--bad);background:var(--surface);}
+.dr-fb.is-bad svg{color:var(--bad);}
+.dr-fb.is-nudge{border-color:var(--line-strong);background:var(--surface);color:var(--txt-soft);}
+
+.dr-acts{display:flex;gap:8px;flex-wrap:wrap;}
+.dr-acts .btn[disabled]{opacity:.45;cursor:default;}
+.dr-cap{font-size:.74rem;color:var(--txt-dim);line-height:1.4;text-align:center;}
+.dr-reveal{display:flex;justify-content:center;}
+.dr-reveal:empty{display:none;}
+
+/* ---- Find the note: the mic row ---- */
+.dr-mic{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:6px 6px 6px 12px;color:var(--txt-soft);}
+.dr-mic > svg{flex:0 0 auto;}
+.dr-micTxt{flex:1 1 150px;min-width:0;font-size:.8rem;line-height:1.4;}
+.drill .dr-micBtn{flex:0 0 auto;padding:10px 12px;font-size:.78rem;}
+.dr-meter{display:none;flex:0 0 40px;height:6px;border-radius:var(--r-btn-sm);background:var(--bg-2);overflow:hidden;}
+.dr-meter i{display:block;width:100%;height:100%;background:var(--accent);transform-origin:left center;transform:scaleX(0);}
+.dr-mic[data-mic="on"]{color:var(--txt);}
+.dr-mic[data-mic="on"] > svg{color:var(--accent-ink);}
+.dr-mic[data-mic="on"] .dr-meter{display:block;}
+
+/* ---- Hear the mode ---- */
+.drill .dr-again{display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.drill .dr-again.is-playing{border-color:var(--accent-ink);color:var(--accent-ink);}
+.dr-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.dr-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:10px 8px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--r-btn);color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,border-color .15s;}
+.dr-opt:active{transform:scale(.97);}
+.dr-optN{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:1rem;}
+.dr-optH{font-size:.74rem;color:var(--txt-soft);line-height:1.3;text-align:center;}
+.dr-opt[disabled]{cursor:default;color:var(--txt-soft);}
+.dr-opt.is-good{border-color:var(--good);color:var(--txt);}
+.dr-opt.is-good svg{color:var(--good);}
+.dr-opt.is-bad{border-color:var(--bad);color:var(--txt);}
+.dr-opt.is-bad svg{color:var(--bad);}
+
+/* ---- Build it ---- */
+.dr-slots{display:grid;gap:6px;}
+.dr-cols3{grid-template-columns:repeat(3,1fr);}
+.dr-cols4{grid-template-columns:repeat(4,1fr);}
+.dr-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;padding:6px 2px 4px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-btn-sm);color:var(--txt);font-family:inherit;cursor:pointer;}
+.dr-slotN{position:absolute;top:3px;left:6px;font-size:.62rem;font-weight:700;color:var(--txt-dim);}
+.dr-slotC{display:inline-flex;align-items:center;gap:3px;min-height:1.3em;font-family:'Space Mono',monospace;font-weight:700;font-size:1rem;}
+.dr-slotC svg{width:14px;height:14px;}
+.dr-slotR{font-size:.66rem;color:var(--txt-soft);line-height:1.1;}
+/* "the next chord lands here": a dashed outline, not the accent FILL that means selected */
+.dr-slot.is-sel{border:2px dashed var(--accent-ink);}
+.dr-slot.is-bad{border-color:var(--bad);}
+.dr-slot.is-bad svg{color:var(--bad);}
+.dr-slot.is-playing{background:var(--accent-deep);}
+.dr-pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;}
+.dr-chord{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--r-btn);color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,background .15s;}
+.dr-chord:active{transform:scale(.95);background:var(--accent-deep);}
+.dr-chordN{font-family:'Space Mono',monospace;font-weight:700;font-size:1.1rem;}
+.dr-chordR{font-size:.7rem;color:var(--txt-soft);}
+
+/* ---- the round summary ---- */
+.dr-sum{display:flex;flex-direction:column;gap:10px;}
+.dr-sumLine{font-size:1.05rem;font-weight:600;line-height:1.4;}
+.dr-mixList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.dr-mixList li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:10px 12px;font-size:.92rem;line-height:1.4;}
+.dr-times{color:var(--txt-soft);font-size:.8rem;white-space:nowrap;}
+
+/* ---- phone in landscape (the left-rail shell): the question beside the answers ---- */
+@media (orientation:landscape) and (max-height:560px){
+  .drill{max-width:none;gap:8px;}
+  .dr-home{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .dr-lvl{grid-column:1 / -1;}
+  .dr-ask{padding:8px 12px;}
+  .dr-askNote{font-size:2.4rem;}
+  .dr-fb{min-height:44px;padding:9px 12px;}
+  .dr-opts{grid-template-columns:repeat(4,1fr);}
+  .dr-opts2{grid-template-columns:1fr 1fr;}
+  .dr-cols4{grid-template-columns:repeat(6,1fr);}
+  .dr-slot{min-height:46px;}
+}
