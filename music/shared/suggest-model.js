@@ -283,8 +283,11 @@
   // never demotes - the count-driven candidate stands, matching the original
   // "missing measurement defaults safe" invariant.
   var TOKEN_MIN_W = 58; // .suggChip{min-width:58px} in songbook.css
-  function progStripMode(count, cardW, gapW, availW, collapse) {
+  function progStripMode(count, cardW, gapW, availW, collapse, shortScreen) {
     if (count <= 0) return 'full';
+    // A phone on its side has no height for diagram cards: one row of them left
+    // 12-104px of chord list. Compact tokens at every count, same 6 columns.
+    if (shortScreen) return 'grid6';
     var stage = count <= 4 ? 'full' : count <= 6 ? 'fill-row' : 'grid6';
     // At the ADVANCED guidance level the filmstrip never
     // shows full diagram cards - 1-4 chords take the SAME compact-token

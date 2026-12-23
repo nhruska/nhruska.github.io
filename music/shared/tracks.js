@@ -1509,6 +1509,16 @@
         // (the video follows the Studio down instead of audio-clipping) and
         // the mini bar's title tap un-parks a hidden video.
         elPlayer._setVid = setVid;
+        // Going to another tab is a dismissal of the big video, same as tapping its
+        // scrim: left up, the scrim dimmed the new screen and ate every tap on it.
+        // fromOpen=true for the scrim's reason - it is not a standing choice.
+        if (!elPlayer._tabDock) {
+          elPlayer._tabDock = function (e) {
+            if (!e.target || !e.target.closest || !e.target.closest('.tabbar button')) return;
+            if (typeof elPlayer._setVid === 'function' && elPlayer.classList.contains('vidopen')) elPlayer._setVid('pip', true);
+          };
+          document.addEventListener('click', elPlayer._tabDock);
+        }
         // The PIP body (and its top maximize bar) expand to the THEATER card,
         // where taps DO reach the embed - the ::after click-catcher (CSS)
         // keeps the embed from eating the tap. Round 12 ("I don't want to

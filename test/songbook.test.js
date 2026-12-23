@@ -1580,6 +1580,11 @@ test('progStripMode: count alone picks the stage when width is generous - the la
   assert.strictEqual(Songbook.progStripMode(7, 84, 8, 2000), 'grid6');
   assert.strictEqual(Songbook.progStripMode(12, 84, 8, 2000), 'grid6');
 });
+test('progStripMode: a short sideways screen takes the compact grid at every count (phone review)', function () {
+  [1, 4, 6, 12].forEach(function (n) { assert.strictEqual(Songbook.progStripMode(n, 84, 8, 2000, false, true), 'grid6'); });
+  assert.strictEqual(Songbook.progStripMode(0, 84, 8, 2000, false, true), 'full');
+  assert.strictEqual(Songbook.progStripMode(2, 84, 8, 2000, false, false), 'full');
+});
 test('progStripMode: 0 chords is always full - nothing to lay out, regardless of width', function () {
   assert.strictEqual(Songbook.progStripMode(0, 84, 8, 10), 'full');
 });

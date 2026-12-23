@@ -1,0 +1,86 @@
+{
+  "name": "phone-review-landscape-compose",
+  "note": "2026-12-23 phone review, 780x340. Red on v385: one added chord drew a 153px diagram card and left 32px for the chord list (12px at 740x320). Sideways the progression uses the compact tokens, so the list keeps most of its height at every chord count.",
+  "viewport": {
+    "width": 780,
+    "height": 340
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/index.html?p=guitar-standard"
+    },
+    {
+      "action": "wait",
+      "ms": 1100
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-of-type(1) .chordAdd"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-of-type(2) .chordAdd"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-of-type(3) .chordAdd"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell:nth-of-type(4) .chordAdd"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "four chords are in the strip as tokens",
+      "js": "document.querySelectorAll('#prog .slot').length===4&&document.querySelectorAll('#prog .slot .suggChip').length===4"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the chord list keeps at least 100px",
+      "js": "document.getElementById('composeChords').getBoundingClientRect().height>=100"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-landscape"
+    },
+    {
+      "action": "resize",
+      "width": 412,
+      "height": 785
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "turned upright, the strip leaves the sideways layout",
+      "js": "!document.getElementById('prog').classList.contains('grid6')"
+    }
+  ]
+}
