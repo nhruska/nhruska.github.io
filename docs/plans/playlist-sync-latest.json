@@ -1,7 +1,47 @@
 {
-  "fetchedAt": "2026-12-22T15:34:58.986Z",
+  "fetchedAt": "2026-12-23T22:39:46.900Z",
   "playlistId": "PLeqWgsYsf6p7gpIKkoHKCmfHNJ1_Lr7XW",
   "entries": [
+    {
+      "yt": "cC7LluQmtLw",
+      "title": "[BackingTrack] Bossanova 1-6-2-5 in G major",
+      "author": "Studio Closet",
+      "proposed": {
+        "yt": "cC7LluQmtLw",
+        "title": "[BackingTrack] Bossanova 1-6-2-5 in G major",
+        "artist": "Studio Closet",
+        "genre": "jam",
+        "key": "G",
+        "mode": "major",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "existing",
+      "note": "yt id already in catalog"
+    },
+    {
+      "yt": "LFx3-ciqlug",
+      "title": "[BackingTrack] Jazz Swing ii-V-i E minor BPM140",
+      "author": "Studio Closet",
+      "proposed": {
+        "yt": "LFx3-ciqlug",
+        "title": "[BackingTrack] Jazz Swing ii-V-i E minor BPM140",
+        "artist": "Studio Closet",
+        "genre": "jazz",
+        "key": "E",
+        "mode": "minor",
+        "bpm": null,
+        "capo": 0,
+        "tags": [
+          "jam"
+        ]
+      },
+      "status": "new",
+      "note": ""
+    },
     {
       "yt": "f6rMnMQBvz0",
       "title": "Shadow Pocket Frog Jazz Funk Jam Track in B Dorian",
@@ -19,8 +59,8 @@
           "jam"
         ]
       },
-      "status": "new",
-      "note": ""
+      "status": "existing",
+      "note": "yt id already in catalog"
     },
     {
       "yt": "EsQzw5MSKoM",
@@ -39,8 +79,8 @@
           "jam"
         ]
       },
-      "status": "new",
-      "note": ""
+      "status": "existing",
+      "note": "yt id already in catalog"
     },
     {
       "yt": "Ltir3u5btYQ",
@@ -59,8 +99,8 @@
           "jam"
         ]
       },
-      "status": "new",
-      "note": ""
+      "status": "existing",
+      "note": "yt id already in catalog"
     },
     {
       "yt": "h6xcAsq81Nc",
@@ -79,8 +119,8 @@
           "jam"
         ]
       },
-      "status": "new",
-      "note": ""
+      "status": "existing",
+      "note": "yt id already in catalog"
     },
     {
       "yt": "QAsjDW4G_dw",
