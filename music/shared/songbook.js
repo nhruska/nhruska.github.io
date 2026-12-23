@@ -5078,23 +5078,8 @@
     }
 
     function suggestFor(ch) {
-      // Probe the exact name, then the quality-stripped base, each slid across all
-      // 12 roots. SUGG only lists natural keys, so a transposed (sharp/flat) chord
-      // would otherwise miss and fall back to the C/G/Am/F default — wrong key.
-      // Because SUGG relationships are interval-based, we slide ch up to a known
-      // root and shift its suggestions back by the same interval, keeping them in
-      // the transposed key.
-      var variants = [ch, ch.replace(/(maj7|m7|7)$/, '')];
-      for (var v = 0; v < variants.length; v++) {
-        for (var st = 0; st < 12; st++) {
-          var probe = tpose(variants[v], st);
-          if (SUGG[probe]) {
-            return st === 0 ? SUGG[probe].slice()
-              : SUGG[probe].map(function (c) { return tpose(c, -st); });
-          }
-        }
-      }
-      return ["C", "G", "Am", "F"];
+      var known = S.followersOf(SUGG, ch);
+      return known.length ? known : ["C", "G", "Am", "F"];
     }
     function suggestNext(seq) {
       if (!seq.length) return [];

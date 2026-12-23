@@ -61,8 +61,13 @@
     },
     {
       "action": "evalAssert",
-      "label": "nothing is offered before the player taps",
-      "js": "document.querySelector('[data-trail]').hidden===true"
+      "label": "nothing is offered before the player taps; remember where the chips sit",
+      "js": "(function(){window.__chips=JSON.stringify(Array.prototype.map.call(document.querySelectorAll('.bt-st-chordchip'),function(c){var r=c.getBoundingClientRect();return [c.dataset.chord,Math.round(r.left),Math.round(r.top)];}));return document.querySelector('[data-trail]').hidden===true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "no chord is pointed at before the first tap",
+      "js": "document.querySelectorAll('.bt-st-chordchip.next').length===0"
     },
     {
       "action": "tap",
@@ -74,8 +79,17 @@
     },
     {
       "action": "evalAssert",
-      "label": "one chord is not a progression yet; remember where the chips sit",
-      "js": "(function(){window.__chips=JSON.stringify(Array.prototype.map.call(document.querySelectorAll('.bt-st-chordchip'),function(c){var r=c.getBoundingClientRect();return [c.dataset.chord,Math.round(r.left),Math.round(r.top)];}));return document.querySelector('[data-trail]').hidden===true;})()"
+      "label": "one chord is not a progression yet",
+      "js": "document.querySelector('[data-trail]').hidden===true"
+    },
+    {
+      "action": "evalAssert",
+      "label": "after C the dot is on G, and the caption says what it means",
+      "js": "(function(){var n=document.querySelectorAll('.bt-st-chordchip.next');return n.length===1&&n[0].dataset.chord==='G'&&n[0].getAttribute('aria-label').indexOf('often comes next')>0;})()&&document.querySelector('[data-chordslbl]').textContent.indexOf('dot marks')>0"
+    },
+    {
+      "action": "screenshot",
+      "name": "next-chord"
     },
     {
       "action": "tap",
@@ -91,6 +105,11 @@
       "js": "(function(){return document.querySelector('[data-trailkeep]').textContent==='Keep these 2 in Compose' && !document.querySelector('.bt-st-trailname');})()"
     },
     {
+      "action": "evalAssert",
+      "label": "after C G the dot moves to Am",
+      "js": "(function(){var n=document.querySelectorAll('.bt-st-chordchip.next');return n.length===1&&n[0].dataset.chord==='Am'&&n[0].getAttribute('aria-label').indexOf('often comes next')>0;})()"
+    },
+    {
       "action": "tap",
       "selector": ".bt-st-chordchip[data-chord=\"Am\"]"
     },
@@ -102,6 +121,11 @@
       "action": "evalAssert",
       "label": "three chords: the pattern is named with the one chord that finishes it",
       "js": "(function(){return document.querySelector('.bt-st-trailseq').textContent==='C G Am' && document.querySelector('.bt-st-trailname').textContent==='for the pattern: 4-chord song' && document.querySelector('[data-trailnext]').textContent==='Add F';})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the dot agrees with the Add button",
+      "js": "(function(){var n=document.querySelectorAll('.bt-st-chordchip.next');return n.length===1&&n[0].dataset.chord==='F'&&n[0].getAttribute('aria-label').indexOf('often comes next')>0;})()"
     },
     {
       "action": "screenshot",
@@ -119,6 +143,11 @@
       "action": "evalAssert",
       "label": "the finished pattern is named",
       "js": "(function(){return document.querySelector('.bt-st-trailseq').textContent==='C G Am F' && document.querySelector('.bt-st-trailname').textContent==='Pattern: 4-chord song' && !document.querySelector('[data-trailnext]');})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a finished pattern points home",
+      "js": "(function(){var n=document.querySelectorAll('.bt-st-chordchip.next');return n.length===1&&n[0].dataset.chord==='C'&&n[0].getAttribute('aria-label').indexOf('often comes next')>0;})()"
     },
     {
       "action": "evalAssert",

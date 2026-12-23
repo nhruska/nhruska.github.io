@@ -81,6 +81,63 @@
     return null;
   }
 
+  // The chord a repeating phrase plays next, or null when nothing repeats yet.
+  // Two chords in a row have to come round again before it counts: one shared
+  // chord is just as likely the start of something new.
+  function loopNext(taps) {
+    var n = taps.length;
+    for (var len = 2; len <= n - 2; len++) {
+      var repeats = taps.every(function (c, i) { return i < len || c === taps[i - len]; });
+      if (repeats) return taps[n - len];
+    }
+    return null;
+  }
+
+  // The ONE chord on the strip to point at after these taps, or null.
+  //   strip - the chord tokens on screen; the answer is always one of them
+  //   map   - the follower table Compose suggests from (sugg.js)
+  // Strongest evidence first: the pattern already being offered, the player's own
+  // loop, going round a finished pattern, a proven family they are inside, then
+  // what commonly follows the last chord. A chord the map does not know (vii dim)
+  // resolves home.
+  function nextOnStrip(taps, keyRoot, keyMode, strip, map) {
+    if (!taps.length || !strip.length) return null;
+    var last = taps[taps.length - 1];
+    // Compared as triads, so a follower of 'F' finds a blues strip's 'F7'.
+    var find = function (chord) {
+      var base = chord && S.baseTriad(chord);
+      return strip.filter(function (c) { return S.baseTriad(c) === base && c !== last; })[0] || null;
+    };
+    var chords = foldLoop(taps);
+    var p = namePattern(chords, keyRoot, keyMode);
+    // The trail is already offering this chord by name: pointing anywhere else
+    // would contradict it, so a chord off the strip means no pointer at all.
+    if (p && p.next) return find(p.next);
+    var hit = find(loopNext(taps)) || (p && p.whole ? find(chords[0]) : null);
+    if (hit) return hit;
+    if (keyRoot && T.canonMode(keyMode) !== 'Blues') {
+      var romans = taps.map(function (c) { return C.romanFor(c, keyRoot); });
+      var onStrip = strip.map(function (c) { return C.romanFor(c, keyRoot); });
+      // Only families this key can play in full, so each mode gets its own moves.
+      var playable = FAMILIES.filter(function (f) {
+        return f.roman.every(function (r) { return onStrip.indexOf(r) >= 0; });
+      });
+      for (var from = 0; from < romans.length; from++) {
+        var tail = romans.slice(from);
+        for (var i = 0; i < playable.length; i++) {
+          var r = playable[i].roman;
+          if (r.length > tail.length && startsWith(r, tail)) {
+            hit = strip[onStrip.indexOf(r[tail.length])];
+            if (hit !== last) return hit;
+          }
+        }
+      }
+    }
+    var known = S.followersOf(map || {}, last);
+    for (var k = 0; k < known.length; k++) { hit = find(known[k]); if (hit) return hit; }
+    return strip[0] === last ? null : strip[0];
+  }
+
   // One trail per open Studio. The owner calls clear() on a key change and on close.
   function create() {
     var taps = [];
@@ -99,6 +156,9 @@
         if (taps.length < 2) return null;
         var chords = foldLoop(taps);
         return { chords: chords, pattern: namePattern(chords, keyRoot, keyMode) };
+      },
+      next: function (keyRoot, keyMode, strip, map) {
+        return nextOnStrip(taps, keyRoot, keyMode, strip, map);
       }
     };
   }

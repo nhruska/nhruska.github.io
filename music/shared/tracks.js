@@ -549,6 +549,9 @@
     // "walk the cycle" deep-link params use (matching songbook.js's inversions link -
     // triad-inversions.html doesn't read ?mode= yet, but the vocabulary stays
     // consistent for whenever it does).
+    // Same length on purpose: swapping them must not wrap and shift the chips below.
+    var CHORDS_LBL = 'Chords in this key - tap to hear';
+    var CHORDS_LBL_NEXT = 'The dot marks a likely next chord';
     var SCALE_MODE_TO_RECORD_MODE = { ionian: 'major', aeolian: 'minor', dorian: 'dorian', mixolydian: 'mixolydian' };
     // M-EAR wave 1.6 (U14): the 3-stop tempo control's bpm values, chosen by
     // ear feel against the wave-1 default (72bpm, D-EAR-1) - Slow keeps that
@@ -1373,7 +1376,7 @@
         // interaction. Rendered by renderChordChips() (below), not
         // KeyExplorer.renderChords (that helper's cell+diagram+roman shape
         // no longer fits; Compose's own use of renderChords is untouched).
-        + '<div class="bt-st-sec"><div class="bt-st-lbl">Chords in this key - tap to hear</div>'
+        + '<div class="bt-st-sec"><div class="bt-st-lbl" data-chordslbl>' + CHORDS_LBL + '</div>'
         + '<div class="bt-st-chords" data-chords></div>'
         + '<div class="bt-st-trail" data-trail hidden></div></div>'
         // m-guide-ia-20260704.md section 5 chrome-trim (4): the "walk the cycle" link
@@ -2205,9 +2208,25 @@
       // The taps, in order, so a progression found by ear can move to Compose
       // instead of being re-entered there. Lives and dies with this Studio open.
       var chordTrail = (global.ChordTrail && opts.onKeepChords) ? global.ChordTrail.create() : null;
+      // Points at one likely next chord. Paint only: a class, a label and a caption
+      // of the same height, so no chip moves or changes place.
+      function renderNext() {
+        var chips = elPlayer.querySelectorAll('.bt-st-chordchip');
+        var next = chordTrail && chordTrail.next(th.key, th.scaleMode,
+          (th.chords || []).map(function (it) { return it.chord; }), global.Sugg && global.Sugg.SUGG);
+        Array.prototype.forEach.call(chips, function (d) {
+          var on = d.getAttribute('data-chord') === next;
+          d.classList.toggle('next', on);
+          var notes = (d.classList.contains('inSong') ? ' - in this song' : '') + (on ? ' - often comes next' : '');
+          if (notes) d.setAttribute('aria-label', d.textContent + notes); else d.removeAttribute('aria-label');
+        });
+        var lbl = elPlayer.querySelector('[data-chordslbl]');
+        if (lbl) lbl.textContent = next ? CHORDS_LBL_NEXT : CHORDS_LBL;
+      }
       // Sits BELOW the chips and never touches them: the strip works because its
       // seven chips do not move or re-sort under the player's fingers.
       function renderTrail() {
+        renderNext();
         var box = elPlayer.querySelector('[data-trail]');
         if (!box) return;
         var offer = chordTrail && chordTrail.offer(th.key, th.scaleMode);
@@ -2256,7 +2275,6 @@
         chordsEl.innerHTML = th.chords.map(function (it) {
           var mine = inSong(it.chord);
           return '<button class="bt-st-chordchip' + (mine ? ' inSong' : '') + '" data-chord="' + esc(it.chord) + '" type="button"'
-            + (mine ? ' aria-label="' + esc(dispChord(it.chord, th.key, th.scaleMode)) + ' - in this song"' : '')
             + '>' + esc(dispChord(it.chord, th.key, th.scaleMode)) + '</button>';
         }).join('');
         Array.prototype.forEach.call(chordsEl.querySelectorAll('.bt-st-chordchip'), function (d, idx) {
@@ -2270,6 +2288,7 @@
             if (chordTrail) { chordTrail.push(c); renderTrail(); }
           };
         });
+        renderNext();
       }
       renderChordChips();
       // Round 7: ONE theory visual at a time (phone space). The class on

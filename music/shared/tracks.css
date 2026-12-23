@@ -431,7 +431,9 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
     border:1px solid var(--accent-dim);background:var(--accent-deep);
     padding:10px 16px;border-radius:var(--r-btn-sm);min-height:44px;}
   .bt-st-ytlink:hover,.bt-st-ytlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .bt-st-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  /* overflow-anchor: Chrome re-pins the scroll when the tap-trail grows under the
+     chips after a key change, which slides the chips away from the finger. */
+  .bt-st-body{flex:1 1 auto;overflow-anchor:none;overflow-y:auto;-webkit-overflow-scrolling:touch;
     padding:12px 12px 18px;display:flex;flex-direction:column;gap:12px;}
   /* .bt-st-body spaces flex children via `gap`, so the shared .notableBanner's own
      margin-bottom (songbook.css) would double up the gap below the banner - zero it
@@ -527,6 +529,11 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
   /* Active chord-tone target: persistent outline on the tapped chords-in-key chip
      (composes the .sel accent-outline language above, but does not auto-clear). */
   .bt-st-chordchip.targeted{outline:2px solid var(--accent-ink);outline-offset:2px;}
+  /* The likely next chord: Compose's suggested-chord look (.suggChip.sugg-reco),
+     tint plus dot, so it reads by shape as well as color. Paint only, no size. */
+  .bt-st-chords .bt-st-chordchip.next{position:relative;background:var(--accent-deep);border-color:var(--accent-ink);color:var(--txt);}
+  .bt-st-chords .bt-st-chordchip.next::after{content:'';position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:var(--accent-ink);}
+  .bt-st-chords .bt-st-chordchip.next:active{background:var(--accent);color:var(--on-accent);}
   /* Tap-trail: the chords just played, under the chips so the chips never move. */
   .bt-st-trail{margin-top:8px;}
   .bt-st-trailrow{display:flex;align-items:center;gap:8px;min-height:44px;}
