@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T16:58:21Z",
+  "generatedAt": "2026-12-23T16:44:32Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,18 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-22T15:59:14Z",
-    "sha": "01d553f65f4287c6e0a41d2e85ba6bea18ed4560",
-    "subject": "fix(music): Mixolydian and Dorian keys start Solo on their own scale (music-v381) (#381)",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/01d553f65f4287c6e0a41d2e85ba6bea18ed4560"
+    "date": "2026-12-22T16:58:31Z",
+    "sha": "56311dfb048691eb9a3fdc778aae6a2b62a92bcb",
+    "subject": "cc: nightly snapshot refresh",
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/56311dfb048691eb9a3fdc778aae6a2b62a92bcb"
   },
   "commits": [
+    {
+      "date": "2026-12-22T16:58:31Z",
+      "sha": "56311dfb048691eb9a3fdc778aae6a2b62a92bcb",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/56311dfb048691eb9a3fdc778aae6a2b62a92bcb"
+    },
     {
       "date": "2026-12-22T15:59:14Z",
       "sha": "01d553f65f4287c6e0a41d2e85ba6bea18ed4560",
@@ -84,12 +90,6 @@
       "sha": "32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2",
       "subject": "cc: nightly snapshot refresh",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2"
-    },
-    {
-      "date": "2026-12-19T15:03:48Z",
-      "sha": "a01087d887e3bbc110569c16df368798394b7979",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/a01087d887e3bbc110569c16df368798394b7979"
     }
   ],
   "openPRs": [
@@ -284,9 +284,9 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-22T16:58:10Z",
+    "runStartedAt": "2026-12-23T16:44:21Z",
     "durationSeconds": 8,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51116426132",
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51385318348",
     "headBranch": "main"
   },
   "velocity": {
