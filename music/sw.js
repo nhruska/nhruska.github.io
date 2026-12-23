@@ -17,7 +17,7 @@
  * cache-bump history lives in git log + engineering-wiki/change-history.md.
  * ===================================================================== */
 'use strict';
-var CACHE = 'music-v389';
+var CACHE = 'music-v389-2';
 // Everything precached for offline use. Every shared/*.js that play/index.html
 // or play/triad-inversions.html script-tags MUST appear here, or an offline
 // install 404s on it (test/sw-verify.test.js guards this). The list order is
@@ -57,6 +57,7 @@ var CORE = [
   './shared/legend.js',
   './shared/notables.js',
   './shared/guidance-level.js',
+  './shared/roman-style.js',
   './shared/callouts.js',
   './shared/chord-collapse.js',
  './shared/theme.js', './shared/audio.js',
@@ -131,7 +132,7 @@ self.addEventListener('fetch', function (e) {
       // ignoreSearch: the `?v=<VERSION>` the HTML carries on every local asset
       // (scripts/stamp-asset-versions.py) is a cache-buster, NOT part of the
       // resource identity - CORE precaches the bare paths, so an offline lookup
-      // for `songbook.css?v=music-v381-2` must still resolve to `songbook.css`.
+      // for `songbook.css?v=music-v389-2` must still resolve to `songbook.css`.
       // Online this branch is network-first anyway, so the fresh bytes win.
       fromCache(req, { ignoreSearch: true }).then(function (cached) {
         var netP = fetch(req).then(function (res) {
