@@ -360,6 +360,20 @@
     else if (/7$/.test(q)) q = q.slice(0, -1);
     return p.root + q;
   }
+  // The ordered followers of a chord from a suggestion map (sugg.js). Probes the
+  // exact name, then the quality-stripped base, each slid across all 12 roots: the
+  // map lists natural keys only, so a sharp-key chord slides up to a known root and
+  // its followers slide back, staying in the transposed key. [] = the map has none.
+  function followersOf(map, ch) {
+    var variants = [ch, ch.replace(/(maj7|m7|7)$/, '')];
+    for (var v = 0; v < variants.length; v++) {
+      for (var st = 0; st < 12; st++) {
+        var known = map[T.tpose(variants[v], st)];
+        if (known) return known.map(function (c) { return st ? T.tpose(c, -st) : c; });
+      }
+    }
+    return [];
+  }
   function inferKey(seq) {
     if (!seq || seq.length < 2) return null;
     // Evidence is DISTINCT triads, not repetitions: ['C','C'] (or a I-I vamp)
@@ -395,6 +409,7 @@
     completions: completions,
     baseTriad: baseTriad,
     inferKey: inferKey,
+    followersOf: followersOf,
     SECTION_CONNECT: SECTION_CONNECT,
     COMPLEXITY_SIMPLE_MAX: COMPLEXITY_SIMPLE_MAX,
     COMPLEXITY_VARIED_MIN: COMPLEXITY_VARIED_MIN,
