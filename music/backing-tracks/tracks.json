@@ -1633,5 +1633,20 @@
       "groove",
       "jam"
     ]
+  },
+  {
+    "yt": "LFx3-ciqlug",
+    "title": "[BackingTrack] Jazz Swing ii-V-i E minor BPM140",
+    "artist": "Studio Closet",
+    "genre": "jazz",
+    "key": "E",
+    "mode": "minor",
+    "bpm": 140,
+    "capo": 0,
+    "tags": [
+      "ii-V-I",
+      "swing",
+      "jam"
+    ]
   }
 ]

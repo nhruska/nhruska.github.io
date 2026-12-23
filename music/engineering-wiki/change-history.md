@@ -776,4 +776,7 @@ minor, all title-stated; bpm null (no title states one). The 46-item
 PLPn0Gj4u_mDk had nothing new. No row removed. Catalog 116 -> 120.
 "Dorian Funk Fusion ... in Dm" (npH2V-M0QO0) corrected minor -> dorian per
 its title, with a LEGACY_TRACKKEYS remap so saved urls follow. [#382]
+M-PLAYLIST-REFRESH-2 (2026-12-23, PR #385): v382-5->v385 - re-read of both
+playlists. One new track: "Jazz Swing ii-V-i E minor BPM140"
+(LFx3-ciqlug), key, mode and bpm title-stated. Catalog 120 -> 121. [#385]
 ```
