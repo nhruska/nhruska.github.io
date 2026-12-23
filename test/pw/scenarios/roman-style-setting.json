@@ -1,0 +1,197 @@
+{
+  "name": "roman-style-setting",
+  "description": "S-ROMAN: Settings > Preferences > Roman numerals switches every Compose numeral between classical (F in A minor = VI) and lead sheet (bVI), live and across a reload.",
+  "persona": "advanced",
+  "dismissNotables": [
+    "whynote",
+    "scaletip"
+  ],
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=compose]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#keyPickerCompact"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tapText",
+      "text": "A",
+      "scope": "#keyRoots"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tapText",
+      "text": "Minor",
+      "scope": "#keyModes"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "default is classical: A minor counts within its own scale",
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"i III iv v VI VII\""
+    },
+    {
+      "action": "tapChord",
+      "name": "Am"
+    },
+    {
+      "action": "tapChord",
+      "name": "F"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the progression strip agrees with the palette",
+      "js": "(Array.from(document.querySelectorAll('#prog .slot .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"i VI\""
+    },
+    {
+      "action": "tap",
+      "selector": "#settingsBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#accBtnPrefs"
+    },
+    {
+      "action": "tap",
+      "selector": "#romanStyleSeg .thSeg[data-m=leadsheet]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "the preview shows both conventions, side by side, unclipped",
+      "js": "(function(){var x=document.querySelectorAll('#romanStylePreview .prefEx');return x[0].textContent==='i VI III VII'&&x[1].textContent==='i bVI bIII bVII'&&x[1].classList.contains('on')&&x[1].scrollWidth<=x[1].clientWidth;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the pick is announced and tappable",
+      "js": "(function(){var b=document.querySelector('#romanStyleSeg .thSeg[data-m=leadsheet]');return b.getAttribute('aria-checked')==='true'&&b.offsetHeight>=44;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "settings"
+    },
+    {
+      "action": "tap",
+      "selector": "#setClose"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "lead sheet applies as Settings closes: palette counts from the major scale",
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"i bIII iv v bVI bVII\""
+    },
+    {
+      "action": "evalAssert",
+      "label": "and the progression strip repaints too",
+      "js": "(Array.from(document.querySelectorAll('#prog .slot .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"i bVI\""
+    },
+    {
+      "action": "evalAssert",
+      "label": "suggestions use the same convention",
+      "js": "(Array.from(document.querySelectorAll('#suggest .scRn')).map(function(e){return e.textContent.trim()})).every(function(r){return ['III','VI','VII'].indexOf(r)<0})"
+    },
+    {
+      "action": "screenshot",
+      "name": "lead-sheet"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "the choice survives a reload",
+      "js": "localStorage.getItem('music.romanStyle.v1')==='leadsheet'&&document.querySelector('#romanStyleSeg .thSeg.on').dataset.m==='leadsheet'"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=compose]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a major key reads the same in lead sheet",
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii iii IV V vi\""
+    },
+    {
+      "action": "tap",
+      "selector": "#keyPickerCompact"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tapText",
+      "text": "Mixolydian",
+      "scope": "#keyModes"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "Mixolydian's seventh reads bVII",
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii IV v vi bVII\""
+    },
+    {
+      "action": "tap",
+      "selector": "#settingsBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#accBtnPrefs"
+    },
+    {
+      "action": "tap",
+      "selector": "#romanStyleSeg .thSeg[data-m=classical]"
+    },
+    {
+      "action": "tap",
+      "selector": "#setClose"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "and classical comes straight back",
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii IV v vi VII\""
+    }
+  ]
+}

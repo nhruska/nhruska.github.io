@@ -50,7 +50,7 @@ Two regions: .composeTop (FIXED - action bar + progression strip + key chip + to
 
 ## Roman labeling - one path [STABLE]
 
-labelRoman(c): key set -> romanInKey(c, root, mode) (mode-aware - a mode toggle flips bVII <-> VII on the same chord); no key -> chromatic romanFor against the derived tonic. The mode is part of the progression strip's render signature so labels never go stale.
+labelRoman(c): key set -> romanInKey(c, root, mode) (mode-aware - a mode toggle flips bVII <-> VII on the same chord); no key -> chromatic romanFor against the derived tonic. A set key also honors the Roman-numeral setting (`RomanStyle.get()`, classical or lead sheet). The mode and the numeral style are part of the progression strip's render signature so labels never go stale.
 
 ## Blues mode row (W2) [STABLE]
 

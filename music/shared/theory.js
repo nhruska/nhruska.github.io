@@ -151,8 +151,11 @@
   // borrowed major tonic in minor). Without this, a Compose chip said "bIII" for
   // F in D minor while the Studio said "III" for the same chord
   // (see decisions.md: ROMAN-HYBRID).
+  // `style` 'leadsheet' numbers in-key degrees against the MAJOR scale instead, so
+  // that same F reads bIII (see decisions.md: D-ROMAN-STYLE). Any other value,
+  // or none, is the classical mode-local numbering above.
   var RN_UP = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-  function romanInKey(chord, root, modeKey) {
+  function romanInKey(chord, root, modeKey, style) {
     var mk = canonMode(modeKey);
     var m = MODES[mk];
     var cm = /^([A-G][#b]?)(.*)$/.exec((chord || '').trim());
@@ -169,6 +172,9 @@
       // other mode falls back to RN_UP unchanged.
       var romans = m.romans || RN_UP;
       var rn = (q === 'm' || q === 'dim') ? romans[deg].toLowerCase() : romans[deg];
+      // Every 7-step mode here only LOWERS degrees against major, so 'b' is the
+      // one accidental needed; Blues' 3-step palette (I/IV/V) has none.
+      if (style === 'leadsheet' && !m.romans && m.steps[deg] < MODES.Major.steps[deg]) rn = 'b' + rn;
       if (q === 'dim') return rn + '°';
       // BLUES palette degree: the dominant 7th IS the diagnostic label (I7/IV7/V7);
       // a plain triad on the same root reads the bare numeral (I/IV/V).
