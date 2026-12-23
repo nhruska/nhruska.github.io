@@ -92,5 +92,62 @@ test('no key, no name', function () {
   assert.strictEqual(name(['C', 'F', 'G'], null), null);
 });
 
+/* ---- the likely next chord on the strip ---- */
+var MAP = require('../music/shared/sugg.js').SUGG;
+var Tracks = require('../music/shared/tracks.js');
+var stripOf = function (root, mode) { return Tracks.studioTheory(root, mode).chords.map(function (c) { return c.chord; }); };
+function next(chords, root, mode) { return trailOf(chords).next(root, mode || 'ionian', stripOf(root, mode || 'ionian'), MAP); }
+
+test('nothing is pointed at before the first tap or after clearing', function () {
+  assert.strictEqual(next([], 'C'), null);
+  var t = trailOf(['C', 'G']); t.clear();
+  assert.strictEqual(t.next('C', 'ionian', stripOf('C', 'ionian'), MAP), null);
+});
+test('it walks a player through a proven pattern, then home', function () {
+  assert.strictEqual(next(['C'], 'C'), 'G');
+  assert.strictEqual(next(['C', 'G'], 'C'), 'Am');
+  assert.strictEqual(next(['C', 'G', 'Am'], 'C'), 'F');
+  assert.strictEqual(next(['C', 'G', 'Am', 'F'], 'C'), 'C');
+});
+test("the player's own loop beats a textbook answer", function () {
+  assert.strictEqual(next(['C', 'Em', 'F', 'C', 'Em'], 'C'), 'F');
+});
+test('each mode gets its own move, not the major-key one', function () {
+  assert.strictEqual(next(['Am'], 'A', 'aeolian'), 'F');
+  assert.strictEqual(next(['G'], 'G', 'mixolydian'), 'F');
+  assert.strictEqual(next(['Dm'], 'D', 'dorian'), 'G');
+  assert.strictEqual(next(['C7'], 'C', 'blues'), 'F7');
+  assert.strictEqual(next(['C7', 'F7'], 'C', 'blues'), 'C7');
+});
+test('it never contradicts the Add button', function () {
+  assert.strictEqual(name(['Am', 'G', 'F'], 'A', 'aeolian').next, 'E'); // E is not in A minor
+  assert.strictEqual(next(['Am', 'G', 'F'], 'A', 'aeolian'), null);
+});
+test('the diminished chord resolves home', function () {
+  assert.strictEqual(next(['Bdim'], 'C'), 'C');
+});
+test('in every key and mode the answer is on the strip and is not the chord just played', function () {
+  var checked = 0;
+  T.ROOTS.forEach(function (root) {
+    ['ionian', 'aeolian', 'dorian', 'mixolydian', 'blues'].forEach(function (mode) {
+      var strip = stripOf(root, mode);
+      strip.forEach(function (a) {
+        assert.ok(next([a], root, mode), 'silent after ' + a + ' in ' + root + ' ' + mode);
+        strip.forEach(function (b) {
+          if (a === b) return;
+          var n = next([a, b], root, mode);
+          var add = (name([a, b], root, mode) || {}).next;
+          // Silent only while the Add button offers a chord this strip does not have.
+          if (n === null) { assert.ok(add && strip.indexOf(add) < 0, a + ' ' + b + ' silent in ' + root + ' ' + mode); return; }
+          assert.ok(!add || add === n, a + ' ' + b + ' points at ' + n + ' while offering ' + add);
+          assert.ok(strip.indexOf(n) >= 0 && n !== b, a + ' ' + b + ' -> ' + n + ' in ' + root + ' ' + mode);
+          checked++;
+        });
+      });
+    });
+  });
+  assert.ok(checked > 2000, 'only checked ' + checked);
+});
+
 console.log('chord-trail.test.js: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
