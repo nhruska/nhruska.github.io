@@ -70,9 +70,14 @@ jobs:
           python-version: '3.12'
       - name: install Playwright + Chromium
         if: steps.scope.outputs.run == 'true'
+        # No --with-deps: the runner image already ships Chromium's system
+        # libraries, and the flag only pulled extra fonts from the Ubuntu
+        # mirror. A crawling mirror used up the whole job limit on #379.
+        # The step limit makes any other slow download fail early, by name.
+        timeout-minutes: 5
         run: |
           pip install playwright==1.66.1
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
       - name: journeys
         if: steps.scope.outputs.run == 'true'
         env:
