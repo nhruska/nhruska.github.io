@@ -876,7 +876,7 @@
     "artist": "Alan Iarussi",
     "genre": "funk",
     "key": "D",
-    "mode": "minor",
+    "mode": "dorian",
     "bpm": 108,
     "capo": 0,
     "tags": [
@@ -1574,6 +1574,63 @@
     "capo": 0,
     "tags": [
       "fusion",
+      "jam"
+    ]
+  },
+  {
+    "yt": "f6rMnMQBvz0",
+    "title": "Shadow Pocket Frog Jazz Funk Jam Track in B Dorian",
+    "artist": "Gecko Jam Tracks",
+    "genre": "funk",
+    "key": "B",
+    "mode": "dorian",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "jam",
+      "groove"
+    ]
+  },
+  {
+    "yt": "EsQzw5MSKoM",
+    "title": "Sunday Drive 70's Southern Rock Jam Band Jam Track in D Mixolydian",
+    "artist": "Gecko Jam Tracks",
+    "genre": "rock",
+    "key": "D",
+    "mode": "mixolydian",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "southern-rock",
+      "jam"
+    ]
+  },
+  {
+    "yt": "Ltir3u5btYQ",
+    "title": "Up in Smoke Latin Jazz Funk Jam Track in A Minor",
+    "artist": "Gecko Jam Tracks",
+    "genre": "funk",
+    "key": "A",
+    "mode": "minor",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "latin",
+      "jam"
+    ]
+  },
+  {
+    "yt": "h6xcAsq81Nc",
+    "title": "Spicy Latin Groove Jam Track in F Minor",
+    "artist": "Gecko Jam Tracks",
+    "genre": "jam",
+    "key": "F",
+    "mode": "minor",
+    "bpm": null,
+    "capo": 0,
+    "tags": [
+      "latin",
+      "groove",
       "jam"
     ]
   }

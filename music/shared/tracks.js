@@ -105,7 +105,9 @@
     'rock pop backing track f major 70 bpm||F|major': 'rock pop backing track f major 70 bpm|tguitar|F|major',
     'ii-v-i jazz play-along - f major||F|major': 'ii-v-i jazz play-along - f major|backing tracks channel|F|major',
     'jazz blues backing track - eb 120bpm||D#|blues': 'jazz blues backing track - eb 120bpm|benys backing tracks|D#|blues',
-    'blues in e 90bpm||E|blues': 'blues in e 90bpm|guitare improvisation|E|blues'
+    'blues in e 90bpm||E|blues': 'blues in e 90bpm|guitare improvisation|E|blues',
+    // Title says Dorian; the import had read "Dm" as plain minor.
+    'dorian funk fusion guitar backing track jam in dm | 108 bpm|alan iarussi|D|minor': 'dorian funk fusion guitar backing track jam in dm | 108 bpm|alan iarussi|D|dorian'
   };
   function migrateUrls(o) {
     var changed = false;
