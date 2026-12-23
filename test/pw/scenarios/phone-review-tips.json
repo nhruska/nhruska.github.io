@@ -1,0 +1,84 @@
+{
+  "name": "phone-review-tips",
+  "note": "2026-12-23 phone review: first-visit tips at 360x640. Red on v385: Compose's Save tip sat on top of the key tip, and the Songs setlist tip ran off the right edge.",
+  "viewport": {
+    "width": 360,
+    "height": 640
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/index.html?p=guitar-standard"
+    },
+    {
+      "action": "wait",
+      "ms": 1100
+    },
+    {
+      "action": "evalAssert",
+      "label": "replay compose tip",
+      "js": "(function(){localStorage.setItem('music.calloutsShown.v1','{}');return true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "compose: tips are whole, on screen, and never on top of each other",
+      "js": "(function(){var L=Array.prototype.filter.call(document.querySelectorAll('.coLabel'),function(e){return e.style.visibility!=='hidden';}).map(function(e){return e.getBoundingClientRect();});if(!L.length)return false;var b=document.querySelector('.tabbar').getBoundingClientRect();return L.every(function(r,i){var ok=r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&!(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom);return ok&&L.every(function(q,j){return i===j||!(r.left<q.right&&q.left<r.right&&r.top<q.bottom&&q.top<r.bottom);});});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "tips-compose"
+    },
+    {
+      "action": "evalAssert",
+      "label": "replay tune tip",
+      "js": "(function(){localStorage.setItem('music.calloutsShown.v1','{}');return true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"tune\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "tune: tips are whole, on screen, and never on top of each other",
+      "js": "(function(){var L=Array.prototype.filter.call(document.querySelectorAll('.coLabel'),function(e){return e.style.visibility!=='hidden';}).map(function(e){return e.getBoundingClientRect();});if(!L.length)return false;var b=document.querySelector('.tabbar').getBoundingClientRect();return L.every(function(r,i){var ok=r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&!(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom);return ok&&L.every(function(q,j){return i===j||!(r.left<q.right&&q.left<r.right&&r.top<q.bottom&&q.top<r.bottom);});});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "tips-tune"
+    },
+    {
+      "action": "evalAssert",
+      "label": "replay library tip",
+      "js": "(function(){localStorage.setItem('music.calloutsShown.v1','{}');return true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "library: tips are whole, on screen, and never on top of each other",
+      "js": "(function(){var L=Array.prototype.filter.call(document.querySelectorAll('.coLabel'),function(e){return e.style.visibility!=='hidden';}).map(function(e){return e.getBoundingClientRect();});if(!L.length)return false;var b=document.querySelector('.tabbar').getBoundingClientRect();return L.every(function(r,i){var ok=r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&!(r.left<b.right&&b.left<r.right&&r.top<b.bottom&&b.top<r.bottom);return ok&&L.every(function(q,j){return i===j||!(r.left<q.right&&q.left<r.right&&r.top<q.bottom&&q.top<r.bottom);});});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "tips-library"
+    }
+  ]
+}

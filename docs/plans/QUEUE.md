@@ -16,7 +16,6 @@
 
 | Mission | State | Spec |
 |---|---|---|
-| **S-TUNER-MODE-CHIPS (bug, found 2026-10-08 by G2)** | The Tune card's Guided / Any string chips have NO click handler: `Tuner.setMode` is only called from `Tuner._sim.start` (tuner.js ~790), so "Any string" (free mode) is unreachable from the UI and its idle placeholder path is untested. Pre-existing, not touched by #372. Fix: wire `.micModes .chip[data-mode]` to `setMode`, add a scenario that taps Any string and asserts the free-mode hint. | [tuner.md](../../music/engineering-wiki/systems/tuner.md) |
 | **S-GUIDE-CONTEXT (picked 2026-10-08)** | LAUNCH-READY: in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away. Next polish PR after #372. | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
 | **S-POSTPROG-FLOW (picked 2026-10-08)** | LAUNCH-READY: after a progression is built the primary action is "practice over a track" (Studio bridge), save/name secondary. | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
 | **M-13 tutor-guided entry + desktop layout** | INTERVIEW NEXT (picked 2026-10-08): each gets its own vision interview session. M-PERFORM stays parked. | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |

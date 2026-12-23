@@ -3128,7 +3128,10 @@
         // tokens for EVERY level - the pref must not override the density
         // ladder that exists for fit reasons; it only governs the level collapse.
         chipsEffective(!!(global.ChordCollapse && typeof global.ChordCollapse.active === 'function'
-          && global.ChordCollapse.active())));
+          && global.ChordCollapse.active())),
+        // the landscape rail shell's own gate (songbook.css)
+        !!(typeof global.matchMedia === 'function'
+          && global.matchMedia('(orientation:landscape) and (max-height:560px) and (min-height:280px)').matches));
       el.prog.classList.toggle('full', mode === 'full');
       el.prog.classList.toggle('fill-row', mode === 'fill-row');
       el.prog.classList.toggle('grid6', mode === 'grid6');
@@ -4840,7 +4843,9 @@
               convertToMode(mk); // invalidates internally
             } else {
               invalidateClearUndo(); // A3: a mode change invalidates any pending Clear-undo
-              songKey.mode = mk;
+              // A mode tap is a deliberate key act like a root tap: it pins the key,
+              // or the landing C major outranks it on the next added chord.
+              songKey.mode = mk; songKey.explicit = true; songKey.defaulted = false;
               keyPopoverOpen = false;
               renderKey(); buildKeyPicker(); renderKeyView(); renderProg(); buildGrid();
             }

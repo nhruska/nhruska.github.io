@@ -9,19 +9,19 @@
 .rf-box{display:flex;flex-direction:column;width:100%;max-width:520px;max-height:88vh;
   background:var(--surface);border-radius:16px 16px 0 0;overflow:hidden;}
 @media (min-width:640px){.rf-ov{align-items:center;} .rf-box{border-radius:16px;max-height:80vh;}}
-.rf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;
+.rf-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 16px;
   border-bottom:1px solid var(--line-strong);flex:0 0 auto;}
 .rf-t{font-weight:700;font-size:.98rem;}
 /* Compact close button; uses the shared small-button radius token. */
 .rf-x{background:transparent;border:1px solid var(--line-strong);color:var(--txt-soft);font-family:inherit;
-  font-weight:600;font-size:.78rem;padding:7px 12px;border-radius:var(--r-btn-sm);cursor:pointer;}
+  font-weight:600;font-size:.78rem;padding:7px 12px;min-width:44px;min-height:44px;border-radius:var(--r-btn-sm);cursor:pointer;}
 .rf-x:hover{color:var(--accent);border-color:var(--accent);}
 .rf-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 22px;
   display:flex;flex-direction:column;gap:2px;}
 .rf-lbl{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--txt-dim);
   font-weight:700;margin:12px 0 5px;}
 .rf-lbl:first-child{margin-top:0;}
-.rf-opt{text-transform:none;letter-spacing:0;font-weight:500;color:var(--txt-dim);opacity:.85;}
+.rf-opt{text-transform:none;letter-spacing:0;font-weight:500;color:var(--txt-dim);}
 .rf-note{font-size:.8rem;color:var(--txt-dim);background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:2px 0 4px;}
 .rf-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .rf-seq{resize:vertical;min-height:44px;font-family:'Space Mono',monospace;}
@@ -49,7 +49,7 @@
 .rf-yt-apply{color:var(--accent-ink);border-color:var(--accent-ink);}
 /* Studio's plain "edit this track" link, shown for t.custom items. */
 .bt-st-editlink{width:100%;background:transparent;border:1px dashed var(--line-strong);color:var(--txt-soft);
-  font-family:inherit;font-weight:600;font-size:.82rem;padding:10px 12px;border-radius:var(--r-btn-sm);cursor:pointer;
+  font-family:inherit;font-weight:600;font-size:.82rem;padding:10px 12px;min-height:44px;border-radius:var(--r-btn-sm);cursor:pointer;
   text-align:center;}
 .bt-st-editlink:hover{color:var(--accent);border-color:var(--accent);}
 /* Playlist import (M-PLAYLIST-IMPORT): create-mode toggle above the single-
@@ -58,7 +58,7 @@
  * bucket. The status line is aria-live in markup. */
 .rf-pli{margin:0 0 10px;}
 .rf-pli-toggle{width:100%;background:transparent;border:1px dashed var(--line-strong);color:var(--txt-soft);
-  font-family:inherit;font-weight:600;font-size:.82rem;padding:10px 12px;border-radius:var(--r-btn-sm);cursor:pointer;
+  font-family:inherit;font-weight:600;font-size:.82rem;padding:10px 12px;min-height:44px;border-radius:var(--r-btn-sm);cursor:pointer;
   text-align:center;}
 .rf-pli-toggle:hover{color:var(--accent);border-color:var(--accent);}
 .rf-pli-panel{display:flex;flex-direction:column;gap:8px;margin-top:8px;}

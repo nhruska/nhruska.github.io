@@ -38,7 +38,7 @@ function px(decl, prop) {
   return m ? +m[1] : 0;
 }
 
-['.maxClose', '.invModal-x', '.searchClear', '.listItem .li-up,.listItem .li-dn'].forEach(function (sel) {
+['.maxClose', '.invModal-x', '.searchClear', '.listItem .li-up,.listItem .li-dn', '.transposeChip button'].forEach(function (sel) {
   test(sel + ' keeps a >=44x44 tap box', function () {
     var d = rule(sel);
     assert.ok(px(d, 'width') >= 44, sel + ' width < 44: ' + d);
