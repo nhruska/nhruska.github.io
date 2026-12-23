@@ -29,6 +29,8 @@ Diatonic chords are numbered by scale-degree position in the SELECTED MODE (mode
 | `romanInKey(chord, root, modeKey)` (songbook.js:147-167) | Key known | Mode-degree numeral if in-key (III); chromatic label if borrowed (bVII) |
 | `Circle.romanFor(chord, tonicChord)` (circle.js:141-151) | Key unknown / generic interval | Chromatic label always (RN_CHROM: I bII II bIII ...) |
 
+**Lead-sheet style (Settings > Preferences > Roman numerals).** `romanInKey(chord, root, mode, 'leadsheet')` counts in-key degrees from the MAJOR scale instead: minor reads i ii° bIII iv v bVI bVII, Mixolydian's seventh bVII, Dorian's third and seventh bIII and bVII. Major, Blues and borrowed chords read the same in both styles. The choice lives in `roman-style.js`; the default is the mode-local convention above. See decisions.md D-ROMAN-STYLE.
+
 Quality casing: the CHORD's own quality cases the numeral, not the degree's natural quality. Harmonic-minor V (major chord on a naturally-minor degree) reads V, not v. [STABLE]
 
 ## Harmonic-minor exception (degree-5 major) [STABLE]
