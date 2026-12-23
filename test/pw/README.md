@@ -53,6 +53,7 @@ in the node suite. Real mic input, real audio and phone feel stay manual.
 | compose-hear-first | S-COMPOSE-HEAR: tap a palette or suggested chord = hear it, + = add it; at 12 chords adding stops, hearing does not |
 | compose-clear-inkey | S-CLEAR-INKEY: Clear resets a pinned All view to In-key |
 | compose-all-f-major-b | NH-2: keyed to F, the All/Major palette reads B (not Cb) and Bb |
+| roman-style-setting | S-ROMAN: Settings switches every Compose numeral between classical (F in A minor = VI) and lead sheet (bVI), live and after a reload; major keys read the same in both |
 | solo-cancel | S-POSTPROG-FLOW: Solo modal cancellable, progression kept |
 | solo-skip-mixolydian | progression-aware picker: C-F-A# (bVII) -> Mixolydian default + mode chips + key-aware Bb in notes |
 | studio-scale-tap-dorian | Studio chip switch re-renders scale (Dorian b3 = D#) |

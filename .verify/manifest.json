@@ -255,6 +255,9 @@
         "music/shared/sheet-render.js",
         "music/shared/circle.js",
         "music/shared/theory.js",
+        "music/shared/roman-style.js",
+        "test/roman-style.test.js",
+        "test/pw/scenarios/roman-style-setting.json",
         "music/shared/key-explorer.js",
         "music/shared/diagram.js",
         "music/shared/diagram-pref.js",
@@ -275,7 +278,7 @@
       "checks": [
         {
           "id": "unit",
-          "cmd": "node test/song-templates.test.js && node test/sheet-render.test.js && node test/circle.test.js && node test/key-spelling.test.js && node test/theory-canon.test.js && node test/diagram.test.js && node test/key-explorer.test.js && node test/chord-collapse.test.js",
+          "cmd": "node test/song-templates.test.js && node test/sheet-render.test.js && node test/circle.test.js && node test/key-spelling.test.js && node test/theory-canon.test.js && node test/roman-style.test.js && node test/diagram.test.js && node test/key-explorer.test.js && node test/chord-collapse.test.js",
           "timeout_s": 120
         },
         {

@@ -3074,11 +3074,15 @@
     // transposer used to be two independent key notions and drifted; now a transpose
     // moves songKey.root so the readout, palette and solo scale all follow.
     function labelTonic() { return songKey.root || progression[0]; }
+    // The Settings numeral style; lazy optional lookup, like ChordCollapse.
+    function romanStyle() {
+      return (global.RomanStyle && typeof global.RomanStyle.get === 'function') ? global.RomanStyle.get() : 'classical';
+    }
     // ONE roman-label path for every Compose surface (progression slots, in-key
     // palette, suggestion chips): mode-aware in a known key so labels match the
     // Studio's diatonic numerals; chromatic romanFor vs the first chord otherwise.
     function labelRoman(c) {
-      if (songKey.root) return romanInKey(c, songKey.root, songKey.mode);
+      if (songKey.root) return romanInKey(c, songKey.root, songKey.mode, romanStyle());
       var t = labelTonic();
       return (t && global.Circle && global.Circle.romanFor) ? global.Circle.romanFor(c, t) : '';
     }
@@ -3144,7 +3148,7 @@
       // after a mode change (codex V2 high). Same reasoning for the strip stage:
       // a resize that flips between stages must force a repaint even though the
       // chords/tonic/songKey.mode/maxed didn't change.
-      var sig = progression.join(',') + '|' + tonic + '|' + songKey.mode + '|' + maxed + '|' + mode;
+      var sig = progression.join(',') + '|' + tonic + '|' + songKey.mode + '|' + maxed + '|' + mode + '|' + romanStyle();
       if (sig !== lastProgSig) {
         lastProgSig = sig;
         el.prog.innerHTML = '';
@@ -7386,7 +7390,8 @@
       // ALREADY-rendered palettes/filmstrip immediately - not on the next
       // compose mutation. Both callees no-op safely when Compose isn't wired
       // (buildGrid checks el.catChips/el.buildGrid, renderProg checks el.prog).
-      refreshCompose: function () { buildGrid(); renderProg(); },
+      // renderSuggest too: its chips carry numerals (the Roman-numeral setting).
+      refreshCompose: function () { buildGrid(); renderProg(); renderSuggest(); },
       receiveChords: receiveChords,
       // PLAYER-FEEL v6: the player's prev/next/auto-advance entry (see
       // playablePool/playNeighbor above; wired via Tracks.mount's `advance`).

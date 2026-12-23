@@ -2266,6 +2266,9 @@ footer{display:none;}
    preview cell; the compact chip needs no scaling. */
 .prefEx .chord,.prefEx .bigC{transform:scale(.82);}
 .prefEx .suggChip{margin:0;cursor:default;}
+/* Text-only preview (Roman numerals): no diagram, so no diagram height. */
+.prefPreview--text{margin-bottom:8px;}
+.prefPreview--text .prefEx{min-height:44px;font-family:'Space Mono',monospace;font-weight:700;font-size:.8rem;color:var(--accent-ink);text-align:center;}
 .themeSeg{display:flex;gap:6px;background:var(--bg-2);border:1px solid var(--line);border-radius:11px;padding:4px;}
 .thSeg{flex:1;min-height:44px;padding:9px 8px;border:0;background:transparent;color:var(--txt-soft);font-family:inherit;font-weight:600;font-size:.85rem;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;}
 .thSeg.on{background:var(--accent);color:var(--on-accent);}
