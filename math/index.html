@@ -210,6 +210,11 @@
         <button class="chip" id="hapticChip" type="button" aria-pressed="true">Vibrate</button>
       </div>
       <div class="sub">Data</div>
+      <p class="setHint">Everything lives only on this device. A backup holds every player. Restore adds to what is here and never removes a star.</p>
+      <button class="setAction" id="backupBtn" type="button"><span class="saLbl">Back up</span><span class="saMeta" id="lastBackupMeta">never</span></button>
+      <button class="setAction" id="restoreBtn" type="button">Restore</button>
+      <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+      <div class="sub" id="oneTitle">One player</div>
       <button class="setAction" id="exportBtn" type="button">Export skills profile</button>
       <button class="setAction" id="importBtn" type="button">Import skills profile</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -228,6 +233,7 @@
 <script src="engine.js"></script>
 <script src="skills.js"></script>
 <script src="store.js"></script>
+<script src="backup.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

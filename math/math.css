@@ -203,3 +203,7 @@
 .mLvlNext{margin-top:14px;font-size:.92rem;color:var(--txt-soft);}
 @keyframes mPop{0%{transform:scale(.4);opacity:0;}100%{transform:scale(1);opacity:1;}}
 @media (prefers-reduced-motion:reduce){.mLvl .mBadge.xl{animation:none;}}
+/* Sheet headings: air above, so each one reads as the start of its own group. */
+.setPanelBody .sub{margin:16px 0 8px;}
+.setPanelBody>.sub:first-child,.setPanelBody>.mForm>.sub:first-child{margin-top:4px;}
+.setPanelBody .mFormBtns+.setAction{margin-top:12px;}
