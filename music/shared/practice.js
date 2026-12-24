@@ -255,7 +255,8 @@
    * ===================================================================== */
   function mixPhrase(d, m) {
     if (d === 'find') return m.asked + ' played as ' + m.given;
-    if (d === 'mode') return m.asked + ' heard as ' + m.given;
+    // Dorian and Mixolydian are names; major and minor are plain words mid-sentence
+    if (d === 'mode') return m.asked + ' heard as ' + (m.given === 'Major' || m.given === 'Minor' ? m.given.toLowerCase() : m.given);
     return m.asked + ', not the ' + m.given;
   }
   function blurb(d, lv) {

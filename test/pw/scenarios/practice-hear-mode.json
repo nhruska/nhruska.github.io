@@ -147,7 +147,7 @@
     {
       "action": "assertText",
       "selector": ".dr-mixList",
-      "contains": "Dorian heard as Minor"
+      "contains": "Dorian heard as minor"
     },
     {
       "action": "screenshot",
@@ -160,7 +160,7 @@
     {
       "action": "assertText",
       "selector": ".dr-card[data-drill=mode] .dr-cardM",
-      "contains": "Still mixing up: Dorian heard as Minor"
+      "contains": "Still mixing up: Dorian heard as minor"
     },
     {
       "action": "screenshot",
