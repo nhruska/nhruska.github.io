@@ -98,6 +98,7 @@ track through the speaker is not cancelled.
 | No mic, or not https | status `none` / `insecure`, same fallback |
 | Device takes the mic away (track `ended`) | status `lost`, same fallback, "Use the mic" tries again |
 | Mic on but flat zero for 6 s | "Nothing is reaching the mic yet..." replaces "Listening"; clears when sound arrives |
+| Any round, any drill | a screen wake lock is held (`wakeOn` / `wakeOff`): with the mic checking, nothing touches the screen, and a phone that locks hides the page and drops the mic mid-question. Given back on every exit and while hidden; a browser that refuses it changes nothing else |
 
 Check-yourself mode (Show me, then Got it or Missed it) is always one tap
 away ("Turn mic off") and is remembered (`mic: 'off'`).

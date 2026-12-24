@@ -123,6 +123,37 @@
   }
 
   /* =====================================================================
+   * keep the screen awake during a round
+   * ---------------------------------------------------------------------
+   * With the mic checking the answers a round is hands free: both hands
+   * are on the instrument and nothing touches the screen, so the phone
+   * would dim and lock, the page would go hidden, and the mic would be let
+   * go mid-question. The lock is asked for per round and dropped on every
+   * exit. A browser without it, or one that refuses (battery saver), just
+   * carries on as before.
+   * ===================================================================== */
+  var wake = null, wakeAsking = false;
+  function wakeOn() {
+    try {
+      var nav = root.navigator;
+      if (wake || wakeAsking || !nav || !nav.wakeLock || !nav.wakeLock.request || doc.hidden) return;
+      wakeAsking = true;
+      nav.wakeLock.request('screen').then(function (w) {
+        wakeAsking = false;
+        if (!w) return;
+        if (!inSession() || doc.hidden) { try { w.release(); } catch (e) { /* already gone */ } return; }
+        wake = w;
+        // the browser drops the lock itself when the page is hidden
+        if (w.addEventListener) w.addEventListener('release', function () { if (wake === w) wake = null; });
+      }, function () { wakeAsking = false; });
+    } catch (e) { wakeAsking = false; }
+  }
+  function wakeOff() {
+    var w = wake; wake = null;
+    if (w) { try { w.release(); } catch (e) { /* already gone */ } }
+  }
+
+  /* =====================================================================
    * the microphone (one owner at a time)
    * ===================================================================== */
   function micSupported() { return !!(root.navigator && root.navigator.mediaDevices && root.navigator.mediaDevices.getUserMedia); }
@@ -315,12 +346,14 @@
       el.innerHTML = top(d) + '<div class="dr-body" id="drBody"></div><p class="dr-sr" role="status" aria-live="polite"></p>';
       buildNext();
     }
+    wakeOn();
     var t = $('.dr-title'); if (t) t.focus();
   }
   // The one way a session ends. Safe to call twice (Back, Stop and leaving
   // the tab can all arrive for the same session).
   function rawEnd() {
     navOpen = false;
+    wakeOff();
     if (view === 'home' || view === 'summary') return;
     clearTimers(); stopSound(); micStop(); mic.status = 'off'; listener = null;
     var sum = sess ? sess.summary() : null;
@@ -692,9 +725,12 @@
   function onVisibility() {
     if (!inSession()) return;
     if (doc.hidden) {
-      stopSound();
+      stopSound(); wakeOff();
       if (micLive() || mic.status === 'starting') { micStop(); setMicStatus('paused'); }
-    } else if (view === 'find' && mic.want && !micLive()) micStart();
+    } else {
+      wakeOn();
+      if (view === 'find' && mic.want && !micLive()) micStart();
+    }
   }
 
   function mount(opts) {
@@ -708,7 +744,7 @@
     el.addEventListener('keydown', onKey);
     root.addEventListener('music:tab-shown', onTab);
     doc.addEventListener('visibilitychange', onVisibility);
-    root.addEventListener('pagehide', function () { stopSound(); micStop(); });
+    root.addEventListener('pagehide', function () { stopSound(); micStop(); wakeOff(); });
   }
 
   var API = {
@@ -727,7 +763,7 @@
       peek: function () {
         return {
           view: view, drill: drill, level: level(), id: cur && cur.id, phase: cur && cur.phase, root: cur && cur.root,
-          midi: cur && cur.item && cur.item.midi, mic: mic.status, micLive: micLive(), listener: listener ? listener.state() : null,
+          midi: cur && cur.item && cur.item.midi, mic: mic.status, micLive: micLive(), wake: !!wake, listener: listener ? listener.state() : null,
           slots: cur && cur.slots ? cur.slots.slice() : null, summary: sess ? sess.summary() : null
         };
       }

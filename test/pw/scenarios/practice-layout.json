@@ -35,6 +35,10 @@
       "selector": ".dr-card[data-drill=build]"
     },
     {
+      "action": "wait",
+      "ms": 450
+    },
+    {
       "action": "screenshot",
       "name": "01-landscape-home"
     },

@@ -1,6 +1,6 @@
 {
   "name": "practice-mic-states",
-  "note": "Find the note when the microphone misbehaves, the way a real phone does. The page's getUserMedia is replaced so each state can be forced: permission DENIED (honest blocked message, the drill goes on by checking yourself), a mic that is on but DEAD SILENT (after 6 seconds the player is told nothing is reaching it, never left staring at Listening), sound arriving (the notice clears and a steady A is marked right through the real stream -> AnalyserNode -> detector path), the page going to the BACKGROUND (stream stopped, tracks ended, re-acquired on return), the device TAKING the mic away (track ended: says so, falls back to checking yourself, Use the mic gets it back), and the phone's BACK button (round ends, mic released).",
+  "note": "Find the note when the microphone misbehaves, the way a real phone does. The page's getUserMedia is replaced so each state can be forced: permission DENIED (honest blocked message, the drill goes on by checking yourself), a mic that is on but DEAD SILENT (after 6 seconds the player is told nothing is reaching it, never left staring at Listening), sound arriving (the notice clears and a steady A is marked right through the real stream -> AnalyserNode -> detector path), the page going to the BACKGROUND (stream stopped, tracks ended, re-acquired on return), the device TAKING the mic away (track ended: says so, falls back to checking yourself, Use the mic gets it back), and the phone's BACK button (round ends, mic released). Also pins the screen wake lock: asked for once per round, given back when the page is hidden or the round ends, asked for again on return.",
   "url": "/music/play/?p=guitar-standard",
   "viewport": {
     "width": 412,
@@ -11,6 +11,11 @@
     {
       "action": "tap",
       "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "count every screen wake lock the page asks for and gives back",
+      "js": "(function(){window.__wl={asked:0,released:0,kind:null};Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:function(kind){window.__wl.asked++;window.__wl.kind=kind;var o={released:false,release:function(){if(!o.released){o.released=true;window.__wl.released++;}return Promise.resolve();},addEventListener:function(){}};return Promise.resolve(o);}}});return true;})()"
     },
     {
       "action": "evalAssert",
@@ -48,6 +53,11 @@
       "action": "evalAssert",
       "label": "blocked: nothing is held and nothing claims to listen",
       "js": "window.Practice._sim.peek().micLive===false&&!/Listening/.test(document.querySelector('.dr-mic').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the screen is kept awake for the round (hands are on the instrument, not the screen)",
+      "js": "window.__wl.asked===1&&window.__wl.kind==='screen'&&window.Practice._sim.peek().wake===true"
     },
     {
       "action": "tap",
@@ -163,6 +173,11 @@
       "js": "window.Practice._sim.peek().micLive===false&&window.Practice._sim.peek().mic==='paused'&&window.__mic.getTracks().every(function(t){return t.readyState==='ended';})"
     },
     {
+      "action": "evalAssert",
+      "label": "backgrounding gave the wake lock back",
+      "js": "window.Practice._sim.peek().wake===false&&window.__wl.released===1"
+    },
+    {
       "action": "assertText",
       "selector": ".dr-micTxt",
       "contains": "Mic paused."
@@ -181,6 +196,11 @@
       "action": "evalAssert",
       "label": "it asked for the mic again and is live on a fresh stream",
       "js": "window.Practice._sim.peek().micLive===true&&window.__gum===window.__before+1&&window.__mic.getTracks()[0].readyState==='live'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "back in front: the screen is kept awake again",
+      "js": "window.Practice._sim.peek().wake===true&&window.__wl.asked===2"
     },
     {
       "action": "evalAssert",
@@ -244,6 +264,11 @@
       "action": "evalAssert",
       "label": "Back ended the round and released the mic",
       "js": "window.Practice._sim.peek().micLive===false&&window.Practice._sim.peek().view==='summary'&&window.__mic.getTracks().every(function(t){return t.readyState==='ended';})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the round is over: the wake lock is given back, none is left held",
+      "js": "window.Practice._sim.peek().wake===false&&window.__wl.released===2&&window.__wl.asked===2"
     },
     {
       "action": "assertText",
