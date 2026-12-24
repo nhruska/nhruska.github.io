@@ -798,7 +798,7 @@ is on screen (new shared/context-hints.js, in CORE), opened by a tap and
 graded by Guidance level. A song that states no key is only called home when
 firstChordIsHome agrees. .helpIcon removed for .ctxHint. No storage change.
 [#397]
-S-GUIDE-CONTEXT follow-up (2026-12-24, PR #399): v394-2->v399 - the song hint moves
+S-GUIDE-CONTEXT follow-up (2026-12-24, PR #400): v394-2->v400 - the song hint moves
 above the words, between them and the chords (D-SONG-HINT-ABOVE). Sideways it
-shares the chord row. [#399]
+shares the chord row. [#400]
 ```
