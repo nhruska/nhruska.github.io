@@ -259,6 +259,57 @@
    "js": "document.querySelector('#s-library').getBoundingClientRect().width>0&&!!document.querySelector('.bt-player iframe')&&document.querySelector('#songsList .isOpen .li-title').textContent===document.querySelector('#practiceBody h2').textContent"
   },
   {
+   "action": "evalAssert",
+   "label": "the scale and chords are the open song's, the bar and video are still the jam's",
+   "js": "(()=>{const t=s=>document.querySelector(s).textContent,c=t('.bt-st-chordchip'),n=t('[data-solonotes]').trim();window.__v=document.querySelector('.bt-player iframe');window.__m=t('.bt-st-meta');return n.startsWith(c)&&t('#songsList .isOpen').includes(c+' major')&&!t('.bt-st-t').includes(t('#practiceBody h2'))&&!!window.__m})()"
+  },
+  {
+   "action": "tap",
+   "selector": "#songsList .listItem:nth-child(2) .li-body"
+  },
+  {
+   "action": "wait",
+   "ms": 500
+  },
+  {
+   "action": "evalAssert",
+   "label": "another song re-keys the scale without touching the video",
+   "js": "(()=>{const t=s=>document.querySelector(s).textContent,c=t('.bt-st-chordchip');return t('#songsList .isOpen').includes(c+' major')&&t('.bt-st-meta')===window.__m&&window.__v===document.querySelector('.bt-player iframe')})()"
+  },
+  {
+   "action": "tap",
+   "selector": ".tabbar [data-tab=\"compose\"]"
+  },
+  {
+   "action": "wait",
+   "ms": 400
+  },
+  {
+   "action": "tap",
+   "selector": "text=4-chord song"
+  },
+  {
+   "action": "wait",
+   "ms": 500
+  },
+  {
+   "action": "tap",
+   "selector": "#soloBackingBtn"
+  },
+  {
+   "action": "tap",
+   "selector": "text=Just practice"
+  },
+  {
+   "action": "wait",
+   "ms": 600
+  },
+  {
+   "action": "evalAssert",
+   "label": "Solo from Compose lands where its scale shows",
+   "js": "(()=>{const r=document.querySelector('[data-scale] svg').getBoundingClientRect();return document.documentElement.dataset.tab==='library'&&document.documentElement.dataset.mid==='jam'&&r.width>300&&document.querySelector('.bt-st-chordchip').textContent==='C'})()"
+  },
+  {
    "action": "resize",
    "width": 412,
    "height": 915
