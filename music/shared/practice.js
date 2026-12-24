@@ -1,10 +1,13 @@
 /* =====================================================================
- * practice.js  -  the Practice tab: three endless drills, no LLM.
+ * practice.js  -  the Practice tab: five endless drills, no LLM.
  * ---------------------------------------------------------------------
  *   Find the note   the app names a note and a string, the player plays it,
  *                   the mic checks the note (note-listener.js).
+ *   Find the chord  the app names a chord, the player picks its shape.
  *   Hear the mode   the app plays a scale from a clear root, the player
  *                   names it.
+ *   Hear the change the app strums home, a chord, home. The player names
+ *                   the one in the middle.
  *   Build it        "a 12-bar blues in A": the player taps the chords, the
  *                   app checks them (practice-theory.js checkBuild).
  *
@@ -44,7 +47,9 @@
 
   var DRILLS = {
     find: { title: 'Find the note' },
+    chord: { title: 'Find the chord' },
     mode: { title: 'Hear the mode' },
+    change: { title: 'Hear the change' },
     build: { title: 'Build it' }
   };
   var LEVEL_NAME = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
@@ -55,7 +60,7 @@
   var state = null;                      // persisted (PracticeEngine state)
   var view = 'home', drill = null;
   var eng = null, sess = null, cur = null;
-  var itemsById = {};
+  var itemsById = {}, chordPool = [];
   var timers = [];
   var play = null;                       // the phrase now sounding, if any
   var forced = null;                     // test seam: the next question's id
@@ -77,12 +82,12 @@
   // the top of the page by a re-render.
   function repaint(box, html) {
     if (!box) return;
-    var a = doc.activeElement, had = a && box.contains(a) ? (a.getAttribute('data-act') || '') + '|' + (a.getAttribute('data-mode') || a.getAttribute('data-slot') || a.getAttribute('data-roman') || a.getAttribute('data-ok') || '') : null;
+    var a = doc.activeElement, had = a && box.contains(a) ? (a.getAttribute('data-act') || '') + '|' + (a.getAttribute('data-mode') || a.getAttribute('data-slot') || a.getAttribute('data-roman') || a.getAttribute('data-ok') || a.getAttribute('data-pick') || '') : null;
     box.innerHTML = html;
     if (had == null) return;
     var want = had.split('|'), list = box.querySelectorAll('button:not([disabled])'), pick = null, i;
     for (i = 0; i < list.length && !pick; i++) {
-      var b = list[i], key = b.getAttribute('data-mode') || b.getAttribute('data-slot') || b.getAttribute('data-roman') || b.getAttribute('data-ok') || '';
+      var b = list[i], key = b.getAttribute('data-mode') || b.getAttribute('data-slot') || b.getAttribute('data-roman') || b.getAttribute('data-ok') || b.getAttribute('data-pick') || '';
       if (b.getAttribute('data-act') === want[0] && key === want[1]) pick = b;
     }
     pick = pick || box.querySelector('.btn.red:not([disabled])') || box.querySelector('[data-act="show"]') || list[0];
@@ -114,6 +119,7 @@
    *   a scale   Sound          - the voice of the Studio and Compose scale button
    * ===================================================================== */
   var CHORD_GAP_MS = 650;    // chord to chord, as the song view plays a section
+  var CHANGE_GAP_MS = 950;   // slower where the ear has to judge each chord
   var CHORD_RING_MS = 1600;  // how long a strum is clearly heard
   var ringUntil = 0;         // wall clock: a strum cannot be cut, so the next question waits for it
   var warm = false;          // this session's hold on the strum engine (instant first tap)
@@ -134,8 +140,9 @@
     pack.playChord(token);
   }
   // chord tokens one after another. onChord(i) as each starts, onDone() once at the end or on stop.
-  function playChords(tokens, onChord, onDone) {
+  function playChords(tokens, onChord, onDone, gap) {
     stopSound();
+    gap = gap || CHORD_GAP_MS;
     var ts = [], ended = false, mine = { stop: finish };
     function finish() {
       if (ended) return;
@@ -146,9 +153,9 @@
     play = mine;
     tokens.forEach(function (tk, i) {
       function hit() { strum(tk); if (onChord) onChord(i); }
-      if (i === 0) hit(); else ts.push(root.setTimeout(hit, i * CHORD_GAP_MS));
+      if (i === 0) hit(); else ts.push(root.setTimeout(hit, i * gap));
     });
-    ts.push(root.setTimeout(finish, tokens.length * CHORD_GAP_MS));
+    ts.push(root.setTimeout(finish, tokens.length * gap));
   }
   // a scale phrase, then its home chord (a token) if there is one
   function playScale(events, homeToken, onDone) {
@@ -297,12 +304,16 @@
    * ===================================================================== */
   function mixPhrase(d, m) {
     if (d === 'find') return m.asked + ' played as ' + m.given;
+    if (d === 'chord') return m.asked + ' and ' + m.given;
+    if (d === 'change') return m.asked + ' heard as ' + m.given;
     // Dorian and Mixolydian are names; major and minor are plain words mid-sentence
     if (d === 'mode') return m.asked + ' heard as ' + (m.given === 'Major' || m.given === 'Minor' ? m.given.toLowerCase() : m.given);
     return m.asked + ', not the ' + m.given;
   }
   function blurb(d, lv) {
     if (d === 'find') return 'The app names a note. You play it.';
+    if (d === 'chord') return 'The app names a chord. You pick its shape.';
+    if (d === 'change') return 'Hear three chords. Name the middle one.';
     if (d === 'mode') return lv === 'beginner' ? 'Hear a scale. Say if it is major or minor.' : 'Hear a scale. Name its mode.';
     return lv === 'beginner' ? 'Put the chords of a song in order.' : 'Tap out the chords of a progression.';
   }
@@ -316,8 +327,8 @@
       h += '<button type="button" role="radio" data-act="level" data-level="' + k + '" class="thSeg' + (k === lv ? ' on' : '') + '" aria-checked="' + (k === lv) + '">' + LEVEL_NAME[k] + '</button>';
     });
     h += '</div><p class="setHint">Changes how much help you get. Same as in Settings.</p></div>';
-    ['find', 'mode', 'build'].forEach(function (d) {
-      var m = PE.topMix(state.drills[d], d === 'find' ? profile.id + '|' : null);
+    Object.keys(DRILLS).forEach(function (d) {
+      var m = PE.topMix(state.drills[d], d === 'find' || d === 'chord' ? profile.id + '|' : null);
       h += '<button type="button" class="dr-card" data-act="start" data-drill="' + d + '">'
         + '<span class="dr-cardT">' + DRILLS[d].title + '</span>'
         + '<span class="dr-cardS">' + esc(blurb(d, lv)) + '</span>'
@@ -329,7 +340,7 @@
   }
 
   /* =====================================================================
-   * a session (shared by the three drills)
+   * a session (shared by every drill)
    * ===================================================================== */
   function top(d) {
     return '<div class="dr-top"><h2 class="dr-title" tabindex="-1">' + DRILLS[d].title + '</h2>'
@@ -364,11 +375,16 @@
       var items = PT.findItems(profile, lv);
       items.forEach(function (it) { itemsById[it.id] = it; });
       ids = items.map(function (it) { return it.id; });
+    } else if (d === 'chord') {
+      chordPool = PT.chordItems(profile, lv);
+      chordPool.forEach(function (it) { itemsById[it.id] = it; });
+      ids = chordPool.map(function (it) { return it.id; });
     } else if (d === 'mode') ids = PT.modeItems(lv);
+    else if (d === 'change') ids = PT.changeItems(lv);
     else ids = PT.buildItems(lv);
     eng = PE.create({
       items: ids, stats: state.drills[d].items, rng: function () { return rng(); }, now: function () { return Date.now(); },
-      minGap: d === 'mode' ? 0 : 1, maxRun: 2
+      minGap: d === 'mode' || d === 'change' ? 0 : 1, maxRun: 2
     });
   }
   // The level changed, here or in Settings. Home shows it. A round under way
@@ -379,7 +395,9 @@
     clearTimers(); stopSound();
     fillPool(view);
     if (view === 'find') findNext();
+    else if (view === 'chord') chordNext();
     else if (view === 'mode') modeNext(true);     // silent: Settings is open on top
+    else if (view === 'change') changeNext(true);
     else buildNext();
   }
   function startSession(d) {
@@ -395,16 +413,15 @@
       el.innerHTML = top(d) + findShell();
       findNext();
       if (mic.want) micStart(); else paintMic();
-    } else if (d === 'mode') {
-      warmOn();
-      var roots = PT.modeRoots(level());
-      sess.root = roots[Math.floor(rng() * roots.length) % roots.length];
-      el.innerHTML = top(d) + '<div class="dr-body" id="drBody"></div><p class="dr-sr" role="status" aria-live="polite"></p>';
-      modeNext();
     } else {
       warmOn();
+      var roots = PT.modeRoots(level());
+      sess.root = roots[Math.floor(rng() * roots.length) % roots.length];   // where home stays, in the two ear drills
       el.innerHTML = top(d) + '<div class="dr-body" id="drBody"></div><p class="dr-sr" role="status" aria-live="polite"></p>';
-      buildNext();
+      if (d === 'chord') chordNext();
+      else if (d === 'mode') modeNext();
+      else if (d === 'change') changeNext();
+      else buildNext();
     }
     wakeOn();
     var t = $('.dr-title'); if (t) t.focus();
@@ -544,15 +561,18 @@
   /* =====================================================================
    * HEAR THE MODE
    * ===================================================================== */
+  // home for the next ear question: it stays put, except at advanced where it
+  // moves every time
+  function nextRoot(lv) {
+    if (lv !== 'advanced') return sess.root;
+    var roots = PT.modeRoots(lv), prev = cur && cur.root, r, guard = 0;
+    do { r = roots[Math.floor(rng() * roots.length) % roots.length]; } while (r === prev && ++guard < 8);
+    return r;
+  }
   function modeNext(quiet) {
     var lv = level();
     var id = forced && PT.MODE_NAME[forced] ? forced : eng.next(); forced = null;
-    var rootName = sess.root;
-    if (lv === 'advanced') {          // the root moves every question
-      var roots = PT.modeRoots(lv), prev = cur && cur.root, guard = 0;
-      do { rootName = roots[Math.floor(rng() * roots.length) % roots.length]; } while (rootName === prev && ++guard < 8);
-    }
-    cur = { id: id, root: rootName, phase: 'ask', scored: false, picked: null };
+    cur = { id: id, root: nextRoot(lv), phase: 'ask', scored: false, picked: null };
     renderMode();
     announce(lv === 'beginner' ? 'Listen. Major or minor?' : 'Listen. Which mode is it?');
     if (!quiet) later(modePlay, Math.max(250, ringUntil - Date.now()));   // never over the last home chord
@@ -576,13 +596,9 @@
     h += '<div class="dr-acts dr-actsOne"><button type="button" class="btn dr-again" data-act="again">' + ICON.play + '<span>Play it again</span></button></div>';
     h += '<div class="dr-opts dr-opts' + opts.length + '">';
     opts.forEach(function (m) {
-      var cls = 'dr-opt', mark = '';
-      if (cur.phase !== 'ask') {
-        if (m === cur.id) { cls += ' is-good'; mark = ICON.ok; }
-        else if (m === cur.picked) { cls += ' is-bad'; mark = ICON.no; }
-      }
-      h += '<button type="button" class="' + cls + '" data-act="pick" data-mode="' + m + '"' + (cur.phase !== 'ask' ? ' disabled' : '') + '>'
-        + '<span class="dr-optN">' + mark + PT.MODE_NAME[m] + '</span>'
+      var mk = choiceMark(m, cur.id, cur.picked, cur.phase);
+      h += '<button type="button" class="dr-opt' + mk.cls + '" data-act="pick" data-mode="' + m + '"' + (cur.phase !== 'ask' ? ' disabled' : '') + '>'
+        + '<span class="dr-optN">' + mk.icon + PT.MODE_NAME[m] + '</span>'
         + (lv === 'advanced' ? '' : '<span class="dr-optH">' + esc(PT.MODE_HINT[m]) + '</span>') + '</button>';
     });
     h += '</div><p class="dr-fb"></p>';
@@ -607,11 +623,132 @@
     renderMode();
     say('bad', PT.modeTeach(cur.id, m, cur.root, lv));
     // hear the two side by side: the difference is the lesson
-    $('#drActs').innerHTML = '<button type="button" class="btn" data-act="cmp" data-mode="' + cur.id + '">Hear ' + PT.MODE_NAME[cur.id] + '</button>'
-      + '<button type="button" class="btn" data-act="cmp" data-mode="' + m + '">Hear ' + PT.MODE_NAME[m] + '</button>'
+    compareActs(cur.id, PT.MODE_NAME[cur.id], m, PT.MODE_NAME[m]);
+  }
+
+  /* =====================================================================
+   * shared by the drills that offer choices
+   * ===================================================================== */
+  // the class and icon a choice wears once the question is answered
+  function choiceMark(v, id, picked, phase) {
+    if (phase === 'ask') return { cls: '', icon: '' };
+    if (v === id) return { cls: ' is-good', icon: ICON.ok };
+    return v === picked ? { cls: ' is-bad', icon: ICON.no } : { cls: '', icon: '' };
+  }
+  // after a miss: hear the two side by side, then move on
+  function compareActs(a, aName, b, bName) {
+    $('#drActs').innerHTML = '<button type="button" class="btn" data-act="cmp" data-pick="' + esc(a) + '">Hear ' + esc(aName) + '</button>'
+      + '<button type="button" class="btn" data-act="cmp" data-pick="' + esc(b) + '">Hear ' + esc(bName) + '</button>'
       + '<button type="button" class="btn red" data-act="next">Next</button>';
     // the answers are now locked, so keyboard focus moves to the way forward
     if (el.contains(doc.activeElement) || doc.activeElement === doc.body) { var nx = $('[data-act="next"]'); if (nx) nx.focus(); }
+  }
+
+  /* =====================================================================
+   * FIND THE CHORD
+   * ===================================================================== */
+  function chordNext() {
+    var id = forced && itemsById[forced] ? forced : eng.next(); forced = null;
+    var it = itemsById[id];
+    cur = { id: id, item: it, phase: 'ask', picked: null, opts: PT.chordChoices(chordPool, it, level(), function () { return rng(); }) };
+    renderChord();
+    announce('Find ' + it.label + '.');
+  }
+  function shapeWords(it) { return it.frets.map(function (f) { return f < 0 ? 'muted' : f === 0 ? 'open' : f; }).join(', '); }
+  function renderChord() {
+    var h = '<div class="dr-ask dr-askShape"><div class="dr-askK">Which shape is</div><div class="dr-askNote">' + esc(cur.item.label) + '</div></div>';
+    h += '<div class="dr-opts dr-shapes">';
+    cur.opts.forEach(function (o, i) {
+      var m = choiceMark(o.id, cur.id, cur.picked, cur.phase), done = cur.phase !== 'ask';
+      h += '<button type="button" class="dr-opt dr-shape' + m.cls + '" data-act="pick" data-pick="' + esc(o.id) + '"' + (done ? ' disabled' : '')
+        + ' aria-label="' + esc((done ? o.label : 'Shape ' + (i + 1)) + ': ' + shapeWords(o)) + '"><span class="dr-optN">' + m.icon + (done ? esc(o.label) : '') + '</span></button>';
+    });
+    h += '</div><div class="dr-acts" id="drActs"><button type="button" class="btn ghost" data-act="hear">Hear it</button><button type="button" class="btn" data-act="show">Show me</button></div><p class="dr-fb"></p>';
+    repaint($('#drBody'), h);
+    var btns = el.querySelectorAll('.dr-shape');
+    cur.opts.forEach(function (o, i) {
+      try { btns[i].appendChild(drawDiagram(o.frets, { size: 'small' })); } catch (e) { /* the label still reads the frets */ }
+    });
+  }
+  function chordPick(id) {
+    if (!cur || cur.phase !== 'ask' || !itemsById[id]) return;
+    var it = cur.item, given = itemsById[id];
+    cur.picked = id;
+    stopSound();
+    if (id === cur.id) {
+      cur.phase = 'done'; buzz();
+      score(cur.id, 'right');
+      renderChord(); $('#drActs').innerHTML = '<button type="button" class="btn red" data-act="next">Next</button>';
+      say('good', 'Yes. That is ' + it.label + '.');
+      strum(it.name);
+      later(function () { if (view === 'chord') chordNext(); }, 1600);
+      return;
+    }
+    cur.phase = 'review';
+    score(cur.id, 'wrong', { key: cur.id + '>' + given.id, asked: it.label, given: given.label });
+    renderChord();
+    say('bad', PT.chordTeach(it, given));
+    compareActs(it.id, it.label, given.id, given.label);
+  }
+  function chordShow() {
+    if (!cur || cur.phase !== 'ask') return;
+    cur.phase = 'review';
+    score(cur.id, 'helped');
+    renderChord();
+    $('#drActs').innerHTML = '<button type="button" class="btn" data-act="hear">Hear it</button><button type="button" class="btn red" data-act="next">Next</button>';
+    say('', 'The check mark is on ' + cur.item.label + '.');
+    if (el.contains(doc.activeElement) || doc.activeElement === doc.body) { var nx = $('[data-act="next"]'); if (nx) nx.focus(); }
+  }
+
+  /* =====================================================================
+   * HEAR THE CHANGE
+   * ===================================================================== */
+  function changeNext(quiet) {
+    var lv = level(), id = forced && PT.changeItems('advanced').indexOf(forced) >= 0 ? forced : eng.next(); forced = null;
+    cur = { id: id, root: nextRoot(lv), phase: 'ask', picked: null };
+    renderChange();
+    announce('Listen. Which chord is in the middle?');
+    if (!quiet) later(function () { if (view === 'change') changePlay(cur.id); }, Math.max(250, ringUntil - Date.now()));
+  }
+  function changePlay(roman) {
+    if (view !== 'change' || !cur) return;
+    stopSound();
+    var b = $('[data-act="again"]');
+    if (b) b.classList.add('is-playing');
+    playChords(PT.changePhrase(cur.root, roman), null, function () { var x = $('[data-act="again"]'); if (x) x.classList.remove('is-playing'); }, CHANGE_GAP_MS);
+  }
+  function renderChange() {
+    var lv = level(), opts = PT.changeItems(lv), h = '';
+    h += '<div class="dr-ask"><div class="dr-askK">Which chord is in the middle?</div>'
+      + '<div class="dr-askStr">Starts and ends on ' + esc(PT.modeRootName(cur.root, 'major')) + '</div></div>';
+    h += '<div class="dr-acts dr-actsOne"><button type="button" class="btn dr-again" data-act="again">' + ICON.play + '<span>Play it again</span></button></div>';
+    h += '<div class="dr-opts dr-opts' + opts.length + '">';
+    opts.forEach(function (r) {
+      var m = choiceMark(r, cur.id, cur.picked, cur.phase), done = cur.phase !== 'ask', sub = '';
+      if (lv !== 'advanced' || done) sub = PT.changeChord(cur.root, r) + (lv === 'beginner' ? ', ' + PT.CHANGE_HINT[r] : '');
+      h += '<button type="button" class="dr-opt' + m.cls + '" data-act="pick" data-pick="' + r + '"' + (done ? ' disabled' : '') + '>'
+        + '<span class="dr-optN dr-num">' + m.icon + r + '</span>' + (sub ? '<span class="dr-optH">' + esc(sub) + '</span>' : '') + '</button>';
+    });
+    h += '</div><p class="dr-fb"></p><div class="dr-acts" id="drActs"></div>';
+    repaint($('#drBody'), h);
+  }
+  function changePick(r) {
+    if (!cur || cur.phase !== 'ask' || PT.changeItems(level()).indexOf(r) < 0) return;
+    cur.picked = r;
+    stopSound();
+    if (r === cur.id) {
+      cur.phase = 'done'; buzz();
+      score(cur.id, 'right');
+      renderChange();
+      say('good', 'Yes. The ' + r + ': ' + PT.changeChord(cur.root, r) + '.');
+      later(function () { if (view === 'change') changeNext(); }, 1100);
+      return;
+    }
+    cur.phase = 'review';
+    score(cur.id, 'wrong', { key: cur.id + '>' + r, asked: cur.id, given: r });
+    renderChange();
+    say('bad', PT.changeTeach(cur.root, cur.id));
+    compareActs(cur.id, cur.id, r, r);
   }
 
   /* =====================================================================
@@ -766,8 +903,20 @@
     } else if (view === 'mode') {
       if (act === 'again') modePlay();
       else if (act === 'pick') modePick(b.getAttribute('data-mode'));
-      else if (act === 'cmp') playMode(b.getAttribute('data-mode'));
+      else if (act === 'cmp') playMode(b.getAttribute('data-pick'));
       else if (act === 'next') { clearTimers(); stopSound(); modeNext(); }
+    } else if (view === 'chord') {
+      var pk = itemsById[b.getAttribute('data-pick')];
+      if (act === 'pick') chordPick(pk && pk.id);
+      else if (act === 'hear') { stopSound(); strum(cur.item.name); }
+      else if (act === 'cmp') { stopSound(); strum(pk && pk.name); }
+      else if (act === 'show') chordShow();
+      else if (act === 'next') { clearTimers(); stopSound(); chordNext(); }
+    } else if (view === 'change') {
+      if (act === 'again') changePlay(cur.id);
+      else if (act === 'pick') changePick(b.getAttribute('data-pick'));
+      else if (act === 'cmp') changePlay(b.getAttribute('data-pick'));
+      else if (act === 'next') { clearTimers(); stopSound(); changeNext(); }
     } else if (view === 'build') {
       if (act === 'chord') buildChord(b.getAttribute('data-roman'));
       else if (act === 'slot') { if (cur.phase === 'build') { cur.sel = +b.getAttribute('data-slot'); paintSlots(); } }
@@ -778,7 +927,7 @@
       else if (act === 'next') { clearTimers(); stopSound(); buildNext(); }
     }
   }
-  function inSession() { return view === 'find' || view === 'mode' || view === 'build'; }
+  function inSession() { return !!DRILLS[view]; }
   function onKey(ev) {
     focusInTab = true;
     if (ev.key === 'Escape' && inSession() && el.contains(doc.activeElement)) { ev.preventDefault(); stop(); }
@@ -832,6 +981,7 @@
         return {
           view: view, drill: drill, level: level(), id: cur && cur.id, phase: cur && cur.phase, root: cur && cur.root,
           midi: cur && cur.item && cur.item.midi, mic: mic.status, micLive: micLive(), wake: !!wake, listener: listener ? listener.state() : null,
+          opts: cur && cur.opts ? cur.opts.map(function (o) { return o.id; }) : null,
           slots: cur && cur.slots ? cur.slots.slice() : null, summary: sess ? sess.summary() : null
         };
       }
