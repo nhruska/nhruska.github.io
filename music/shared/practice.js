@@ -60,7 +60,8 @@
   var rng = Math.random;
   var simClock = null;
   // the mic: want = the player's choice for this session, status = what is true now
-  var mic = { want: false, status: 'off', stream: null, ctx: null, an: null, buf: null, raf: 0, last: 0 };
+  var mic = { want: false, status: 'off', stream: null, ctx: null, an: null, buf: null, raf: 0, last: 0, quietAt: 0, silent: false };
+  var SILENT_AFTER_MS = 6000;   // this long with no signal at all and the player is told, not left waiting
   var listener = null;
 
   function now() { return simClock != null ? simClock : (root.performance && root.performance.now ? root.performance.now() : Date.now()); }
@@ -131,6 +132,7 @@
     if (mic.stream) { try { mic.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* gone */ } }
     if (mic.ctx) { try { mic.ctx.close(); } catch (e) { /* closed */ } }
     mic.stream = null; mic.ctx = null; mic.an = null; mic.buf = null;
+    mic.quietAt = 0; mic.silent = false;
   }
   function setMicStatus(s) { mic.status = s; paintMic(); }
   function micStart() {
@@ -146,6 +148,11 @@
       if (sess !== mySess || view !== 'find' || !mic.want || doc.hidden) { stream.getTracks().forEach(function (t) { t.stop(); }); if (mic.status === 'starting') setMicStatus('off'); return; }
       var AC = root.AudioContext || root.webkitAudioContext;
       mic.stream = stream;
+      // The device can take the mic away (unplugged, a call, another app). Say so
+      // and fall back to checking yourself, never a "Listening" that hears nothing.
+      stream.getTracks().forEach(function (t) {
+        t.addEventListener('ended', function () { if (mic.stream === stream) { micStop(); setMicStatus('lost'); } });
+      });
       mic.ctx = new AC();
       var src = mic.ctx.createMediaStreamSource(stream);
       mic.an = mic.ctx.createAnalyser(); mic.an.fftSize = 4096;
@@ -168,7 +175,17 @@
     if (t - mic.last < 30) return;        // about 30 looks a second is plenty, and kind to a phone
     mic.last = t;
     mic.an.getFloatTimeDomainData(mic.buf);
+    micQuiet(mic.buf, t);
     onAudio(mic.buf, mic.ctx.sampleRate, now());
+  }
+  // A working mic always carries some hiss. Flat zero for seconds means muted,
+  // rerouted, or a stalled audio context: tell the player instead of waiting.
+  function micQuiet(buf, t) {
+    var live = false;
+    for (var i = 0; i < buf.length; i += 8) { if (buf[i] > 1e-5 || buf[i] < -1e-5) { live = true; break; } }
+    if (live) { mic.quietAt = 0; if (mic.silent) { mic.silent = false; paintMic(); } return; }
+    if (!mic.quietAt) mic.quietAt = t;
+    else if (!mic.silent && t - mic.quietAt > SILENT_AFTER_MS) { mic.silent = true; paintMic(); }
   }
   // Every frame of audio enters here: the live mic loop and the test seam alike.
   function onAudio(buf, sr, ms) {
@@ -185,12 +202,16 @@
     paused: 'Mic paused.',
     blocked: 'The mic is blocked, so you check yourself. Allow the mic in your browser settings to have the app listen.',
     none: 'No mic found, so you check yourself.',
+    lost: 'The mic stopped, so you check yourself. Tap Use the mic to try again.',
+    silent: 'Nothing is reaching the mic yet. Play a note, or check that the mic is not muted.',
     insecure: 'The mic needs a secure (https) page, so you check yourself.'
   };
   function paintMic() {
     var box = $('.dr-mic'); if (!box) return;
     box.setAttribute('data-mic', mic.status);
-    var t = $('.dr-micTxt'); if (t) t.textContent = MIC_TEXT[mic.status] || '';
+    var quiet = mic.status === 'on' && mic.silent;
+    if (quiet) box.setAttribute('data-silent', '1'); else box.removeAttribute('data-silent');
+    var t = $('.dr-micTxt'); if (t) t.textContent = MIC_TEXT[quiet ? 'silent' : mic.status] || '';
     var b = $('.dr-micBtn');
     if (b) b.textContent = (mic.status === 'on' || mic.status === 'starting') ? 'Turn mic off' : 'Use the mic';
     var cap = $('.dr-cap'); if (cap) cap.hidden = mic.status !== 'on';
@@ -632,6 +653,8 @@
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null;
     if (!b || !el.contains(b) || b.disabled) return;
     var act = b.getAttribute('data-act');
+    // a tap is the one moment a browser lets a stalled audio context start again
+    if (mic.ctx && mic.ctx.state === 'suspended' && mic.ctx.resume) { try { mic.ctx.resume(); } catch (e) { /* stays stalled, the silent notice covers it */ } }
     if (act === 'level') { state.level = b.getAttribute('data-level'); save(); renderHome(); var on = $('.dr-seg .on'); if (on) on.focus(); return; }
     if (act === 'start') { startSession(b.getAttribute('data-drill')); return; }
     if (act === 'home') { renderHome(); var c = $('.dr-card'); if (c) c.focus(); return; }
