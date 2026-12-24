@@ -67,7 +67,7 @@
     {
       "action": "evalAssert",
       "label": "IMPORT-2: the toast reports the honest split (2 imported, 1 skipped for no key) and the form closed",
-      "js": "(function(){var t=document.querySelector('.toast');var form=document.querySelector('.rf-box');return !!t&&/Imported 2 tracks/.test(t.textContent)&&/1 skipped/.test(t.textContent)&&/no key/.test(t.textContent)&&!form;})()"
+      "js": "(function(){var t=[].filter.call(document.querySelectorAll('.toast'),function(x){return /Imported/.test(x.textContent);})[0];var form=document.querySelector('.rf-box');return !!t&&/Imported 2 tracks/.test(t.textContent)&&/1 skipped/.test(t.textContent)&&/no key/.test(t.textContent)&&!form;})()"
     },
     {
       "action": "evalAssert",
@@ -132,7 +132,7 @@
     {
       "action": "evalAssert",
       "label": "IMPORT-6 (repeat-URL dedupe): re-importing the grown playlist adds ONLY the new track - the 2 already-imported ids are ignored (no duplicate rows), the keyless one re-skips, and the toast names the split",
-      "js": "(function(){var dupA=document.querySelectorAll(\"[data-npkey='slow blues jam in a|test channel|A|blues']\").length;var dupB=document.querySelectorAll(\"[data-npkey='reggae groove in d major|test channel|D|major']\").length;var fresh=document.querySelectorAll(\"[data-npkey='country shuffle in g|test channel|G|major']\").length;var t=document.querySelector('.toast');return dupA===1&&dupB===1&&fresh===1&&!!t&&/Imported 1 track /.test(t.textContent+' ')&&/2 already in your library/.test(t.textContent);})()"
+      "js": "(function(){var dupA=document.querySelectorAll(\"[data-npkey='slow blues jam in a|test channel|A|blues']\").length;var dupB=document.querySelectorAll(\"[data-npkey='reggae groove in d major|test channel|D|major']\").length;var fresh=document.querySelectorAll(\"[data-npkey='country shuffle in g|test channel|G|major']\").length;var t=[].filter.call(document.querySelectorAll('.toast'),function(x){return /Imported/.test(x.textContent);})[0];return dupA===1&&dupB===1&&fresh===1&&!!t&&/Imported 1 track /.test(t.textContent+' ')&&/2 already in your library/.test(t.textContent);})()"
     }
   ]
 }

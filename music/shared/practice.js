@@ -559,6 +559,7 @@
   }
   function modePlay() {
     if (view !== 'mode' || !cur) return;
+    stopSound();   // first, so the phrase it ends cannot clear this one's marker
     var b = $('[data-act="again"]');
     if (b) b.classList.add('is-playing');
     playMode(cur.id, function () { var x = $('[data-act="again"]'); if (x) x.classList.remove('is-playing'); });
@@ -675,7 +676,7 @@
       h += '<button type="button" class="btn" data-act="bhear">Hear it</button><button type="button" class="btn red" data-act="next">Next</button>';
     } else {
       h += '<button type="button" class="btn ghost" data-act="undo"' + (cur.hist.length ? '' : ' disabled') + '>Undo</button>';
-      if (cur.scored) h += '<button type="button" class="btn" data-act="answer">Show answer</button>';
+      if (cur.scored) h += '<button type="button" class="btn" data-act="answer">Show me</button>';
       else h += '<button type="button" class="btn" data-act="bhear"' + (cur.slots.some(function (r) { return !!r; }) ? '' : ' disabled') + '>Hear it</button>';
       h += '<button type="button" class="btn' + (buildFull() ? ' red' : '') + '" data-act="check"' + (buildFull() ? '' : ' disabled') + '>Check</button>';
     }

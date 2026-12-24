@@ -7,7 +7,11 @@
   },
   "persona": "beginner",
   "steps": [
-    { "action": "waitFor", "selector": "#s-library .listItem", "timeoutMs": 15000 },
+    {
+      "action": "waitFor",
+      "selector": "#s-library .listItem",
+      "timeoutMs": 15000
+    },
     {
       "action": "tap",
       "selector": ".tabbar button[data-tab=drill]"
@@ -145,6 +149,10 @@
       "action": "evalAssert",
       "label": "only bar 9 is marked (bar 10 as a V is a real 12-bar), with an icon and a spoken label",
       "js": "(function(){var bad=document.querySelectorAll('.dr-slot.is-bad');return bad.length===1&&bad[0].getAttribute('data-slot')==='8'&&!!bad[0].querySelector('svg')&&/Bar 9: D, not right/.test(bad[0].getAttribute('aria-label'))&&bad[0].classList.contains('is-sel');})()"
+    },
+    {
+      "action": "wait",
+      "ms": 3000
     },
     {
       "action": "screenshot",

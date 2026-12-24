@@ -7,7 +7,11 @@
   },
   "persona": "intermediate",
   "steps": [
-    { "action": "waitFor", "selector": "#s-library .listItem", "timeoutMs": 15000 },
+    {
+      "action": "waitFor",
+      "selector": "#s-library .listItem",
+      "timeoutMs": 15000
+    },
     {
       "action": "tap",
       "selector": ".tabbar button[data-tab=drill]"
@@ -35,6 +39,15 @@
       "action": "waitFor",
       "selector": ".dr-again.is-playing",
       "timeoutMs": 4000
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-again"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Play it again mid-scale starts over and still shows it is playing",
+      "js": "!!document.querySelector('.dr-again.is-playing')"
     },
     {
       "action": "assertCount",
