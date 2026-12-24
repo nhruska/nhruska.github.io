@@ -17,7 +17,7 @@
 | Mission | State | Spec |
 |---|---|---|
 | **S-GUIDE-CONTEXT (picked 2026-10-08)** | LAUNCH-READY: in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away. Next polish PR after #372. | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
-| **S-POSTPROG-FLOW (picked 2026-10-08)** | BUILT in [#392](https://github.com/nhruska/nhruska.github.io/pull/392), waiting on Nik's merge: once chords are built Solo is the filled button and Save an outline, and the Solo choice leads with "Just practice". | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
+| **S-POSTPROG-FLOW (picked 2026-10-08)** | SHIPPED in [#392](https://github.com/nhruska/nhruska.github.io/pull/392): once chords are built Solo is the filled button and Save an outline, and the Solo choice leads with "Just practice". | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
 | **M-13 tutor-guided entry + desktop layout** | INTERVIEW NEXT (picked 2026-10-08): each gets its own vision interview session. M-PERFORM stays parked. | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
 
 ## SHORT (launch-ready - gated, fire when capacity frees)
