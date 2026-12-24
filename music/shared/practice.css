@@ -1,5 +1,5 @@
 /* =====================================================================
- * practice.css  -  the Practice tab (three drills). practice.js renders
+ * practice.css  -  the Practice tab (five drills). practice.js renders
  * into #drill; every rule here is scoped under .drill / .dr-*.
  *
  * Composes songbook.css: its tokens (--accent*, --surface*, --line*,
@@ -86,6 +86,20 @@
 .dr-opt.is-bad{border-color:var(--bad);color:var(--txt);}
 .dr-opt.is-bad svg{color:var(--bad);}
 
+/* ---- Hear the change ---- */
+.dr-num{font-family:'Space Mono',monospace;}
+.dr-opts6{grid-template-columns:repeat(3,1fr);}
+
+/* ---- Find the chord ----
+   The app's own small chart, drawn larger. The name line keeps its height while
+   it is empty, so the shapes do not move when the names appear. */
+.dr-askShape{padding:8px 12px;}
+.dr-askShape .dr-askNote{font-size:2.2rem;margin:0;}
+.dr-shape{gap:2px;padding:6px;}
+.dr-shape .dr-optN{min-height:22px;font-size:.92rem;}
+.dr-shape .chord-name{display:none;}
+.dr-shape svg:not([aria-hidden]){display:block;width:auto;height:100px;}
+
 /* ---- Build it ----
    The Compose strip (.prog) and chips (.suggChip, neutral inside .ccChips). Only
    what a drill adds is here: fixed bars, the empty bar, and right / wrong. */
@@ -122,6 +136,10 @@
   .dr-fb{min-height:44px;padding:9px 12px;}
   .dr-opts{grid-template-columns:repeat(4,1fr);}
   .dr-opts2{grid-template-columns:1fr 1fr;}
+  .dr-opts6{grid-template-columns:repeat(6,1fr);}
+  .dr-askShape{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 12px;}
+  .dr-askShape .dr-askNote{font-size:1.6rem;}
+  .dr-shape svg:not([aria-hidden]){height:80px;}
   .dr-cols4{grid-template-columns:repeat(6,1fr);}
   .suggChip.dr-slot{min-height:46px;}
   .prog.dr-slots{min-height:0;padding:6px;}

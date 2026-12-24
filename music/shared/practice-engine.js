@@ -48,7 +48,7 @@
   'use strict';
 
   var KEY = 'music.practice.v1';
-  var DRILLS = ['find', 'mode', 'build'];
+  var DRILLS = ['find', 'chord', 'mode', 'change', 'build'];
   var MAX_STRENGTH = 4;
   // Draw weight by strength; index 5 is "never seen at all". A weak item is
   // about nine times as likely as a solid one - enough to feel, not enough

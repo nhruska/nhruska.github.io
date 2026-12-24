@@ -117,7 +117,7 @@
     },
     {
       "action": "tap",
-      "selector": "[data-act=cmp][data-mode=dorian]"
+      "selector": "[data-act=cmp][data-pick=dorian]"
     },
     {
       "action": "wait",
