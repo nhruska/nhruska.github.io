@@ -43,8 +43,9 @@
       "selector": ".composeRow .composeRowInput"
     },
     {
-      "action": "tap",
-      "selector": ".composeRow .btn.red"
+      "action": "tapText",
+      "text": "Keep + practice",
+      "scope": ".composeRow"
     },
     {
       "action": "waitFor",
