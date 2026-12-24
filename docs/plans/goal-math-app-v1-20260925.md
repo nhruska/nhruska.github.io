@@ -40,7 +40,7 @@ Operator ask (2026-09-25): a math-workout app for the kids (K-2) and for Nik to 
 ## Deferred (named, not dropped)
 
 - Write-it handwriting input (operator deferred).
-- ~~Math data in Music's Backup/Restore~~ - decided 2026-12-24: Math gets its own backup file (`math/backup.js`, PR [#394](https://github.com/nhruska/nhruska.github.io/pull/394)).
+- ~~Math data in Music's Backup/Restore~~ - decided 2026-12-24: Math gets its own backup file (`math/backup.js`, PR [#395](https://github.com/nhruska/nhruska.github.io/pull/395)).
 - Extracting `songbook.css` tokens into a lighter `tokens.css` (only if the 172 KB matters).
 
 ## Architecture
