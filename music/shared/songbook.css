@@ -200,7 +200,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .tabbar button.on{color:var(--accent-ink);background:var(--accent-deep);margin-bottom:calc(-1 * max(env(safe-area-inset-bottom,0px), 8px));padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px), 8px));}
 .tabbar button .icn{line-height:1;display:block;}
 .tabbar button .icn svg{display:block;width:22px;height:22px;pointer-events:none;} /* G1: 22px ink in a 44px+ tab (icon-density standard) */
-.tabbar button .lbl{font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;font-weight:800;}
+.tabbar button .lbl{font-size:.6875rem;letter-spacing:.04em;text-transform:uppercase;font-weight:800;}
 .screen{display:none;}
 .screen.on{display:block;animation:fadeUp .26s cubic-bezier(.2,.7,.3,1);}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
@@ -219,7 +219,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .searchClear:hover{color:var(--txt);}
 .searchClear:hover::before{background:var(--surface-2);}
 .searchClear[hidden]{display:none;}
-.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:3px;scrollbar-width:none;touch-action:pan-x;}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:3px;scrollbar-width:none;touch-action:pan-x pinch-zoom;}
 .chips[hidden]{display:none;}
 .chips::-webkit-scrollbar{display:none;}
 /* Horizontal-scroll affordance (scroll-hint.js). An opted-in strip lives in a
@@ -430,7 +430,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
  * it hugs its own content width instead of filling the row, leaving the
  * .li-swipe-bg underlay peeking out along the trailing edge even at rest
  * (caught by the setlist-gestures pw scenario's own screenshots). */
-.listItem.swipeable .li-inner{display:flex;flex:1 1 auto;align-items:flex-start;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:inherit;padding:13px 14px;position:relative;touch-action:pan-y;transform:translateX(var(--swipe-x,0px));}
+.listItem.swipeable .li-inner{display:flex;flex:1 1 auto;align-items:flex-start;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:inherit;padding:13px 14px;position:relative;touch-action:pan-y pinch-zoom;transform:translateX(var(--swipe-x,0px));}
 .listItem.swipeable.swipe-anim .li-inner{transition:transform .18s ease-out;}
 /* .listItem.dragging{opacity:.45} (above) still fades a lifted set row whole
  * - opacity on the (transparent) shell composites its children too, so the
@@ -706,7 +706,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 /* Save disabled when there is genuinely nothing to save (empty strip + no song
    draft) - dimmed + non-interactive, so a post-Clear tap can't open the intent
    modal on an empty canvas. */
-#cSave:disabled{opacity:.4;cursor:default;}
+.composeWrap #cSave:disabled{color:var(--txt-dim);border-color:var(--line-strong);cursor:default;}
 /* Genuinely destructive labeled buttons (the song view's real Delete). Note
    ".btn.red" is a MISNOMER - it is the accent-fill primary, not danger; THIS is
    the actual red. Rest state = transparent bg + --bad border/text; :active
@@ -733,15 +733,8 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .setHead .ti{margin-right:auto;}  /* push Edit + Clear to the right */
 .setHead .ti p{font-size:.82rem;font-weight:700;color:var(--txt-soft);}
 .setHead .btn{flex:0 0 auto;padding:12px 16px;}
-/* The destructive Clear (✕) wears red so it never reads as a neutral header
-   control - it only appears in edit mode (JS), and red is the standard
-   destructive signal. Fills red on press. */
-.setHead .setDelete{color:var(--bad);border-color:var(--bad);}
-.setHead .setDelete:active{background:var(--bad);border-color:var(--bad);color:var(--on-danger);}
-/* Arm-to-delete: first tap fills the ✕ red (matches the per-row li-rm.armed),
-   a second tap while armed clears the set. No native confirm popup. */
-.setHead .setDelete.armed{background:var(--bad);border-color:var(--bad);color:var(--on-danger);}
 .setEmpty{text-align:center;padding:44px 18px;color:var(--txt-dim);font-size:.95rem;line-height:1.6;}
+.setEmpty .btn{display:block;margin:16px auto 0;padding:12px 24px;}
 /* #s-tune: full-viewport, no-scroll layout (mirrors #s-compose's fixed-top /
    flex-hero pattern below). #s-tune fills the .view's available height;
    .tunerWrap is the single flex column inside it. Every direct child is
@@ -777,7 +770,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .tStr.droning{background:var(--accent-deep);border-color:var(--accent-ink);box-shadow:0 0 24px rgba(94,234,212,.22);}
 .tStr .n{font-family:'Space Mono',monospace;font-weight:700;font-size:1.45rem;line-height:1;color:var(--accent-ink);}
 .tStr .l{display:none;}
-.tStr .hz{font-family:'Space Mono',monospace;font-size:.56rem;color:var(--txt-dim);white-space:nowrap;}
+.tStr .hz{font-family:'Space Mono',monospace;font-size:.6875rem;color:var(--txt-dim);white-space:nowrap;}
 /* Auto-tuner card is the Tune tab's hero: flex:1 lets it absorb whatever
    vertical space #tuneTuneRow / #tStrings / the accent picker don't need, so
    the whole tab fills the viewport with no scroll. It GROWS from a 180px
@@ -830,7 +823,6 @@ body.studioopen .tabbar{position:relative;z-index:55;}
     grid-template-areas:"card tune" "card str";column-gap:12px;align-items:start;}
   body:has(#s-tune.on) .tCard{grid-area:card;align-self:stretch;margin:0;padding:6px 10px;}
   body:has(#s-tune.on) .tCard h3,
-  body:has(#s-tune.on) .refSub,
   body:has(#s-tune.on) .tuneTuneRow .sub{display:none;}
   body:has(#s-tune.on) .tuneTuneRow{grid-area:tune;}
   body:has(#s-tune.on) .tuneTuneRow .chipScrollWrap{margin-bottom:6px;}
@@ -1302,7 +1294,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    accent-deep/accent-ink tint - the recommended chips (sugg-reco, above) are
    the only ones that read "recommended". Active state still flashes toward
    accent-ink (matches .progPick's tap feedback) so a tap here still confirms. */
-.ccChips{display:grid;gap:var(--tile-gap);touch-action:pan-y;}
+.ccChips{display:grid;gap:var(--tile-gap);touch-action:pan-y pinch-zoom;}
 .ccChips,
 .chordGrid.ccMode{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));}
 .ccChips .suggChip,
@@ -1316,7 +1308,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    in the progression. .chordAdd mirrors the strip's remove handle (.prog .slot .rm):
    same 44px target, same 24px badge, same corner - + brings a chord in, x takes it out.
    No transform press-feedback, for the .rm reason: a shrinking target drops edge taps. */
-.chordAdd{position:absolute;top:0;right:0;z-index:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:none;font-family:inherit;font-size:20px;font-weight:700;line-height:1;color:var(--accent-ink);cursor:pointer;touch-action:pan-y;}
+.chordAdd{position:absolute;top:0;right:0;z-index:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:none;background:none;font-family:inherit;font-size:20px;font-weight:700;line-height:1;color:var(--accent-ink);cursor:pointer;touch-action:pan-y pinch-zoom;}
 .chordAdd:active{color:var(--on-accent);}
 .chordTile{position:relative;display:flex;min-width:0;max-width:100%;}
 .chordTile .chord{flex:1 1 auto;}
@@ -1342,7 +1334,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .suggRow .chordPair .chordAdd{border-left-color:var(--accent-dim);}
 .chordPair .chordAdd:active{background:var(--accent);}
 .progPicks{margin-top:14px;}
-.progPickRow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;touch-action:pan-x;}
+.progPickRow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;touch-action:pan-x pinch-zoom;}
 .progPickRow::-webkit-scrollbar{display:none;}
 .progPick{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;cursor:pointer;
   background:var(--surface);border:1px solid var(--line-strong);border-radius:11px;padding:9px 12px;
@@ -1383,7 +1375,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    current min keeps phones (<=412px) at 4 columns while widening laptop cells to
    5 columns so the native-size diagram fits - nothing shrinks below the phone-DPI
    label floor. */
-.chordGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile-min),1fr));gap:var(--tile-gap);touch-action:pan-y;}
+.chordGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile-min),1fr));gap:var(--tile-gap);touch-action:pan-y pinch-zoom;}
 /* ONE chord-tile style, shared by the progression, the suggestions and the build
    grid, so every chord box reads the same. Suggestions add an accent border to
    signal "tap to add"; the current progression and the picker stay neutral. */
@@ -1410,7 +1402,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .rootChip,
 .keyClearBtn,
 .keySoloScale,
-.keySoloScale .chip{touch-action:pan-y;}
+.keySoloScale .chip{touch-action:pan-y pinch-zoom;}
 .prog .slot .chord,
 .suggRow .chord.suggPick,
 .chordGrid .chord{display:flex;flex-direction:column;align-items:center;gap:5px;box-sizing:border-box;cursor:pointer;border-radius:12px;padding:8px 6px 6px;border:1px solid var(--line-strong);background:var(--surface-2);transition:transform .08s,background .15s,border-color .15s;}
@@ -1532,7 +1524,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .chordSegBtn.on{background:var(--accent-deep);color:var(--accent-ink);}
 /* the chromatic category tabs keep the horizontal-scroll pill-row behavior (now a direct
    child of the scroll area, not .adaptiveChips). */
-.catTabRow{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:3px;scrollbar-width:none;touch-action:pan-x;}
+.catTabRow{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:3px;scrollbar-width:none;touch-action:pan-x pinch-zoom;}
 .catTabRow::-webkit-scrollbar{display:none;}
 /* The All-view quality filter (Maj/Min/7th/...) is a SECONDARY narrowing control,
    not a primary action - a full accent-fill selected chip reads as a competing CTA.
@@ -1557,7 +1549,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    align-items:stretch) and radius (--r-btn) rather than a bolted-on full-width CTA.
    Auto-hidden entirely (not disabled) when there's nothing to solo over
    (songbook.js's canSolo gate / renderKey). */
-.soloRowBtn{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:8px 14px;border-radius:var(--r-btn);border:1px solid var(--accent-dim);background:transparent;color:var(--accent-ink);font-family:inherit;font-weight:700;font-size:.82rem;cursor:pointer;}
+.soloRowBtn{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:8px 14px;border-radius:var(--r-btn);border:1px solid var(--line-strong);background:transparent;color:var(--accent-ink);font-family:inherit;font-weight:700;font-size:.82rem;cursor:pointer;}
 .soloRowBtn:active{background:var(--accent-deep);border-color:var(--accent-ink);transform:scale(.97);}
 /* "All chords" header: marks the revealed browse so its type tabs (Major/Minor/7th/...)
    are never mistaken for the key-MODE toggle above. */
@@ -1568,7 +1560,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .allChordsToggle:active{transform:scale(.98);}
 .allChordsToggle.open{border-style:solid;border-color:var(--accent-ink);color:var(--txt);}
 .allChordsToggle .acHint{font-weight:600;font-size:.66rem;color:var(--txt-dim);letter-spacing:.02em;}
-.scaleBox{overflow-x:auto;padding:4px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;}
+.scaleBox{overflow-x:auto;padding:4px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y pinch-zoom;}
 .scaleBox::-webkit-scrollbar{display:none;}
 .scaleBox svg{display:block;}
 /* Position-shift control (walk the scale up the neck): a single compact row under
@@ -1751,7 +1743,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .bigC .nm{font-family:'Space Mono',monospace;font-weight:700;font-size:1.7rem;color:var(--accent-ink);}
 .bigC .bigNotes{font-size:.9rem;color:var(--txt-soft);text-transform:none;text-align:center;}
 @media (orientation:landscape){.bigC .nm{font-size:1.35rem;}}
-.perform{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column;padding:calc(max(env(safe-area-inset-top,0px), 8px) + 8px) calc(env(safe-area-inset-right,0px) + 16px) 0 calc(env(safe-area-inset-left,0px) + 16px);}
+.perform{position:fixed;inset:0;z-index:60;touch-action:pan-x pan-y;background:var(--bg);display:none;flex-direction:column;padding:calc(max(env(safe-area-inset-top,0px), 8px) + 8px) calc(env(safe-area-inset-right,0px) + 16px) 0 calc(env(safe-area-inset-left,0px) + 16px);}
 .perform.on{display:flex;}
 .pTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:0 0 auto;margin-bottom:6px;}
 .pTop .pos{font-family:'Space Mono',monospace;color:var(--txt-dim);font-size:.8rem;font-weight:700;}
@@ -2027,6 +2019,9 @@ footer{display:none;}
 .notableBanner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--guide-bg);border:1px solid var(--guide-line);border-left:3px solid var(--brass);border-radius:11px;padding:10px 12px 10px 10px;margin-bottom:9px;font-size:.82rem;color:var(--txt-soft);}
 .notableBanner-body{flex:1;min-width:0;line-height:1.4;}
 .notableBanner-x{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--guide-line);background:transparent;color:var(--txt-soft);font-size:1.45rem;line-height:1;border-radius:9px;cursor:pointer;transition:transform .08s,background .15s,color .15s;}
+/* The chord tip: one plain line. No box and no x - tapping a chord retires it. */
+.notableBanner.chordTip{background:none;border:0;padding:0;margin:0 0 8px;color:var(--txt-dim);}
+.notableBanner.chordTip .notableBanner-x{display:none;}
 .notableBanner-x:active{transform:scale(.9);color:var(--txt);}
 
 /* =====================================================================
@@ -2177,7 +2172,6 @@ footer{display:none;}
 .setHdTitle{display:flex;align-items:center;gap:8px;}
 /* Tune tab spacing + annotations. */
 #tuneTuneRow .sub{margin:14px 0 8px;}
-.refSub{margin-top:22px;margin-bottom:10px;}
 .subNote{font-weight:400;font-style:italic;color:var(--ink-faint);font-size:.8rem;}
 .chipTuning{opacity:.55;font-weight:400;}
 .setCard{width:100%;max-width:520px;max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;
@@ -2421,4 +2415,29 @@ body.miniplayer .toast{bottom:calc(max(env(safe-area-inset-bottom,0px), 8px) + 1
   #segAllChrome .filterSheet{grid-column:1 / -1;grid-row:2;}
   #s-library > #setHead{grid-column:2;grid-row:1;}
   #s-library > #libSongs,#s-library > #libSet{grid-row:3;}
+  /* Song view: title, view switch, key and actions share one row and the chords
+     take the next, so the words show without a scroll. */
+  #practiceBody .detail{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;}
+  #practiceBody .detail > *{flex:1 1 100%;margin:0;min-width:0;}
+  #practiceBody .detailHead{flex:1 1 calc(100% - 310px);align-items:center;}
+  #practiceBody .detailHead .ti h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:1rem;}
+  #practiceBody .detailHead .ti p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;font-size:.72rem;}
+  #practiceBody .practiceRow{flex:0 0 298px;}
+  #practiceBody .chordChips{flex:1 1 200px;order:1;}
+  #practiceBody .songActRow{flex:0 1 230px;order:1;}
+  #practiceBody .songActRow .songActBtn{min-height:44px;padding:6px 10px;white-space:nowrap;}
+  #practiceBody .queueNav{flex:0 1 220px;order:1;}
+  #practiceBody .chordTip{flex:0 0 auto;order:1;}
+  #practiceBody .sheet{order:3;}
+  #practiceBody .actions{order:4;}
+  #practiceBody .note{order:5;}
 }
+
+/* The key's diminished chord in the Compose palette: there, but quiet. */
+.quietDim > :first-child{border-style:dashed;}
+.quietDim .chord-name,.quietDim .scName{color:var(--txt-dim);}
+/* Pinch zooms the page anywhere but Full screen, which has its own. Quick taps
+   on a stepper must not read as a double-tap zoom. */
+body{touch-action:manipulation;}
+/* iOS zooms the page when a field under 16px takes focus. */
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px !important;}}

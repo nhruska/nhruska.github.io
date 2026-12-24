@@ -78,7 +78,7 @@ test('songbook.js JS-built buttons: svg, no symbol glyph', function () {
 });
 
 test('play/index.html close/clear buttons: svg, type=button, aria-label, no glyph', function () {
-  ['filterClear', 'searchClear', 'setClear', 'maxClose', 'welcomeSkip', 'setClose'].forEach(function (id) {
+  ['filterClear', 'searchClear', 'maxClose', 'welcomeSkip', 'setClose'].forEach(function (id) {
     var b = btn(id);
     assert.ok(/<svg /.test(b), '#' + id + ' must carry an inline <svg>');
     assert.ok(!/✕|&#10005;|&times;|&#215;|×/.test(b), '#' + id + ' must not carry a text close glyph');

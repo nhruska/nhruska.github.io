@@ -197,6 +197,10 @@
     },
     {
       "action": "tap",
+      "selector": "#setMore"
+    },
+    {
+      "action": "tap",
       "selector": "#setClear"
     },
     {

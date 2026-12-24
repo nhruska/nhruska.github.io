@@ -1,0 +1,238 @@
+{
+  "name": "phone-list-portrait",
+  "note": "Ranked phone-review list, portrait at 412x915 (2026-12-23). Items 5 (chord tip is one line and the first chord tap retires it), 6 (pinch zoom allowed, stage keeps its own), 8 (Find songs on an empty setlist), 9 (the key's diminished chord closes the Compose palette), 10 (no 9px text), 12 (Solo and an unavailable Save are visible), 13 (Tune explains itself once), 14 (Clear lives in a menu, away from Start).",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/index.html?p=guitar-standard"
+    },
+    {
+      "action": "wait",
+      "ms": 1100
+    },
+    {
+      "action": "evalAssert",
+      "label": "6: the page may be pinch-zoomed",
+      "js": "!/user-scalable\\s*=\\s*no|maximum-scale/.test(document.querySelector('meta[name=viewport]').content)"
+    },
+    {
+      "action": "tap",
+      "selector": "#segSet"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "8: an empty setlist offers Find songs, 44px tall",
+      "js": "document.querySelector('#setFind').offsetHeight>=44"
+    },
+    {
+      "action": "evalAssert",
+      "label": "14: no menu on an empty setlist",
+      "js": "document.querySelector('#setMore').offsetParent===null"
+    },
+    {
+      "action": "tap",
+      "selector": "#setFind"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "8: Find songs opens All",
+      "js": "document.querySelector('#segAll').classList.contains('on')&&!document.querySelector('#libSongs').hidden"
+    },
+    {
+      "action": "evalAssert",
+      "label": "open Three Little Birds",
+      "js": "(function(){document.querySelector('.tabbar [data-tab=library]').click();document.querySelector('#segAll').click();var r=[].slice.call(document.querySelectorAll('#songsList .listItem')).find(function(x){return x.textContent.indexOf('Three Little Birds')>=0;});r.querySelector('.li-lead').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "5: the chord tip is one plain line",
+      "js": "(function(){var t=document.querySelector('#practiceBody .chordTip');return !!t&&t.getBoundingClientRect().height<30;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "12: Solo's outline is as strong as Full screen's",
+      "js": "(function(){var b=[].slice.call(document.querySelectorAll('#practiceBody .songActRow button'));return b.length===2&&getComputedStyle(b[0]).borderTopColor===getComputedStyle(b[1]).borderTopColor;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "note where the words sit",
+      "js": "(function(){window.__lt=document.querySelector('#practiceBody .lyrLine').getBoundingClientRect().top;return true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#practiceBody .chordChips [data-c]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "5: the first chord tap retires the tip without moving the words",
+      "js": "getComputedStyle(document.querySelector('#practiceBody .chordTip')).visibility==='hidden'&&document.querySelector('#practiceBody .lyrLine').getBoundingClientRect().top===window.__lt"
+    },
+    {
+      "action": "tap",
+      "selector": "#setToggle"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "back to the list and in again",
+      "js": "(function(){document.querySelector('.tabbar [data-tab=library]').click();return true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "open Three Little Birds",
+      "js": "(function(){document.querySelector('.tabbar [data-tab=library]').click();document.querySelector('#segAll').click();var r=[].slice.call(document.querySelectorAll('#songsList .listItem')).find(function(x){return x.textContent.indexOf('Three Little Birds')>=0;});r.querySelector('.li-lead').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "5: and it does not come back",
+      "js": "!document.querySelector('#practiceBody .chordTip')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "open the setlist",
+      "js": "(function(){document.querySelector('.tabbar [data-tab=library]').click();document.querySelector('#segSet').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "14: Clear is not on screen beside Start",
+      "js": "document.querySelector('#setClear').offsetParent===null&&document.querySelector('#performBtn').offsetParent!==null"
+    },
+    {
+      "action": "tap",
+      "selector": "#setMore"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": "#setClear"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "14: the first tap only asks again",
+      "js": "/tap again/i.test(document.querySelector('#setClear').textContent)&&document.querySelectorAll('#setBody .listItem').length===1"
+    },
+    {
+      "action": "tap",
+      "selector": "#setCount"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "14: a tap outside closes and disarms",
+      "js": "document.querySelector('#setMenu').hidden&&!document.querySelector('#setClear').classList.contains('armed')"
+    },
+    {
+      "action": "tap",
+      "selector": "#setMore"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": "#setClear"
+    },
+    {
+      "action": "wait",
+      "ms": 150
+    },
+    {
+      "action": "tap",
+      "selector": "#setClear"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "14: the second tap clears",
+      "js": "!document.querySelectorAll('#setBody .listItem').length&&!!document.querySelector('#setFind')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "open Compose",
+      "js": "(function(){document.querySelector('.tabbar [data-tab=compose]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "9: Bdim is the last chord in C major, with all six others before it",
+      "js": "(function(){var c=[].slice.call(document.querySelectorAll('.inKeyLead .chordCell'));return c.length===7&&/^Bdim|B\\u00b0|Bdim/.test(c[6].textContent.trim())&&c.slice(0,6).every(function(x){return !/dim/.test(x.textContent);})&&!!c[6].querySelector('.quietDim');})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "9: its name still reads (4.5:1)",
+      "js": "(function(){function L(e,p){var c=getComputedStyle(e)[p].match(/[\\d.]+/g).map(Number);if(c.length>3&&c[3]<1)c=[0,1,2].map(function(i){return c[i]*c[3]+255*(1-c[3]);});c=c.slice(0,3).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*c[0]+.7152*c[1]+.0722*c[2];}function R(a,b){return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}var n=document.querySelector('.quietDim .chord-name');return R(L(n,'color'),L(n.closest('.chord'),'backgroundColor'))>=4.5;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "12: an unavailable Save still reads (4.5:1, full opacity) with a visible outline",
+      "js": "(function(){function L(e,p){var c=getComputedStyle(e)[p].match(/[\\d.]+/g).map(Number);if(c.length>3&&c[3]<1)c=[0,1,2].map(function(i){return c[i]*c[3]+255*(1-c[3]);});c=c.slice(0,3).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*c[0]+.7152*c[1]+.0722*c[2];}function R(a,b){return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);}var s=document.querySelector('#cSave'),c=getComputedStyle(s);return c.opacity==='1'&&R(L(s,'color'),L(document.body,'backgroundColor'))>=4.5&&c.borderTopWidth!=='0px'&&!/, 0\\)/.test(c.borderTopColor);})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "open Tune",
+      "js": "(function(){document.querySelector('.tabbar [data-tab=tune]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "10: string pitches and tab labels are at least 11px and fit",
+      "js": "[].slice.call(document.querySelectorAll('.tStr .hz,.tabbar button .lbl')).every(function(e){return parseFloat(getComputedStyle(e).fontSize)>=11&&e.scrollWidth<=e.parentElement.clientWidth;})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "13: only the tuner card says how to tune",
+      "js": "!document.querySelector('.refSub')&&!/post|Start/.test(document.querySelector('#ctxLine').textContent)&&/Start/.test(document.querySelector('#micCents').textContent)"
+    }
+  ]
+}

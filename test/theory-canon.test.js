@@ -256,4 +256,20 @@ test('BLUES_KEY canon matrix size: 12 roots x (3 chords + 3 romans) = 12', funct
     'expected 12 BLUES_KEY canon checks, ran ' + bluesKeyCanonChecked + ' - a root vanished from BLUES_KEY_CANON');
 });
 
+test('dimChords: the one triad diatonicChords leaves out, for every mode and root', function () {
+  var T = require('../music/shared/theory.js');
+  assert.deepStrictEqual(T.dimChords('C', 'Major'), ['Bdim']);
+  assert.deepStrictEqual(T.dimChords('A', 'Minor'), ['Bdim']);
+  assert.deepStrictEqual(T.dimChords('G', 'Mixolydian'), ['Bdim']);
+  assert.deepStrictEqual(T.dimChords('D', 'Dorian'), ['Bdim']);
+  assert.deepStrictEqual(T.dimChords('A', 'Blues'), []);
+  assert.deepStrictEqual(T.dimChords('nope', 'Major'), []);
+  T.ROOTS.forEach(function (r) {
+    ['Major', 'Minor', 'Dorian', 'Mixolydian'].forEach(function (m) {
+      assert.strictEqual(T.dimChords(r, m).length + T.diatonicChords(r, m).length, 7, r + ' ' + m);
+      assert.ok(!T.diatonicChords(r, m).some(function (c) { return /dim$/.test(c); }), r + ' ' + m);
+    });
+  });
+});
+
 run();

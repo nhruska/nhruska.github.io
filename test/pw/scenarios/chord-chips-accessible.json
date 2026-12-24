@@ -70,6 +70,28 @@
       "js": "getComputedStyle(document.querySelector('.chordChips .c')).touchAction === 'manipulation'"
     },
     {
+      "action": "assertHidden",
+      "selector": ".chordHint"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".notableBanner"
+    },
+    {
+      "action": "assertText",
+      "selector": ".notableBanner",
+      "contains": "Tap a chord"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the tap-to-hear cue is one plain line, not a permanent row or a boxed card",
+      "js": "document.querySelector('.notableBanner.chordTip').getBoundingClientRect().height < 30"
+    },
+    {
+      "action": "screenshot",
+      "name": "chord-chip-affordance-notable-shown"
+    },
+    {
       "action": "evalAssert",
       "label": "S-CHORDCHIP-LAG: a bare pointerdown (no click) plays the chord immediately - no wait for the browser's follow-up click",
       "js": "(function(){\n  var chip = document.querySelector('.chordChips .c');\n  if (!chip) return 'no chip found';\n  var calls = 0;\n  var origStrum = window.ChordAudio.strum, origTone = window.ChordAudio.tone;\n  window.ChordAudio.strum = function(){ calls++; };\n  window.ChordAudio.tone = function(){ calls++; };\n  chip.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', button: 0, isPrimary: true }));\n  window.ChordAudio.strum = origStrum; window.ChordAudio.tone = origTone;\n  return calls === 1;\n})()"
@@ -93,32 +115,6 @@
       "action": "evalAssert",
       "label": "keyboard activation (click with no preceding pointerdown - the Enter/Space path) still plays exactly once",
       "js": "(function(){\n  var chip = document.querySelectorAll('.chordChips .c')[1] || document.querySelector('.chordChips .c');\n  if (!chip) return 'no chip found';\n  var calls = 0;\n  var origStrum = window.ChordAudio.strum, origTone = window.ChordAudio.tone;\n  window.ChordAudio.strum = function(){ calls++; };\n  window.ChordAudio.tone = function(){ calls++; };\n  chip.focus();\n  chip.click(); // native <button> Enter/Space activation dispatches click with no pointerdown\n  window.ChordAudio.strum = origStrum; window.ChordAudio.tone = origTone;\n  return calls === 1;\n})()"
-    },
-    {
-      "action": "assertHidden",
-      "selector": ".chordHint"
-    },
-    {
-      "action": "waitFor",
-      "selector": ".notableBanner"
-    },
-    {
-      "action": "assertText",
-      "selector": ".notableBanner",
-      "contains": "Tap a chord"
-    },
-    {
-      "action": "evalAssert",
-      "label": "the tap-to-hear cue is a dismissible one-shot Notable (has its own close control), not a permanent row",
-      "js": "!!document.querySelector('.notableBanner .notableBanner-x')"
-    },
-    {
-      "action": "screenshot",
-      "name": "chord-chip-affordance-notable-shown"
-    },
-    {
-      "action": "tap",
-      "selector": ".notableBanner .notableBanner-x"
     },
     {
       "action": "assertHidden",

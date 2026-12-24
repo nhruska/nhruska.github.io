@@ -40,6 +40,7 @@
   var chordRootFreq = T.chordRootFreq;
   var rootPc = T.rootPc;
   var diatonicChords = T.diatonicChords;
+  var dimChords = T.dimChords;
   var canonMode = T.canonMode;
   var chordInKey = T.chordInKey;
   var romanInKey = T.romanInKey;
@@ -1428,11 +1429,20 @@
       var bannerEl = global.Notables.renderBanner({
         consumerId: 'chordtap',
         text: 'Tap a chord to hear it.',
+        className: 'chordTip', // one plain line, no x: the first chord tap retires it
         onDismiss: function () { if (bannerEl && bannerEl.parentNode) bannerEl.parentNode.removeChild(bannerEl); }
       });
       if (!bannerEl) return; // no `document` available (Node without a DOM stub)
       var chipsEl = el.practiceBody.querySelector('.chordChips');
       if (chipsEl && chipsEl.parentNode) chipsEl.parentNode.insertBefore(bannerEl, chipsEl.nextSibling);
+      var retire = function (e) {
+        if (!e.target.closest || !e.target.closest('[data-c]')) return;
+        global.Notables.dismiss('chordtap');
+        bannerEl.style.visibility = 'hidden'; // keeps its line until the next open, so the words don't jump
+        detail.removeEventListener('click', retire, true);
+      };
+      var detail = chipsEl && chipsEl.parentNode;
+      if (detail && detail.addEventListener) detail.addEventListener('click', retire, true); // capture: the chips stop the bubble
     }
 
     // U5 (ui-ux-polish-20261008): the song view's practice sheet wraps its
@@ -2258,7 +2268,8 @@
       // drag) and removable (arm-red x), so the slim header just carries Clear +
       // Start, both shown whenever the set is non-empty. The Clear x is itself
       // arm-to-delete (wired below), NOT a one-tap wipe, so it is safe resting.
-      if (el.setClear) el.setClear.style.display = STATE.setlist.length ? '' : 'none';
+      closeSetMenu();
+      if (el.setMore) el.setMore.style.display = STATE.setlist.length ? '' : 'none';
       if (el.performBtn) el.performBtn.style.display = STATE.setlist.length ? '' : 'none';
       // The count badge on the segment tracks the set from wherever it changes.
       if (el.segSetCount) {
@@ -2266,7 +2277,9 @@
         el.segSetCount.hidden = !STATE.setlist.length;
       }
       if (STATE.setlist.length === 0) {
-        body.innerHTML = '<div class="setEmpty">Your setlist is empty.<br>Add songs from All with the + button.</div>';
+        body.innerHTML = '<div class="setEmpty">Your setlist is empty.<br>Add songs from All with the + button.<button class="btn red" id="setFind" type="button">Find songs</button></div>';
+        var findBtn = body.querySelector && body.querySelector('#setFind');
+        if (findBtn) findBtn.onclick = function () { setSongsSeg('all'); };
         if (bar) bar.style.display = 'none';
         if (count) count.textContent = 'No songs yet';
         dismissSetUndo(); STATE.lastRemoved = null;
@@ -2316,13 +2329,34 @@
     function disarmSetClear() {
       setClearArmed = false;
       if (setClearTimer) { clearTimeout(setClearTimer); setClearTimer = null; }
-      if (el.setClear) el.setClear.classList.remove('armed');
+      if (el.setClear) { el.setClear.classList.remove('armed'); el.setClear.textContent = 'Clear setlist'; }
+    }
+    // The menu around Clear. Closing it is a cancel, so it always disarms.
+    function closeSetMenu() {
+      disarmSetClear();
+      if (!el.setMenu || el.setMenu.hidden) return;
+      el.setMenu.hidden = true;
+      if (el.setMore) el.setMore.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', setMenuOutside, true);
+    }
+    function setMenuOutside(ev) {
+      if (el.setMenu.contains(ev.target) || el.setMore.contains(ev.target)) return;
+      closeSetMenu();
+    }
+    if (el.setMore && el.setMenu) {
+      el.setMore.innerHTML = DOTS_SVG;
+      el.setMore.onclick = function () {
+        if (!el.setMenu.hidden) { closeSetMenu(); return; }
+        el.setMenu.hidden = false; el.setMore.setAttribute('aria-expanded', 'true');
+        document.addEventListener('pointerdown', setMenuOutside, true);
+      };
     }
     if (el.setClear) wireTapCancel(el.setClear, function () {
       if (STATE.setlist.length === 0) { disarmSetClear(); return; }
       if (!setClearArmed) {
         setClearArmed = true;
         el.setClear.classList.add('armed');
+        el.setClear.textContent = 'Tap again to clear';
         setClearTimer = setTimeout(disarmSetClear, 1600);
         return;
       }
@@ -2692,7 +2726,7 @@
       };
       // Round 6 ("allow default gestures to zoom on the stage view"): the
       // familiar map-app zoom grammar, one-handed. The viewport pins native
-      // zoom (user-scalable=no), so the stage supplies it: a DOUBLE-TAP steps
+      // zoom on this screen (.perform touch-action), so the stage supplies it: a DOUBLE-TAP steps
       // the text a comfortable notch up (and from the top wraps back to
       // auto-fit - the "overview"); a double-tap-HOLD-DRAG zooms continuously
       // (drag DOWN grows, UP shrinks - the Google Maps convention). Single
@@ -4620,29 +4654,39 @@
         ikLbl.appendChild(ikRoot);
         ikLbl.appendChild(document.createTextNode(' ' + String(keyMode || '')));
         leadWrap.appendChild(ikLbl);
+        // The key's diminished chord closes the palette, marked quiet: it belongs to
+        // the key (the Studio lists it too) but is rarely strummed, so it never
+        // leads and suggestions still leave it out.
+        var inKey = diatonicChords(keyRoot, keyMode).concat(dimChords(keyRoot, keyMode).filter(function (c) {
+          return !pack || packHasChord(c);
+        }));
+        var quietDim = function (c, tile) {
+          if (tile && tile.classList && /dim$/.test(c)) tile.classList.add('quietDim');
+          return tile;
+        };
         if (useChips) {
           // S-CHORD-COLLAPSE: compact chip palette - needs no KeyExplorer (the
           // chip is name + roman, both derived right here), so this branch
           // also covers the no-KeyExplorer degraded path.
           var ccWrap = document.createElement('div'); ccWrap.className = 'ccChips';
-          diatonicChords(keyRoot, keyMode).forEach(function (c) {
-            ccWrap.appendChild(chipTile(c));
+          inKey.forEach(function (c) {
+            ccWrap.appendChild(quietDim(c, chipTile(c)));
           });
           leadWrap.appendChild(ccWrap);
         } else if (global.KeyExplorer) {
-          var keItems = diatonicChords(keyRoot, keyMode).map(function (c) {
+          var keItems = inKey.map(function (c) {
             return { chord: c, roman: labelRoman(c) };
           });
           // No 'label' opt: the key/mode chip already names the key, so no list header.
           global.KeyExplorer.renderChords(leadWrap, keItems, {
-            diagram: chooserTile // wires its own hear + add, so no onTap here
+            diagram: function (c) { return quietDim(c, chooserTile(c)); } // wires its own hear + add, so no onTap here
           });
         } else {
           // Fallback when KeyExplorer isn't loaded: render the diatonic palette as plain
           // chord tiles into #buildGrid (mirrors the All view's tile render) so In-key is
           // never blank and degrades gracefully.
-          diatonicChords(keyRoot, keyMode).forEach(function (c) {
-            grid.appendChild(chooserTile(c));
+          inKey.forEach(function (c) {
+            grid.appendChild(quietDim(c, chooserTile(c)));
           });
         }
         if (scroller) scroller.insertBefore(leadWrap, grid);
