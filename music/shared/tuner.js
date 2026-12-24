@@ -795,6 +795,13 @@
     },
     // silence mic + reference drones (call when leaving the Tune tab)
     stop: function () { stopDrone(); micStop(); },
+    // The pure detectors, for another surface that needs to hear a note (the
+    // Practice tab's Find the note drill, via note-listener.js). ADDITIVE:
+    // nothing on the Tune tab reads this. One implementation of pitch
+    // detection in the app, not two that drift apart.
+    dsp: { detectPitch: detectPitch, detectPitchNear: detectPitchNear, rmsOf: rmsOf, bandLimits: bandLimits },
+    // true while the Tune tab holds the microphone (one mic owner at a time)
+    micActive: function () { return !!micOn; },
     // Test hook (test/pw/scenarios/tune-guided.json): drives the SAME flow +
     // render path without a microphone - the mic only ever supplies cents
     // frames, so everything from cents to pixels under test is production code.

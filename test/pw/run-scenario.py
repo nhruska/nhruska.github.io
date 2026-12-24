@@ -57,6 +57,10 @@ in scenarios):
                                          (fires its real change handler - the import
                                          picker's dispatch path, not an API shortcut)
 
+Top-level key "fakeMic": a repo-relative .wav played on a loop as the
+microphone (Chromium's fake capture device), for scenarios that drive a mic
+flow end to end. Without it a headless run has no input device at all.
+
 Top-level scenario keys (beside "steps"): "firstRun" (opt out of the runner's
 welcomeDone seed - tour scenarios), "persona" + "dismissNotables" (guidance-level
 fixture), and "seed" - a {localStorage key: string value} map applied BEFORE any
@@ -137,9 +141,24 @@ def run(scenario_path, base_url=None):
     try:
         with sync_playwright() as p:
             exe = chrome_path()
-            browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+            # "fakeMic": a repo-relative .wav that Chromium plays, on a loop, as
+            # the microphone. It makes getUserMedia succeed with real audio and
+            # no permission prompt, so a scenario can drive the mic path end to
+            # end (device -> AnalyserNode -> the app's own pitch detection).
+            launch_args = []
+            if sc.get('fakeMic'):
+                wav = os.path.join(REPO, sc['fakeMic'])
+                if not os.path.isfile(wav):
+                    raise RuntimeError('fakeMic file not found: ' + wav)
+                launch_args = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
+                               '--use-file-for-fake-audio-capture=' + wav,
+                               '--autoplay-policy=no-user-gesture-required']
+            browser = (p.chromium.launch(executable_path=exe, args=launch_args) if exe
+                       else p.chromium.launch(args=launch_args))
             vp = sc.get('viewport') or {'width': 412, 'height': 915}
             ctx = browser.new_context(viewport=vp)
+            if sc.get('fakeMic'):
+                ctx.grant_permissions(['microphone'])
             # S-WELCOME: every scenario runs in a FRESH context, which the app
             # reads as a brand-new device and greets with the first-run tour -
             # blocking every step behind an overlay. Scenarios model a RETURNING

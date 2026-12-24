@@ -59,16 +59,30 @@ ROUTES = [
     ('/music/play/', 'play'),
 ]
 
+# Screens that only exist after a tap. collect() judges what is VISIBLE, and a
+# screen that is not showing has no box, so a route alone never audits it: the
+# gate would pass without having looked. Each walk reloads its route, taps the
+# selectors in order, then collects under its own label.
+WALKS = [
+    ('/music/play/', 'play:practice-home', ['.tabbar button[data-tab=drill]']),
+    ('/music/play/', 'play:practice-find', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=find]']),
+    ('/music/play/', 'play:practice-find-shown', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=find]', '[data-act=show]']),
+    ('/music/play/', 'play:practice-mode', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=mode]']),
+    ('/music/play/', 'play:practice-build', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=build]']),
+    ('/music/play/', 'play:practice-summary', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=find]',
+                                               '[data-act=show]', "[data-act=self][data-ok='0']", '[data-act=stop]']),
+]
+
 
 def chrome_path():
     """Chromium resolution, same convention as test/pw/run-scenario.py:
-    $PW_CHROME > /opt/pw-browsers/chromium-*/chrome-linux/chrome (Claude web
+    $PW_CHROME > /opt/pw-browsers/chromium-*/chrome-linux*/chrome (Claude web
     container) > None (Playwright's own default on the laptop shared install).
     Without this the bare launch() looks for a headless shell the container
     does not ship and the gate cannot run where CI parity is checked."""
     if os.environ.get('PW_CHROME'):
         return os.environ['PW_CHROME']
-    hits = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux/chrome'))
+    hits = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome'))  # chrome-linux or chrome-linux64, same as run-scenario.py
     return hits[-1] if hits else None
 
 
@@ -251,6 +265,18 @@ def main():
                 page.wait_for_timeout(1200)
                 found, cov = collect(page, label)
                 findings.extend(found)
+                for k, v in cov.items():
+                    coverage[k] = coverage.get(k, 0) + v
+            for path, label, taps in WALKS:
+                page.goto(base + path, wait_until='networkidle')
+                page.wait_for_timeout(600)
+                for sel in taps:
+                    # a walk that cannot reach its screen audited nothing: fail loudly
+                    page.locator(sel).first.click(timeout=5000)
+                    page.wait_for_timeout(250)
+                found, cov = collect(page, label)
+                findings.extend(found)
+                coverage['walks'] = coverage.get('walks', 0) + 1
                 for k, v in cov.items():
                     coverage[k] = coverage.get(k, 0) + v
             browser.close()

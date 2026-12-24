@@ -779,4 +779,17 @@ its title, with a LEGACY_TRACKKEYS remap so saved urls follow. [#382]
 M-PLAYLIST-REFRESH-2 (2026-12-23, PR #385): v382-5->v385 - re-read of both
 playlists. One new track: "Jazz Swing ii-V-i E minor BPM140"
 (LFx3-ciqlug), key, mode and bpm title-stated. Catalog 120 -> 121. [#385]
+M-0 slice 1, Practice tab (2026-12-24, PR #387): v389-2->v387-8 - a fourth
+bottom tab (code id `drill`; `practice` stays the song view) with three
+endless no-LLM drills at all three levels: Find the note (the mic judges
+the pitch class through the tuner's own detectors, via note-listener.js),
+Hear the mode, Build it. New shared modules practice-engine,
+practice-theory, note-listener, practice.js and practice.css, all in CORE.
+tuner.js and sound.js changed additively only (Tuner.dsp, Tuner.micActive,
+Sound.playPhrase). One additive key, music.practice.v1. The version is
+this PR's own number, lower than main's v389-2 by design (version = PR
+number), and still a new cache key. After the operator tried it on a phone:
+chords strum through the chord pack, single notes use the app's tone, one
+Guidance level shared with Settings (event music:guidance-level), Compose
+chips and strip in Build it (D-PRACTICE-APP-FEEL). [#387]
 ```

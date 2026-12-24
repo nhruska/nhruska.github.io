@@ -127,8 +127,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "Lyrics/Chords/Both and key -/+ take a 44px tap",
-      "js": "(function(){function span(e){var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,u=0,d=0,h;while(u<40&&(h=document.elementFromPoint(x,y-u-1))&&(h===e||e.contains(h)))u++;while(d<40&&(h=document.elementFromPoint(x,y+d+1))&&(h===e||e.contains(h)))d++;return u+d+1;}return Array.prototype.every.call(document.querySelectorAll('.modeSwitch:not(.songsSeg) button,.transposeChip button'),function(b){return span(b)>=43;});})()"
+      "label": "Lyrics/Chords/Both and key -/+ take a 44px tap (the five on screen: a control on a hidden tab has no box to tap)",
+      "js": "(function(){function span(e){var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,u=0,d=0,h;while(u<40&&(h=document.elementFromPoint(x,y-u-1))&&(h===e||e.contains(h)))u++;while(d<40&&(h=document.elementFromPoint(x,y+d+1))&&(h===e||e.contains(h)))d++;return u+d+1;}var shown=Array.prototype.filter.call(document.querySelectorAll('.modeSwitch:not(.songsSeg) button,.transposeChip button'),function(b){var r=b.getBoundingClientRect();return r.width>0&&r.height>0;});return shown.length>=5&&shown.every(function(b){return span(b)>=43;});})()"
     },
     {
       "action": "screenshot",

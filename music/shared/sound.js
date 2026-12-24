@@ -50,6 +50,12 @@
  *       interval changes) - a tempo-control tap never clicks/gaps the
  *       currently-sounding note. A no-op (ignored, current tempo continues) if
  *       bpm isn't a finite number > 0, or after stop().
+ *   Sound.playPhrase(events, opts) -> { stop() } - a short written-out
+ *     phrase: events = [{ midi:[60,64,67], dur:0.5 }, ...], one after another,
+ *     several pitches in one event sounding together. Scheduled whole on the
+ *     AudioContext clock. opts.onEvent(i), opts.onStop(finished). Used by the
+ *     Practice tab for the scale in Hear the mode (chords are strummed by the
+ *     chord pack instead).
  *   Sound.stopAll()                              - stop whatever is playing,
  *     app-wide, without holding a handle (teardown safety net for a view
  *     that's going away).
@@ -71,7 +77,7 @@
  * inventing a cross-module sharing seam.
  *
  * Test-only hooks (leading underscore): _buildNoteSequence, _schedulePass,
- * _nextIndex, _ctxState. Real (non-test) consumers use only the public API
+ * _schedulePhrase, _nextIndex, _ctxState. Real (non-test) consumers use only the public API
  * above.
  * ===================================================================== */
 (function (global) {
@@ -141,17 +147,18 @@
   // note-on, no abrupt cutoff at note-off). `a` is any AudioContext-shaped
   // object (real-time AudioContext OR OfflineAudioContext) so the exact same
   // function renders live playback and the offline render-evidence test.
-  function voice(a, freq, when, dur) {
+  function voice(a, freq, when, dur, peakIn) {
     var o = a.createOscillator(), g = a.createGain();
     o.type = 'triangle';
     o.frequency.value = freq;
-    var peak = 0.22;
+    var peak = (typeof peakIn === 'number' && peakIn > 0) ? peakIn : 0.22;
     var attack = Math.min(0.03, dur * 0.3);
     g.gain.setValueAtTime(0.0001, when);
     g.gain.linearRampToValueAtTime(peak, when + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
     o.connect(g); g.connect(a.destination);
     o.start(when); o.stop(when + dur + 0.02);
+    return { o: o, g: g };   // so a phrase can be released early (playPhrase)
   }
 
   // Schedules ONE pass of `notes` (an array of { pc, octave }, as returned by
@@ -250,10 +257,75 @@
     return handle;
   }
 
+  // ---- playPhrase: a short written-out phrase (the Practice tab) ----
+  // events: [{ midi:[60,64,67], dur:0.5 }, ...] played one after another; an
+  // event with several pitches sounds them together (a chord). Unlike the
+  // looping scale audition above, the WHOLE phrase is put on the AudioContext
+  // clock up front, so its rhythm cannot drift with a busy main thread - an
+  // ear-training question has to sound the same every time it is asked.
+  // Every pitch still goes through voice(), the one timbre seam.
+  //   opts.onEvent(i)        fires as event i starts (UI marker; timer-driven,
+  //                          the audio itself does not depend on it)
+  //   opts.onStop(finished)  fires once: true if it played to the end
+  // Returns { stop() }. Starting one stops whatever else was sounding.
+  function midiHz(m) { return noteHz(((m % 12) + 12) % 12, Math.floor(m / 12) - 1); }
+  // Pure scheduling (test hook): puts `events` on `a` from `startAt`, returns
+  // { voices, total } where total is the phrase length in seconds. A chord's
+  // voices share the headroom of one note so stacking pitches never clips.
+  function schedulePhrase(a, events, startAt) {
+    var t = 0, voices = [], starts = [];
+    (events || []).forEach(function (e) {
+      if (!e || !e.midi || !e.midi.length || !(e.dur > 0)) return;
+      var pk = 0.22 / Math.sqrt(e.midi.length);
+      starts.push(t);
+      e.midi.forEach(function (m) { voices.push(voice(a, midiHz(m), startAt + t, e.dur * 0.92, pk)); });
+      t += e.dur;
+    });
+    return { voices: voices, total: t, starts: starts };
+  }
+  function playPhrase(events, opts) {
+    opts = opts || {};
+    var onEvent = typeof opts.onEvent === 'function' ? opts.onEvent : null;
+    var onStop = typeof opts.onStop === 'function' ? opts.onStop : null;
+    var any = (events || []).some(function (e) { return e && e.midi && e.midi.length && e.dur > 0; });
+    if (!any) { if (onStop) onStop(false); return { stop: function () {} }; }
+
+    stopAll();
+    var a = ctx(), stopped = false, timers = [], voices = [];
+    var handle = { stop: function () { finish(false); } };
+    activePlayback = handle;
+    function finish(done) {
+      if (stopped) return;
+      stopped = true;
+      timers.forEach(clearTimeout); timers.length = 0;
+      if (!done) {
+        // released, never cut: a short ramp so stopping mid-note cannot click
+        var t = a.currentTime;
+        voices.forEach(function (v) {
+          try { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0.0001, t, 0.02); v.o.stop(t + 0.12); } catch (e) { /* already ended */ }
+        });
+      }
+      if (activePlayback === handle) activePlayback = null;
+      if (onStop) onStop(!!done);
+      // release audio focus once nothing else has started in the meantime
+      setTimeout(function () { if (!activePlayback && a && a.state === 'running') a.suspend(); }, 600);
+    }
+    whenRunning(a, function () {
+      if (stopped) return;
+      var sched = schedulePhrase(a, events, a.currentTime + 0.04);
+      voices = sched.voices;
+      if (onEvent) sched.starts.forEach(function (st, i) { timers.push(setTimeout(function () { if (!stopped) onEvent(i); }, (st + 0.04) * 1000)); });
+      timers.push(setTimeout(function () { finish(true); }, (sched.total + 0.08) * 1000));
+    });
+    return handle;
+  }
+
   global.Sound = {
     noteHz: noteHz,
     playScale: playScale,
+    playPhrase: playPhrase,
     stopAll: stopAll,
+    _schedulePhrase: schedulePhrase,
     // test-only hooks (leading underscore - see header)
     _buildNoteSequence: buildNoteSequence,
     _schedulePass: schedulePass,

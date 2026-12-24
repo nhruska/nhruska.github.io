@@ -1,0 +1,286 @@
+{
+  "name": "practice-hear-mode",
+  "note": "Hear the mode at all three levels. Intermediate: four choices with a one-fact hint each, the scale plays by itself from a stated root, a wrong answer teaches in one line that names the real note that differs (Dorian vs minor in the session's root) and offers both modes side by side, the round summary and the home card name the mix-up as a pair ('Dorian heard as Minor'). Beginner: only major vs minor. Advanced: bare names, no hints. Right and wrong carry an icon and words, never color alone.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "persona": "intermediate",
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "#s-library .listItem",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "starts at the player's own level",
+      "js": "document.querySelector('.dr-seg button.on').textContent==='Intermediate'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen in on the app's strum and tone",
+      "js": "(function(){var A=window.ChordAudio,s=A.strum,t=A.tone;window.__snd=[];A.strum=function(f){window.__snd.push('strum:'+f.join(','));return s.apply(A,arguments);};A.tone=function(h){window.__snd.push('tone:'+Math.round(h));return t.apply(A,arguments);};return true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for Dorian first",
+      "js": "(window.Practice._sim.ask('dorian'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=mode]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-again.is-playing",
+      "timeoutMs": 4000
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-again"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Play it again mid-scale starts over and still shows it is playing",
+      "js": "!!document.querySelector('.dr-again.is-playing')"
+    },
+    {
+      "action": "assertCount",
+      "selector": ".dr-opt",
+      "min": 4
+    },
+    {
+      "action": "evalAssert",
+      "label": "four choices, each with its one-fact hint",
+      "js": "[].map.call(document.querySelectorAll('.dr-opt'),function(b){return b.textContent;}).join('|')==='Majorbright|Mixolydianmajor, lower 7th|Dorianminor, brighter 6th|Minordark'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the root is stated, so home is never in doubt",
+      "js": "/^Starts and ends on [A-G]$/.test(document.querySelector('.dr-askStr').textContent)"
+    },
+    {
+      "action": "wait",
+      "ms": 7500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the question ends on its home chord, strummed once by the app's own strum",
+      "js": "window.__snd.length===1&&/^strum:/.test(window.__snd[0])"
+    },
+    {
+      "action": "evalAssert",
+      "label": "mode: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-mode-ask"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-opt[data-mode=minor]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "wrong: one line that names the note that differs, in this root",
+      "js": "(function(){var r=window.Practice._sim.peek().root,n=window.PracticeTheory.modeNotes(r,'dorian'),m=window.PracticeTheory.modeNotes(r,'minor');return document.querySelector('.dr-fb.is-bad span').textContent==='That was Dorian. It is minor with a brighter 6th: '+n[5]+' here, not '+m[5]+'.';})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the right and the picked answers are marked with icons, and the choices are locked",
+      "js": "!!document.querySelector('.dr-opt.is-good[data-mode=dorian] svg')&&!!document.querySelector('.dr-opt.is-bad[data-mode=minor] svg')&&document.querySelectorAll('.dr-opt[disabled]').length===4"
+    },
+    {
+      "action": "assertText",
+      "selector": "#drActs",
+      "contains": "Hear Dorian"
+    },
+    {
+      "action": "assertText",
+      "selector": "#drActs",
+      "contains": "Hear Minor"
+    },
+    {
+      "action": "evalAssert",
+      "label": "review: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "02-mode-wrong-taught"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=cmp][data-mode=dorian]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "queue Major next",
+      "js": "(window.Practice._sim.ask('major'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=next]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-again.is-playing",
+      "timeoutMs": 4000
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-opt[data-mode=major]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb.is-good",
+      "contains": "Yes. Major."
+    },
+    {
+      "action": "screenshot",
+      "name": "03-mode-right"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a right answer moves on by itself",
+      "js": "window.Practice._sim.peek().phase==='ask'&&window.Practice._sim.peek().summary.asked===2"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-sum"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-sumLine",
+      "contains": "2 asked. 1 right, 1 missed."
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-mixList",
+      "contains": "Dorian heard as minor"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-mode-summary"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=home]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-card[data-drill=mode] .dr-cardM",
+      "contains": "Still mixing up: Dorian heard as minor"
+    },
+    {
+      "action": "screenshot",
+      "name": "05-home-mixup-line"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-seg button[data-level=beginner]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-card[data-drill=mode] .dr-cardS",
+      "contains": "major or minor"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=mode]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-opt"
+    },
+    {
+      "action": "evalAssert",
+      "label": "beginner: only major and minor are offered",
+      "js": "[].map.call(document.querySelectorAll('.dr-opt'),function(b){return b.getAttribute('data-mode');}).join('|')==='major|minor'"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-askK",
+      "contains": "Major or minor?"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-seg button[data-level=advanced]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the level is the app's one level: Settings shows it too, and Practice keeps no copy",
+      "js": "localStorage.getItem('music.guidanceLevel.v1')==='advanced'&&!('level' in JSON.parse(localStorage.getItem('music.practice.v1')))&&document.querySelector('#guidanceLevelSeg .thSeg.on').textContent==='Advanced'&&document.querySelector('.dr-seg .thSeg.on').getAttribute('aria-checked')==='true'"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=mode]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-opt"
+    },
+    {
+      "action": "evalAssert",
+      "label": "advanced: four bare names, no hints",
+      "js": "document.querySelectorAll('.dr-opt').length===4&&document.querySelectorAll('.dr-optH').length===0"
+    },
+    {
+      "action": "screenshot",
+      "name": "06-mode-advanced"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "fix the advanced root on C#/Db and ask for major",
+      "js": "(window.Practice._sim.rng(function(){return 0.1;}),window.Practice._sim.ask('major'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=mode], [data-act=home]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the spelling of the root never gives the mode away (Db would mean major, C# the rest)",
+      "js": "(function(){if(window.Practice._sim.peek().view!=='mode')document.querySelector('.dr-card[data-drill=mode]').click();return document.querySelector('.dr-askStr').textContent==='Starts and ends on C# / Db';})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-opt[data-mode=dorian]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "once answered, the root takes the spelling of the real mode",
+      "js": "document.querySelector('.dr-askStr').textContent==='Starts and ends on Db'"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    }
+  ]
+}

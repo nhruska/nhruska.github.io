@@ -39,6 +39,7 @@
 | [layout-tokens.md](systems/layout-tokens.md) | Chord-tile/diagram geometry SSOT (`--tile-min`/`--dg-canvas-w`/`--tile-gap`/`--prog-tile-min`); the U5/#96 overlap bug class; `scripts/layout-check.py` regression suite |
 | [musician-profile.md](systems/musician-profile.md) | The person-owned `musician-profile/v1` (profile.json) + the minimum participation contract; competency vs assessment vs evidence (unassessed explicit everywhere, confidence, history); global musicianship apart from instrument proficiency (the open taxonomy floor); evidence provenance + modality; the coach contract (startup, guided interview, music-first coaching, continuous management); the learning plan + deep-link boundary; Settings > Musician profile; bundle/import round trip; future lifelong-profile direction |
 | [tuner.md](systems/tuner.md) | Guided Tune loop (TuneFlow), the two detectors (free vs known-target), drone cancellation, the runway/progress-row UI contract, the `Tuner._sim` test hook |
+| [practice-drills.md](systems/practice-drills.md) | The Practice tab (4th): Find the note / Hear the mode / Build it; what the mic can and cannot know (`NoteListener`), one mic owner, repeat-the-misses engine, `music.practice.v1`, the `Practice._sim` + `fakeMic` test seams. NOT the Studio |
 | [theme-tokens.md](systems/theme-tokens.md) | Light/dark token values + the `music.theme.v1` boot mechanism; the copy-don't-invent rule for any surface outside `music/` (artifact packs, case studies) |
 
 ## workflows/ - how we work on it
@@ -60,6 +61,7 @@
 | Add/modify a scale | theory-engine/solo-scales.md (+ theory-verification for canon) |
 | Roman numeral looks wrong | theory-engine/harmonization.md |
 | Tuner reads wrong / the drone fools the needle / guided loop order | systems/tuner.md |
+| Practice tab / a drill marks a note wrong or right unfairly / the mic stays on / which items come back / "Still mixing up" | systems/practice-drills.md |
 | Compare two or three FEELS of a feature on the phone | workflows/branch-prototypes.md |
 | A destructive control / undo | ux-philosophy/interaction-safety.md |
 | One-shot hint/banner | ux-philosophy/interaction-safety.md (notables) |

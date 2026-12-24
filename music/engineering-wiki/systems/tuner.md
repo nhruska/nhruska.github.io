@@ -104,4 +104,21 @@ nothing else (a phone lying on the instrument couples any buzz into the top).
 | `test/tuner-near.test.js` | known-target detector within 2 c, the narrow-band gotcha, the drone pull and its cancellation |
 | `test/tune-flow.test.js` | hold requirement, sharp/gap resets, celebration, advance order, retarget, done |
 | `test/pw/scenarios/tune-guided.json` | the rendered loop end to end via `Tuner._sim` at 412x915 |
+| `test/note-listener.test.js` | the SAME two detectors through their second consumer (below): every askable note on every profile, ringing notes, noise |
 | Recorded-instrument fixtures | NOT YET - every constant above was tuned on synthetic tones; the operator's recordings are the next regression (design doc U6) |
+
+## A second consumer: the Practice tab
+
+`[ACTIVE since 2026-12-24]` `Tuner.dsp` (`detectPitch`, `detectPitchNear`,
+`rmsOf`, `bandLimits`) and `Tuner.micActive()` are exported for
+`note-listener.js`, which the Practice tab's Find the note drill uses to
+judge a played note ([practice-drills.md](practice-drills.md)). The export
+is additive: nothing on the Tune tab reads it and Tune-tab behaviour did
+not change. One implementation of pitch detection, not two that drift.
+
+- Changing a detector's signature, band or clarity scale moves Practice
+  verdicts too. Run `node test/note-listener.test.js` with any detector
+  change.
+- The mic has one owner. Practice calls `Tuner.stop()` before it asks for
+  the mic, and the shell stops the tuner on leaving the Tune tab. Anything
+  new that opens the mic must do the same.

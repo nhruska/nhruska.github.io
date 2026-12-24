@@ -1,0 +1,149 @@
+{
+  "name": "practice-app-feel",
+  "note": "Practice sounds, looks and is leveled like the rest of the app. The Guidance level is ONE setting: changed in Practice, Settings follows, and the other way round, even in the middle of a round. Build it uses the Compose chips in full rows, and Find the note plays the app's own note tone.",
+  "url": "/music/play/?p=ukulele-gcea",
+  "viewport": {
+    "width": 412,
+    "height": 823
+  },
+  "persona": "beginner",
+  "seed": {
+    "music.theme.v1": "light"
+  },
+  "steps": [
+    { "action": "waitFor", "selector": "#s-library .listItem", "timeoutMs": 15000 },
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Practice shows the Settings level",
+      "js": "document.querySelector('.dr-seg .on').textContent==='Beginner'&&document.querySelector('#guidanceLevelSeg .on').textContent==='Beginner'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the same control as in Settings, pixel for pixel in height, fill and type",
+      "js": "(function(){var a=document.querySelector('.dr-seg .thSeg.on'),b=document.createElement('div');b.className='themeSeg';b.innerHTML='<button class=\"thSeg on\">x</button>';document.getElementById('drill').appendChild(b);var x=getComputedStyle(a),y=getComputedStyle(b.firstChild);var ok=['backgroundColor','color','fontSize','fontWeight','borderRadius','minHeight'].every(function(k){return x[k]===y[k];});b.remove();return ok;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-home-beginner"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-seg [data-level=intermediate]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "changed in Practice, Settings follows",
+      "js": "document.querySelector('#guidanceLevelSeg .on').textContent==='Intermediate'&&localStorage.getItem('music.guidanceLevel.v1')==='intermediate'&&/Name its mode/.test(document.querySelector('.dr-card[data-drill=mode]').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "changed in Settings, Practice follows",
+      "js": "(document.querySelector('#guidanceLevelSeg [data-m=advanced]').click(),document.querySelector('.dr-seg .on').textContent==='Advanced')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for the 12-bar in A",
+      "js": "(document.querySelector('#guidanceLevelSeg [data-m=beginner]').click(),window.Practice._sim.ask('blues12|A'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=build]"
+    },
+    {
+      "action": "assertCount",
+      "selector": ".dr-chord",
+      "min": 3
+    },
+    {
+      "action": "evalAssert",
+      "label": "changed in Settings mid-round: the round carries on at the new level",
+      "js": "(document.querySelector('#guidanceLevelSeg [data-m=advanced]').click(),document.querySelectorAll('.dr-chord').length===7&&window.Practice._sim.peek().view==='build')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "seven chords sit four and three, none alone on a row",
+      "js": "(function(){var y={};[].forEach.call(document.querySelectorAll('.dr-chord'),function(c){y[c.offsetTop]=(y[c.offsetTop]||0)+1;});return Object.keys(y).map(function(k){return y[k];}).join()==='4,3';})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "02-build-advanced"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-seg [data-level=intermediate]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for the four-chord form in F",
+      "js": "(window.Practice._sim.ask('axis|F'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=build]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "six chords sit three and three",
+      "js": "(function(){var y={};[].forEach.call(document.querySelectorAll('.dr-chord'),function(c){y[c.offsetTop]=(y[c.offsetTop]||0)+1;});return Object.keys(y).map(function(k){return y[k];}).join()==='3,3';})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman=vi]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman=IV]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "screenshot",
+      "name": "03-build-intermediate"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen in on the app's strum and tone",
+      "js": "(function(){var A=window.ChordAudio,s=A.strum,t=A.tone;window.__snd=[];A.strum=function(f){window.__snd.push('strum:'+f.join(','));return s.apply(A,arguments);};A.tone=function(h){window.__snd.push('tone:'+Math.round(h));return t.apply(A,arguments);};return true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for the open A string",
+      "js": "(window.Practice._sim.ask('ukulele-gcea|3|0'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=find]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=hear]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Hear it is the app's own note tone, at the asked pitch",
+      "js": "window.__snd.join()==='tone:440'"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-find"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    }
+  ]
+}
