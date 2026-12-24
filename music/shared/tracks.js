@@ -461,7 +461,29 @@
     // every open starts hidden, and the video layer is screen-independent
     // (round 12), so studio-minimize no longer touches it. The old
     // session-sticky preference dissolved into that one law.
+    // Wide screens (desk.js): the player is never an overlay and never shrinks to
+    // a bar. It docks: video, scale and chords stay on screen beside the song. In
+    // code that is the MINI state (the list and tabs stay live) with desk.css
+    // laying the parts out, so nothing remounts when the layout changes.
+    function deskOn() { return !!(global.Desk && global.Desk.on()); }
+    function dockStudio() {
+      elPlayer.classList.add('mini');
+      document.body.classList.toggle('miniplayer', !!nowPlaying);
+      elPlayer.onclick = null;
+      dispatchNowPlaying();
+    }
+    document.addEventListener('music:desk', function (e) {
+      if (!elPlayer.classList.contains('studio')) return;
+      var expanded = !elPlayer.classList.contains('mini');
+      if (e.detail.on) {
+        // An open sheet holds a Back layer: leave through it, then dock.
+        if (expanded && global.NavHistory) global.NavHistory.dismiss(); else dockStudio();
+        if (elPlayer._setVid && vidState !== 'hid') elPlayer._setVid('theater', true);
+      } else if (!nowPlaying) closePlayer(); // a phone shows theory only when asked
+      else minimizeStudio();
+    });
     function minimizeStudio(keepTheater) {
+      if (nowPlaying && deskOn()) { dockStudio(); return; }
       if (!nowPlaying) { closePlayer(); return; }
       if (global.Sound) global.Sound.stopAll();       // synth audition stops; the YT iframe keeps playing
       studioSound = null;
@@ -519,6 +541,7 @@
       dispatchNowPlaying();
     }
     function expandStudio() {
+      if (deskOn()) return; // already all on screen
       exitMini();
       if (window.NavHistory) window.NavHistory.open('studio', dismissStudio);
       dispatchNowPlaying();
@@ -664,7 +687,7 @@
     function jamStarterRowHtml(cand) {
       var g = cand.track.genre ? esc(cand.track.genre) + ' jam' : 'jam';
       return '<div class="bt-st-addvidrow"><button class="bt-jam-starter" data-jamstarter type="button">'
-        + 'Play a ' + g + ' in ' + esc(keyLabelFor(cand.track.key, cand.track.mode))
+        + (cand.own ? 'Play the video' : 'Play a ' + g + ' in ' + esc(keyLabelFor(cand.track.key, cand.track.mode)))
         + '</button></div>';
     }
     // G4 late fill: a no-video Studio opened BEFORE the tracks.json fetch
@@ -713,7 +736,15 @@
       // (songbook's "Solo over it") carries only the song record's yt, so a
       // curated overlay url saved for the SAME track would be silently ignored
       // on first open. Match by trackKey; a yt the payload already carries wins.
-      if (!t.yt) {
+      // o.quiet (wide screens): show this song's scale and chords WITHOUT starting
+      // its video. The video it would have played becomes the play button.
+      var ownVideo = null;
+      if (o.quiet) {
+        ownVideo = t.yt ? t : state.tracks.filter(function (x) { return x.yt && trackKey(x) === trackKey(t); })[0] || null;
+        if (ownVideo) ownVideo = Object.assign({}, t, { yt: ownVideo.yt, ytSource: ownVideo.ytSource });
+        t = Object.assign({}, t, { yt: null });
+      }
+      if (!t.yt && !o.quiet) {
         var hydrated = state.tracks.filter(function (x) { return trackKey(x) === trackKey(t); })[0];
         if (hydrated && hydrated.yt) t = Object.assign({}, t, { yt: hydrated.yt, ytSource: hydrated.ytSource });
       }
@@ -728,7 +759,8 @@
       // in between, so an unguarded keepWarm() incremented a refcount only
       // one closePlayer() would ever release. That leak pinned audio focus
       // (background music stays paused) until a reload (volley-1 high).
-      if (window.ChordAudio && !studioAudioWarm) { window.ChordAudio.keepWarm(); studioAudioWarm = true; }
+      // A quiet open is not a request for sound, so it must not take audio focus.
+      if (!o.quiet) if (window.ChordAudio && !studioAudioWarm) { window.ChordAudio.keepWarm(); studioAudioWarm = true; }
       // Mode-honest key label: "A" (ionian), "Am" (aeolian), "A dorian" /
       // "G mixolydian" (modal). th.label is the mode name from circle.js. Plain
       // (unescaped) form kept alongside for the M-GUIDE W3a target caption's
@@ -1088,7 +1120,7 @@
       // own key/mode - a blues/modal theory key coarsens to a major/minor
       // family match (normMode), so labeling the chip with th's "C blues"
       // would promise a specificity the resolution doesn't perform.
-      var jamStarterCandidate = t.yt ? null : resolveJamStarter(th);
+      var jamStarterCandidate = t.yt ? null : ownVideo ? { track: ownVideo, own: true } : resolveJamStarter(th);
       var jamStarterHtml = jamStarterCandidate ? jamStarterRowHtml(jamStarterCandidate) : '';
       // Add/edit-video-URL affordance. A custom user song owns its yt id directly.
       // State-aware (operator UAT): the wording must never say "add a video" once one
@@ -1484,6 +1516,7 @@
         // video layer, and the app remembers it - there is no automatic caller
         // left to pollute the preference.
         function setVid(state, fromOpen) {
+          if (state === 'pip' && deskOn()) state = 'theater'; // docked beside the chords already
           if (!mediaEl || !mediaEl.isConnected) return; // stale call after the Studio closed/re-opened
           vidState = state;            // round 17: what the NEXT open carries forward
           if (!fromOpen) writeVidPref(state);
@@ -2510,7 +2543,9 @@
           navigator.mediaSession.setActionHandler('nexttrack', function () { stepTrack('next'); });
         } catch (e) { /* MediaMetadata absent or handler unsupported - fine */ }
       }
-      if (o.startMini && nowPlaying) {
+      if (deskOn()) {
+        dockStudio();
+      } else if (o.startMini && nowPlaying) {
         minimizeStudio(true); // round 19: a new song keeps its theater (scrimmed) so Skip is reachable
       } else {
         if (window.NavHistory) window.NavHistory.open('studio', dismissStudio);

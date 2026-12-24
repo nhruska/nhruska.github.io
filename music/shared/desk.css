@@ -1,0 +1,197 @@
+/* =====================================================================
+ * desk.css - EVERYTHING ON ONE SCREEN (laptops, tablets either way)
+ * ---------------------------------------------------------------------
+ * Nik's picks 2026-12-24: play along first, all at once, the video beside the
+ * chords covering nothing. Song list | the song | video, scale + chords, tuner.
+ *
+ * EVERY rule starts with .desk (set by desk.js, never on a phone), so this file
+ * cannot change a phone. test/desk-gate.test.js holds that line.
+ *
+ * The parts keep their places in the DOM. The view is a grid, and the player
+ * (a <body> child, position:fixed) is laid over the grid's side column using the
+ * same variables, so the two can never drift apart.
+ * ===================================================================== */
+.desk body{
+  --k-rail:84px; --k-gap:12px;
+  --k-list:clamp(236px, 22vw, 340px);
+  --k-side:clamp(300px, 29vw, 440px);
+  --k-tune:124px;
+  --k-bar:0px;
+  /* Song height when the list sits under it (upright). */
+  --k-song:calc((100dvh - var(--k-bar) - var(--k-gap) * 3) * .6);
+  --rail-w:var(--k-rail);
+}
+.desk body.miniplayer{--k-bar:64px;}
+/* A running tuner needs its note, needle and Stop. */
+.desk body:has(#micBox:not(.idle)){--k-tune:268px;}
+@media (min-width:1340px){.desk:not(.deskTall) body:not(:has(#micBox:not(.idle))){--k-tune:62px;}}
+
+/* ---- Shell: tabs on a left rail, the rest is the screen ---- */
+.desk .app{display:grid;grid-template-columns:var(--k-rail) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);max-width:none;margin:0;}
+.desk .appbar{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;
+  border-bottom:0;border-right:1px solid var(--line);background:var(--bg-2);backdrop-filter:none;-webkit-backdrop-filter:none;}
+.desk .appbar .brand{flex-direction:column;}
+.desk .appbar .tabPill,.desk .appbar .tabPurpose{display:none;}
+.desk .tabbar{grid-column:1;grid-row:2;flex-direction:column;justify-content:flex-start;gap:6px;min-height:0;overflow-y:auto;
+  padding:0 6px 10px;border-top:0;border-right:1px solid var(--line);}
+.desk .tabbar button{flex:0 0 auto;min-height:60px;justify-content:center;}
+.desk .tabbar button.on{margin-bottom:0;padding-bottom:6px;}
+.desk .view{grid-column:2;grid-row:1 / span 2;padding:var(--k-gap);}
+.desk body.miniplayer .view{padding-bottom:calc(var(--k-bar) + var(--k-gap));}
+.desk .toast,.desk body.miniplayer .toast{bottom:calc(var(--k-bar) + 20px);}
+
+/* ---- The Songs screen: list | song | side ---- */
+.desk[data-tab="library"] .view{overflow:hidden;display:grid;column-gap:var(--k-gap);
+  grid-template-columns:var(--k-list) minmax(0,1fr) var(--k-side);
+  grid-template-rows:auto minmax(0,1fr) var(--k-tune);}
+.desk[data-tab="library"] .view > .notableSlot{grid-column:1 / -1;grid-row:1;}
+.desk[data-tab="library"] .view > .notableSlot:empty{display:none;}
+.desk[data-tab="library"] #s-library{grid-column:1;grid-row:2 / span 2;min-height:0;height:auto;}
+.desk[data-tab="library"] #s-practice{display:block;grid-column:2;grid-row:2 / span 2;min-height:0;overflow-y:auto;scrollbar-width:thin;}
+.desk[data-tab="library"] #s-tune{display:flex;flex-direction:column;grid-column:3;grid-row:3;min-height:0;}
+.desk[data-tab="library"] .view > .screen{animation:none;}
+.desk[data-tab="library"][data-mid="jam"] #s-practice{visibility:hidden;}
+
+/* ---- The song: words and chords sized to read from a few feet back ---- */
+.desk #backLib,.desk #soloOverBtn{display:none;}
+.desk #practiceBody .detail{padding:16px 18px;min-height:100%;box-sizing:border-box;margin:0;}
+.desk #practiceBody .detailHead .ti h2{font-size:1.5rem;}
+/* Chords and Full screen share a row, so the words start higher up. */
+.desk #practiceBody .detail{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:10px 12px;}
+.desk #practiceBody .detail > *{flex:1 1 100%;margin:0;min-width:0;}
+.desk #practiceBody .chordChips{flex:1 1 200px;order:1;}
+.desk #practiceBody .songActRow{flex:0 0 auto;order:1;}
+.desk #practiceBody .songActRow .songActBtn{padding:0 16px;}
+.desk #practiceBody .detail > .queueNav,.desk #practiceBody .detail > .chordTip{order:2;}
+.desk #practiceBody .sheet{order:3;}
+.desk #practiceBody .actions{order:4;}
+.desk #practiceBody .note{order:5;}
+.desk .sheet .lyrLine{font-size:clamp(1.1rem, 1.6vw, 1.5rem);line-height:1.4;}
+.desk .sheet .sect{font-size:.8rem;}
+/* A narrow list: title, artist, key, one line each. */
+.desk .listItem{padding:10px 12px;}
+.desk .listItem .li-body{position:relative;padding-bottom:20px;}
+.desk .listItem .li-tags{position:absolute;left:0;bottom:0;}
+.desk .listItem .li-title{font-size:1rem;}
+.desk .listItem .li-meta{display:none;}
+.desk .listItem.isOpen{border-color:var(--accent-ink);background:var(--accent-deep);}
+
+/* ---- Side column: video, then scale + chords. The tuner sits under them. ---- */
+.desk .bt-player.studio.mini{pointer-events:none;height:auto;overflow:visible;z-index:20;
+  top:var(--k-gap);left:auto;right:var(--k-gap);bottom:calc(var(--k-bar) + var(--k-gap) * 2 + var(--k-tune));width:var(--k-side);}
+.desk .bt-player.studio.mini .bt-studio{display:flex;flex-direction:column;height:100%;min-height:0;}
+.desk .bt-player.studio.mini .bt-st-stage{pointer-events:auto;overflow:visible;flex:0 0 auto;}
+.desk .bt-player.studio.mini .bt-st-body{pointer-events:auto;display:flex;flex:1 1 0;min-height:0;scrollbar-width:thin;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);}
+.desk .bt-player.studio.mini .bt-st-scrim,
+.desk .bt-player.studio.mini .bt-st-piphide,
+.desk .bt-player.studio.mini .bt-st-back{display:none;}
+.desk .bt-player.studio.mini.vidopen .bt-st-media:not(.min):not(.hid){position:static;transform:none;width:100%;max-height:none;
+  box-shadow:none;margin-bottom:var(--k-gap);z-index:auto;}
+.desk .bt-player.studio.mini.vidopen .bt-st-media:not(.min):not(.hid) .bt-st-thmin,
+.desk .bt-player.studio.mini.vidopen .bt-st-media:not(.min):not(.hid) .bt-st-thdock{display:none;}
+/* Nothing playing: the ways to start something stay in view. */
+.desk .bt-player.studio.mini .bt-st-stage > .bt-st-addvidrow:has(.bt-jam-starter){display:block;margin:0 0 var(--k-gap);}
+/* The neck fits its column, big or small. */
+.desk .bt-st-scale{display:block;}
+.desk .bt-st-scale svg{display:block;width:100%;height:auto;max-width:900px;margin:0 auto;}
+.desk .bt-st-ctrlrow{flex-wrap:wrap;}
+.desk .bt-st-cofhero .cofWheel{margin:0 auto;}
+@media (max-width:1100px){
+  .desk .bt-st-chordchip{font-size:.7rem;letter-spacing:-.06em;padding-left:0;padding-right:0;}
+  .desk .bt-st-ctrlrow{gap:6px;}
+  .desk .bt-st-speedbtn{min-width:52px;padding:0 8px;}
+  .desk .bt-st-viewseg button{padding:0 5px;font-size:.72rem;}
+  .desk .bt-st-ctrlrow{flex-wrap:nowrap;}
+  .desk[data-tab="library"] .tStr .hz{display:none;}
+}
+/* Room for the neck AND the circle: show both, no switch. */
+@media (min-height:760px){
+  .desk:is(.deskTall, [data-mid="jam"], :not(:has(.bt-player.vidopen))) .bt-st-viewseg{display:none;}
+  .desk:is(.deskTall, [data-mid="jam"], :not(:has(.bt-player.vidopen))) .bt-studio [data-cofhero]{display:flex;}
+  .desk:is(.deskTall, [data-mid="jam"], :not(:has(.bt-player.vidopen))) .bt-studio.stview-cof [data-scale]{display:block;}
+  .desk:is(.deskTall, [data-mid="jam"], :not(:has(.bt-player.vidopen))) .bt-studio.stview-cof [data-scalechips]{display:flex;}
+  .desk:is(.deskTall, [data-mid="jam"], :not(:has(.bt-player.vidopen))) .bt-studio.stview-cof .bt-st-guidebtn{display:inline-flex;}
+  .desk:is(.deskTall, [data-mid="jam"], :not(:has(.bt-player.vidopen))) .bt-studio .bt-st-cofhero{order:3;}
+  .desk:is(.deskTall, [data-mid="jam"], :not(:has(.bt-player.vidopen))) .bt-studio .bt-st-linkrow{order:4;}
+  .desk .bt-studio .bt-st-cofhero .cofWheel{width:min(100%, 300px, 25dvh);}
+  .desk[data-mid="jam"] .bt-studio .bt-st-cofhero .cofWheel{width:min(100%, 380px, 36dvh);}
+  .desk.deskTall[data-mid="jam"] .bt-studio .bt-st-cofhero .cofWheel{width:19dvh;}
+}
+/* A short laptop screen: with a video up, keep the neck and the chords on
+   screen by dropping their captions. A running tuner takes their place until
+   it is stopped. */
+@media (max-height:759px){
+  .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-body{padding:8px 10px;gap:6px;}
+  .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-lbl{display:none;}
+  .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-ctrlrow{margin-bottom:12px;}
+  .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-scale svg{max-width:300px;}
+  .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-media:not(.min):not(.hid){width:356px;max-width:100%;margin-left:auto;margin-right:auto;}
+  .desk[data-mid="song"] body:has(#micBox:not(.idle)) .bt-player.studio.mini.vidopen .bt-st-body{display:none;}
+}
+
+/* ---- A track with no chord sheet: its scale takes the middle ---- */
+.desk[data-mid="jam"] .bt-player.studio.mini{left:calc(var(--k-rail) + var(--k-list) + var(--k-gap) * 2);width:auto;bottom:calc(var(--k-bar) + var(--k-gap));}
+.desk[data-mid="jam"] .bt-player.studio.mini .bt-studio{display:grid;grid-template-columns:minmax(0,1fr) var(--k-side);grid-template-rows:minmax(0,1fr);gap:var(--k-gap);}
+.desk[data-mid="jam"] .bt-player.studio.mini .bt-st-stage{grid-column:2;grid-row:1;align-self:start;}
+.desk[data-mid="jam"] .bt-player.studio.mini .bt-st-body{grid-column:1;grid-row:1;padding:18px;gap:18px;}
+.desk[data-mid="jam"] .bt-st-chordchip{min-height:60px;}
+@media (min-width:1101px){.desk[data-mid="jam"] .bt-st-chordchip{font-size:1.1rem;}}
+.desk[data-mid="jam"] .bt-st-scalechip{font-size:1rem;}
+
+/* ---- One slim player bar along the bottom ---- */
+.desk .bt-player.studio .bt-st-head{left:calc(var(--k-rail) + var(--k-gap));right:var(--k-gap);bottom:8px;width:auto;max-width:none;margin:0;
+  min-height:52px;flex-direction:row;align-items:center;gap:16px;padding:3px 60px 3px 14px;box-shadow:none;z-index:21;cursor:default;}
+.desk .bt-st-barrow{flex:3 1 0;min-width:0;}
+.desk .bt-st-progrow{flex:2 1 0;min-width:90px;}
+.desk.deskTall .bt-st-progrow{flex-grow:.6;}
+.desk.deskTall .bt-st-id{min-width:120px;}
+.desk body:not(.miniplayer) .bt-player.studio.mini .bt-st-head{display:none;}
+/* Its menu sits at the bar's end and opens upward. */
+.desk .bt-player.studio.mini .bt-st-stage > .bt-st-topbar{display:none;}
+.desk body.miniplayer .bt-player.studio.mini .bt-st-stage > .bt-st-topbar{display:flex;position:fixed;right:calc(var(--k-gap) + 6px);bottom:12px;padding:0;border:0;z-index:22;}
+.desk .bt-player.studio.mini .bt-st-menu{top:auto;bottom:calc(100% + 10px);right:0;}
+
+/* ---- Tuner: a strip until it is started ---- */
+.desk[data-tab="library"] .tunerWrap{flex:1 1 0;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:8px 10px;overflow:hidden;}
+.desk[data-tab="library"] .tuneTuneRow,.desk[data-tab="library"] .tCard h3{display:none;}
+.desk[data-tab="library"] .tCard{border:0;background:none;padding:0;margin:0;flex:1 1 auto;}
+.desk[data-tab="library"] .tStrings{flex-wrap:nowrap;margin:8px 0 0;}
+.desk[data-tab="library"] .tStr{flex:1 1 0 !important;min-height:44px;padding:4px 2px;}
+.desk[data-tab="library"] .tStr .n{font-size:1.1rem;}
+.desk[data-tab="library"] .tStrings:has(.tStr:nth-child(5)) .hz{display:none;}
+.desk[data-tab="library"] .micBox{margin:0;}
+.desk[data-tab="library"] .micBox.idle > :not(.micActions){display:none;}
+.desk[data-tab="library"] .micBox.idle > .micActions{margin:0;}
+.desk[data-tab="library"] .micBox > .micModes{display:none;}
+/* Wide enough: Start and the strings share one row. */
+@media (min-width:1340px){
+  .desk:not(.deskTall)[data-tab="library"] .tunerWrap:has(.micBox.idle){flex-direction:row;align-items:stretch;gap:6px;padding:7px 8px;}
+  .desk:not(.deskTall)[data-tab="library"] .tunerWrap:has(.micBox.idle) .tCard{width:84px;overflow:visible;}
+  .desk:not(.deskTall)[data-tab="library"] .tunerWrap:has(.micBox.idle) .tStrings{flex:1 1 0;min-width:0;margin:0;}
+  .desk:not(.deskTall)[data-tab="library"] .micBox.idle #toneToggle{display:none;}
+  .desk:not(.deskTall)[data-tab="library"] .micBox.idle #micToggle{flex:1 1 100%;min-width:0;min-height:46px;height:46px;padding:0;}
+  .desk:not(.deskTall)[data-tab="library"] .micBox.idle > .micActions{width:100%;padding:0;}
+}
+
+/* ---- The other tabs: one comfortable column, the video keeps its corner ---- */
+.desk:not([data-tab="library"]) .screen.on{max-width:720px;margin-left:auto;margin-right:auto;}
+.desk:not([data-tab="library"]) .bt-player.studio.mini .bt-st-body{display:none;}
+.desk:not([data-tab="library"]) .bt-player.studio.mini{left:auto;width:var(--k-side);}
+.desk:not([data-tab="library"]) .bt-player.studio.mini .bt-studio{display:block;}
+.desk:not([data-tab="library"]) body.miniplayer:has(.bt-player.vidopen) .view{padding-right:calc(var(--k-side) + var(--k-gap) * 2);}
+.desk:not([data-tab="library"]) body:not(.miniplayer) .bt-player.studio.mini{visibility:hidden;}
+
+/* ---- Tablet held upright: the list goes under the song ---- */
+.desk.deskTall body{--k-rail:72px;--k-side:clamp(290px, 40vw, 400px);--k-list:0px;}
+.desk.deskTall[data-tab="library"] .view{grid-template-columns:minmax(0,1fr) var(--k-side);grid-template-rows:auto var(--k-song) minmax(0,1fr);}
+.desk.deskTall[data-tab="library"] #s-practice{grid-column:1;grid-row:2;}
+.desk.deskTall[data-tab="library"] #s-library{grid-column:1;grid-row:3;margin-top:var(--k-gap);}
+.desk.deskTall[data-tab="library"] #s-tune{grid-column:2;grid-row:2 / span 2;align-self:end;height:var(--k-tune);}
+.desk.deskTall[data-mid="jam"] .bt-player.studio.mini{left:calc(var(--k-rail) + var(--k-gap));}
+.desk.deskTall[data-mid="jam"] .bt-player.studio.mini .bt-studio{grid-template-rows:var(--k-song);}
+/* ---- Keys, for people with a keyboard ---- */
+.deskKeys{display:none;}
+@media (hover:hover) and (pointer:fine){
+  .desk .deskKeys{display:block;flex:0 0 auto;padding:8px 2px 0;font-size:.75rem;color:var(--txt-dim);}
+}

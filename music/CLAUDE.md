@@ -16,6 +16,7 @@ A self-contained **static** slice of the GitHub Pages site, served from `main`. 
   - `repertoire.js` / `repertoire-form.js` — the unified song+track model + the Add/Edit form.
   - `tuner.js` — mic autocorrelation tuner + reference tones.
   - `practice.js` + `practice-engine.js` / `practice-theory.js` / `note-listener.js` / `practice.css` — the Practice tab's three drills (in code the tab is `drill`; `practice` is the song view). Read [engineering-wiki/systems/practice-drills.md](engineering-wiki/systems/practice-drills.md) first.
+  - `desk.js` + `desk.css` — the laptop and tablet layout (everything on one screen). Phones never get its `.desk` class. Read [engineering-wiki/systems/desktop-layout.md](engineering-wiki/systems/desktop-layout.md) first.
   - `diagram.js`, `audio.js`, `key-explorer.js` — chord diagrams, strum/tone audio, scale/key theory.
   - `songbook.css` / `tracks.css` / `repertoire-form.css` — the theme + every component.
   - `profiles/` + `manifest.json` — per-instrument string/chord data.

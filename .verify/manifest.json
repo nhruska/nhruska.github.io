@@ -355,6 +355,32 @@
       ]
     },
     {
+      "id": "desk",
+      "title": "Laptop and tablet layout (everything on one screen)",
+      "how": "Open /music/play/ at 1366x660, 1440x900, 1024x768 and 768x1024: list, song, scale + chords and tuner all show; play a jam and the video joins them without covering anything. Phones get no .desk class",
+      "paths": [
+        "music/shared/desk.js",
+        "music/shared/desk.css",
+        "music/shared/songbook.js",
+        "music/shared/tracks.js",
+        "test/desk-gate.test.js",
+        "test/pw/scenarios/journey-desk-everything-at-once.json"
+      ],
+      "checks": [
+        {
+          "id": "unit",
+          "cmd": "node test/desk-gate.test.js",
+          "timeout_s": 30
+        },
+        {
+          "id": "scenario-journey-desk-everything-at-once",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/journey-desk-everything-at-once.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        }
+      ]
+    },
+    {
       "id": "jam",
       "title": "Jam + jam deep links",
       "how": "Jam tab: pick a Play-now starter; ?jam=&key=&yt=&name= deep links open a jam",

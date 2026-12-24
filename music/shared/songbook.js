@@ -987,6 +987,7 @@
     // stays put. A body tap still opens the full Studio/practice view
     // (openRepertoireItem, unchanged). No video -> YouTube search, as before.
     function repertoireAction(rec) {
+      if (deskOn()) { deskOpen(rec); return; }
       // Guard on the STUDIO TARGET (not rec.yt directly) so "can play" here is
       // the exact npKeyFor predicate that lights the row - a song whose video
       // lives on its linked track plays like any other playable row (batch 4:
@@ -1037,6 +1038,7 @@
       }
       var keepExpanded = !!(getStudioExpandedCb && getStudioExpandedCb());
       openStudioCb(studioTarget(rec), { startMini: !keepExpanded });
+      deskFollow(rec);
       return true;
     }
     // PLAYER-FEEL: live now-playing row state as a CLASS SWEEP over the rows
@@ -1258,6 +1260,8 @@
           nowPaused: !!(npNow && npNow.paused)
         });
         if (npKey) node.setAttribute('data-npkey', npKey);
+        if (sid != null) node.setAttribute('data-sid', sid);
+        if (sid != null && String(sid) === deskOpenId()) node.classList.add('isOpen');
         el.songsList.appendChild(node);
         if (pendingHighlightId != null && sid === pendingHighlightId) justSavedEl = node;
         if (pendingHighlightExtra.length && sid != null && pendingHighlightExtra.indexOf(sid) >= 0) node.classList.add('justSaved');
@@ -1339,6 +1343,136 @@
       STATE.queueSkipNotice = null; // fresh open - any stale notice from a prior practice session doesn't carry over
       openCurrent();
     }
+    /* ---- WIDE SCREENS (desk.js): list, song, scale and tuner on one screen ----
+     * Songs and the open song are ONE surface there: opening a song fills the
+     * middle and the list stays put, so it is not a screen change and adds no
+     * Back step. All of it is inert on a phone (deskOn() is false). */
+    function deskOn() { return !!(global.Desk && global.Desk.on()); }
+    function studioPayload(s, seq) {
+      var csv = customById(s.id), mr = null;
+      for (var i = 0; i < REPERTOIRE.length; i++) { if (REPERTOIRE[i].id === s.id) { mr = REPERTOIRE[i]; break; } }
+      var sk = soloKeyFor((mr && mr.key && mr.mode) ? mr : s, seq, STATE.transpose);
+      var payload = { id: s.id, title: s.t, artist: s.a, key: sk.key, mode: sk.mode, yt: (csv && csv.yt) || s.yt || null };
+      if (s.custom) payload.custom = true;
+      return payload;
+    }
+    // The open song's scale and chords, silently, unless something is playing
+    // (then the side column belongs to the track you hear).
+    var deskTheorySig = null;
+    function deskTheory() {
+      if (!deskOn() || !openStudioCb || !STATE.current || !hasChordSheet(STATE.current)) return;
+      if (getNowPlayingCb && getNowPlayingCb()) { deskTheorySig = null; return; }
+      var s = STATE.current;
+      var p = studioPayload(s, s.seq.map(function (c) { return tpose(c, STATE.transpose); }));
+      if (!p.key || !p.mode) return;
+      var sig = [p.id, p.key, p.mode, p.yt, REPERTOIRE.length].join('|');
+      if (sig === deskTheorySig && document.querySelector('.bt-player.studio.on')) return;
+      deskTheorySig = sig;
+      openStudioCb(p, { quiet: true });
+    }
+    function deskShowSong(s) {
+      global.Desk.mid('song');
+      if (STATE.current !== s) { STATE.current = s; STATE.transpose = 0; }
+      renderPractice();
+    }
+    // The middle follows the music: its chord sheet, or its scale when it has none.
+    function deskFollow(rec) {
+      if (!deskOn()) return;
+      var s = rec.id != null ? songById(rec.id) : null;
+      if (hasChordSheet(s)) deskShowSong(s); else { global.Desk.mid('jam'); deskMarkOpen(); }
+    }
+    // One tap on a row: play it if it can play, and show what there is to read.
+    function deskOpen(rec) {
+      var t = studioTarget(rec), nk = npKeyFor(rec), np = getNowPlayingCb ? getNowPlayingCb() : null;
+      var s = rec.id != null ? songById(rec.id) : null;
+      var showing = hasChordSheet(s) ? (global.Desk.mid() === 'song' && STATE.current && STATE.current.id === s.id) : global.Desk.mid() === 'jam';
+      if (np && nk && np.key === nk) {
+        if (showing && togglePlayCb) togglePlayCb(); else deskFollow(rec);
+        return;
+      }
+      if (hasChordSheet(s)) saveLast(s.id);
+      if (nk != null && openStudioCb) { openStudioCb(t, { startMini: true }); deskFollow(rec); return; }
+      openRepertoireItem(rec);
+    }
+    // Something to read from the first second: the last song, else the first one
+    // in the list with chords.
+    function deskFill() {
+      if (!deskOn()) return;
+      if (currentTab === 'practice') { switchTab('library'); }
+      var np = getNowPlayingCb ? getNowPlayingCb() : null;
+      if (np) {
+        var rec = playablePool().filter(function (r) { return npKeyFor(r) === np.key; })[0];
+        if (rec) { deskFollow(rec); return; }
+      }
+      if (!STATE.current || !songById(STATE.current.id)) {
+        var last = songById(loadLast());
+        STATE.current = hasChordSheet(last) ? last : ALLSONGS.filter(hasChordSheet)[0] || null;
+        STATE.transpose = 0;
+      }
+      if (STATE.current) { QUEUE.set([STATE.current.id]); deskShowSong(STATE.current); }
+    }
+    function deskOpenId() { return deskOn() && global.Desk.mid() === 'song' && STATE.current ? String(STATE.current.id) : null; }
+    function deskMarkOpen() {
+      var id = deskOpenId();
+      [el.songsList, el.setBody].forEach(function (host) {
+        if (!host || !host.querySelectorAll) return;
+        host.querySelectorAll('[data-sid]').forEach(function (r) { r.classList.toggle('isOpen', id != null && r.getAttribute('data-sid') === id); });
+      });
+    }
+    // Left / Right: the player's own next and previous while something plays,
+    // otherwise the next song down the list you are looking at.
+    function deskStep(dir) {
+      var np = getNowPlayingCb ? getNowPlayingCb() : null;
+      var btn = np && document.querySelector(dir > 0 ? '.bt-player [data-npnext]' : '.bt-player [data-npprev]');
+      if (btn) { btn.click(); return; }
+      var host = songsSeg === 'set' ? el.setBody : el.songsList;
+      var rows = host ? [].slice.call(host.querySelectorAll('.listItem')) : [];
+      if (!rows.length) return;
+      var at = -1;
+      rows.forEach(function (r, i) { if (r.classList.contains('isOpen')) at = i; });
+      var row = rows[at < 0 ? (dir > 0 ? 0 : rows.length - 1) : (at + dir + rows.length) % rows.length];
+      (row.querySelector('.li-body') || row).click();
+      if (row.isConnected && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
+    }
+    if (typeof document !== 'undefined' && global.Desk) {
+      document.addEventListener('music:desk', function () { deskFill(); deskMarkOpen(); });
+      // Stopping the player hands the side column back to the open song.
+      document.addEventListener('music:nowplaying', function (e) {
+        if (!deskOn() || (e.detail && e.detail.key) || document.querySelector('.bt-player.studio.on')) return;
+        deskTheorySig = null;
+        setTimeout(function () { if (!document.querySelector('.bt-player.on')) deskFill(); }, 0);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!deskOn()) return;
+        // Sheets and dialogs with their own Escape close themselves. Asked on the
+        // way DOWN (capture), while they are still open, so one press closes one.
+        var layer = document.querySelector('.perform.on,.maxOv.on,.setOv:not([hidden]),.welcomeOv:not([hidden]),.rf-ov.on,.invModal.on,.bt-qpanel.on');
+        var selfClosing = layer && layer.matches('.setOv,.welcomeOv,.rf-ov');
+        var a = document.activeElement, field = global.Desk.typing(a);
+        var act = global.Desk.action({
+          key: e.key, mod: e.ctrlKey || e.metaKey || e.altKey, typing: field,
+          // A mouse click leaves focus on what it hit. Only a control reached by
+          // keyboard keeps Space for itself.
+          control: !!(a && a !== document.body && a.matches(':focus-visible')),
+          layer: !!layer,
+          playArea: currentTab === 'library'
+        });
+        if (!act) return;
+        if (act === 'back') {
+          if (el.filterSheet && !el.filterSheet.hidden) openFilterSheet(false);
+          else if (!selfClosing && currentTab !== 'drill' && global.NavHistory && global.NavHistory.depth() > 0) global.NavHistory.dismiss();
+          return;
+        }
+        if (act === 'leaveField') {
+          if (a === el.search) { openFilterSheet(false); a.blur(); }
+          return;
+        }
+        e.preventDefault();
+        if (act === 'playPause') { if (getNowPlayingCb && getNowPlayingCb() && togglePlayCb) togglePlayCb(); }
+        else if (act === 'search') { if (songsSeg === 'set') setSongsSeg('all'); openFilterSheet(true); if (el.search) { el.search.focus(); el.search.select(); } }
+        else deskStep(act === 'next' ? 1 : -1);
+      }, true);
+    }
     // render whatever the queue cursor points at
     function openCurrent() {
       var id = QUEUE.current();
@@ -1346,6 +1480,11 @@
       STATE.transpose = 0;
       if (!STATE.current) return;
       saveLast(STATE.current.id);
+      if (deskOn()) {
+        if (currentTab !== 'library') switchTab('library');
+        deskShowSong(STATE.current);
+        return;
+      }
       switchTab('practice');
       renderPractice();
     }
@@ -1700,23 +1839,13 @@
       }
       var soloOver = el.practiceBody.querySelector('#soloOverBtn');
       if (soloOver) soloOver.onclick = function () {
-        var csv = customById(s.id);
-        // Re-resolve the merged record at CLICK time: the tracks catalog loads
-        // async, so the merged key/mode (and its curated video) may not have
-        // existed when this view rendered - a fast Solo tap must not be stuck
-        // with the render-time snapshot.
-        var mr = null;
-        for (var mi = 0; mi < REPERTOIRE.length; mi++) { if (REPERTOIRE[mi].id === s.id) { mr = REPERTOIRE[mi]; break; } }
-        var sk = soloKeyFor((mr && mr.key && mr.mode) ? mr : s, seq, STATE.transpose);
-        // Locked interface: no `custom:true` for a catalog song (it isn't a saved
-        // custom item, so there's nothing for the Studio's "Edit this track" link
-        // to look up). Custom songs keep the exact payload shape they always had.
-        // Deliberately NO merged-record yt here: openStudio rehydrates url-less
-        // payloads by trackKey and sets ytSource alongside yt - passing mr.yt
+        // Re-resolve at CLICK time (studioPayload reads the merged record fresh): the
+        // tracks catalog loads async, so the merged key/mode and curated video may not
+        // have existed when this view rendered.
+        // Deliberately NO merged-record yt in the payload: openStudio rehydrates
+        // url-less payloads by trackKey and sets ytSource alongside yt - passing it
         // directly would skip that and lose the overlay Clear button.
-        var payload = { id: s.id, title: s.t, artist: s.a, key: sk.key, mode: sk.mode, yt: (csv && csv.yt) || s.yt || null };
-        if (s.custom) payload.custom = true;
-        openStudioCb(payload);
+        openStudioCb(studioPayload(s, seq));
       };
       var act = el.practiceBody.querySelector('.actions');
       if (act && s.custom) {
@@ -1752,6 +1881,7 @@
         mb.onclick = function () { openForkForm(mergedRec || s); };
         act.appendChild(mb);
       }
+      if (deskOn()) { deskTheory(); deskMarkOpen(); }
     }
     function shiftKey(dir) {
       var cand = nextTranspose(STATE.transpose, dir, function (st) { return seqPlayable(STATE.current.seq, st); });
@@ -2313,6 +2443,8 @@
           onRemove: function () { removeFromSet(sid); }
         });
         if (npKeyS) setRow.setAttribute('data-npkey', npKeyS);
+        setRow.setAttribute('data-sid', sid);
+        if (String(sid) === deskOpenId()) setRow.classList.add('isOpen');
         body.appendChild(setRow);
         // Drag-to-reorder is always available now, initiated from the row's grip.
         wireSetlistDrag(setRow, i);
@@ -6674,7 +6806,9 @@
         else if (!isChordScreen && chordScreenWarm) window.ChordAudio.releaseWarm();
       }
       chordScreenWarm = isChordScreen;
+      if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute('data-tab', name);
       if (name === 'practice') renderPractice();
+      if (name === 'library' && deskOn()) { wireChordScreenPrime('practice'); setTimeout(deskFill, 0); }
       if (name === 'library') {
         renderFilterChips();
         applySongsSeg();
@@ -6838,6 +6972,8 @@
     // what's on screen. Seed currentTab to match so the FIRST real user
     // navigation correctly pushes a back-history layer.
     if (!currentTab) currentTab = 'library';
+    if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute('data-tab', currentTab);
+    if (deskOn()) { wireChordScreenPrime('practice'); deskFill(); }
 
     /* ---- M-COMPETENCY LZ: the Skills panel, self-injected into the Settings
      * sheet body (#settingsBody). The Settings sheet markup lives in
@@ -7418,7 +7554,7 @@
       openSong: openPractice,
       getState: function () { return STATE; },
       getSongs: function () { return ALLSONGS.slice(); },
-      rebuild: function () { rebuildAll(); renderFilterChips(); renderSongs(); renderSetlist(); },
+      rebuild: function () { rebuildAll(); renderFilterChips(); renderSongs(); renderSetlist(); if (currentTab === 'library') deskFill(); },
       // S-CHORD-COLLAPSE (Volley 3 High #1): re-render the Compose grids so a
       // guidance-level change (Settings row or the one-time ask) applies to
       // ALREADY-rendered palettes/filmstrip immediately - not on the next
