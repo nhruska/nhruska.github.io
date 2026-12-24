@@ -35,17 +35,17 @@
       "selector": ".composeRow.asModal .composeRowBtns button"
     },
     {
-      "action": "tap",
-      "selector": ".composeRow.asModal .composeRowBtns button:nth-child(1)"
+      "action": "tapText",
+      "text": "Keep + practice",
+      "scope": ".composeRow"
     },
     {
       "action": "waitFor",
       "selector": ".composeRow .composeRowInput"
     },
     {
-      "action": "tapText",
-      "text": "Keep + practice",
-      "scope": ".composeRow"
+      "action": "tap",
+      "selector": ".composeRow .btn.red"
     },
     {
       "action": "waitFor",
