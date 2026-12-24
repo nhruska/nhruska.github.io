@@ -97,6 +97,9 @@
         "music/shared/legend.js",
         "music/shared/guidance-level.js",
         "music/shared/notables.js",
+        "music/shared/context-hints.js",
+        "test/context-hints.test.js",
+        "test/pw/scenarios/context-hints.json",
         "music/shared/setup-doc.js",
         "music/shared/profiles/**",
         "music/shared/manifest.json",
@@ -121,7 +124,7 @@
       "checks": [
         {
           "id": "unit",
-          "cmd": "node test/build-stamp.test.js && node test/sw-verify.test.js && node test/theme.test.js && node test/toast.test.js && node test/nav-history-solo.test.js && node test/accordion.test.js",
+          "cmd": "node test/context-hints.test.js && node test/build-stamp.test.js && node test/sw-verify.test.js && node test/theme.test.js && node test/toast.test.js && node test/nav-history-solo.test.js && node test/accordion.test.js",
           "timeout_s": 120
         },
         {
@@ -134,6 +137,12 @@
           "id": "a11y-gate",
           "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" scripts/a11y-check.py",
           "timeout_s": 240
+        },
+        {
+          "id": "scenario-context-hints",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/context-hints.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 120
         },
         {
           "id": "scenario-smoke-boot",
@@ -280,7 +289,9 @@
         "test/pw/scenarios/practice-hear-mode.json",
         "test/pw/scenarios/practice-build-it.json",
         "test/pw/scenarios/practice-layout.json",
-        "test/pw/scenarios/practice-app-feel.json"
+        "test/pw/scenarios/practice-app-feel.json",
+        "test/pw/scenarios/practice-find-chord.json",
+        "test/pw/scenarios/practice-hear-change.json"
       ],
       "checks": [
         {
@@ -327,6 +338,18 @@
         {
           "id": "scenario-practice-app-feel",
           "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-app-feel.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        },
+        {
+          "id": "scenario-practice-find-chord",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-find-chord.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        },
+        {
+          "id": "scenario-practice-hear-change",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-hear-change.json --base-url={url}",
           "needs_runtime": true,
           "timeout_s": 300
         }

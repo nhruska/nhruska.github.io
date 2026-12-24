@@ -1,0 +1,222 @@
+{
+  "name": "practice-find-chord",
+  "note": "Find the chord: the app names a chord and the player picks its shape from four of the app's own charts. Shapes are unnamed until the answer, a miss says what the picked shape is and which notes differ, Hear it uses the app's strum, and the explanation stays on screen at 360x740 and 740x360.",
+  "url": "/music/play/?p=guitar-standard",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "persona": "beginner",
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "#s-library .listItem",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "wait",
+      "ms": 4500
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen in on the app's strum and tone",
+      "js": "(function(){var A=window.ChordAudio,s=A.strum,t=A.tone;window.__snd=[];A.strum=function(f){window.__snd.push('strum:'+f.join(','));return s.apply(A,arguments);};A.tone=function(h){window.__snd.push('tone:'+Math.round(h));return t.apply(A,arguments);};return true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "five drills, all on one screen",
+      "js": "(function(){var c=[].slice.call(document.querySelectorAll('.dr-card')),t=document.querySelector('.tabbar').getBoundingClientRect().top;return c.map(function(x){return x.getAttribute('data-drill')}).join()==='find,chord,mode,change,build'&&c[4].getBoundingClientRect().bottom<=t;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-home-360"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for guitar-standard|A",
+      "js": "(window.Practice._sim.ask('guitar-standard|A'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=chord]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "names the chord, offers four shapes, none of them named",
+      "js": "document.querySelector('.dr-askNote').textContent==='A'&&document.querySelectorAll('.dr-shape svg').length===4&&document.querySelectorAll('.dr-shape')[0].textContent===''"
+    },
+    {
+      "action": "evalAssert",
+      "label": "each shape reads its frets to a screen reader and does not give the answer away",
+      "js": "[].every.call(document.querySelectorAll('.dr-shape'),function(b,i){return /^Shape [1-4]: (muted|open|\\d+)(, (muted|open|\\d+)){5}$/.test(b.getAttribute('aria-label'));})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the four stay in place when names appear: remember where",
+      "js": "(window.__y=[].map.call(document.querySelectorAll('.dr-shape svg'),function(s){return Math.round(s.getBoundingClientRect().top);}).join(),true)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "02-chord-ask-360"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=hear]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Hear it strums the asked chord as the app strums it",
+      "js": "window.__snd.length===1&&/^strum:-1,0,2,2,2,0/.test(window.__snd[0])"
+    },
+    {
+      "action": "evalAssert",
+      "label": "pick a wrong shape",
+      "js": "(function(){var p=window.Practice._sim.peek(),w=p.opts.filter(function(x){return x!==p.id;})[0];window.__w=w;document.querySelector('.dr-shape[data-pick=\"'+w+'\"]').click();return true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "wrong: says what that shape is, marks both with icons, names all four, locks them",
+      "js": "/^That shape is /.test(document.querySelector('.dr-fb.is-bad span').textContent)&&!!document.querySelector('.dr-shape.is-good .dr-optN svg')&&!!document.querySelector('.dr-shape.is-bad .dr-optN svg')&&[].every.call(document.querySelectorAll('.dr-shape'),function(b){return b.disabled&&b.textContent.length>0;})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the shapes did not move",
+      "js": "[].map.call(document.querySelectorAll('.dr-shape > .chord svg'),function(s){return Math.round(s.getBoundingClientRect().top);}).join()===window.__y"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the explanation is on screen without scrolling",
+      "js": "(function(){var f=document.querySelector('.dr-fb').getBoundingClientRect(),t=document.querySelector('.tabbar').getBoundingClientRect(),floor=t.height<200?t.top:window.innerHeight;return f.height>20&&f.bottom<=floor+0.5;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "hear both, then next",
+      "js": "document.querySelectorAll('#drActs [data-act=cmp]').length===2&&!!document.querySelector('#drActs [data-act=next]')"
+    },
+    {
+      "action": "screenshot",
+      "name": "03-chord-wrong-360"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for guitar-standard|G",
+      "js": "(window.Practice._sim.ask('guitar-standard|G'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=next]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-shape[data-pick='guitar-standard|G']"
+    },
+    {
+      "action": "evalAssert",
+      "label": "right: says so and strums it",
+      "js": "document.querySelector('.dr-fb.is-good span').textContent==='Yes. That is G.'&&/^strum:3,2,0,0,/.test(window.__snd[window.__snd.length-1])"
+    },
+    {
+      "action": "wait",
+      "ms": 1900
+    },
+    {
+      "action": "evalAssert",
+      "label": "moves on to a fresh question by itself",
+      "js": "window.Practice._sim.peek().phase==='ask'&&document.querySelectorAll('.dr-shape:not([disabled])').length===4"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=show]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Show me marks the answer and is counted as shown",
+      "js": "!!document.querySelector('.dr-shape.is-good')&&window.Practice._sim.peek().summary.helped===1"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the round names the pair",
+      "js": "/^3 asked. 1 right, 1 missed, 1 shown/.test(document.querySelector('.dr-sumLine').textContent)&&/^A and /.test(document.querySelector('.dr-mixList li').textContent)"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-chord-summary-360"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=home]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "home remembers it",
+      "js": "/Still mixing up: A and /.test(document.querySelector('.dr-card[data-drill=chord]').textContent)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-seg button[data-level=advanced]"
+    },
+    {
+      "action": "resize",
+      "width": 740,
+      "height": 360
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for guitar-standard|C#m",
+      "js": "(window.Practice._sim.ask('guitar-standard|C#m'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=chord]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a black-key chord shows both names",
+      "js": "document.querySelector('.dr-askNote').textContent==='C#m / Dbm'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "pick a wrong one",
+      "js": "(function(){var p=window.Practice._sim.peek(),w=p.opts.filter(function(x){return x!==p.id;})[0];document.querySelector('.dr-shape[data-pick=\"'+w+'\"]').click();return true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape: the explanation is on screen",
+      "js": "(function(){var f=document.querySelector('.dr-fb').getBoundingClientRect(),t=document.querySelector('.tabbar').getBoundingClientRect(),floor=t.height<200?t.top:window.innerHeight;return f.height>20&&f.bottom<=floor+0.5;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth<=window.innerWidth"
+    },
+    {
+      "action": "screenshot",
+      "name": "05-chord-wrong-landscape"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    }
+  ]
+}

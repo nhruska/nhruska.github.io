@@ -190,7 +190,7 @@ test('S-NAVHIST: Skip on a never-saved progression opens the Studio and does NOT
   var depthAtChoice = global.NavHistory.depth();
   assert.ok(depthAtChoice >= 1, 'the choice row must have registered a NavHistory layer');
   var btnRow = findComposeRow(m).children[1]; // [msg, btnRow]
-  btnRow.children[1].onclick(); // Skip
+  btnRow.children[0].onclick(); // Skip
   assert.strictEqual(picks.length, 1, 'Skip must open the Studio exactly once');
   assert.strictEqual(picks[0].title, 'Solo practice');
   assert.strictEqual(studio.open, true, 'the Studio must still be open after Skip settles (PR #144: it double-popped shut immediately)');
@@ -203,7 +203,7 @@ test('S-NAVHIST: one NavHistory.dismiss() after Skip closes the Studio and lands
   var m = mountForSoloChoiceTests(makeOpenStudioSpy(picks, studio));
   var depth0 = global.NavHistory.depth();
   startSoloChoice(m);
-  findComposeRow(m).children[1].children[1].onclick(); // Skip -> Studio open
+  findComposeRow(m).children[1].children[0].onclick(); // Skip -> Studio open
   assert.strictEqual(studio.open, true);
   global.NavHistory.dismiss(); // one back-press (matches the Studio's own close button)
   assert.strictEqual(studio.open, false, 'the Studio must close on this back-press');
@@ -265,7 +265,7 @@ test('S-NAVHIST (adjacent): "Save & open Studio" opens the name-entry row and do
   var m = mountForSoloChoiceTests(makeOpenStudioSpy(picks, studio));
   startSoloChoice(m);
   var depthAtChoice = global.NavHistory.depth();
-  findComposeRow(m).children[1].children[0].onclick(); // 'Save & open Studio'
+  findComposeRow(m).children[1].children[1].onclick(); // 'Save & open Studio'
   assert.strictEqual(picks.length, 0, 'Save must open the NAME row first, not the Studio directly');
   var nameRow = findComposeRow(m);
   assert.ok(nameRow, 'the name-entry row must be present (PR #144-class bug: it flashed open then closed)');
@@ -279,7 +279,7 @@ test('S-NAVHIST (adjacent): confirming Save in the name row opens the Studio and
   var m = mountForSoloChoiceTests(makeOpenStudioSpy(picks, studio));
   startSoloChoice(m);
   var depthAtChoice = global.NavHistory.depth();
-  findComposeRow(m).children[1].children[0].onclick(); // 'Save & open Studio' -> name row
+  findComposeRow(m).children[1].children[1].onclick(); // 'Save & open Studio' -> name row
   var nameRow = findComposeRow(m);
   nameRow.children[2].onclick(); // [input, setLabel, saveBtn, cancelBtn] - saveBtn
   assert.strictEqual(picks.length, 1, 'confirming Save must open the Studio for the newly-saved song');
@@ -293,7 +293,7 @@ test('S-NAVHIST (adjacent): Cancel in the name row still uses plain dismiss() - 
   var m = mountForSoloChoiceTests(makeOpenStudioSpy(picks, studio));
   var depth0 = global.NavHistory.depth();
   startSoloChoice(m);
-  findComposeRow(m).children[1].children[0].onclick(); // 'Save & open Studio' -> name row
+  findComposeRow(m).children[1].children[1].onclick(); // 'Save & open Studio' -> name row
   var nameRow = findComposeRow(m);
   nameRow.children[3].onclick(); // cancelBtn
   assert.strictEqual(picks.length, 0, 'Cancel must never open the Studio');

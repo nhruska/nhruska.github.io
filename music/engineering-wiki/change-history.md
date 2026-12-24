@@ -792,4 +792,10 @@ number), and still a new cache key. After the operator tried it on a phone:
 chords strum through the chord pack, single notes use the app's tone, one
 Guidance level shared with Settings (event music:guidance-level), Compose
 chips and strip in Build it (D-PRACTICE-APP-FEEL). [#387]
+S-GUIDE-CONTEXT (2026-12-24, PR #397): v387-12->v397 - the generic help
+button is gone. Song, Studio and Compose each show one hint line about what
+is on screen (new shared/context-hints.js, in CORE), opened by a tap and
+graded by Guidance level. A song that states no key is only called home when
+firstChordIsHome agrees. .helpIcon removed for .ctxHint. No storage change.
+[#397]
 ```

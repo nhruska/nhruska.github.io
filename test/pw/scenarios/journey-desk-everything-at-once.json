@@ -118,8 +118,8 @@
   },
   {
    "action": "evalAssert",
-   "label": "1440x900 playing: video and bar join them, none overlapping",
-   "js": "(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null};const n=[\"#s-library\", \"#s-practice\", \"[data-scale] svg\", \"[data-chords]\", \"#s-tune\", \".tabbar\", \".bt-st-media\", \".bt-st-head\"],b=n.map(r);if(b.some(x=>!x))return false;const W=innerWidth,H=innerHeight;if(b.some(q=>q.left<0||q.top<0||q.right>W+1||q.bottom>H+1))return false;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)return false}return true})()"
+   "label": "1440x900 playing: video and bar join them, none overlapping, scale and chords whole",
+   "js": "(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null};const n=[\"#s-library\", \"#s-practice\", \"[data-scale] svg\", \"[data-chords]\", \"#s-tune\", \".tabbar\", \".bt-st-media\", \".bt-st-head\"],b=n.map(r);if(b.some(x=>!x))return false;const W=innerWidth,H=innerHeight;if(b.some(q=>q.left<0||q.top<0||q.right>W+1||q.bottom>H+1))return false;const P=r('.bt-st-body'),K=r('[data-scalechips]'),C=r('[data-chords]');if(!P||!K||K.height<30||K.bottom>r('[data-scale]').top+1||C.bottom>P.bottom+1)return false;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)return false}return true})()"
   },
   {
    "action": "screenshot",
@@ -136,8 +136,8 @@
   },
   {
    "action": "evalAssert",
-   "label": "1366x660 playing: video and bar join them, none overlapping",
-   "js": "(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null};const n=[\"#s-library\", \"#s-practice\", \"[data-scale] svg\", \"[data-chords]\", \"#s-tune\", \".tabbar\", \".bt-st-media\", \".bt-st-head\"],b=n.map(r);if(b.some(x=>!x))return false;const W=innerWidth,H=innerHeight;if(b.some(q=>q.left<0||q.top<0||q.right>W+1||q.bottom>H+1))return false;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)return false}return true})()"
+   "label": "1366x660 playing: video and bar join them, none overlapping, scale and chords whole",
+   "js": "(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null};const n=[\"#s-library\", \"#s-practice\", \"[data-scale] svg\", \"[data-chords]\", \"#s-tune\", \".tabbar\", \".bt-st-media\", \".bt-st-head\"],b=n.map(r);if(b.some(x=>!x))return false;const W=innerWidth,H=innerHeight;if(b.some(q=>q.left<0||q.top<0||q.right>W+1||q.bottom>H+1))return false;const P=r('.bt-st-body'),K=r('[data-scalechips]'),C=r('[data-chords]');if(!P||!K||K.height<30||K.bottom>r('[data-scale]').top+1||C.bottom>P.bottom+1)return false;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)return false}return true})()"
   },
   {
    "action": "screenshot",
@@ -154,8 +154,8 @@
   },
   {
    "action": "evalAssert",
-   "label": "1024x768 playing: video and bar join them, none overlapping",
-   "js": "(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null};const n=[\"#s-library\", \"#s-practice\", \"[data-scale] svg\", \"[data-chords]\", \"#s-tune\", \".tabbar\", \".bt-st-media\", \".bt-st-head\"],b=n.map(r);if(b.some(x=>!x))return false;const W=innerWidth,H=innerHeight;if(b.some(q=>q.left<0||q.top<0||q.right>W+1||q.bottom>H+1))return false;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)return false}return true})()"
+   "label": "1024x768 playing: video and bar join them, none overlapping, scale and chords whole",
+   "js": "(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null};const n=[\"#s-library\", \"#s-practice\", \"[data-scale] svg\", \"[data-chords]\", \"#s-tune\", \".tabbar\", \".bt-st-media\", \".bt-st-head\"],b=n.map(r);if(b.some(x=>!x))return false;const W=innerWidth,H=innerHeight;if(b.some(q=>q.left<0||q.top<0||q.right>W+1||q.bottom>H+1))return false;const P=r('.bt-st-body'),K=r('[data-scalechips]'),C=r('[data-chords]');if(!P||!K||K.height<30||K.bottom>r('[data-scale]').top+1||C.bottom>P.bottom+1)return false;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)return false}return true})()"
   },
   {
    "action": "screenshot",
@@ -172,8 +172,8 @@
   },
   {
    "action": "evalAssert",
-   "label": "768x1024 playing: video and bar join them, none overlapping",
-   "js": "(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null};const n=[\"#s-library\", \"#s-practice\", \"[data-scale] svg\", \"[data-chords]\", \"#s-tune\", \".tabbar\", \".bt-st-media\", \".bt-st-head\"],b=n.map(r);if(b.some(x=>!x))return false;const W=innerWidth,H=innerHeight;if(b.some(q=>q.left<0||q.top<0||q.right>W+1||q.bottom>H+1))return false;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)return false}return true})()"
+   "label": "768x1024 playing: video and bar join them, none overlapping, scale and chords whole",
+   "js": "(()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return q.width&&q.height?q:null};const n=[\"#s-library\", \"#s-practice\", \"[data-scale] svg\", \"[data-chords]\", \"#s-tune\", \".tabbar\", \".bt-st-media\", \".bt-st-head\"],b=n.map(r);if(b.some(x=>!x))return false;const W=innerWidth,H=innerHeight;if(b.some(q=>q.left<0||q.top<0||q.right>W+1||q.bottom>H+1))return false;const P=r('.bt-st-body'),K=r('[data-scalechips]'),C=r('[data-chords]');if(!P||!K||K.height<30||K.bottom>r('[data-scale]').top+1||C.bottom>P.bottom+1)return false;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1)return false}return true})()"
   },
   {
    "action": "screenshot",

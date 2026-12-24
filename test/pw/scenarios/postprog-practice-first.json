@@ -1,0 +1,66 @@
+{
+  "name": "postprog-practice-first",
+  "description": "S-POSTPROG-FLOW (picked 2026-10-08): once chords are built, practicing leads and saving comes second. On the canvas Solo wears the accent fill and Save steps down to an outline, and only one of them is ever filled. In the Solo choice the filled first button is Just practice. Practicing saves nothing, and coming back finds the chords intact with Save still one tap away.",
+  "persona": "beginner",
+  "dismissNotables": ["firstrun"],
+  "url": "/music/play/",
+  "steps": [
+    { "action": "tap", "selector": ".tabbar button[data-tab=compose]" },
+    { "action": "waitFor", "selector": "#catChips .chordSegBtn" },
+    { "action": "tapChord", "name": "C" },
+    { "action": "tapChord", "name": "F" },
+    { "action": "tapChord", "name": "G" },
+    { "action": "waitFor", "selector": "#soloBackingBtn" },
+    { "action": "wait", "ms": 400 },
+    {
+      "action": "evalAssert",
+      "label": "canvas: Solo is the one filled action, Save is an outline and still enabled",
+      "js": "(function(){function clear(id){var b=getComputedStyle(document.getElementById(id)).backgroundColor;return b==='transparent'||/, 0\\)$/.test(b);}return !clear('soloBackingBtn')&&clear('cSave')&&!document.getElementById('cSave').disabled;})()"
+    },
+    { "action": "screenshot", "name": "canvas" },
+    { "action": "tap", "selector": "#soloBackingBtn" },
+    { "action": "waitFor", "selector": ".composeRow.asModal" },
+    {
+      "action": "evalAssert",
+      "label": "choice: Just practice leads and is the only filled button, then Keep + practice, then Keep building",
+      "js": "(function(){var b=Array.from(document.querySelectorAll('.composeRow button'));return b.map(function(e){return e.textContent;}).join('|')==='Just practice|Keep + practice|Keep building'&&b.map(function(e){return e.classList.contains('red');}).join('|')==='true|false|false';})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "choice: every button is on screen, 44px tall and unclipped",
+      "js": "Array.from(document.querySelectorAll('.composeRow button')).every(function(e){var r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&e.offsetHeight>=44&&e.scrollWidth<=e.clientWidth;})"
+    },
+    { "action": "screenshot", "name": "choice" },
+    { "action": "tap", "selector": ".composeRow .btn.red" },
+    { "action": "waitFor", "selector": "[data-scalechips]" },
+    {
+      "action": "evalAssert",
+      "label": "the primary opened practice without saving anything",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').length===0"
+    },
+    { "action": "evalAssert", "label": "go Back", "js": "(history.back(),true)" },
+    { "action": "wait", "ms": 700 },
+    {
+      "action": "evalAssert",
+      "label": "back on Compose with the three chords intact",
+      "js": "document.getElementById('s-compose').classList.contains('on')&&document.querySelectorAll('#prog .slot').length===3"
+    },
+    { "action": "tap", "selector": "#cSave" },
+    { "action": "tapText", "text": "Save progression", "scope": ".composeRow" },
+    { "action": "waitFor", "selector": ".composeRow .composeRowInput" },
+    { "action": "tapText", "text": "Save", "scope": ".composeRow" },
+    { "action": "wait", "ms": 500 },
+    {
+      "action": "evalAssert",
+      "label": "saving afterwards still works",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').length===1"
+    },
+    { "action": "tap", "selector": "#cClear" },
+    { "action": "wait", "ms": 300 },
+    {
+      "action": "evalAssert",
+      "label": "empty canvas: Solo is gone and Save is not filled",
+      "js": "document.getElementById('soloBackingBtn').offsetParent===null&&!document.querySelector('.composeWrap').classList.contains('soloReady')"
+    }
+  ]
+}

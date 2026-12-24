@@ -66,7 +66,7 @@ A `.scaleBoxChip` element (sibling of `.scalePosCtrl`, tracks.css) shows the cur
 
 ## Guidance cards - SoloGuide (M-GUIDE W3a, D-CARDS-STATIC) [STABLE]
 
-A `Guide` toggle (mirrors `.bt-st-why-toggle`/`.bt-st-why` verbatim - composed, not a new chip variant) sits under the framing line, collapsed by default, re-deriving on every scale-chip select. Content comes from a NEW standalone module, `music/shared/solo-guide.js` (`window.SoloGuide`), loaded before both songbook.js and tracks.js so Compose's solo chips (W3b) can call the identical `framing()` without depending on tracks.js:
+The guide opens from the Studio's context hint (`[data-hint]`, S-GUIDE-CONTEXT), one line under the fretboard that names a note to aim for in the current scale. It is collapsed by default, re-derives on every scale-chip select and Guidance level change, and is hidden in Circle view. Beginners get two plain lines instead of the card (`ContextHints.studio`). Content comes from a NEW standalone module, `music/shared/solo-guide.js` (`window.SoloGuide`), loaded before both songbook.js and tracks.js so Compose's solo chips (W3b) can call the identical `framing()` without depending on tracks.js:
 
 - `SoloGuide.framing(scaleId, family)` - MOVED verbatim from tracks.js's old `soloScaleFraming` (identical behavior).
 - `SoloGuide.cards` - the raw 7-key x 5-block table (`ionian, aeolian, dorian, mixolydian, pentMajor, pentMinor, blues`), read-only.

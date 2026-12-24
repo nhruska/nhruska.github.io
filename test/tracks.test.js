@@ -1316,14 +1316,11 @@ test('G4: the no-candidate case wires nothing (jamStarterBtn is only truthy when
   assert.ok(/if \(jamStarterBtn && jamStarterCandidate\) jamStarterBtn\.onclick/.test(src),
     'the click handler must be guarded on jamStarterCandidate - jamStarterHtml is empty (no button in the DOM) when there is no candidate');
 });
-test('G4: the Studio guide toggle carries the app-wide .helpIcon convention (songbook.css) instead of a bespoke "?" glyph', function () {
+test('S-GUIDE-CONTEXT: the Studio has no generic help button - the context hint opens the guide', function () {
   var src = readSrc('music/shared/tracks.js');
-  assert.ok(/class="iconBtn bt-st-guidebtn helpIcon" data-guidetoggle/.test(src),
-    'the guide toggle button must carry helpIcon alongside its own classes, per the app-wide convention (songbook.css .helpIcon::before)');
-  assert.ok(!/bt-st-guidebtn" data-guidetoggle[^>]*>\?</.test(src),
-    'the bespoke literal "?" text content must be removed now that .helpIcon supplies the glyph via ::before');
-  assert.ok(/aria-label="Show the scale guide"/.test(src),
-    'the aria-label must survive the glyph swap (screen readers never read the visible ::before content)');
+  assert.ok(!/data-guidetoggle|bt-st-guidebtn|helpIcon/.test(src), 'the generic guide button must stay gone');
+  assert.ok(/class="ctxHintHost" data-hint/.test(src), 'the hint host must be in the Studio markup');
+  assert.ok(/data-hint><\/div>'\s*\+ '<div class="bt-st-guidewrap" data-guidewrap hidden>/.test(src), 'the hint sits directly above the panel it opens');
 });
 
 /* =======================================================================

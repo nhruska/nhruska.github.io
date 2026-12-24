@@ -65,5 +65,7 @@ click the app again. Browsers do not let a page see keys typed into that frame.
 
 - Six strings is the worst case for height. Check 1366x660 with guitar and a
   video playing: neck and chords must both show.
+- With a video playing beside a song, the hint line sits under the chords. Above
+  them it pushes the chords off a 660px-tall screen.
 - Under 760px tall, a running tuner replaces the scale while a video plays. Stop
   brings it back.

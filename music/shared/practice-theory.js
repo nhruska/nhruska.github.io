@@ -1,5 +1,5 @@
 /* =====================================================================
- * practice-theory.js  -  what the three Practice drills ASK and how an
+ * practice-theory.js  -  what the five Practice drills ASK and how an
  * answer is CHECKED. Pure: no DOM, no audio, no storage, no randomness.
  * ---------------------------------------------------------------------
  * Every note name, scale and chord here is read from circle.js (the theory
@@ -15,7 +15,10 @@
  *    misread. So an answer is right when its PITCH CLASS matches: F is F in
  *    any octave, on any string, and F# is Gb. The drill never claims the
  *    string was verified.
+ *  Find the chord. The shape the app itself draws for that chord. A shape
+ *    that would pass for the asked chord is never offered as a wrong choice.
  *  Hear the mode. One answer per question; the four modes share a root.
+ *  Hear the change. One answer: the chord between two home chords.
  *  Build it. Compared by scale DEGREE (root + major/minor/diminished), so a
  *    chord is the same answer however it is spelled. A 12-bar has several
  *    honest forms: the plain "12-bar blues" accepts all of them, and a NAMED
@@ -183,6 +186,131 @@
   }
 
   /* =====================================================================
+   * FIND THE CHORD
+   * ===================================================================== */
+  // Only shapes the instrument's own profile lists are asked, so the drill
+  // teaches the same fingering the rest of the app draws and strums.
+  var CHORD_TONES = { '': [0, 4, 7], m: [0, 3, 7], '7': [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10] };
+  var CHORD_MODE = { '': 'major', m: 'minor', '7': 'mixolydian', maj7: 'major', m7: 'minor' };   // the scale its notes are spelled in
+  var FIRST_CHORDS = ['C', 'D', 'E', 'G', 'A', 'Am', 'Dm', 'Em'];
+  function chordParts(name) {
+    var m = /^([A-G][#b]?)(maj7|m7|m|7)?$/.exec(String(name || ''));
+    return m ? { root: m[1], pc: pcOf(m[1]), q: m[2] || '' } : null;
+  }
+  // The pitch classes a fret array really sounds on this instrument.
+  function shapePcs(profile, frets) {
+    var out = [];
+    frets.forEach(function (fr, i) {
+      if (fr < 0) return;
+      var pc = (midiOf(profile.strings[i].f) + fr) % 12;
+      if (out.indexOf(pc) < 0) out.push(pc);
+    });
+    return out;
+  }
+  // chordItems(profile, level) -> [{ id, name, label, pc, q, tones, frets, pcs }]
+  //   beginner     - the eight first chords
+  //   intermediate - every major, minor and 7th on a natural root
+  //   advanced     - every root, plus maj7 and m7
+  function chordItems(profile, level) {
+    level = lvl(level);
+    var out = [], seen = {}, all = (profile && profile.chords) || {};
+    Object.keys(all).forEach(function (name) {
+      var c = chordParts(name); if (!c || seen[c.pc + c.q]) return;
+      if (level === 'beginner' && FIRST_CHORDS.indexOf(name) < 0) return;
+      if (level === 'intermediate' && (!isNatural(c.pc) || (c.q !== '' && c.q !== 'm' && c.q !== '7'))) return;
+      seen[c.pc + c.q] = true;
+      var flat = flatName(c.pc);
+      out.push({
+        id: profile.id + '|' + pcName(c.pc) + c.q, name: name,
+        label: pcName(c.pc) + c.q + (flat ? ' / ' + flat + c.q : ''),
+        pc: c.pc, q: c.q, tones: CHORD_TONES[c.q].map(function (t) { return (c.pc + t) % 12; }),
+        frets: all[name], pcs: shapePcs(profile, all[name])
+      });
+    });
+    return out;
+  }
+  function shapeDistance(a, b) {
+    return a.frets.reduce(function (t, f, i) { return t + Math.min(4, Math.abs(f - b.frets[i])); }, 0);
+  }
+  // Would a player be right to call this shape the asked chord? Yes when it
+  // sounds nothing else and has the 3rd (and the 7th, if the chord has one):
+  // Em is C major 7 without its root. Plain A is not an A7, it lacks the 7th.
+  function passesFor(o, item) {
+    return o.pcs.every(function (pc) { return item.tones.indexOf(pc) >= 0; })
+      && o.pcs.indexOf(item.tones[1]) >= 0 && (item.tones.length < 4 || o.pcs.indexOf(item.tones[3]) >= 0);
+  }
+  // Four shapes to choose from, the asked one among them, and never a wrong one
+  // that would pass for it. Past the first level the wrong ones are the
+  // near misses (same root, or almost the same fingering).
+  function chordChoices(items, item, level, rng) {
+    function pull(list) { return list.splice(Math.min(list.length - 1, Math.floor(rng() * list.length)), 1)[0]; }
+    var pool = items.filter(function (o) {
+      return o !== item && !passesFor(o, item);
+    });
+    var picks = [item];
+    if (lvl(level) !== 'beginner') {
+      var twins = pool.filter(function (o) { return o.pc === item.pc; });
+      if (twins.length) { var tw = pull(twins); picks.push(tw); pool.splice(pool.indexOf(tw), 1); }
+      pool.sort(function (a, b) { return shapeDistance(a, item) - shapeDistance(b, item); });
+      pool = pool.slice(0, 5);
+    }
+    while (picks.length < 4 && pool.length) picks.push(pull(pool));
+    var out = [];
+    while (picks.length) out.push(pull(picks));
+    return out;
+  }
+  // A chord's notes, spelled in its own key ("Bb D F", never "A# D F").
+  function chordNotes(item) {
+    var root = pcName(item.pc), mode = CHORD_MODE[item.q];
+    return item.tones.map(function (pc) { return Circle.noteInKey(root, mode, pcName(pc)); });
+  }
+  function chordTeach(asked, given) {
+    var head = 'That shape is ' + given.label + '. ';
+    if (asked.pc !== given.pc) return head + 'The check mark is on ' + asked.label + '.';
+    var a = chordNotes(asked), g = chordNotes(given);
+    var only = a.filter(function (n, i) { return given.tones.indexOf(asked.tones[i]) < 0; });
+    var extra = g.filter(function (n, i) { return asked.tones.indexOf(given.tones[i]) < 0; });
+    if (!extra.length) return head + asked.label + ' has ' + only.join(' and ') + ' as well.';
+    if (!only.length) return head + asked.label + ' has no ' + extra.join(' or ') + '.';
+    return head + asked.label + ' has ' + only.join(' and ') + ', not ' + extra.join(' and ') + '.';
+  }
+
+  /* =====================================================================
+   * HEAR THE CHANGE
+   * ===================================================================== */
+  // Home, one chord, home again. Framing it with home on both sides keeps the
+  // ear in the key: two bare chords a 4th apart could be I IV or V I.
+  var CHANGES = {
+    beginner: ['IV', 'V'],
+    intermediate: ['ii', 'IV', 'V', 'vi'],
+    advanced: ['ii', 'iii', 'IV', 'V', 'vi', 'bVII']
+  };
+  var CHANGE_HINT = { IV: 'a gentle step away', V: 'wants to go home' };
+  function changeItems(level) { return CHANGES[lvl(level)].slice(); }
+  function changeChord(key, roman) {
+    if (roman === 'bVII') return Circle.noteInKey(key, 'major', pcName(pcOf(key) + 10));
+    return chordForRoman({ key: key }, roman);
+  }
+  // [home, asked, home] as chord tokens the pack can strum
+  function changePhrase(key, roman) {
+    var home = pcName(pcOf(key));
+    return [home, chordToken(changeChord(key, roman)), home];
+  }
+  // One line on how the chord that was played sits against home.
+  function changeTeach(key, roman) {
+    var home = Circle.preferredTonicName(key, 'major'), lead = Circle.scaleInKey(key, 'major')[6];
+    var why = {
+      ii: 'It is minor, one step above home.',
+      iii: 'It is minor and has ' + lead + ', the note just under home.',
+      IV: 'It is major and keeps the home note, ' + home + '.',
+      V: 'It is major. Its ' + lead + ' pulls up to ' + home + '.',
+      vi: 'It is minor and keeps the home note, ' + home + '.',
+      bVII: 'It is major, one whole step below home.'
+    };
+    return 'That was the ' + roman + ': ' + changeChord(key, roman) + '. ' + why[roman];
+  }
+
+  /* =====================================================================
    * BUILD IT
    * ===================================================================== */
   // segs: the form in chunks; each chunk lists the bar patterns that are
@@ -292,6 +420,8 @@
     MODES: MODES, MODE_NAME: MODE_NAME, MODE_HINT: MODE_HINT, MODE_FAMILY: MODE_FAMILY,
     modeItems: modeItems, modeRoots: modeRoots, modeNotes: modeNotes, modeRootName: modeRootName,
     modePhrase: modePhrase, modeHome: modeHome, phraseSeconds: phraseSeconds, modeTeach: modeTeach,
+    chordItems: chordItems, chordChoices: chordChoices, chordNotes: chordNotes, passesFor: passesFor, chordTeach: chordTeach,
+    CHANGES: CHANGES, CHANGE_HINT: CHANGE_HINT, changeItems: changeItems, changeChord: changeChord, changePhrase: changePhrase, changeTeach: changeTeach,
     FORMS: FORMS, BUILD_KEYS: BUILD_KEYS, formById: formById,
     buildItems: buildItems, buildItem: buildItem, buildCanonical: buildCanonical, buildAccepted: buildAccepted,
     buildPalette: buildPalette, checkBuild: checkBuild, chordForRoman: chordForRoman, buildTeach: buildTeach, chordToken: chordToken

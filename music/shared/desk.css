@@ -118,13 +118,19 @@
   .desk[data-mid="jam"] .bt-studio .bt-st-cofhero .cofWheel{width:min(100%, 380px, 36dvh);}
   .desk.deskTall[data-mid="jam"] .bt-studio .bt-st-cofhero .cofWheel{width:19dvh;}
 }
+/* With a video above it the panel is short, so the hint waits under the chords:
+   the scale and the chords come first. The section box is dissolved so the hint
+   can move past the next one. */
+.desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-body > :has(> [data-hint]){display:contents;}
+.desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-body > :has(> [data-hint]) > *{flex-shrink:0;}
+.desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-ctrlrow{margin-bottom:0;}
+.desk[data-mid="song"] .bt-player.studio.mini.vidopen :is([data-hint],[data-guidewrap]){order:1;}
 /* A short laptop screen: with a video up, keep the neck and the chords on
    screen by dropping their captions. A running tuner takes their place until
    it is stopped. */
 @media (max-height:759px){
   .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-body{padding:8px 10px;gap:6px;}
   .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-lbl{display:none;}
-  .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-ctrlrow{margin-bottom:12px;}
   .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-scale svg{max-width:300px;}
   .desk[data-mid="song"] .bt-player.studio.mini.vidopen .bt-st-media:not(.min):not(.hid){width:356px;max-width:100%;margin-left:auto;margin-right:auto;}
   .desk[data-mid="song"] body:has(#micBox:not(.idle)) .bt-player.studio.mini.vidopen .bt-st-body{display:none;}
