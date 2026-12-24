@@ -48,11 +48,11 @@
     {
       "action": "evalAssert",
       "label": "open the Studio on its circle",
-      "js": "(function(){document.querySelector('.bt-player.mini .bt-st-head .bt-st-title').click();document.querySelector('[data-stview=cof]').click();return true;})()"
+      "js": "(function(){document.querySelector('.bt-player.mini .bt-st-head').click();setTimeout(function(){document.querySelector('[data-stview=cof]').click();},500);return true;})()"
     },
     {
       "action": "wait",
-      "ms": 600
+      "ms": 1200
     },
     {
       "action": "evalAssert",

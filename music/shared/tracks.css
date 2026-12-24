@@ -571,7 +571,7 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
      shows one at a time, so the circle takes the phone's width and its slices are
      a thumb wide. */
   .bt-st-cofhero{display:flex;justify-content:center;padding:4px 0 2px;flex:0 0 auto;}
-  .bt-st-cofhero .bt-st-wheel{margin-top:0;}
+  .bt-st-cofhero .bt-st-wheel{margin-top:0;flex:1 1 100%;min-width:0;}
   .bt-st-cofhero .cofWheel{width:min(100%, 420px, 52dvh);height:auto;aspect-ratio:1;max-width:none;}
   /* S-COF-INTERACTIVE: "back to song key" reset - shown only while a circle tap
      has retuned the surfaces to an explored key (JS toggles [hidden]). Centered
@@ -999,7 +999,7 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
     background:linear-gradient(to bottom left, rgba(0,0,0,.55), transparent 55%);color:rgba(255,255,255,.92);}
   .bt-st-media.min + .bt-st-piphide{display:none;}
   /* Beside the rail the circle shares a short pane with the key's chords. */
-  .bt-st-cofhero .cofWheel{width:min(100%, 188px);}
+  .bt-st-cofhero .cofWheel{width:188px;}
   .bt-player.vidopen .bt-st-media:not(.min):not(.hid){
     top:calc(env(safe-area-inset-top,0px) + 8px);
     left:calc(var(--rail-w,76px) + (100vw - var(--rail-w,76px) - env(safe-area-inset-right,0px)) / 2);
