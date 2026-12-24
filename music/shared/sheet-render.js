@@ -71,25 +71,27 @@
   // span and the lyric text node independently (different word/space layout in
   // each) desyncs them. See wrapChordLyricPair for the split algorithm.
   function renderLyricLine(raw, map, maxChars) {
+    // A chord name sits in the row ABOVE, at the column of the syllable it lands
+    // on, and takes no room in the lyric. The lyric is padded only when two names
+    // would touch, by exactly what keeps one blank column between them.
     var chordRow = "", lyricRow = "", last = 0, m;
     var re = /\[([^\]]+)\]/g;
     while ((m = re.exec(raw))) {
       var before = raw.slice(last, m.index);
       var label = map ? map(m[1]) : m[1];
       lyricRow += before;
-      chordRow += " ".repeat(before.length);
-      chordRow += label;
-      lyricRow += " ".repeat(label.length);
+      var col = chordRow ? Math.max(lyricRow.length, chordRow.length + 1) : lyricRow.length;
+      lyricRow += " ".repeat(col - lyricRow.length);
+      chordRow += " ".repeat(col - chordRow.length) + label;
       last = re.lastIndex;
     }
     lyricRow += raw.slice(last);
     // Codex finding (PR #302, SHA 237a56c): key the no-wrap decision on the
-    // WIDER of the two rows, never lyricRow alone. Inside this builder the
-    // rows stay column-locked (the lyric reserves the label's width), but the
-    // contract must hold for ANY caller-supplied pair - and max() is what the
-    // split loop below keys on too, so decision and split can never disagree.
+    // WIDER of the two rows, never lyricRow alone: a chord on the last word can
+    // run past the lyric's end. max() is what the split loop below keys on too,
+    // so decision and split can never disagree.
     if (!maxChars || Math.max(chordRow.length, lyricRow.length) <= maxChars) return oneLyrLine(chordRow, lyricRow);
-    return wrapChordLyricPair(chordRow, lyricRow, maxChars).map(function (r) {
+    return wrapWithoutStray(chordRow, lyricRow, maxChars).map(function (r) {
       return oneLyrLine(r.chord, r.lyric);
     }).join('');
   }
@@ -108,9 +110,8 @@
   // lockstep (renderLyricLine above), slicing them at the same index can
   // never desync a chord from its word.
   // Prefers to cut at the last column that is a SPACE IN BOTH ROWS within the
-  // window (never splits a sung word or a chord label; a lyric-side space can
-  // be a chord label's reservation column, so lyric-only spaces don't
-  // qualify) and falls back to a hard character cut when no such column
+  // window (never splits a sung word or a chord label; a chord name can span
+  // a lyric-side space, so lyric-only spaces don't qualify) and falls back to a hard character cut when no such column
   // exists - the same last-resort every wrapping scheme (CSS
   // overflow-wrap:anywhere included) has to take for an unbreakable token.
   // The boundary space is dropped only when BOTH rows hold a space there;
@@ -134,6 +135,22 @@
       start = bothSpace(cut) ? cut + 1 : cut; // drop the boundary column only when it is blank in BOTH rows
     }
     rows.push({ chord: chordRow.slice(start), lyric: lyricRow.slice(start) });
+    return rows;
+  }
+  // Same split, but a last row left holding ONE word borrows from the row above:
+  // tighten the budget until it has company, as long as that costs no extra row
+  // and no hard cut. Text size is untouched (Auto is already at its legibility
+  // floor whenever a line wraps).
+  function wrapWithoutStray(chordRow, lyricRow, maxChars) {
+    function words(r) { return (r.lyric.trim() || r.chord.trim()).split(/\s+/).length; }
+    var rows = wrapChordLyricPair(chordRow, lyricRow, maxChars);
+    if (rows.length < 2 || words(rows[rows.length - 1]) > 1) return rows;
+    var total = Math.max(chordRow.length, lyricRow.length);
+    for (var w = maxChars - 1; w * rows.length + rows.length - 1 >= total; w--) {
+      var tried = wrapChordLyricPair(chordRow, lyricRow, w);
+      if (tried.length > rows.length) break;
+      if (words(tried[tried.length - 1]) > 1) return tried;
+    }
     return rows;
   }
   // The action-ladder class for the song-view
@@ -179,7 +196,7 @@
       var lyr = line.replace(/\[([^\]]+)\]/g, '').replace(/[ ]{2,}/g, ' ');
       if (!lyr.trim().length) return;
       if (!maxChars || lyr.length <= maxChars) { out.push('<div class="lyrLine">' + escHTML(lyr) + '</div>'); return; }
-      wrapChordLyricPair('', lyr, maxChars).forEach(function (r) {
+      wrapWithoutStray('', lyr, maxChars).forEach(function (r) {
         out.push('<div class="lyrLine">' + escHTML(r.lyric) + '</div>');
       });
     });
@@ -207,6 +224,7 @@
     chordSpeller: chordSpeller,
     renderLyricLine: renderLyricLine,
     wrapChordLyricPair: wrapChordLyricPair,
+    wrapWithoutStray: wrapWithoutStray,
     deleteBtnClass: deleteBtnClass,
     renderChordOnly: renderChordOnly,
     renderLyricsOnly: renderLyricsOnly,

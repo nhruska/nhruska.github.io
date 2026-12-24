@@ -192,4 +192,47 @@ test('a hostile chord token cannot break out of the data-c attribute', function 
   assert.strictEqual(out.indexOf('" onclick="x'), -1, 'the raw quote+handler must be escaped, never emitted live');
 });
 
+/* ---- chord names take no room in the lyric; no single word left on a row ---- */
+function unesc(t) { return t.replace(/&(#39|quot|amp|lt|gt);/g, '_'); }
+function rowsOf(html) {
+  return html.split('<div class="lyrLine">').slice(1).map(function (b) {
+    var p = b.replace('</div>', '').split('</span>\n');
+    return { chord: p[0].replace('<span class="crd">', ''), lyric: p[1] };
+  });
+}
+test('a chord sits at the column of its syllable and leaves the words as written', function () {
+  var r = rowsOf(SR.renderLyricLine('[C]Hello [G]wonder[Am]ful world'))[0];
+  assert.strictEqual(r.lyric, 'Hello wonderful world');
+  assert.strictEqual(r.chord.indexOf('C'), 0);
+  assert.strictEqual(r.chord.indexOf('G'), r.lyric.indexOf('wonder'));
+  assert.strictEqual(r.chord.indexOf('Am'), r.lyric.indexOf('ful'));
+});
+test('two names that would touch keep exactly one blank column, and the second still sits on its syllable', function () {
+  var r = rowsOf(SR.renderLyricLine('[Gmaj7]a [Am7]bee'))[0];
+  assert.strictEqual(r.chord, 'Gmaj7 Am7');
+  assert.strictEqual(r.chord.indexOf('Am7'), r.lyric.indexOf('bee'));
+});
+test('a wrapped line never ends on a single word when the row above can spare one', function () {
+  var r = rowsOf(SR.renderLyricLine('[C]I know you think that I am always [G]right', null, 36));
+  assert.strictEqual(r.length, 2);
+  assert.ok(r[1].lyric.trim().split(/\s+/).length > 1, JSON.stringify(r));
+  assert.strictEqual(r[1].chord.indexOf('G'), r[1].lyric.indexOf('right'), 'the chord moved with its word');
+});
+test('every song: words unchanged, no chord lost, no row over budget, no stray word', function () {
+  var d = require('../music/shared/songs.json'), n = 0;
+  (Array.isArray(d) ? d : d.songs).forEach(function (s) {
+    (s.sheet || []).forEach(function (pair) {
+      n++;
+      var raw = pair[1], names = (raw.match(/\[([^\]]+)\]/g) || []).join('').replace(/[\[\]\s]/g, '');
+      [38, 46, 60].forEach(function (b) {
+        var r = rowsOf(SR.renderLyricLine(raw, null, b)), last = r[r.length - 1];
+        assert.strictEqual(r.map(function (x) { return x.chord; }).join('').replace(/\s/g, ''), names, s.t);
+        r.forEach(function (x) { assert.ok(x.chord.length <= b && unesc(x.lyric).length <= b, s.t + ': ' + x.lyric); });
+        if (r.length > 1 && last.lyric.trim()) assert.ok(/\S\s+\S/.test(last.lyric), s.t + ' strands "' + last.lyric + '" at ' + b);
+      });
+    });
+  });
+  assert.ok(n > 300, 'swept ' + n + ' lines');
+});
+
 run();
