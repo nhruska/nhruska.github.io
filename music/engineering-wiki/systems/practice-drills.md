@@ -36,8 +36,9 @@ untouched.
 ## What each drill asks, by level
 
 Levels change how much help shows. They never lock a drill. The level is
-Practice's own (`music.practice.v1`.level), seeded once from the guidance
-level and never written back to it.
+Practice's own (`music.practice.v1`.level). Until the player taps one here
+it follows the app's guidance level (beginner when that is unset), and it
+is never written back to the guidance level.
 
 | | Beginner | Intermediate | Advanced |
 |---|---|---|---|
