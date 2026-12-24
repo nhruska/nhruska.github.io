@@ -48,8 +48,13 @@ track with no sheet: its scale and chords take the middle, larger.
   remounts when a window is resized or a tablet is turned.
 - **Quiet opens.** `openStudio(t, {quiet:true})` shows the open song's scale and
   chords with no video, sound or audio focus. Its own video becomes a Play button.
-- **Opening a song never stops the music.** While something plays, the side
-  column belongs to what you hear.
+- **Opening a song never stops the music, and the scale is the song's.** The panel
+  re-keys in place (`_theoryFor` in `tracks.js`, called by `deskTheory`). The video
+  and the bar stay the track's. Tap the playing row to get its scale back.
+- **An open song stays until another track starts.** `deskHeard` is the track the
+  middle last followed. Changing tabs does not swap the song out.
+- **Asking for the Studio goes to Songs.** The scale panel only shows there, so
+  Solo in Compose and a `?jam=` link call `deskTake`.
 - **Songs and the open song are one surface**, so opening one adds no Back step.
 
 ## Shortcuts
