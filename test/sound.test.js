@@ -672,4 +672,97 @@ test('playScale + octaves + retarget(): a mid-flight scale swap still resolves t
   });
 });
 
+/* ---------------------------------------------------------------------
+ * 9. playPhrase / _schedulePhrase (the Practice tab's questions) - a short
+ *    written-out phrase put on the audio clock WHOLE, so an ear-training
+ *    question sounds the same every time. Same recorder + fake live context
+ *    as above.
+ * ------------------------------------------------------------------- */
+test('_schedulePhrase: events follow one another, a chord starts together, unusable events are skipped', function () {
+  var a = makeRecorderCtx();
+  var sched = Sound._schedulePhrase(a, [
+    { midi: [57], dur: 0.5 },            // A3
+    { midi: [60, 64, 67], dur: 1 },      // C major, together
+    { midi: [], dur: 1 },                // nothing to sound - skipped, takes no time
+    { midi: [69], dur: 0 },              // no length - skipped
+    null,
+    { midi: [69], dur: 0.25 }            // A4
+  ], 2);
+  assert.strictEqual(sched.total, 1.75, 'only the three real events take time');
+  assert.deepStrictEqual(sched.starts, [0, 0.5, 1.5]);
+  assert.strictEqual(sched.voices.length, 5);
+  assert.deepStrictEqual(a._calls.map(function (c) { return c.start; }), [2, 2.5, 2.5, 2.5, 3.5]);
+  assert.strictEqual(a._calls[0].freq, 220);
+  assert.strictEqual(a._calls[4].freq, 440);
+  assert.ok(Math.abs(a._calls[1].freq - 261.6256) < 0.001, 'midi 60 is middle C, got ' + a._calls[1].freq);
+  a._calls.forEach(function (c) { assert.ok(c.stop > c.start, 'every voice ends after it starts'); });
+});
+test('_schedulePhrase: a chord shares one note\'s headroom (stacked pitches cannot clip)', function () {
+  var a = makeFakeLiveContext();
+  var sched = Sound._schedulePhrase(a, [{ midi: [60], dur: 0.5 }, { midi: [60, 64, 67, 70], dur: 0.5 }], 0);
+  function peakOf(v) { return Math.max.apply(null, v.g._events.map(function (e) { return e[2]; })); }
+  var single = peakOf(sched.voices[0]);
+  var chord = sched.voices.slice(1).map(peakOf);
+  assert.strictEqual(single, 0.22);
+  chord.forEach(function (pk) { assert.ok(Math.abs(pk - 0.11) < 1e-9, 'four pitches: each at half the single-note peak, got ' + pk); });
+  var sumSq = chord.reduce(function (n, pk) { return n + pk * pk; }, 0);
+  assert.ok(Math.abs(Math.sqrt(sumSq) - single) < 1e-9, 'the chord carries the same power as one note');
+});
+test('playPhrase: the whole phrase is scheduled up front, onEvent marks each event, onStop(true) fires once at the end', function () {
+  resetLiveCtx();
+  return withFakeClock(function (clock) {
+    var base = liveCtx ? liveCtx._events.length : 0;
+    var marks = [], stops = [];
+    Sound.playPhrase([{ midi: [57], dur: 0.4 }, { midi: [60, 64], dur: 0.4 }, { midi: [57], dur: 0.8 }],
+      { onEvent: function (i) { marks.push(i); }, onStop: function (done) { stops.push(done); } });
+    assert.strictEqual(liveCtx._events.length, base + 4, 'all four voices are on the audio clock before any timer runs');
+    assert.deepStrictEqual(marks, [], 'markers are timer-driven, the audio does not wait for them');
+    assert.ok(clock.fireNext()); assert.ok(clock.fireNext()); assert.ok(clock.fireNext());
+    assert.deepStrictEqual(marks, [0, 1, 2]);
+    assert.deepStrictEqual(stops, []);
+    assert.ok(clock.fireNext(), 'the end-of-phrase timer');
+    assert.deepStrictEqual(stops, [true]);
+    while (clock.fireNext()) { /* drain the release-audio-focus timer */ }
+    assert.deepStrictEqual(stops, [true], 'onStop never fires twice');
+  });
+});
+test('playPhrase: stop() mid-phrase reports onStop(false) once and no later marker fires', function () {
+  resetLiveCtx();
+  return withFakeClock(function (clock) {
+    var marks = [], stops = [];
+    var h = Sound.playPhrase([{ midi: [57], dur: 0.4 }, { midi: [59], dur: 0.4 }, { midi: [61], dur: 0.4 }],
+      { onEvent: function (i) { marks.push(i); }, onStop: function (done) { stops.push(done); } });
+    assert.ok(clock.fireNext());
+    assert.deepStrictEqual(marks, [0]);
+    h.stop();
+    assert.deepStrictEqual(stops, [false]);
+    h.stop();
+    while (clock.fireNext()) { /* anything still pending must be harmless */ }
+    assert.deepStrictEqual(marks, [0], 'the cancelled markers never fire');
+    assert.deepStrictEqual(stops, [false], 'a second stop() is a no-op');
+  });
+});
+test('playPhrase: starting a second phrase stops the first (one playback app-wide)', function () {
+  resetLiveCtx();
+  return withFakeClock(function (clock) {
+    var first = [], second = [];
+    Sound.playPhrase([{ midi: [57], dur: 1 }], { onStop: function (d) { first.push(d); } });
+    var h2 = Sound.playPhrase([{ midi: [64], dur: 1 }], { onStop: function (d) { second.push(d); } });
+    assert.deepStrictEqual(first, [false], 'the first was cut short by the second');
+    assert.deepStrictEqual(second, []);
+    h2.stop();
+    assert.deepStrictEqual(second, [false]);
+    while (clock.fireNext()) { /* drain */ }
+  });
+});
+test('playPhrase: nothing playable is a quiet no-op that still reports onStop(false)', function () {
+  resetLiveCtx();
+  var base = liveCtx ? liveCtx._events.length : 0, stops = [];
+  var h = Sound.playPhrase([{ midi: [], dur: 1 }, null], { onStop: function (d) { stops.push(d); } });
+  assert.deepStrictEqual(stops, [false]);
+  assert.strictEqual(liveCtx ? liveCtx._events.length : 0, base, 'no voice was scheduled');
+  assert.doesNotThrow(function () { h.stop(); });
+  assert.doesNotThrow(function () { Sound.playPhrase(null); });
+});
+
 run();

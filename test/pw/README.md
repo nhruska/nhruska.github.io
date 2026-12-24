@@ -34,6 +34,10 @@ in the node suite. Real mic input, real audio and phone feel stay manual.
   > Playwright default (laptop shared install).
 - Console policy: `pageerror` always fatal; `console.error` fatal unless it is
   sandbox-proxy noise (blocked external fetches - YouTube, fonts).
+- **A real mic path:** a scenario's top-level `"fakeMic": "<repo-relative .wav>"`
+  launches Chromium with its fake capture device playing that file on a loop and
+  grants the mic, so `getUserMedia` succeeds and audio runs device -> page for
+  real (`practice-find-mic`). The wav is built by `test/fixtures/make-practice-wav.js`.
 - Evidence: `test/pw/evidence/<scenario>/*.png` (gitignored); merge-gate proofs
   are copied to `docs/artifacts/` when they back a PR claim.
 - Step vocabulary lives in the `run-scenario.py` docstring. Add verbs to the
@@ -94,3 +98,9 @@ in the node suite. Real mic input, real audio and phone feel stay manual.
 | studio-trail-to-compose | S-AUDITION-CAPTURE: chords tapped under the circle are remembered in order, the pattern is named with the one chord that finishes it, the seven chips never move, Keep lands the sketch in Compose, and Undo brings back what was there |
 | studio-trail-video-jam | S-AUDITION-CAPTURE over a playing video at 360x740: the trail buttons scroll clear of the docked video, a circle key change forgets the old taps, names read in the key (Eb, not D#), and Keep leaves the jam in the mini bar instead of re-opening the Studio |
 | landscape-video-layers | Landscape rail shell, video: the theater is sized by height (>=180px tall), clear of the bar and rail, the bar transport hit-tests to itself above the scrim (Pause pauses without docking), handles >=44px; docked, the PIP sits INSIDE the bar's leading slot and covers nothing on Songs, Setlist or the two-pane Tune, and still expands to the theater |
+| practice-find-mic | Practice tab, Find the note through a REAL mic path (`fakeMic` wav of a plucked open A): the right note is marked right, a wrong note is NAMED and taught in one line with the diagram, the summary names the pair, and the mic has one owner (Stop, leaving the tab and the Tune tab starting all leave Practice holding nothing) |
+| practice-mic-states | Find the note when the mic misbehaves (getUserMedia replaced per state): denied, on but dead silent, sound arriving, page to the background and back, the device taking the mic away, and the Back button. Each state is named plainly and the drill carries on as check-yourself |
+| practice-find-selfcheck | Find the note with NO mic at 360x740, dark, beginner: honest no-mic state, Show me then Got it / Missed it, four tabs fit, 44px floor, no sideways overflow, a missed note returns within 3 questions and never straight away, Escape stops, no score or streak in the summary |
+| practice-hear-mode | Hear the mode at 412x915: the phrase plays, a wrong answer names the one note that differs and offers both back to back, beginner hears only major or minor, advanced loses the hints, the home card names the mix-up as a pair |
+| practice-build-it | Build it at 360x740, beginner: tap chords into a 12-bar, a wrong bar is marked with an icon and one line, fixing it never rescores, any common 12-bar variant counts |
+| practice-layout | The Practice tab in the landscape rail (740x360), on desktop (1280x800) and on a dark phone, advanced guitar: nothing overflows, every control clears 44px, the tab is live in the rail |

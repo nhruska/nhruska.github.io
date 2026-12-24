@@ -8,13 +8,14 @@ A self-contained **static** slice of the GitHub Pages site, served from `main`. 
 
 ## Layout
 - `music/index.html` — the Music launcher (cards → the app).
-- `music/play/` — the app shell (the real product). Bottom tabs: Library / Jam / Compose / Tune. Opens on a **"Play now" hero**, not a cold list.
+- `music/play/` — the app shell (the real product). Bottom tabs: Songs / Compose / Tune / Practice. Opens on a **"Play now" hero**, not a cold list.
 - `music/shared/` — the shared, instrument-agnostic runtime:
   - `songbook.js` — the engine (`Songbook.mount(opts)`; full contract in its header).
   - `nav-history.js` — the browser/Android back-button back-stack (`window.NavHistory`; overlays + screen/tab history register close fns).
   - `tracks.js` — the merged Repertoire, backing-track Studio, curation queue.
   - `repertoire.js` / `repertoire-form.js` — the unified song+track model + the Add/Edit form.
   - `tuner.js` — mic autocorrelation tuner + reference tones.
+  - `practice.js` + `practice-engine.js` / `practice-theory.js` / `note-listener.js` / `practice.css` — the Practice tab's three drills (in code the tab is `drill`; `practice` is the song view). Read [engineering-wiki/systems/practice-drills.md](engineering-wiki/systems/practice-drills.md) first.
   - `diagram.js`, `audio.js`, `key-explorer.js` — chord diagrams, strum/tone audio, scale/key theory.
   - `songbook.css` / `tracks.css` / `repertoire-form.css` — the theme + every component.
   - `profiles/` + `manifest.json` — per-instrument string/chord data.

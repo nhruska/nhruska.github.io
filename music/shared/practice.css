@@ -96,7 +96,7 @@
 .dr-slotN{position:absolute;top:3px;left:6px;font-size:.62rem;font-weight:700;color:var(--txt-dim);}
 .dr-slotC{display:inline-flex;align-items:center;gap:3px;min-height:1.3em;font-family:'Space Mono',monospace;font-weight:700;font-size:1rem;}
 .dr-slotC svg{width:14px;height:14px;}
-.dr-slotR{font-size:.66rem;color:var(--txt-soft);line-height:1.1;}
+.dr-slotR{font-size:.72rem;color:var(--txt-soft);line-height:1.1;}
 /* "the next chord lands here": a dashed outline, not the accent FILL that means selected */
 .dr-slot.is-sel{border:2px dashed var(--accent-ink);}
 .dr-slot.is-bad{border-color:var(--bad);}
@@ -106,7 +106,7 @@
 .dr-chord{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--r-btn);color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,background .15s;}
 .dr-chord:active{transform:scale(.95);background:var(--accent-deep);}
 .dr-chordN{font-family:'Space Mono',monospace;font-weight:700;font-size:1.1rem;}
-.dr-chordR{font-size:.7rem;color:var(--txt-soft);}
+.dr-chordR{font-size:.74rem;color:var(--txt-soft);}
 
 /* ---- the round summary ---- */
 .dr-sum{display:flex;flex-direction:column;gap:10px;}

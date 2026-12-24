@@ -80,7 +80,7 @@
     {
       "id": "shell",
       "title": "App shell, PWA + build stamp",
-      "how": "Open /music/play/ (trailing slash): 3-tab tabbar, offline pill, Settings meta line shows BuildStamp.VERSION == sw.js CACHE",
+      "how": "Open /music/play/ (trailing slash): 4-tab tabbar (Songs, Compose, Tune, Practice), offline pill, Settings meta line shows BuildStamp.VERSION == sw.js CACHE",
       "paths": [
         "music/play/**",
         "music/index.html",
@@ -211,6 +211,96 @@
           "expect": {
             "status": 200,
             "contains": "Tuner.mount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "title": "Practice tab (deterministic drills)",
+      "how": "Practice tab (4th): Find the note (mic checks the pitch, or check yourself), Hear the mode, Build it. Endless rounds, Stop shows the round result and the pairs mixed up; missed items come back sooner",
+      "paths": [
+        "music/shared/practice.js",
+        "music/shared/practice.css",
+        "music/shared/practice-engine.js",
+        "music/shared/practice-theory.js",
+        "music/shared/note-listener.js",
+        "test/practice-engine.test.js",
+        "test/practice-theory.test.js",
+        "test/note-listener.test.js",
+        "test/practice-css-lint.test.js",
+        "test/helpers/pluck-synth.js",
+        "test/fixtures/make-practice-wav.js",
+        "test/fixtures/practice-pluck-a2.wav",
+        "test/pw/scenarios/practice-find-mic.json",
+        "test/pw/scenarios/practice-mic-states.json",
+        "test/pw/scenarios/practice-find-selfcheck.json",
+        "test/pw/scenarios/practice-hear-mode.json",
+        "test/pw/scenarios/practice-build-it.json",
+        "test/pw/scenarios/practice-layout.json"
+      ],
+      "checks": [
+        {
+          "id": "unit",
+          "cmd": "node test/practice-engine.test.js && node test/practice-theory.test.js && node test/note-listener.test.js && node test/practice-css-lint.test.js && node test/sound.test.js",
+          "timeout_s": 240
+        },
+        {
+          "id": "scenario-practice-find-mic",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-find-mic.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        },
+        {
+          "id": "scenario-practice-mic-states",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-mic-states.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        },
+        {
+          "id": "scenario-practice-find-selfcheck",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-find-selfcheck.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        },
+        {
+          "id": "scenario-practice-hear-mode",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-hear-mode.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        },
+        {
+          "id": "scenario-practice-build-it",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-build-it.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        },
+        {
+          "id": "scenario-practice-layout",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-layout.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        }
+      ],
+      "probes": [
+        {
+          "id": "practice-js",
+          "http": {
+            "path": "/music/shared/practice.js"
+          },
+          "expect": {
+            "status": 200,
+            "contains": "Practice = API"
+          }
+        },
+        {
+          "id": "practice-tab",
+          "http": {
+            "path": "/music/play/"
+          },
+          "expect": {
+            "status": 200,
+            "contains": "data-tab=\"drill\""
           }
         }
       ]
