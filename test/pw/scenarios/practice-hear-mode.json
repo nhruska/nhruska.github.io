@@ -226,6 +226,33 @@
     {
       "action": "tap",
       "selector": "[data-act=stop]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "fix the advanced root on C#/Db and ask for major",
+      "js": "(window.Practice._sim.rng(function(){return 0.1;}),window.Practice._sim.ask('major'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=mode], [data-act=home]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the spelling of the root never gives the mode away (Db would mean major, C# the rest)",
+      "js": "(function(){if(window.Practice._sim.peek().view!=='mode')document.querySelector('.dr-card[data-drill=mode]').click();return document.querySelector('.dr-askStr').textContent==='Starts and ends on C# / Db';})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-opt[data-mode=dorian]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "once answered, the root takes the spelling of the real mode",
+      "js": "document.querySelector('.dr-askStr').textContent==='Starts and ends on Db'"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
     }
   ]
 }

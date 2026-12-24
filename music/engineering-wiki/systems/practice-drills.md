@@ -142,7 +142,7 @@ its own history.
   V in bar 10 or 12: 8 forms from `buildAccepted`) and corrects against the
   closest one, so one wrong bar reads as one wrong bar.
 - Hear the mode always sounds the root first, low and long, and says which
-  note is home ("Starts and ends on D"). A wrong answer names the one note
+  note is home ("Starts and ends on D"). A root with two names shows both until the answer ("C# / Db"), because its key-correct spelling depends on the mode and would give the answer away. A wrong answer names the one note
   that differs (`modeTeach`) and offers both back to back.
 - Spelling is key-aware inside a stated key (via `Circle`), sharp in keyless
   contexts, per [note-spelling.md](../theory-engine/note-spelling.md).

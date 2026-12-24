@@ -221,6 +221,94 @@
     {
       "action": "screenshot",
       "name": "04-build-summary-360"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=home]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-card[data-drill=build] .dr-cardM",
+      "contains": "Still mixing up: 12-bar blues, bar 9 is the V, not the IV"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask the missed one again",
+      "js": "(window.Practice._sim.ask('blues12|A'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=build]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='IV']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='IV']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='V']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='IV']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=check]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb.is-good",
+      "contains": "Yes. That is a 12-bar blues in A."
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=home]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "learned: the mix-up line is gone",
+      "js": "!document.querySelector('.dr-card[data-drill=build] .dr-cardM')"
     }
   ]
 }

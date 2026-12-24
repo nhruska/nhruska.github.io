@@ -506,7 +506,10 @@
   }
   function renderMode() {
     var lv = level(), opts = PT.modeItems(lv), h = '';
-    var shownRoot = PT.modeRootName(cur.root, cur.id);
+    // Before the answer, a root with two names shows both. Its key-correct
+    // spelling depends on the mode (Db major, but C# minor), so showing it early
+    // would give the answer away.
+    var shownRoot = cur.phase === 'ask' ? PT.noteLabel(PT.pcOf(cur.root)) : PT.modeRootName(cur.root, cur.id);
     h += '<div class="dr-ask"><div class="dr-askK">' + (lv === 'beginner' ? 'Major or minor?' : 'Which mode is it?') + '</div>'
       + '<div class="dr-askStr">Starts and ends on ' + esc(shownRoot) + '</div></div>';
     h += '<div class="dr-acts dr-actsOne"><button type="button" class="btn dr-again" data-act="again">' + ICON.play + '<span>Play it again</span></button></div>';
@@ -655,7 +658,7 @@
       cur.scored = true;
       var f = res.first;
       score(cur.id, 'wrong', {
-        key: cur.id + '|' + f.bar + '>' + (f.got || ''),
+        key: cur.id + '>' + f.bar + ':' + (f.got || ''),   // "<askedId>>..." is how noteMix finds it again
         asked: it.form.title + ', ' + slotWord(it).toLowerCase() + ' ' + (f.bar + 1) + ' is the ' + f.want, given: f.got || 'nothing'
       });
     }
