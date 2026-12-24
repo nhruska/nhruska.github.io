@@ -27,7 +27,7 @@ The lever is contrast, not addition: you make the primary loud by making everyth
 1. **Name the one primary.** What is the single thing the user is here to do right now? That gets the fill.
 2. **Default INTO the work, not into a chooser.** If a setup decision blocks the first action, pick a sensible default so the primary is reachable on tap one (Compose defaults to C major -> lands on tappable chords; [compose-key-system.md](../systems/compose-key-system.md) D-DEFAULT-C).
 3. **Demote the affordances.** Accidental / expand / mode / filter controls are secondary - outline + neutral glyph, not accent fill.
-4. **A primary that isn't yet valid demotes until it is.** Save is the compose primary only once there's a progression to save - on an empty canvas it's an outline (`.composeWrap.progEmpty #cSave`), returning to fill the moment a chord lands.
+4. **A primary that isn't yet valid demotes until it is.** On Compose the primary is Solo, and it appears only once there are chords and a key (`.composeWrap.soloReady #soloBackingBtn`). Save is second, so it is an outline then and on an empty canvas (`.composeWrap.progEmpty #cSave`). It takes the fill only with chords but no key, when Solo is not on offer.
 5. **Never add a hue to signal a tier.** Use fill -> outline -> neutral of the single accent. If you reach for a new color, you're breaking the language.
 
 ## Interaction with the locked laws

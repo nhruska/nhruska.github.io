@@ -1941,7 +1941,7 @@ test('U7: the visible Cancel button dismisses without navigating (discoverable e
   var m = mountForSoloChoiceTests(function (target) { picks.push(target); });
   startSoloChoice(m);
   var btnRow = findComposeRow(m).children[1]; // [msg, btnRow]
-  btnRow.children[2].onclick(); // [Save & open Studio, Skip, Cancel] - Cancel
+  btnRow.children[2].onclick(); // [Skip, Save & open Studio, Cancel] - Cancel
   assert.strictEqual(picks.length, 0, 'Cancel must not open the Studio');
   assert.strictEqual(findComposeRow(m).hidden, true, 'the modal must be torn down after Cancel');
 });
@@ -1951,7 +1951,7 @@ test('U7: "Save & open Studio" resolves to save (not skip) and chains into the s
   var m = mountForSoloChoiceTests(function (target) { picks.push(target); });
   startSoloChoice(m);
   var btnRow = findComposeRow(m).children[1]; // [msg, btnRow]
-  btnRow.children[0].onclick(); // 'Save & open Studio'
+  btnRow.children[1].onclick(); // 'Save & open Studio'
   assert.strictEqual(picks.length, 0, 'Save must open the NAME row first, not the Studio directly');
   var nameRow = findComposeRow(m);
   assert.ok(nameRow.classList.contains('asModal'), 'saveProgression chains straight into the save-name modal');
@@ -1965,7 +1965,7 @@ test('U7: "Skip" resolves to skip and opens the ephemeral Studio directly (no sa
   var m = mountForSoloChoiceTests(function (target) { picks.push(target); });
   startSoloChoice(m);
   var btnRow = findComposeRow(m).children[1];
-  btnRow.children[1].onclick(); // 'Skip'
+  btnRow.children[0].onclick(); // 'Skip'
   assert.strictEqual(picks.length, 1);
   assert.strictEqual(picks[0].title, 'Solo practice');
   assert.strictEqual(findComposeRow(m).hidden, true);

@@ -13,7 +13,7 @@
  * ===================================================================== */
 (function () {
   'use strict';
-  var E = window.MathEngine, S = window.MathStore, T = window.Theme, K = window.MathSkills;
+  var E = window.MathEngine, S = window.MathStore, T = window.Theme, K = window.MathSkills, B = window.MathBackup;
   var esc = window.Esc ? window.Esc.esc : function (s) { return String(s); };
   var THEME_KEY = 'music.theme.v1';
   var OP_NAME = { '+': 'Add', '-': 'Subtract', 'x': 'Multiply', '/': 'Divide' };
@@ -30,7 +30,9 @@
     return {
       getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; },
       setItem: function (k, v) { m[k] = String(v); },
-      removeItem: function (k) { delete m[k]; }
+      removeItem: function (k) { delete m[k]; },
+      get length() { return Object.keys(m).length; }, // a backup walks every key
+      key: function (i) { return Object.keys(m)[i]; }
     };
   }
   var ls;
@@ -120,9 +122,9 @@
    * Toasts (Music's shared toast.js owns the timing; we own the paint)
    * ------------------------------------------------------------------ */
   var toastEl = $('toast');
-  function toast(msg) {
+  function toast(msg, ms) {
     Toast.show(msg, {
-      host: toastEl, duration: 1800,
+      host: toastEl, duration: ms || 1800,
       onShow: function (host, m) { host.textContent = m; host.classList.add('on'); },
       onHide: function (host) { host.classList.remove('on'); }
     });
@@ -294,6 +296,7 @@
           segBtn('addsub', 'Add &amp; subtract', state.formPreset === 'addsub') + segBtn('tables', 'Times tables', state.formPreset === 'tables') + '</div>';
       }
       html += '<div class="mFormBtns"><button type="button" class="btn ghost" data-act="cancel">Cancel</button><button type="button" class="btn red" data-act="save">Save</button></div>';
+      if (state.firstRun) html += '<button type="button" class="setAction" data-act="restore">New phone? Restore a backup</button>';
       if (editing && prof.list.length > 1) html += '<button type="button" class="btn danger mDanger" data-act="delete">Delete ' + esc(editing.name) + '</button>';
       html += '</div>';
       body.innerHTML = html;
@@ -330,6 +333,7 @@
       else { state.formMode = null; renderPlayers(); }
     }
     else if (act === 'save') savePlayerForm();
+    else if (act === 'restore') $('restoreFile').click();
     else if (act === 'delete') {
       var victim = active(); if (!victim) return;
       var snap = store.removeProfile(victim.id);
@@ -917,6 +921,8 @@
     $('hapticChip').classList.toggle('on', !!pf.haptics); $('hapticChip').setAttribute('aria-pressed', String(!!pf.haptics));
     var a = active();
     $('resetBtn').textContent = 'Reset ' + (a ? a.name : 'player') + '\'s progress';
+    var last = null; try { last = new Date(ls.getItem(B.LAST_KEY) || NaN); } catch (e) {}
+    $('lastBackupMeta').textContent = last && !isNaN(last) ? last.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'never';
     $('buildMeta').textContent = 'Build ' + (window.MATH_VERSION || 'dev');
   }
   $('settingsBtn').addEventListener('click', function () { renderSettings(); $('setOv').hidden = false; pushLayer('settings'); });
@@ -930,6 +936,8 @@
     }
     if (t.id === 'soundChip') { store.setPrefs({ sound: !prefs().sound }); renderSettings(); unlockAudio(); return; }
     if (t.id === 'hapticChip') { store.setPrefs({ haptics: !prefs().haptics }); renderSettings(); return; }
+    if (t.id === 'backupBtn') { backUp(); return; }
+    if (t.id === 'restoreBtn') { $('restoreFile').click(); return; }
     if (t.id === 'exportBtn') { exportSkills(); return; }
     if (t.id === 'importBtn') { $('importFile').click(); return; }
     if (t.id === 'resetBtn') {
@@ -940,6 +948,64 @@
     }
   });
 
+  /* Whole-app backup: every player in one file (math/backup.js). Restore only
+     ever merges, so it gets an Undo instead of a confirm. */
+  function markBackedUp() {
+    try { ls.setItem(B.LAST_KEY, new Date().toISOString()); } catch (e) {}
+    renderSettings(); toast('Backup saved');
+  }
+  function backUp() {
+    var payload, name, blob, file = null;
+    try {
+      payload = B.snapshot(ls, new Date().toISOString());
+      name = B.fileName(payload);
+      blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    } catch (e) { toast('Could not build the backup file'); return; }
+    function download() { try { downloadBlob(blob, name); markBackedUp(); } catch (e) { toast('Could not save the backup file'); } }
+    // The share sheet first (Drive, Files, send to self), a plain download elsewhere.
+    try { file = new File([blob], name, { type: 'application/json' }); } catch (e) {}
+    try {
+      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Math backup' }).then(markBackedUp)
+          .catch(function (err) { if (!err || err.name !== 'AbortError') download(); });
+        return;
+      }
+    } catch (e) {}
+    download();
+  }
+  function downloadBlob(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+  }
+  function listNames(names) {
+    return names.length < 3 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+  }
+  $('restoreFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var payload, r;
+      try { payload = JSON.parse(String(rd.result || '')); } catch (e) { toast('That file is not a Math backup'); return; }
+      closeUndos(); // an older Undo would put back data from before this restore, and would cover an error
+      try { r = B.restore(ls, payload, Date.now()); } catch (e) { toast(e.message, 4000); return; } // a sentence to read, not a tick
+      var wasFirstRun = state.firstRun;
+      state.focusSkill = null; state.formMode = null; state.firstRun = false;
+      applyTheme(); renderAll(); renderSettings();
+      if (wasFirstRun) backTo(stack.lastIndexOf('players')); // the players are here now, so nobody needs naming
+      else if (!$('playersOv').hidden) renderPlayers();
+      showUndo('Restored ' + listNames(r.players.map(function (p) { return p.name; })), function () {
+        var ok = r.undo();
+        applyTheme(); renderAll(); renderSettings();
+        if (!active()) { state.firstRun = true; openPlayers('add'); }
+        toast(ok ? 'Restore undone' : 'Could not undo the restore');
+      });
+    };
+    rd.onerror = function () { toast('Could not read that file'); };
+    rd.readAsText(f);
+  });
+
   // Portable profile (Music's skill-competency-profile/v1 shape) carrying the
   // raw fact stats, so moving to another device keeps a player's progress.
   function exportSkills() {
@@ -947,11 +1013,7 @@
     var doc = K.exportProfile(p.name, store.getFacts(p.id), store.getEarned(p.id), Date.now());
     try {
       var blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
-      var a = document.createElement('a'), d = new Date();
-      a.href = URL.createObjectURL(blob);
-      a.download = 'math-skills-' + p.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' + d.toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+      downloadBlob(blob, 'math-skills-' + p.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' + new Date().toISOString().slice(0, 10) + '.json');
       toast('Skills profile saved');
     } catch (e) { toast('Could not export on this browser'); }
   }

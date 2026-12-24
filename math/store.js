@@ -15,11 +15,10 @@
  * returns false on failure (quota exceeded, storage blocked) rather than
  * throwing - callers can surface "couldn't save" without a crash.
  *
- * Keys are namespaced under `math.` (mirrors Music's `music.` prefix), so
- * shared/backup.js's OWNED_PREFIXES sweep intentionally does NOT capture
- * them yet (see docs/plans/goal-math-app-v1-20260925.md "Deferred" - Math
- * data joining Music's Backup/Restore is future work). All changes here are
- * additive-only per that plan; a future breaking change bumps
+ * Keys are namespaced under `math.` (mirrors Music's `music.` prefix).
+ * Music's backup deliberately does not carry them: Math has its own backup
+ * file (math/backup.js), whose plan() must learn any new per-player key. All
+ * changes here are additive-only; a future breaking change bumps
  * SCHEMA_VERSION and adds the matching MIGRATIONS[n] step, same pattern as
  * shared/backup.js and shared/storage-migrate.js.
  *

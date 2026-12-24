@@ -1,0 +1,173 @@
+{
+  "name": "math-backup",
+  "description": "M-MATH-BACKUP: a new phone restores every Math player from the first screen (no naming needed), Undo brings the empty phone back, Settings saves ONE file with every player that round-trips, and a Music file is refused by name. Math only: songs and kids' names never share a file.",
+  "url": "/math/",
+  "firstRun": true,
+  "steps": [
+    {
+      "action": "assertInViewport",
+      "selector": "#playersOv [data-act='restore']"
+    },
+    {
+      "action": "screenshot",
+      "name": "math-backup-01-first-run"
+    },
+    {
+      "action": "uploadText",
+      "selector": "#restoreFile",
+      "name": "math-backup-2026-12-20.json",
+      "text": "{\"app\": \"math\", \"schema\": 1, \"exportedAt\": \"2026-12-20T12:00:00.000Z\", \"data\": {\"math.profiles.v1\": \"{\\\"active\\\": \\\"psam\\\", \\\"list\\\": [{\\\"id\\\": \\\"pava\\\", \\\"name\\\": \\\"Ava\\\", \\\"color\\\": \\\"#fb3b5c\\\", \\\"created\\\": 1, \\\"start\\\": \\\"add-10\\\"}, {\\\"id\\\": \\\"psam\\\", \\\"name\\\": \\\"Sam\\\", \\\"created\\\": 2, \\\"start\\\": \\\"x-2-5-10\\\"}]}\", \"math.facts.pava.v1\": \"{\\\"+:4:5\\\": {\\\"n\\\": 9, \\\"ok\\\": 9, \\\"miss\\\": 0, \\\"ms\\\": 1500, \\\"box\\\": 3, \\\"last\\\": 1766000000000}}\", \"math.skills.pava.v1\": \"{\\\"add-10\\\": {\\\"stars\\\": 3, \\\"masteredAt\\\": 1766000000000}}\", \"math.sessions.pava.v1\": \"[{\\\"ts\\\": 1766000000000, \\\"mode\\\": \\\"race\\\", \\\"cfgKey\\\": \\\"race|+-|r10\\\", \\\"label\\\": \\\"Add & subtract to 10\\\", \\\"n\\\": 20, \\\"correct\\\": 20, \\\"misses\\\": 0, \\\"elapsedMs\\\": 31400, \\\"penaltyMs\\\": 0, \\\"totalMs\\\": 31400}]\"}}"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "assertHidden",
+      "selector": "#playersOv"
+    },
+    {
+      "action": "evalAssert",
+      "label": "both players are here and Sam, who was playing, still is",
+      "js": "JSON.parse(localStorage.getItem('math.profiles.v1')).list.map(function(p){return p.name}).join()==='Ava,Sam'&&document.getElementById('playerName').textContent==='Sam'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the notice names who came back",
+      "js": "/Restored Ava and Sam/.test(document.querySelector('.toastAction').textContent)"
+    },
+    {
+      "action": "screenshot",
+      "name": "math-backup-02-restored"
+    },
+    {
+      "action": "tap",
+      "selector": ".toastAction .toastGo"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo empties the phone again and asks who is playing",
+      "js": "!localStorage.getItem('math.profiles.v1')&&!document.getElementById('playersOv').hidden&&!!document.querySelector('#playersOv [data-act=restore]')"
+    },
+    {
+      "action": "uploadText",
+      "selector": "#restoreFile",
+      "name": "math-backup-2026-12-20.json",
+      "text": "{\"app\": \"math\", \"schema\": 1, \"exportedAt\": \"2026-12-20T12:00:00.000Z\", \"data\": {\"math.profiles.v1\": \"{\\\"active\\\": \\\"psam\\\", \\\"list\\\": [{\\\"id\\\": \\\"pava\\\", \\\"name\\\": \\\"Ava\\\", \\\"color\\\": \\\"#fb3b5c\\\", \\\"created\\\": 1, \\\"start\\\": \\\"add-10\\\"}, {\\\"id\\\": \\\"psam\\\", \\\"name\\\": \\\"Sam\\\", \\\"created\\\": 2, \\\"start\\\": \\\"x-2-5-10\\\"}]}\", \"math.facts.pava.v1\": \"{\\\"+:4:5\\\": {\\\"n\\\": 9, \\\"ok\\\": 9, \\\"miss\\\": 0, \\\"ms\\\": 1500, \\\"box\\\": 3, \\\"last\\\": 1766000000000}}\", \"math.skills.pava.v1\": \"{\\\"add-10\\\": {\\\"stars\\\": 3, \\\"masteredAt\\\": 1766000000000}}\", \"math.sessions.pava.v1\": \"[{\\\"ts\\\": 1766000000000, \\\"mode\\\": \\\"race\\\", \\\"cfgKey\\\": \\\"race|+-|r10\\\", \\\"label\\\": \\\"Add & subtract to 10\\\", \\\"n\\\": 20, \\\"correct\\\": 20, \\\"misses\\\": 0, \\\"elapsedMs\\\": 31400, \\\"penaltyMs\\\": 0, \\\"totalMs\\\": 31400}]\"}}"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "tap",
+      "selector": "#playerBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": "#playersOv [data-pid='pava']"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "Ava has her 3 stars",
+      "js": "document.querySelectorAll('#pathList .mSkill')[0].querySelectorAll('.mStars .on').length===3"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab='progress']"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "Ava has her race time",
+      "js": "/31\\.4/.test(document.getElementById('recent').textContent)"
+    },
+    {
+      "action": "tap",
+      "selector": "#settingsBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "never backed up on this phone",
+      "js": "document.getElementById('lastBackupMeta').textContent==='never'"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "#backupBtn"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "#restoreBtn"
+    },
+    {
+      "action": "screenshot",
+      "name": "math-backup-03-settings"
+    },
+    {
+      "action": "evalAssert",
+      "label": "catch the saved file",
+      "js": "(function(){navigator.canShare=undefined;var o=URL.createObjectURL;URL.createObjectURL=function(b){b.text().then(function(t){window.__file=t});return o.call(URL,b)};document.addEventListener('click',function(e){if(e.target.download){window.__name=e.target.download;e.preventDefault()}},true);return true})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#backupBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "one math-backup file with both players and Ava's race",
+      "js": "/^math-backup-\\d{4}-\\d\\d-\\d\\d\\.json$/.test(window.__name)&&(function(){var p=JSON.parse(window.__file);return p.app==='math'&&/Ava/.test(p.data['math.profiles.v1'])&&/Sam/.test(p.data['math.profiles.v1'])&&/31400/.test(p.data['math.sessions.pava.v1'])})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the row now shows a date",
+      "js": "/\\d{4}/.test(document.getElementById('lastBackupMeta').textContent)"
+    },
+    {
+      "action": "uploadText",
+      "selector": "#restoreFile",
+      "name": "music-songbook-2026-12-20.json",
+      "text": "{\"app\": \"music\", \"schema\": 1, \"exportedAt\": null, \"data\": {\"bt.custom.v1\": \"[]\"}}"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "a Music file is refused by name and nothing changes",
+      "js": "/That is a Music backup/.test(document.getElementById('toast').textContent)&&JSON.parse(localStorage.getItem('math.profiles.v1')).list.map(function(p){return p.name}).join()==='Ava,Sam'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the refusal is readable: nothing covers it",
+      "js": "(function(){var t=document.getElementById('toast'),r=t.getBoundingClientRect(),e=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2).filter(function(x){return getComputedStyle(x).opacity>0.5});var live=[].filter.call(document.querySelectorAll('.toastAction.on'),function(x){return x!==t});return t.classList.contains('on')&&r.width>0&&r.left>=0&&r.right<=innerWidth&&!live.length})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "math-backup-04-wrong-file"
+    }
+  ]
+}
