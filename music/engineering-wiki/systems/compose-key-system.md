@@ -44,6 +44,8 @@ Always visible: the key/mode chip (root + abbreviated mode; 'shifted' lights whe
 
 ONE chord list with a segmented toggle (buildGrid, ~1581+): In-key = diatonic palette with roman labels (default when a key is set; prominent pick-a-key CTA otherwise); All = chromatic grid + type tabs (Major/Minor/7th/...). NOT key-locked by design - blues, borrowed, secondary dominants need the escape hatch (decision D5). Key pick/clear resets the view to follow-the-key; an explicit segment tap pins it.
 
+**The diminished chord:** `diatonicChords` still leaves it out, so suggestions and progressions never lead with it. The In-key palette appends it last from `Theory.dimChords`, with a dashed edge and quiet name (`.quietDim`), when the instrument can voice it. The Studio already listed all seven.
+
 ## Flattened one-screen layout [STABLE]
 
 Two regions: .composeTop (FIXED - action bar + progression strip + key chip + toggle) and .composeChords (the ONLY scroller). No accordions; fixes the nested-scroll swipe trap (decision D6). The fold gate (A7) protects the fixed region's geometry at 412x915.

@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f12">
 <title>Music</title>
 <!-- Theme-resolution helpers, shared by this boot script, the Settings script, and the unit test. -->
-<script src="../shared/theme.js?v=music-v387-9"></script>
+<script src="../shared/theme.js?v=music-v387-10"></script>
 <!-- Versioned localStorage boot migration runner (shared/storage-migrate.js).
      Loaded first - before backup.js/songbook.js and every other shared/*.js
      consumer, and before the pre-paint read just below - so its self-run at
      load time completes before anything else reads persisted state. -->
-<script src="../shared/storage-migrate.js?v=music-v387-9"></script>
+<script src="../shared/storage-migrate.js?v=music-v387-10"></script>
 <script>
 /* Set theme + accent hue before first paint to avoid a flash. The full accent
    derivation runs in the Settings script below; the CSS light fallbacks
@@ -35,10 +35,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Music">
 <!-- Shared songbook styles (theme + all components). -->
-<link rel="stylesheet" href="../shared/songbook.css?v=music-v387-9">
-<link rel="stylesheet" href="../shared/tracks.css?v=music-v387-9">
-<link rel="stylesheet" href="../shared/repertoire-form.css?v=music-v387-9">
-<link rel="stylesheet" href="../shared/practice.css?v=music-v387-9">
+<link rel="stylesheet" href="../shared/songbook.css?v=music-v387-10">
+<link rel="stylesheet" href="../shared/tracks.css?v=music-v387-10">
+<link rel="stylesheet" href="../shared/repertoire-form.css?v=music-v387-10">
+<link rel="stylesheet" href="../shared/practice.css?v=music-v387-10">
 </head>
 <body>
 <div class="app">
@@ -119,11 +119,12 @@
           <button class="btn red" id="filterDone" type="button">Done</button>
         </div>
       </div>
-      <!-- SETLIST-view chrome: the count, the destructive Clear (arm-to-red) and
-           Start. Unmoved from the old Jam surface - operator ruling: Start stays
-           in the Setlist segment header, beside Clear. -->
+      <!-- SETLIST-view chrome: the count, a menu holding the destructive Clear
+           (arm-to-red), and Start. Clear sat bare beside Start; one level in, a
+           hurried Start tap can no longer land on it. -->
       <div class="setHead" id="setHead" hidden><div class="ti"><p id="setCount">No songs yet</p></div>
-        <button class="iconBtn setDelete" id="setClear" type="button" title="Clear setlist" aria-label="Clear setlist"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="moreWrap" id="setMoreWrap"><button class="iconBtn moreBtn" id="setMore" type="button" title="Setlist actions" aria-label="Setlist actions" aria-haspopup="true" aria-expanded="false"></button>
+          <div class="moreMenu" id="setMenu" hidden><button class="moreItem moreItemDanger" id="setClear" type="button">Clear setlist</button></div></div>
         <button class="btn red" id="performBtn" title="Start performance">Start</button></div>
       <!-- Repertoire list (merged songs + tracks) -->
       <div class="libSongs" id="libSongs">
@@ -229,8 +230,7 @@
           <h3>Tuner</h3>
           <div class="micBox" id="micBox"></div>
         </div>
-        <div class="sub refSub">Strings - tap one to jump to it. When the tuner is off, a tap plays its tone.</div>
-        <div class="tStrings" id="tStrings"></div>
+        <div class="tStrings" id="tStrings" role="group" aria-label="Strings. Tap one to jump to it, or to hear it when the tuner is off."></div>
         <!-- Accent colour lives in the Settings sheet (gear in the appbar). -->
       </div>
     </section>
@@ -477,138 +477,138 @@
 <!-- esc.js: the ONE HTML-escape util - loads first since
      list-item.js/notables.js/repertoire-form.js/songbook.js/diagram.js/
      tracks.js all delegate to it. -->
-<script src="../shared/esc.js?v=music-v387-9"></script>
+<script src="../shared/esc.js?v=music-v387-10"></script>
 <!-- toast.js: the shared per-host timer-isolation primitive both showToast()
      and showComposeToast() in songbook.js delegate to. Loads early, alongside
      esc.js, since any consumer could show a toast. -->
-<script src="../shared/toast.js?v=music-v387-9"></script>
+<script src="../shared/toast.js?v=music-v387-10"></script>
 <!-- build-stamp.js: the authored-at-change-time version + freshness stamp the
      Settings meta line renders (VERSION mirrors sw.js CACHE, guard-locked by
      scripts/check-cache-bump.sh). Dependency-free; also loaded by
      play/triad-inversions.html. -->
-<script src="../shared/build-stamp.js?v=music-v387-9"></script>
+<script src="../shared/build-stamp.js?v=music-v387-10"></script>
 <!-- accordion.js: the exclusive disclosure group primitive (one open section
      at a time), consumed by the Settings sheet sections below. Dependency-free. -->
-<script src="../shared/accordion.js?v=music-v387-9"></script>
-<script src="../shared/nav-history.js?v=music-v387-9"></script>
-<script src="../shared/queue.js?v=music-v387-9"></script>
-<script src="../shared/circle.js?v=music-v387-9"></script>
-<script src="../shared/key-explorer.js?v=music-v387-9"></script>
-<script src="../shared/list-item.js?v=music-v387-9"></script>
-<script src="../shared/scroll-hint.js?v=music-v387-9"></script>
-<script src="../shared/notables.js?v=music-v387-9"></script>
+<script src="../shared/accordion.js?v=music-v387-10"></script>
+<script src="../shared/nav-history.js?v=music-v387-10"></script>
+<script src="../shared/queue.js?v=music-v387-10"></script>
+<script src="../shared/circle.js?v=music-v387-10"></script>
+<script src="../shared/key-explorer.js?v=music-v387-10"></script>
+<script src="../shared/list-item.js?v=music-v387-10"></script>
+<script src="../shared/scroll-hint.js?v=music-v387-10"></script>
+<script src="../shared/notables.js?v=music-v387-10"></script>
 <!-- guidance-level.js: the beginner|intermediate|advanced experience level
      (music.guidanceLevel.v1) - loaded right after notables.js, which grades
      claims against it (see notables.js's LEVELS table). -->
-<script src="../shared/guidance-level.js?v=music-v387-9"></script>
+<script src="../shared/guidance-level.js?v=music-v387-10"></script>
 <!-- roman-style.js: the Roman-numeral convention preference
      (music.romanStyle.v1), read lazily by songbook.js. -->
-<script src="../shared/roman-style.js?v=music-v387-9"></script>
-<script src="../shared/callouts.js?v=music-v387-9"></script>
+<script src="../shared/roman-style.js?v=music-v387-10"></script>
+<script src="../shared/callouts.js?v=music-v387-10"></script>
 <!-- chord-collapse.js: advanced-level compact chord chips for the Compose
      palettes - reads guidance-level.js (above), consumed lazily by songbook.js
      (window.ChordCollapse, optional lookup). -->
-<script src="../shared/chord-collapse.js?v=music-v387-9"></script>
-<script src="../shared/repertoire.js?v=music-v387-9"></script>
-<script src="../shared/song-templates.js?v=music-v387-9"></script>
-<script src="../shared/competency.js?v=music-v387-9"></script>
+<script src="../shared/chord-collapse.js?v=music-v387-10"></script>
+<script src="../shared/repertoire.js?v=music-v387-10"></script>
+<script src="../shared/song-templates.js?v=music-v387-10"></script>
+<script src="../shared/competency.js?v=music-v387-10"></script>
 <!-- musician-profile.js: the PERSON-owned musician-profile/v1 document + the
      minimum participation contract (read what you understand, preserve what
      you don't, add what you legitimately know). Carries competency.js's
      progression into the profile as EVIDENCE, never as a proficiency claim.
      songbook.js's downloadBundle writes it as profile.json; the Skills import
      picker dispatches on its schema string (guarded, defensive-reader law). -->
-<script src="../shared/musician-profile.js?v=music-v387-9"></script>
+<script src="../shared/musician-profile.js?v=music-v387-10"></script>
 <!-- skill-md.js: SKILL.md render/parse + store-only zip writer - the Skills
      panel's open-skills-format export/import (consumes competency.js's
      exportProfile output). -->
-<script src="../shared/skill-md.js?v=music-v387-9"></script>
+<script src="../shared/skill-md.js?v=music-v387-10"></script>
 <!-- agent-readme.js: the bundled AGENTS.md text for self-describing skills
      exports (spec section 5A) - songbook.js's downloadBundle appends it to
      the zip when present (guarded, defensive-reader law). -->
-<script src="../shared/agent-readme.js?v=music-v387-9"></script>
+<script src="../shared/agent-readme.js?v=music-v387-10"></script>
 <!-- capabilities.js: the app capability manifest (SSOT for
      music/agent/capabilities.json) - songbook.js's downloadBundle appends it
      to the zip when present (guarded, defensive-reader law). -->
-<script src="../shared/capabilities.js?v=music-v387-9"></script>
+<script src="../shared/capabilities.js?v=music-v387-10"></script>
 <!-- jam-link.js: pure parser for the `?jam=` agent-interaction deep link
      (spec section 4b) - no DOM, no storage. Consumed by the boot script's
      start() below (after tracksCtl/songbookCtl/pack exist): the parsed setup
      becomes an ephemeral track (TracksModel.jamTrackFromSetup) and opens the
      existing Practice Studio (S15 re-home) - Save hands off to
      repertoire-form.js exactly like any other track's Edit tap. -->
-<script src="../shared/jam-link.js?v=music-v387-9"></script>
+<script src="../shared/jam-link.js?v=music-v387-10"></script>
 <!-- setup-doc.js: pure parser for music-setup/v1 batch setup docs (spec A8) -
      the Skills file picker dispatches on the JSON schema string; entries land
      as prefills through the existing forms, never direct storage writes. -->
-<script src="../shared/setup-doc.js?v=music-v387-9"></script>
-<script src="../shared/zip-store.js?v=music-v387-9"></script>
-<script src="../shared/repertoire-form.js?v=music-v387-9"></script>
+<script src="../shared/setup-doc.js?v=music-v387-10"></script>
+<script src="../shared/zip-store.js?v=music-v387-10"></script>
+<script src="../shared/repertoire-form.js?v=music-v387-10"></script>
 <!-- yt-info.js: keyless YouTube oEmbed lookup + title field-hint parsing,
      consumed by repertoire-form.js's Video URL suggest row. Resolves
      Tracks.parseYouTubeId/Circle.spellRoot at CALL time (both load later in this
      file), so its position here is only "near its consumer", not a hard
      dependency order. -->
-<script src="../shared/yt-info.js?v=music-v387-9"></script>
+<script src="../shared/yt-info.js?v=music-v387-10"></script>
 <!-- playlist-import.js: keyless "import your playlist" (M-PLAYLIST-IMPORT) -
      iframe enumeration + noembed titles + the import key ladder, consumed by
      repertoire-form.js's import panel. Resolves YtInfo/Circle/PlaylistImport
      consumers at CALL time, so position is only "near its consumer". -->
-<script src="../shared/playlist-import.js?v=music-v387-9"></script>
+<script src="../shared/playlist-import.js?v=music-v387-10"></script>
 <!-- solo-guide.js: SoloGuide (per-scale mentor cards + framing) - loads before
      songbook.js AND tracks.js so both the Studio and the Compose solo chips can
      call it. -->
-<script src="../shared/solo-guide.js?v=music-v387-9"></script>
-<script src="../shared/theory.js?v=music-v387-9"></script>
-<script src="../shared/suggest-model.js?v=music-v387-9"></script>
+<script src="../shared/solo-guide.js?v=music-v387-10"></script>
+<script src="../shared/theory.js?v=music-v387-10"></script>
+<script src="../shared/suggest-model.js?v=music-v387-10"></script>
 <!-- chord-trail.js: remembers the Studio's tapped chords and names the pattern -
      loads after circle/theory/suggest-model (consumes all three), before tracks.js. -->
-<script src="../shared/chord-trail.js?v=music-v387-9"></script>
-<script src="../shared/sheet-render.js?v=music-v387-9"></script>
-<script src="../shared/song-model.js?v=music-v387-9"></script>
-<script src="../shared/songbook.js?v=music-v387-9"></script>
-<script src="../shared/tune-flow.js?v=music-v387-9"></script>
-<script src="../shared/tuner.js?v=music-v387-9"></script>
+<script src="../shared/chord-trail.js?v=music-v387-10"></script>
+<script src="../shared/sheet-render.js?v=music-v387-10"></script>
+<script src="../shared/song-model.js?v=music-v387-10"></script>
+<script src="../shared/songbook.js?v=music-v387-10"></script>
+<script src="../shared/tune-flow.js?v=music-v387-10"></script>
+<script src="../shared/tuner.js?v=music-v387-10"></script>
 <!-- shape-classify.js: curated shape classifier (family/rootString/inversion/
      barreFret per voicing). Loaded before diagram.js. Dependency-free (no
      circle.js coupling) - see the module header for why. -->
-<script src="../shared/shape-classify.js?v=music-v387-9"></script>
+<script src="../shared/shape-classify.js?v=music-v387-10"></script>
 <!-- diagram-pref.js: the dots|patterns preference + the decision of what label
      (if any) 'patterns' mode shows - the ONE place that knows both "the pref key
      is music.diagram.pref.v1" and "ask ShapeClassify for a label." Loaded after
      shape-classify.js (consumes it), before diagram.js (which stays agnostic of
      both - see its own header). -->
-<script src="../shared/diagram-pref.js?v=music-v387-9"></script>
-<script src="../shared/diagram.js?v=music-v387-9"></script>
+<script src="../shared/diagram-pref.js?v=music-v387-10"></script>
+<script src="../shared/diagram.js?v=music-v387-10"></script>
 <!-- legend.js: the Legend primitive (dot-swatch + label rows) - loads after
      diagram.js (the fretboard-dot renderer whose kx-* classes it mirrors),
      before tracks.js's openStudio calls Legend.render(). -->
-<script src="../shared/legend.js?v=music-v387-9"></script>
-<script src="../shared/audio.js?v=music-v387-9"></script>
+<script src="../shared/legend.js?v=music-v387-10"></script>
+<script src="../shared/audio.js?v=music-v387-10"></script>
 <!-- sound.js: zero-dependency scale/mode audition (Sound.playScale) - loads
      after audio.js (the other shared audio primitive), before
      tracks.js/songbook.js's toggle wiring calls it. -->
-<script src="../shared/sound.js?v=music-v387-9"></script>
+<script src="../shared/sound.js?v=music-v387-10"></script>
 <!-- The Practice tab's pure layer (no DOM): the repeat-what-you-miss
      scheduler, the drills' musical content (reads Circle), and the settled-note
      judge that sits on top of the tuner's own detectors. practice.js (the
      screens) loads after them. -->
-<script src="../shared/practice-engine.js?v=music-v387-9"></script>
-<script src="../shared/practice-theory.js?v=music-v387-9"></script>
-<script src="../shared/note-listener.js?v=music-v387-9"></script>
-<script src="../shared/practice.js?v=music-v387-9"></script>
+<script src="../shared/practice-engine.js?v=music-v387-10"></script>
+<script src="../shared/practice-theory.js?v=music-v387-10"></script>
+<script src="../shared/note-listener.js?v=music-v387-10"></script>
+<script src="../shared/practice.js?v=music-v387-10"></script>
 <!-- jam-queries.js: curated genre x feel jam-discovery query data - loads
      before tracks.js so the Studio's "Find a jam" panel can call it. -->
-<script src="../shared/jam-queries.js?v=music-v387-9"></script>
-<script src="../shared/tracks-model.js?v=music-v387-9"></script>
-<script src="../shared/studio-theory.js?v=music-v387-9"></script>
-<script src="../shared/tracks.js?v=music-v387-9"></script>
-<script src="../shared/candidates.js?v=music-v387-9"></script>
+<script src="../shared/jam-queries.js?v=music-v387-10"></script>
+<script src="../shared/tracks-model.js?v=music-v387-10"></script>
+<script src="../shared/studio-theory.js?v=music-v387-10"></script>
+<script src="../shared/tracks.js?v=music-v387-10"></script>
+<script src="../shared/candidates.js?v=music-v387-10"></script>
 <!-- chord-pack-adapter.js + sugg.js: the chord-pack adapter + the
      chord-suggestion map, extracted into shared modules so they're testable
      (not inline in the bootstrap script below). -->
-<script src="../shared/chord-pack-adapter.js?v=music-v387-9"></script>
-<script src="../shared/sugg.js?v=music-v387-9"></script>
+<script src="../shared/chord-pack-adapter.js?v=music-v387-10"></script>
+<script src="../shared/sugg.js?v=music-v387-10"></script>
 <!-- Versatile bootstrap: load profiles, build a chord-pack adapter from the active
      profile (pure data) + the shared Diagram/ChordAudio/Tuner, then mount. -->
 <script>
@@ -908,7 +908,7 @@
 
   function start(profile, songs) {
     document.title = profile.label + ' - Music';
-    var contexts = Object.assign({}, CONTEXTS_BASE, { tune: 'Start, then bring each string up to the post - ' + profile.tuning });
+    var contexts = Object.assign({}, CONTEXTS_BASE, { tune: 'Tuning: ' + profile.tuning });
     var pack = window.ChordPackAdapter.buildAdapter(profile);
     // The Practice tab (drills). It needs only the active profile (string
     // names and pitches) and the shared diagram renderer, so it mounts here,
@@ -1016,7 +1016,7 @@
         songsList: el('songsList'), genreSel: el('genreSel'), keySel: el('keySel'), filterBtn: el('filterBtn'), filterLabel: el('filterLabel'), filterClear: el('filterClear'), filterSheet: el('filterSheet'), filterDone: el('filterDone'), search: el('search'), searchClear: el('searchClear'), libCount: el('libCount'),
         addBtn: el('addBtn'), searchWrap: el('searchWrap'), libSongs: el('libSongs'), libTracks: el('s-tracks'), libSet: el('libSet'),
         practiceEmpty: el('practiceEmpty'), practiceBody: el('practiceBody'),
-        setBody: el('setBody'), setBar: el('setBar'), setCount: el('setCount'), setClear: el('setClear'), performBtn: el('performBtn'),
+        setBody: el('setBody'), setBar: el('setBar'), setCount: el('setCount'), setClear: el('setClear'), setMore: el('setMore'), setMenu: el('setMenu'), performBtn: el('performBtn'),
         // SONGS-MERGE phase 1: the segmented All|Setlist switch and the two
         // chrome blocks it swaps (search+filters vs the setlist head row).
         songsSeg: el('songsSeg'), segAll: el('segAll'), segJams: el('segJams'), segSet: el('segSet'), segSetCount: el('segSetCount'),
@@ -1192,7 +1192,7 @@
 </script>
 <!-- Schema/versioned backup+restore engine (shared/backup.js). Loaded before
      the inline Settings script so runMigrations() can run at boot. -->
-<script src="../shared/backup.js?v=music-v387-9"></script>
+<script src="../shared/backup.js?v=music-v387-10"></script>
 <!-- Settings: accent colour + whole-songbook backup/restore + which offline
      build is running. The accent chooser re-skins the --accent family live
      (tuner red/amber/green status colours are left alone). Backup/Restore move
