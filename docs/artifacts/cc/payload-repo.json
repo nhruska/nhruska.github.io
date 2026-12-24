@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T16:44:32Z",
+  "generatedAt": "2026-12-24T16:37:54Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,117 +13,86 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-22T16:58:31Z",
-    "sha": "56311dfb048691eb9a3fdc778aae6a2b62a92bcb",
-    "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/56311dfb048691eb9a3fdc778aae6a2b62a92bcb"
+    "date": "2026-12-24T11:17:19Z",
+    "sha": "2d2b1cbd1216e8ca0a8358fe35702e763c823eaa",
+    "subject": "feat(music): Practice tab with three no-AI drills (#387)",
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/2d2b1cbd1216e8ca0a8358fe35702e763c823eaa"
   },
   "commits": [
+    {
+      "date": "2026-12-24T11:17:19Z",
+      "sha": "2d2b1cbd1216e8ca0a8358fe35702e763c823eaa",
+      "subject": "feat(music): Practice tab with three no-AI drills (#387)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/2d2b1cbd1216e8ca0a8358fe35702e763c823eaa"
+    },
+    {
+      "date": "2026-12-24T10:20:34Z",
+      "sha": "ec29547d76a89a134e740a0d82809affcde54f4f",
+      "subject": "feat(music): the rest of the phone review's ranked list (music-v391) (#391)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/ec29547d76a89a134e740a0d82809affcde54f4f"
+    },
+    {
+      "date": "2026-12-24T10:18:16Z",
+      "sha": "847f1f39eba9b04f321a60ff8ba751903c6b85df",
+      "subject": "fix(music): lyrics keep their spacing under chords (music-v390) (#390)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/847f1f39eba9b04f321a60ff8ba751903c6b85df"
+    },
+    {
+      "date": "2026-12-23T23:59:45Z",
+      "sha": "05d0830170b3df131833e86a724141ee72f64847",
+      "subject": "fix(music): clear bugs from the phone review (music-v389) (#389)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/05d0830170b3df131833e86a724141ee72f64847"
+    },
+    {
+      "date": "2026-12-23T23:50:22Z",
+      "sha": "944ec5b543be0c2f17e2e9ea67763503f53484af",
+      "subject": "feat(music): choose classical or lead-sheet Roman numerals (music-v388-2) (#388)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/944ec5b543be0c2f17e2e9ea67763503f53484af"
+    },
+    {
+      "date": "2026-12-23T23:14:57Z",
+      "sha": "07a499c4e1b82ddd3b7c33502cdbdec91ad3bebb",
+      "subject": "feat(music): mark a likely next chord under the circle (music-v386) (#386)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/07a499c4e1b82ddd3b7c33502cdbdec91ad3bebb"
+    },
+    {
+      "date": "2026-12-23T23:10:01Z",
+      "sha": "0f9a2f273cadfe719f59cefb89df37d128515476",
+      "subject": "music: add the new jazz swing track from the YouTube playlist (#385)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/0f9a2f273cadfe719f59cefb89df37d128515476"
+    },
+    {
+      "date": "2026-12-23T23:08:05Z",
+      "sha": "c33909e7b14fdd58f9a1d7e44f9d6a79f881985f",
+      "subject": "docs(queue): record what shipped 2026-12-22/23 and drop tap tempo (#384)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/c33909e7b14fdd58f9a1d7e44f9d6a79f881985f"
+    },
+    {
+      "date": "2026-12-23T23:06:49Z",
+      "sha": "cf39d9a216b66bcd5ff081a7d59f7a47b6cdc1bc",
+      "subject": "ci: stop the browser journeys installing fonts from the Ubuntu mirror (#383)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/cf39d9a216b66bcd5ff081a7d59f7a47b6cdc1bc"
+    },
+    {
+      "date": "2026-12-23T22:39:16Z",
+      "sha": "84cf3a7dc16c2d857247176ac170b87f3a28c72c",
+      "subject": "music: add 4 new backing tracks from the YouTube playlist (#382)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/84cf3a7dc16c2d857247176ac170b87f3a28c72c"
+    },
+    {
+      "date": "2026-12-23T16:44:43Z",
+      "sha": "f6b76460edbb3ee84b9e5d4a2d06fd2be8e97356",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/f6b76460edbb3ee84b9e5d4a2d06fd2be8e97356"
+    },
     {
       "date": "2026-12-22T16:58:31Z",
       "sha": "56311dfb048691eb9a3fdc778aae6a2b62a92bcb",
       "subject": "cc: nightly snapshot refresh",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/56311dfb048691eb9a3fdc778aae6a2b62a92bcb"
-    },
-    {
-      "date": "2026-12-22T15:59:14Z",
-      "sha": "01d553f65f4287c6e0a41d2e85ba6bea18ed4560",
-      "subject": "fix(music): Mixolydian and Dorian keys start Solo on their own scale (music-v381) (#381)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/01d553f65f4287c6e0a41d2e85ba6bea18ed4560"
-    },
-    {
-      "date": "2026-12-22T15:56:32Z",
-      "sha": "0d28dd6cad62df9eee4339c634cc2713f3dec009",
-      "subject": "feat(music): in Compose, tap a chord to hear it and + to add it (#379)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/0d28dd6cad62df9eee4339c634cc2713f3dec009"
-    },
-    {
-      "date": "2026-12-22T15:37:27Z",
-      "sha": "4548ec58b2fe955ba0c5421a97d788fb75626156",
-      "subject": "feat(music): keep the chords you tap under the circle and send them to Compose (#377)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/4548ec58b2fe955ba0c5421a97d788fb75626156"
-    },
-    {
-      "date": "2026-12-22T15:34:54Z",
-      "sha": "ed2c1719f4d83f110211fa16240dc8033c87a9ea",
-      "subject": "fix(music): restore the Musician profile and backup warning (music-v380) (#380)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/ed2c1719f4d83f110211fa16240dc8033c87a9ea"
-    },
-    {
-      "date": "2026-12-22T11:55:39Z",
-      "sha": "60b28d4ab00321b53d0307881638987a4fad4fff",
-      "subject": "Run the main Music journeys in the browser on every PR (#378)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/60b28d4ab00321b53d0307881638987a4fad4fff"
-    },
-    {
-      "date": "2026-12-22T11:52:26Z",
-      "sha": "e8a2e54fb9cf8f0af727dcee8287339a0615fc15",
-      "subject": "ui/ux: nh-pages polish enhancements mission (plan + execution) (#372)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/e8a2e54fb9cf8f0af727dcee8287339a0615fc15"
-    },
-    {
-      "date": "2026-12-22T10:10:44Z",
-      "sha": "828b365fe932b8534c9729eb48f8633e8b55cc4a",
-      "subject": "music: add 8 missing backing tracks from YouTube playlist (#376)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/828b365fe932b8534c9729eb48f8633e8b55cc4a"
-    },
-    {
-      "date": "2026-12-22T10:08:29Z",
-      "sha": "1253f071ad64eea81b551611649aa3a22e0f2054",
-      "subject": "fix(music): NH-12 save truth - roll back failed saves and tell the user on all 5 save paths (#374)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/1253f071ad64eea81b551611649aa3a22e0f2054"
-    },
-    {
-      "date": "2026-12-22T10:08:10Z",
-      "sha": "88eb60fc6c19e410598f0f325dda8798b62b7135",
-      "subject": "docs: enforce engineering-wiki lifecycle integrity (#347)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/88eb60fc6c19e410598f0f325dda8798b62b7135"
-    },
-    {
-      "date": "2026-12-21T19:14:04Z",
-      "sha": "935ee4f96627424a8af4f203b6f7f81d38956add",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/935ee4f96627424a8af4f203b6f7f81d38956add"
-    },
-    {
-      "date": "2026-12-20T15:19:36Z",
-      "sha": "32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/32bfeb4d0d227c4381b8ba5e1e70f6019177d8f2"
     }
   ],
   "openPRs": [
-    {
-      "number": 382,
-      "title": "music: add 4 new backing tracks from the YouTube playlist",
-      "branch": "claude/project-thread-vvy1v9",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/382",
-      "draft": false,
-      "ciState": "green",
-      "checks": [
-        {
-          "name": "preview",
-          "workflow": "PR preview link",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51103251997/job/157803789270"
-        },
-        {
-          "name": "unit",
-          "workflow": "tests",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51103251749/job/157803789027"
-        },
-        {
-          "name": "journeys",
-          "workflow": "tests",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51103251749/job/157803788390"
-        }
-      ]
-    },
     {
       "number": 362,
       "title": "chore(claude): allow merge-resolution commands on PR branches in sprint sessions",
@@ -147,33 +116,79 @@
           "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37243242247/job/111555974406"
         }
       ]
-    },
-    {
-      "number": 356,
-      "title": "docs(plans): SBS merge plan for the 6 open PRs",
-      "branch": "claude/music-app-pr-merge-p4g8ji",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/356",
-      "draft": false,
-      "ciState": "green",
-      "checks": [
-        {
-          "name": "preview",
-          "workflow": "PR preview link",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37958677525/job/113915630094"
-        },
-        {
-          "name": "unit",
-          "workflow": "tests",
-          "status": "COMPLETED",
-          "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37958677557/job/113915628939"
-        }
-      ]
     }
   ],
   "recentMerges": [
+    {
+      "createdAt": "2026-12-24T00:06:27Z",
+      "mergedAt": "2026-12-24T10:20:34Z",
+      "number": 391,
+      "title": "feat(music): the rest of the phone review's ranked list (music-v391)",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/391"
+    },
+    {
+      "createdAt": "2026-12-24T00:00:53Z",
+      "mergedAt": "2026-12-24T10:18:16Z",
+      "number": 390,
+      "title": "fix(music): lyrics keep their spacing under chords (music-v390)",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/390"
+    },
+    {
+      "createdAt": "2026-12-23T23:27:24Z",
+      "mergedAt": "2026-12-23T23:59:45Z",
+      "number": 389,
+      "title": "fix(music): clear bugs from the phone review (music-v389)",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/389"
+    },
+    {
+      "createdAt": "2026-12-23T23:11:20Z",
+      "mergedAt": "2026-12-23T23:50:22Z",
+      "number": 388,
+      "title": "feat(music): choose classical or lead-sheet Roman numerals",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/388"
+    },
+    {
+      "createdAt": "2026-12-23T23:06:48Z",
+      "mergedAt": "2026-12-24T11:17:20Z",
+      "number": 387,
+      "title": "feat(music): Practice tab with three no-AI drills",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/387"
+    },
+    {
+      "createdAt": "2026-12-23T22:48:33Z",
+      "mergedAt": "2026-12-23T23:14:58Z",
+      "number": 386,
+      "title": "feat(music): mark a likely next chord under the circle (music-v386-2)",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/386"
+    },
+    {
+      "createdAt": "2026-12-23T22:40:48Z",
+      "mergedAt": "2026-12-23T23:10:01Z",
+      "number": 385,
+      "title": "music: add the new jazz swing track from the YouTube playlist",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/385"
+    },
+    {
+      "createdAt": "2026-12-23T22:40:35Z",
+      "mergedAt": "2026-12-23T23:08:05Z",
+      "number": 384,
+      "title": "docs(queue): record what shipped and drop tap tempo",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/384"
+    },
+    {
+      "createdAt": "2026-12-23T22:40:23Z",
+      "mergedAt": "2026-12-23T23:06:50Z",
+      "number": 383,
+      "title": "ci: stop slow font downloads from stalling the browser journeys",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/383"
+    },
+    {
+      "createdAt": "2026-12-22T15:37:04Z",
+      "mergedAt": "2026-12-23T22:39:17Z",
+      "number": 382,
+      "title": "music: add 4 new backing tracks from the YouTube playlist",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/382"
+    },
     {
       "createdAt": "2026-12-22T11:59:07Z",
       "mergedAt": "2026-12-22T15:59:15Z",
@@ -208,93 +223,23 @@
       "number": 377,
       "title": "feat(music): keep the chords you tap under the circle and send them to Compose",
       "url": "https://github.com/nhruska/nhruska.github.io/pull/377"
-    },
-    {
-      "createdAt": "2026-12-19T20:17:11Z",
-      "mergedAt": "2026-12-22T10:10:44Z",
-      "number": 376,
-      "title": "music: add 8 missing backing tracks from YouTube playlist",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/376"
-    },
-    {
-      "createdAt": "2026-10-08T05:16:05Z",
-      "mergedAt": "2026-12-22T10:08:29Z",
-      "number": 374,
-      "title": "fix(music): NH-12 save truth - roll back failed saves and tell the user on all 5 save paths",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/374"
-    },
-    {
-      "createdAt": "2026-10-08T00:33:34Z",
-      "mergedAt": "2026-10-08T02:41:57Z",
-      "number": 373,
-      "title": "docs(queue): NH-7 groom - move shipped NOW/SHORT rows to a DONE archive with verified merged-PR citations",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/373"
-    },
-    {
-      "createdAt": "2026-10-08T00:27:27Z",
-      "mergedAt": "2026-12-22T11:52:27Z",
-      "number": 372,
-      "title": "ui/ux: nh-pages polish enhancements mission (plan + execution)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/372"
-    },
-    {
-      "createdAt": "2026-10-06T04:05:02Z",
-      "mergedAt": "2026-10-06T19:31:03Z",
-      "number": 371,
-      "title": "fix(theory): F major's B tile reads B, not Cb (music-v371)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/371"
-    },
-    {
-      "createdAt": "2026-10-06T01:08:14Z",
-      "mergedAt": "2026-10-06T19:31:09Z",
-      "number": 370,
-      "title": "test(pw): bring 4 stale scenarios up to the shipped app",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/370"
-    },
-    {
-      "createdAt": "2026-10-06T00:33:00Z",
-      "mergedAt": "2026-10-06T01:16:33Z",
-      "number": 369,
-      "title": "feat(shell): landscape phones get a side rail and one-row player (music-v369)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/369"
-    },
-    {
-      "createdAt": "2026-10-05T23:48:19Z",
-      "mergedAt": "2026-10-06T01:20:58Z",
-      "number": 368,
-      "title": "fix(player): video window never covers the mini-player controls or tab bar (music-v368)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/368"
-    },
-    {
-      "createdAt": "2026-10-05T23:46:50Z",
-      "mergedAt": "2026-10-06T01:11:34Z",
-      "number": 367,
-      "title": "feat(tune): two-pane landscape Tune for every instrument, one screen, no scroll (music-v367)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/367"
-    },
-    {
-      "createdAt": "2026-10-05T22:19:34Z",
-      "mergedAt": "2026-10-06T01:06:54Z",
-      "number": 366,
-      "title": "fix(tune): landscape mini-player no longer buries the bottom string row (music-v366)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/366"
     }
   ],
   "lastCiRun": {
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-23T16:44:21Z",
+    "runStartedAt": "2026-12-24T16:37:44Z",
     "durationSeconds": 8,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51385318348",
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51626429325",
     "headBranch": "main"
   },
   "velocity": {
     "window_days": 7,
-    "merged_count": 9,
+    "merged_count": 19,
     "loc": null,
     "loc_note": "checkout history is too shallow to cover the 7-day window - LOC omitted, never guessed",
-    "typical_merge_hours": 4.0,
+    "typical_merge_hours": 3.67,
     "weekly": null
   },
   "deploy": {
@@ -304,8 +249,8 @@
       "sourceBranch": "main",
       "buildType": "legacy"
     },
-    "liveCacheVersion": "music-v381-2",
-    "localCacheVersion": "music-v381-2",
+    "liveCacheVersion": "music-v387-12",
+    "localCacheVersion": "music-v387-12",
     "cacheMatch": true
   },
   "missions": [
@@ -368,16 +313,6 @@
   "queue": {
     "NOW": [
       {
-        "Mission": "**M-UI-POLISH-1008: UI/UX polish pass**",
-        "State": "PR [#372](https://github.com/nhruska/nhruska.github.io/pull/372) OPEN (draft) - 6 LAUNCH units (touch floors, icon SVG, tune copy, chord-chip primitive, lyric clip, docs reconcile) + 4 GATED picks",
-        "Spec": "[goal spec](ui-ux-polish-20261008.md)"
-      },
-      {
-        "Mission": "**S-TUNER-MODE-CHIPS (bug, found 2026-10-08 by G2)**",
-        "State": "The Tune card's Guided / Any string chips have NO click handler: `Tuner.setMode` is only called from `Tuner._sim.start` (tuner.js ~790), so \"Any string\" (free mode) is unreachable from the UI and its idle placeholder path is untested. Pre-existing, not touched by #372. Fix: wire `.micModes .chip[data-mode]` to `setMode`, add a scenario that taps Any string and asserts the free-mode hint.",
-        "Spec": "[tuner.md](../../music/engineering-wiki/systems/tuner.md)"
-      },
-      {
         "Mission": "**S-GUIDE-CONTEXT (picked 2026-10-08)**",
         "State": "LAUNCH-READY: in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away. Next polish PR after #372.",
         "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
@@ -388,26 +323,16 @@
         "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
       },
       {
-        "Mission": "**S-AUDITION-CAPTURE (picked 2026-10-08)**",
-        "State": "SEQUENCED behind S-POSTPROG-FLOW (same Studio <-> Compose bridge). Spec: [design-audition-first-composing-20260903](design-audition-first-composing-20260903.md).",
-        "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
-      },
-      {
         "Mission": "**M-13 tutor-guided entry + desktop layout**",
         "State": "INTERVIEW NEXT (picked 2026-10-08): each gets its own vision interview session. M-PERFORM stays parked.",
         "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
-      },
-      {
-        "Mission": "**Sprint (Math + Music), 10 PRs**",
-        "State": "**8 of 10 done** (re-verified 2026-10-08 against GitHub): #350 closed; #355, #348, #357, #360, #351, #358, **[#346](https://github.com/nhruska/nhruska.github.io/pull/346) (2026-10-06)** merged. Remaining: [#347](https://github.com/nhruska/nhruska.github.io/pull/347) (open, ready) - Nik merges; [#356](https://github.com/nhruska/nhruska.github.io/pull/356) SBS plan (draft) last. Owned by the nh-pages Project since the sprint orchestrator retired.",
-        "Spec": "[handoff](project-handoff-20261005.md)"
       }
     ],
     "SHORT": [
       {
         "#": "S1",
         "Mission": "Wave 2: S-TONES, S-ROMAN+S-KEYPOLICY, S-GOLDEN-B",
-        "Trigger / launch condition": "**UNBLOCKED 2026-07-10 - #199 merged.** Note: S-GOLDEN-B/S-KEYPOLICY specs may be partially satisfied by #199's professor-trap enforcement - re-read the spec against main before launching",
+        "Trigger / launch condition": "**S-ROMAN + S-KEYPOLICY IN REVIEW: [#388](https://github.com/nhruska/nhruska.github.io/pull/388) (operator pick 2026-12-23).** S-TONES shipped in [#372](https://github.com/nhruska/nhruska.github.io/pull/372), S-GOLDEN-B in [#199](https://github.com/nhruska/nhruska.github.io/pull/199) (test/key-spelling.test.js). **UNBLOCKED 2026-07-10 - #199 merged.** Note: S-GOLDEN-B/S-KEYPOLICY specs may be partially satisfied by #199's professor-trap enforcement - re-read the spec against main before launching",
         "Spec state": "Fully specced in [ux-sprint-1-20260703.md](ux-sprint-1-20260703.md) items 7-9 + amendments - APPROVED"
       },
       {
@@ -429,21 +354,10 @@
         "Spec state": "This QUEUE row is the spec seed"
       },
       {
-        "#": "S11",
-        "Mission": "S-TAP-TEMPO: match the synth loop's tempo to the playing backing track - a TAP-TEMPO control (tap 4+ beats on a button, median inter-tap interval sets the loop bpm; stretch: align loop phase to the last tap so downbeats land together). Operator round 7: \"can we try to match tempo of playing song?? we used to have a tap to sync feature... would be better than default settings\". Route through audio-dsp-coach for the timing math; replaces nothing (Slow/Med/Fast stays the fallback).",
-        "Trigger / launch condition": "**go tap-tempo**",
-        "Spec state": "This QUEUE row is the spec seed"
-      },
-      {
         "#": "S12",
         "Mission": "S-GUIDE-CONTEXT: rethink the ? guidance CTA - operator round 7: \"I want the guidance, but it's not a good CTA and could be guidance elsewhere or served individually based on the song/scale\". Direction: per-song/per-scale guidance served contextually (e.g. a one-line mentor hint under the scale that deepens on tap) instead of a generic ? icon; composes the existing SoloGuide/mentor-card content, pedagogy-coach owns the grading.",
         "Trigger / launch condition": "Operator picks the direction, then **go guide-context**",
         "Spec state": "This QUEUE row is the spec seed"
-      },
-      {
-        "#": "S-AUDITION-CAPTURE",
-        "Finding": "**(1) tap-trail + (2) pattern naming IN REVIEW: [#377](https://github.com/nhruska/nhruska.github.io/pull/377) (operator pick 2026-12-22). STILL OPEN: (4) hear-first tapping inside Compose, which the operator put first on 2026-09-17, then (3).** Original spec: **SPEC'D 2026-09-03 (operator: \"the chords shown under the circle of fifths have been a surprisingly nice tool for me to write progressions before using compose tab. what is the pattern here we can enable?\")**. Pattern named: **audition-first composing** - the Studio's chords-in-key strip is a PALETTE (zero commitment per tap, 7 chips all correct by construction, auditioned against a live key, circle co-present) where Compose is a CANVAS (commit-first). The gap: `renderChordChips()` plays the tap and DISCARDS it, so an ordered by-ear chord sequence - real creative output - is lost and re-entered by hand. Proposal, ranked: (1) **tap-trail capture** - remember the last N taps, offer \"Keep these N -> Compose\" via the existing seedKey bridge, trail clears on key change/close; (2) **name the pattern** - match the trail against songwriting-coach's proven families via `Circle.romanFor` and say \"that is the Axis loop\" + offer the canonical completion (teaches while he plays); (3) next-chord emphasis on the strip, **emphasis ONLY, never reordering** (the strip's calm comes from the 7 chips never moving - ux-coach recognition-over-recall); (4) audition-vs-commit mode in Compose = operator vision call, not assumed. Recommend building 1+2 as one feature. Full analysis: [design-audition-first-composing-20260903.md](design-audition-first-composing-20260903.md)",
-        "Source": "operator question 2026-09-02"
       },
       {
         "#": "S-BACKING-SOURCE",
@@ -499,7 +413,7 @@
       },
       {
         "#": "M-0",
-        "Candidate": "**DETERMINISTIC TUTOR (vision captured 2026-07-05)**: skill ladder + progressive disclosure + ear-training/pitch/recognition drills + spaced repetition - ALL no-LLM on shipped machinery; the Tier-2 sitting centerpiece merging #84 + P4/P5 + M-CONSTRUCT/M-PHRASE",
+        "Candidate": "**DETERMINISTIC TUTOR (vision captured 2026-07-05)**: skill ladder + progressive disclosure + ear-training/pitch/recognition drills + spaced repetition - ALL no-LLM on shipped machinery; the Tier-2 sitting centerpiece merging #84 + P4/P5 + M-CONSTRUCT/M-PHRASE. **SLICE 1 BUILT 2026-12-24 on draft PR [#387](https://github.com/nhruska/nhruska.github.io/pull/387) (not merged - operator merges):** a fourth tab, Practice, with three endless no-LLM drills at all three levels - Find the note (the mic checks the pitch class and never claims the string), Hear the mode (major / Mixolydian / Dorian / minor from one root), Build it (12-bar and the common progressions) - on a pure repeat-the-misses engine that names mix-ups as pairs; no score, no streaks; levels change help and never lock. System page: [practice-drills](../../music/engineering-wiki/systems/practice-drills.md). **STILL OPEN:** retune the note listener on a real phone with a real instrument (constants are tuned on synthesized plucks only), the skill ladder, rhythm and chord-quality drills, spacing across days",
         "Vision source": "[vision-tutor-deterministic](vision-tutor-deterministic-20260705.md)"
       },
       {
@@ -521,11 +435,6 @@
         "#": "M-3",
         "Candidate": "Strum-engine revival (draft PR #88: Karplus-Strong + humanized hand)",
         "Vision source": "Existing draft PR - needs vision refresh + quality gate"
-      },
-      {
-        "#": "M-4",
-        "Candidate": "Music-app regression suite in CI (Playwright journeys J1-J4 + T-plans as automation)",
-        "Vision source": "IN REVIEW [#378](https://github.com/nhruska/nhruska.github.io/pull/378): five `journey-*.json` scenarios, PR-only `journeys` job in tests.yml"
       },
       {
         "#": "M-5",
@@ -597,8 +506,8 @@
     ]
   },
   "suite": {
-    "testFileCount": 89,
-    "testCaseCount": 4447,
+    "testFileCount": 94,
+    "testCaseCount": 4568,
     "testFailedCount": 0,
     "workflow": ".github/workflows/tests.yml",
     "runner": "node test/run-all.js"
