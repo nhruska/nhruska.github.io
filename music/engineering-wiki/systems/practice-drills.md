@@ -158,6 +158,8 @@ its own history.
 | A real mic path end to end (Chromium fake capture device playing a wav) | `test/pw/scenarios/practice-find-mic.json` (`fakeMic` runner key) |
 | Denied, silent, background, lost, Back | `test/pw/scenarios/practice-mic-states.json` |
 | No mic at 360 wide, dark; Hear the mode; Build it; landscape and desktop | `practice-find-selfcheck`, `practice-hear-mode`, `practice-build-it`, `practice-layout` |
+| Every Practice control has an accessible name (six screens walked) | `scripts/a11y-check.py` (`WALKS`) |
+| The stylesheet only composes shared tokens; right and wrong never follow the accent | `test/practice-css-lint.test.js` |
 
 `Practice._sim` (`feed`, `clock`, `ask`, `rng`, `listening`, `peek`) is the
 scenario seam. `feed` enters at the same function as the live mic loop.

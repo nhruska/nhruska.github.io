@@ -101,6 +101,8 @@
         "music/shared/profiles/**",
         "music/shared/manifest.json",
         "scripts/check-cache-bump.sh",
+        "scripts/a11y-check.py",
+        "scripts/a11y-baseline.json",
         "test/build-stamp.test.js",
         "test/sw-verify.test.js",
         "test/theme.test.js",
@@ -127,6 +129,11 @@
           "cmd": "python3 -c \"import re,urllib.request as u; s=u.urlopen('{url}/music/shared/build-stamp.js').read().decode(); v=re.search(r\\\"VERSION = '([^']+)'\\\",s).group(1); c=re.search(r\\\"CACHE = '([^']+)'\\\",open('music/sw.js').read()).group(1); print('served VERSION',v,'| tree sw.js CACHE',c); assert v==c, 'served build stamp != tree CACHE'\"",
           "needs_runtime": true,
           "timeout_s": 30
+        },
+        {
+          "id": "a11y-gate",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" scripts/a11y-check.py",
+          "timeout_s": 240
         },
         {
           "id": "scenario-smoke-boot",
