@@ -1,0 +1,232 @@
+{
+  "name": "context-hints",
+  "persona": "beginner",
+  "dismissNotables": [
+    "firstrun",
+    "chordtap",
+    "tunefirst",
+    "savebasics",
+    "postprog",
+    "studiofirst",
+    "whynote",
+    "composeintro",
+    "pulljam",
+    "transposetip",
+    "scaletip"
+  ],
+  "note": "S-GUIDE-CONTEXT: the generic ? button is gone. The song view, the Studio and Compose each carry one line drawn from what is on screen, closed until tapped, that follows the Guidance level and the chords and keeps its open state. 360x740, the smallest phone we check.",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#filterBtn"
+    },
+    {
+      "action": "fill",
+      "selector": "#search",
+      "text": "Let It Be"
+    },
+    {
+      "action": "tap",
+      "selector": "#filterDone"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem .li-body"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#songHint .ctxHint"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "Song, beginner: one closed line names home, 44px, not cut off",
+      "js": "(function(){var b=document.querySelector('#songHint .ctxHint');if(!b||!b.offsetParent)return false;var r=b.getBoundingClientRect();if(r.height<44||b.scrollWidth>b.clientWidth+1||r.right>innerWidth+1)return false;return b.textContent===\"C is home - the song rests there\"&&b.getAttribute('aria-expanded')==='false'&&document.getElementById(b.getAttribute('aria-controls')).hidden===true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#songHint .ctxHint"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a tap opens it and says which change to practice",
+      "js": "(function(){var m=document.querySelector('#songHint .ctxHintMore');return !m.hidden&&/The change to practice: /.test(m.textContent);})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "song-beginner-open"
+    },
+    {
+      "action": "evalAssert",
+      "label": "switch to intermediate",
+      "js": "(GuidanceLevel.set('intermediate'),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "the level changes the line in place and it stays open",
+      "js": "(function(){var b=document.querySelector('#songHint .ctxHint');if(!b||!b.offsetParent)return false;var r=b.getBoundingClientRect();if(r.height<44||b.scrollWidth>b.clientWidth+1||r.right>innerWidth+1)return false;return b.textContent===\"In C major: I V vi IV\"&&b.getAttribute('aria-expanded')==='true'&&document.getElementById(b.getAttribute('aria-controls')).hidden===false;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "switch to beginner",
+      "js": "(GuidanceLevel.set('beginner'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": "#soloOverBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".bt-player.studio [data-hint] .ctxHint"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "Studio: no generic help button",
+      "js": "!document.querySelector('.bt-st-guidebtn,.helpIcon,[data-guidetoggle]')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Studio, beginner: start on the root, closed",
+      "js": "(function(){var b=document.querySelector('.bt-studio [data-hint] .ctxHint');if(!b||!b.offsetParent)return false;var r=b.getBoundingClientRect();if(r.height<44||b.scrollWidth>b.clientWidth+1||r.right>innerWidth+1)return false;return b.textContent===\"Start and end on C, the bright dot\"&&b.getAttribute('aria-expanded')==='false'&&document.getElementById(b.getAttribute('aria-controls')).hidden===true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-studio [data-hint] .ctxHint"
+    },
+    {
+      "action": "screenshot",
+      "name": "studio-beginner-open"
+    },
+    {
+      "action": "evalAssert",
+      "label": "opened: the plain lines, not the theory card",
+      "js": "(function(){var g=document.querySelector('[data-guidewrap]');return !g.hidden&&/Lost\\? Go back to C/.test(g.textContent);})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "switch to advanced",
+      "js": "(GuidanceLevel.set('advanced'),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "Studio, advanced: the color note, still open",
+      "js": "(function(){var b=document.querySelector('.bt-studio [data-hint] .ctxHint');if(!b||!b.offsetParent)return false;var r=b.getBoundingClientRect();if(r.height<44||b.scrollWidth>b.clientWidth+1||r.right>innerWidth+1)return false;return b.textContent===\"A floats - best over the IV chord\"&&b.getAttribute('aria-expanded')==='true'&&document.getElementById(b.getAttribute('aria-controls')).hidden===false;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-stview=\"cof\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "Circle view has no scale on screen, so no scale hint",
+      "js": "!document.querySelector('.bt-studio [data-hint]').offsetParent"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-stview=\"fret\"]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "switch to beginner",
+      "js": "(GuidanceLevel.set('beginner'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-minix"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#composeHint .ctxHint"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Compose, empty",
+      "js": "(function(){var b=document.querySelector('#composeHint .ctxHint');if(!b||!b.offsetParent)return false;var r=b.getBoundingClientRect();if(r.height<44||b.scrollWidth>b.clientWidth+1||r.right>innerWidth+1)return false;return b.textContent===\"Tap a chord to hear it, + to keep it\"&&b.getAttribute('aria-expanded')==='false'&&document.getElementById(b.getAttribute('aria-controls')).hidden===true;})()"
+    },
+    {
+      "action": "tapChord",
+      "name": "C"
+    },
+    {
+      "action": "tapChord",
+      "name": "G"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "Compose follows the chords: not home yet",
+      "js": "(function(){var b=document.querySelector('#composeHint .ctxHint');if(!b||!b.offsetParent)return false;var r=b.getBoundingClientRect();if(r.height<44||b.scrollWidth>b.clientWidth+1||r.right>innerWidth+1)return false;return b.textContent===\"End on C to make it sound finished\"&&b.getAttribute('aria-expanded')==='false'&&document.getElementById(b.getAttribute('aria-controls')).hidden===true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#composeHint .ctxHint"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-beginner-open"
+    },
+    {
+      "action": "tapChord",
+      "name": "C"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "Compose: home reached, and the hint stays open",
+      "js": "(function(){var b=document.querySelector('#composeHint .ctxHint');if(!b||!b.offsetParent)return false;var r=b.getBoundingClientRect();if(r.height<44||b.scrollWidth>b.clientWidth+1||r.right>innerWidth+1)return false;return b.textContent===\"It ends on C, so it sounds finished\"&&b.getAttribute('aria-expanded')==='true'&&document.getElementById(b.getAttribute('aria-controls')).hidden===false;})()"
+    }
+  ]
+}

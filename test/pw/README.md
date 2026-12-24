@@ -55,6 +55,7 @@ in the node suite. Real mic input, real audio and phone feel stay manual.
 | smoke-boot | app boots, tab bar renders, zero JS errors |
 | compose-default-c | D-DEFAULT-C: keyed to C, In-key view, palette populated |
 | compose-hear-first | S-COMPOSE-HEAR: tap a palette or suggested chord = hear it, + = add it; at 12 chords adding stops, hearing does not |
+| context-hints | S-GUIDE-CONTEXT at 360x740: no generic ? button; Song, Studio and Compose each show one hint line about what is on screen, closed until tapped, following the Guidance level and the chords |
 | compose-clear-inkey | S-CLEAR-INKEY: Clear resets a pinned All view to In-key |
 | compose-all-f-major-b | NH-2: keyed to F, the All/Major palette reads B (not Cb) and Bb |
 | roman-style-setting | S-ROMAN: Settings switches every Compose numeral between classical (F in A minor = VI) and lead sheet (bVI), live and after a reload; major keys read the same in both |
