@@ -7,6 +7,7 @@
   },
   "persona": "intermediate",
   "steps": [
+    { "action": "waitFor", "selector": "#s-library .listItem", "timeoutMs": 15000 },
     {
       "action": "tap",
       "selector": ".tabbar button[data-tab=drill]"
@@ -15,6 +16,11 @@
       "action": "evalAssert",
       "label": "starts at the player's own level",
       "js": "document.querySelector('.dr-seg button.on').textContent==='Intermediate'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen in on the app's strum and tone",
+      "js": "(function(){var A=window.ChordAudio,s=A.strum,t=A.tone;window.__snd=[];A.strum=function(f){window.__snd.push('strum:'+f.join(','));return s.apply(A,arguments);};A.tone=function(h){window.__snd.push('tone:'+Math.round(h));return t.apply(A,arguments);};return true;})()"
     },
     {
       "action": "evalAssert",
@@ -44,6 +50,15 @@
       "action": "evalAssert",
       "label": "the root is stated, so home is never in doubt",
       "js": "/^Starts and ends on [A-G]$/.test(document.querySelector('.dr-askStr').textContent)"
+    },
+    {
+      "action": "wait",
+      "ms": 7500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the question ends on its home chord, strummed once by the app's own strum",
+      "js": "window.__snd.length===1&&/^strum:/.test(window.__snd[0])"
     },
     {
       "action": "evalAssert",
@@ -203,8 +218,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "the level choice is kept",
-      "js": "JSON.parse(localStorage.getItem('music.practice.v1')).level==='advanced'&&localStorage.getItem('music.guidanceLevel.v1')==='intermediate'"
+      "label": "the level is the app's one level: Settings shows it too, and Practice keeps no copy",
+      "js": "localStorage.getItem('music.guidanceLevel.v1')==='advanced'&&!('level' in JSON.parse(localStorage.getItem('music.practice.v1')))&&document.querySelector('#guidanceLevelSeg .thSeg.on').textContent==='Advanced'&&document.querySelector('.dr-seg .thSeg.on').getAttribute('aria-checked')==='true'"
     },
     {
       "action": "tap",

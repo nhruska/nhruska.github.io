@@ -226,7 +226,7 @@ test('the key lives under the music. prefix the backup already owns', function (
   assert.strictEqual(Backup.owned(E.KEY), true);
 });
 test('sanitize: anything that is not a well-formed state becomes an empty one', function () {
-  [null, undefined, 3, 'x', [], { drills: 7 }, { drills: { find: [] } }, { level: 'expert', mic: 'on' }].forEach(function (raw) {
+  [null, undefined, 3, 'x', [], { drills: 7 }, { drills: { find: [] } }, { level: 'advanced', mic: 'on' }].forEach(function (raw) {
     assert.deepStrictEqual(E.sanitize(raw), E.empty());
   });
 });
@@ -239,7 +239,7 @@ test('sanitize keeps the good rows and drops the bad ones', function () {
       nope: { items: { x: [1, 1, 1, 1] } }
     }
   });
-  assert.strictEqual(out.level, 'advanced');
+  assert.ok(!('level' in out), 'no private copy of the level: GuidanceLevel owns it');
   assert.strictEqual(out.mic, 'off');
   assert.deepStrictEqual(out.drills.find.items, { ok: [3, 1, 2, 500], clamp: [1, 0, 4, 5] });
   assert.deepStrictEqual(out.drills.find.mix, { 'a>b': [2, 9, 'F', 'F#'] });
@@ -255,7 +255,7 @@ test('load and save never throw: broken JSON, a blocked store, no store at all',
 });
 test('progress survives the app\'s own backup and restore, onto a fresh device', function () {
   var a = fakeStore();
-  var st = E.empty(); st.level = 'intermediate';
+  var st = E.empty(); st.mic = 'off';
   var eng = E.create({ items: ['guitar-standard|0|1', 'guitar-standard|0|3'], rng: seeded(1), now: function () { return 77; } });
   var id = eng.next(); eng.answer(id, 'wrong');
   st.drills.find.items = eng.stats();

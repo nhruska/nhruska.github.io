@@ -35,10 +35,13 @@ untouched.
 
 ## What each drill asks, by level
 
-Levels change how much help shows. They never lock a drill. The level is
-Practice's own (`music.practice.v1`.level). Until the player taps one here
-it follows the app's guidance level (beginner when that is unset), and it
-is never written back to the guidance level.
+Levels change how much help shows. They never lock a drill. There is ONE
+level in the app, `GuidanceLevel` (`music.guidanceLevel.v1`, beginner when
+unset). The Settings row and the Practice home both show it and both set it.
+`GuidanceLevel.set` fires `music:guidance-level` on `window`, and every
+follower (the Settings row, Compose, Practice) listens there. Changed in the
+middle of a round, the round carries on at the new level with a fresh
+question and its tally kept. Practice stores no copy.
 
 | | Beginner | Intermediate | Advanced |
 |---|---|---|---|
@@ -48,6 +51,25 @@ is never written back to the guidance level.
 
 Tables: `FIND_MAX_FRET`, `modeItems` / `modeRoots` / `modePhrase`, `FORMS` /
 `BUILD_KEYS` in `practice-theory.js`.
+
+## Sound and look: the app's own
+
+A drill never brings its own voice or its own control.
+
+| In a drill | Comes from |
+|---|---|
+| A chord (tap, Hear it, the home chord after a scale) | `pack.playChord`, the strum every chord in the app makes, looked up by sharp token (`PracticeTheory.chordToken`). A progression is spaced 650 ms, as the song view plays a section |
+| A single note (Find the note, Hear it) | `pack.playFreq`, the app's note tone |
+| A scale (Hear the mode) | `Sound.playPhrase`, the voice and octave of the Studio and Compose scale button, one note at a time |
+| The level control | `.setLbl` + `.themeSeg` / `.thSeg` + `.setHint`, the Settings row |
+| Chords on offer / chords built | `.suggChip` in `.ccChips` / `.suggChip` in the `.prog` strip, as in Compose |
+
+A strum cannot be cut, so the next scale waits for the last home chord to
+fade (`ringUntil`). Build it and Hear the mode hold the strum engine warm for
+the round (`ChordAudio.keepWarm`). Drop D and open G guitar have no
+diminished shape anywhere in the app, so there the vii sounds as its root
+tone, the same as in Compose. Feedback sits under the buttons, so nothing
+moves when it appears.
 
 ## Find the note - what the mic can and cannot know
 
@@ -76,8 +98,8 @@ Tables: `FIND_MAX_FRET`, `modeItems` / `modeRoots` / `modePhrase`, `FORMS` /
 - **The target-biased detector cannot vouch alone.** `detectPitchNear` may
   confirm the target only when the free detector heard nothing clear or the
   target's own pitch class (a harmonic of a wrong note once read as right).
-- **The app's own sound is never judged.** `Sound.playPhrase` runs through
-  `sound()`, which holds the listener until the phrase has ended.
+- **The app's own sound is never judged.** `playNote` holds the
+  listener until the tone has ended (`holdMic`).
 - After a wrong answer the listener stays armed: playing it right says
   "There it is." and moves on, hands free. It is not scored twice.
 
@@ -125,7 +147,7 @@ One additive key, `music.practice.v1` (carried by backup and restore through
 the `music.` prefix; see [data-model.md](data-model.md)):
 
 ```
-{ v:1, level, mic: 'off'|null,
+{ v:1, mic: 'off'|null,
   drills: { find|mode|build: { items: { id: [right, wrong, shown, lastMs] },
                                mix:   { key: [count, lastMs, asked, given] } } } }
 ```
@@ -141,7 +163,7 @@ its own history.
   counts. The 12-bar accepts its common variants (quick change in bar 2, a
   V in bar 10 or 12: 8 forms from `buildAccepted`) and corrects against the
   closest one, so one wrong bar reads as one wrong bar.
-- Hear the mode always sounds the root first, low and long, and says which
+- Hear the mode always sounds the root first and longest, and says which
   note is home ("Starts and ends on D"). A root with two names shows both until the answer ("C# / Db"), because its key-correct spelling depends on the mode and would give the answer away. A wrong answer names the one note
   that differs (`modeTeach`) and offers both back to back.
 - Spelling is key-aware inside a stated key (via `Circle`), sharp in keyless
@@ -156,6 +178,7 @@ its own history.
 | The real detectors on synthesized plucks: every askable note on every profile, noise, ringing notes, octave slips, the app's own sound | `test/note-listener.test.js` (+ `test/helpers/pluck-synth.js`) |
 | Phrase player scheduling | `test/sound.test.js` (section 9) |
 | A real mic path end to end (Chromium fake capture device playing a wav) | `test/pw/scenarios/practice-find-mic.json` (`fakeMic` runner key) |
+| One shared level both ways and mid-round, the app's strum, tone, chips and segmented control | `test/pw/scenarios/practice-app-feel.json` (strums also asserted in `practice-build-it`, `practice-hear-mode`) |
 | Denied, silent, background, lost, Back | `test/pw/scenarios/practice-mic-states.json` |
 | No mic at 360 wide, dark; Hear the mode; Build it; landscape and desktop | `practice-find-selfcheck`, `practice-hear-mode`, `practice-build-it`, `practice-layout` |
 | Every Practice control has an accessible name (six screens walked) | `scripts/a11y-check.py` (`WALKS`) |

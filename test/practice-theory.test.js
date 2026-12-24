@@ -150,7 +150,7 @@ test('each mode is the scale Circle says it is, in every root', function () {
   });
   assert.strictEqual(PT.modeRoots('advanced').length, 12);
 });
-test('what is played starts on the root, low and long, and contains exactly the mode', function () {
+test('what is played starts on the root, held, and contains exactly the mode', function () {
   ['beginner', 'intermediate', 'advanced'].forEach(function (lv) {
     PT.modeRoots(lv).forEach(function (root) {
       PT.MODES.forEach(function (mode) {
@@ -158,11 +158,11 @@ test('what is played starts on the root, low and long, and contains exactly the 
         assert.ok(ev.length >= 9);
         assert.ok(ev[0].midi.every(function (m) { return m % 12 === rpc; }), 'opens on the root');
         assert.ok(ev[0].dur >= ev[1].dur * 1.8, 'and holds it');
-        assert.ok(Math.min.apply(null, ev[0].midi) < 60, 'with a low root under it');
+        assert.ok(ev.every(function (e) { return e.midi.length === 1; }), 'one note at a time, like the scale button: chords are strummed, not stacked here');
         var pcs = {}; ev.forEach(function (e) { e.midi.forEach(function (m) { pcs[(m - rpc + 120) % 12] = 1; }); });
         var want = {}; Circle.MODE_STEPS[mode === 'major' ? 'ionian' : mode === 'minor' ? 'aeolian' : mode].forEach(function (s) { want[s] = 1; });
         assert.deepStrictEqual(Object.keys(pcs).sort(), Object.keys(want).sort(), root + ' ' + mode + ' ' + lv);
-        ev.forEach(function (e) { assert.ok(e.dur > 0.2 && e.dur < 1.5); e.midi.forEach(function (m) { assert.ok(m >= 48 && m <= 84); }); });
+        ev.forEach(function (e) { assert.ok(e.dur > 0.2 && e.dur < 1.5); e.midi.forEach(function (m) { assert.ok(m >= 60 && m <= 84); }); });
       });
     });
   });
@@ -296,22 +296,31 @@ test('levels shape Build it: fewer chords and friendlier keys first, nothing loc
   assert.strictEqual(item('nope|C'), null);
   assert.strictEqual(item('blues12|H'), null);
 });
-test('a built chord sounds as its own triad, root at the bottom', function () {
-  assert.deepStrictEqual(PT.chordMidi('A'), [57, 61, 64, 69]);
-  assert.deepStrictEqual(PT.chordMidi('Dm'), [50, 53, 57, 62]);
-  assert.deepStrictEqual(PT.chordMidi('Bb'), [58, 62, 65, 70]);
-  assert.deepStrictEqual(PT.chordMidi('Edim'), [52, 55, 58, 64]);
-  assert.deepStrictEqual(PT.chordMidi('E#dim'), [53, 56, 59, 65], 'the vii of F# major is not silent');
-  assert.deepStrictEqual(PT.chordMidi('???'), []);
-  // every chord any palette can offer makes a sound, and agrees with Circle where Circle knows it
+test('every chord a drill can sound has a voicing the app can strum, on every instrument', function () {
+  assert.strictEqual(PT.chordToken('Bb'), 'A#');
+  assert.strictEqual(PT.chordToken('E#dim'), 'Fdim', 'the vii of F# major is not silent');
+  assert.strictEqual(PT.chordToken('Cbm'), 'Bm');
+  assert.strictEqual(PT.chordToken('???'), '');
+  assert.strictEqual(PT.modeHome('A#', 'dorian', 'intermediate'), 'A#m');
+  assert.strictEqual(PT.modeHome('G', 'mixolydian', 'beginner'), 'G');
+  assert.strictEqual(PT.modeHome('G', 'major', 'advanced'), null, 'the top level gets no home chord');
+  global.window = global.window || {};   // the adapter attaches itself to window
+  var CPA = require('../music/shared/chord-pack-adapter.js');
+  var tokens = {};
   PT.buildItems('advanced').forEach(function (id) {
-    PT.buildPalette(PT.buildItem(id), 'advanced').forEach(function (c) {
-      var m = PT.chordMidi(c.chord);
-      assert.strictEqual(m.length, 4, id + ' ' + c.chord);
-      var tones = Circle.chordTones(c.chord);
-      if (tones.length) assert.deepStrictEqual(m.slice(0, 3).map(function (x) { return x % 12; }).sort(), tones.slice(0, 3).sort(), c.chord);
-    });
+    PT.buildPalette(PT.buildItem(id), 'advanced').forEach(function (c) { tokens[PT.chordToken(c.chord)] = 1; });
   });
+  PT.modeRoots('advanced').forEach(function (r) { ['major', 'minor'].forEach(function (m) { tokens[PT.modeHome(r, m, 'beginner')] = 1; }); });
+  assert.strictEqual(Object.keys(tokens).length, 36, 'twelve roots, three qualities');
+  var silent = [];
+  IDS.forEach(function (id) {
+    var pack = CPA.buildAdapter(P[id]);
+    Object.keys(tokens).forEach(function (t) { if (!pack.hasChord(t)) silent.push(id + ' ' + t); });
+  });
+  // Drop D and open G have no diminished shape anywhere in the app, so there the
+  // vii falls back to its root tone, exactly as it does in Compose.
+  var noDim = silent.filter(function (x) { return !/^(guitar-dropd|guitar-openg) [A-G]#?dim$/.test(x); });
+  assert.deepStrictEqual(noDim, []);
 });
 test('short forms name the slot as a chord, long forms as a bar', function () {
   var it = item('pop4|C');

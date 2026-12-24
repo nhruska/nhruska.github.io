@@ -4,7 +4,7 @@
  *   Find the note   the app names a note and a string, the player plays it,
  *                   the mic checks the note (note-listener.js).
  *   Hear the mode   the app plays a scale from a clear root, the player
- *                   names it (sound.js playPhrase).
+ *                   names it.
  *   Build it        "a 12-bar blues in A": the player taps the chords, the
  *                   app checks them (practice-theory.js checkBuild).
  *
@@ -20,13 +20,17 @@
  *   - NEVER CLAIM WHAT THE MIC CANNOT KNOW. It hears a note, not a string,
  *     and octaves are unreliable. The screen says so, and any octave counts.
  *   - NO MIC IS A REAL MODE, not an error page: the player checks themselves.
- *   - LEVELS CHANGE HOW MUCH HELP SHOWS. Nothing is locked at any level.
+ *   - LEVELS CHANGE HOW MUCH HELP SHOWS. Nothing is locked at any level. The
+ *     level is the app's one Guidance level: change it here or in Settings.
+ *   - IT SOUNDS AND LOOKS LIKE THE REST OF THE APP: the chord pack's strum and
+ *     tone, the Compose chord chips and strip, the Settings segmented control.
  *   - FEEDBACK IS WORDS (plus an icon), never color alone. A wrong answer
  *     teaches in one line and moves on.
  *   - Progress shown is only the round result and the pairs still being
  *     mixed up. No scores, no streaks, no bars.
  *
- *   Practice.mount({ el, profile, diagram })   diagram(frets, opts) -> Element
+ *   Practice.mount({ el, profile, pack, diagram })   pack = the chord pack
+ *                               (playChord, playFreq), diagram(frets, opts) -> Element
  *   Practice._sim                               test seam (see the bottom)
  *
  * Storage: music.practice.v1 (PracticeEngine.load/save). Additive, read
@@ -47,7 +51,7 @@
   var TAB = 'drill';                     // the tab's internal id ("practice" is the song view)
   var NAV_TAG = 'drill-session';
 
-  var el = null, profile = null, drawDiagram = null;
+  var el = null, profile = null, pack = null, drawDiagram = null;
   var state = null;                      // persisted (PracticeEngine state)
   var view = 'home', drill = null;
   var eng = null, sess = null, cur = null;
@@ -86,10 +90,10 @@
   }
   function later(fn, ms) { var t = root.setTimeout(function () { timers = timers.filter(function (x) { return x !== t; }); fn(); }, ms); timers.push(t); return t; }
   function clearTimers() { timers.forEach(function (t) { root.clearTimeout(t); }); timers = []; }
+  // ONE level for the whole app (GuidanceLevel, the Settings > Guidance level
+  // choice). Practice shows it, sets it and follows it, and keeps no copy.
   function level() {
-    if (state && state.level) return state.level;
-    var g = null;
-    try { g = root.GuidanceLevel && root.GuidanceLevel.get ? root.GuidanceLevel.get() : null; } catch (e) { g = null; }
+    var g = root.GuidanceLevel ? root.GuidanceLevel.get() : null;
     return LEVEL_NAME[g] ? g : 'beginner';
   }
   function save() { PE.save(state); }
@@ -104,22 +108,60 @@
   };
 
   /* =====================================================================
-   * sound
+   * sound: the app's own voices, never one made up for a drill
+   *   a chord   pack.playChord - the strum every chord in the app makes
+   *   a note    pack.playFreq  - the app's single-note tone
+   *   a scale   Sound          - the voice of the Studio and Compose scale button
    * ===================================================================== */
-  function stopSound() { if (play) { try { play.stop(); } catch (e) { /* already stopped */ } play = null; } }
-  // events: [{ midi:[...], dur }]. Returns the seconds it will take (0 = no sound available).
-  function sound(events, onEvent, onDone) {
+  var CHORD_GAP_MS = 650;    // chord to chord, as the song view plays a section
+  var CHORD_RING_MS = 1600;  // how long a strum is clearly heard
+  var ringUntil = 0;         // wall clock: a strum cannot be cut, so the next question waits for it
+  var warm = false;          // this session's hold on the strum engine (instant first tap)
+  function warmOn() { if (!warm && root.ChordAudio && root.ChordAudio.keepWarm) { root.ChordAudio.keepWarm(); warm = true; } }
+  function warmOff() { if (warm) { warm = false; root.ChordAudio.releaseWarm(); } }
+  function stopSound() { var p = play; play = null; if (p) { try { p.stop(); } catch (e) { /* already stopped */ } } }
+  // the app is about to make sound: the listener must not hear it as an answer
+  function holdMic(seconds) { if (listener && mic.status === 'on') listener.hold(now() + seconds * 1000 + 250); }
+  function playNote(hz) {
     stopSound();
-    if (!root.Sound || !root.Sound.playPhrase || !events.length) { if (onDone) onDone(false); return 0; }
-    var total = PT.phraseSeconds(events);
+    if (!pack) return;
+    holdMic(1.1);
+    pack.playFreq(hz, 1.1);
+  }
+  function strum(token) {
+    if (!pack || !token) return;
+    ringUntil = Date.now() + CHORD_RING_MS;
+    pack.playChord(token);
+  }
+  // chord tokens one after another. onChord(i) as each starts, onDone() once at the end or on stop.
+  function playChords(tokens, onChord, onDone) {
+    stopSound();
+    var ts = [], ended = false, mine = { stop: finish };
+    function finish() {
+      if (ended) return;
+      ended = true; ts.forEach(function (t) { root.clearTimeout(t); });
+      if (play === mine) play = null;
+      if (onDone) onDone();
+    }
+    play = mine;
+    tokens.forEach(function (tk, i) {
+      function hit() { strum(tk); if (onChord) onChord(i); }
+      if (i === 0) hit(); else ts.push(root.setTimeout(hit, i * CHORD_GAP_MS));
+    });
+    ts.push(root.setTimeout(finish, tokens.length * CHORD_GAP_MS));
+  }
+  // a scale phrase, then its home chord (a token) if there is one
+  function playScale(events, homeToken, onDone) {
+    stopSound();
+    if (!root.Sound || !root.Sound.playPhrase || !events.length) { if (onDone) onDone(); return; }
     var mine = root.Sound.playPhrase(events, {
-      onEvent: onEvent || null,
-      onStop: function (finished) { if (play === mine) play = null; if (onDone) onDone(finished); }
+      onStop: function (finished) {
+        if (play === mine) play = null;
+        if (finished && homeToken) playChords([homeToken], null, onDone);
+        else if (onDone) onDone();
+      }
     });
     play = mine;
-    // the app is about to make sound: the listener must not hear it as an answer
-    if (listener && mic.status === 'on') listener.hold(now() + total * 1000 + 250);
-    return total;
   }
 
   /* =====================================================================
@@ -268,12 +310,12 @@
     view = 'home'; drill = null;
     var lv = level(), h = '';
     h += '<div class="dr-home">';
-    h += '<div class="dr-lvl"><div class="sub" id="drLvlLbl">Your level</div>';
-    h += '<div class="modeSwitch dr-seg" role="group" aria-labelledby="drLvlLbl">';
-    PE.LEVELS.forEach(function (k) {
-      h += '<button type="button" data-act="level" data-level="' + k + '" class="' + (k === lv ? 'on' : '') + '" aria-pressed="' + (k === lv) + '">' + LEVEL_NAME[k] + '</button>';
+    h += '<div class="dr-lvl"><div class="setLbl" id="drLvlLbl">Guidance level</div>';
+    h += '<div class="themeSeg dr-seg" role="radiogroup" aria-labelledby="drLvlLbl">';
+    PT.LEVELS.forEach(function (k) {
+      h += '<button type="button" role="radio" data-act="level" data-level="' + k + '" class="thSeg' + (k === lv ? ' on' : '') + '" aria-checked="' + (k === lv) + '">' + LEVEL_NAME[k] + '</button>';
     });
-    h += '</div><p class="dr-note">Changes how much help you get. Nothing is locked.</p></div>';
+    h += '</div><p class="setHint">Changes how much help you get. Same as in Settings.</p></div>';
     ['find', 'mode', 'build'].forEach(function (d) {
       var m = PE.topMix(state.drills[d], d === 'find' ? profile.id + '|' : null);
       h += '<button type="button" class="dr-card" data-act="start" data-drill="' + d + '">'
@@ -314,10 +356,8 @@
     else if (kind === 'wrong' && mix) PE.noteMix(state.drills[drill], mix.key, mix.asked, mix.given, false, Date.now());
     save();
   }
-  function startSession(d) {
-    clearTimers(); stopSound();
-    drill = d; view = d; cur = null;
-    sess = PE.session();
+  // What this round can ask, at the level now set.
+  function fillPool(d) {
     var lv = level(), ids;
     itemsById = {};
     if (d === 'find') {
@@ -330,6 +370,23 @@
       items: ids, stats: state.drills[d].items, rng: function () { return rng(); }, now: function () { return Date.now(); },
       minGap: d === 'mode' ? 0 : 1, maxRun: 2
     });
+  }
+  // The level changed, here or in Settings. Home shows it. A round under way
+  // carries on at the new level with a fresh question, its score kept.
+  function onLevel() {
+    if (view === 'home') { renderHome(); return; }
+    if (!inSession()) return;
+    clearTimers(); stopSound();
+    fillPool(view);
+    if (view === 'find') findNext();
+    else if (view === 'mode') modeNext(true);     // silent: Settings is open on top
+    else buildNext();
+  }
+  function startSession(d) {
+    clearTimers(); stopSound();
+    drill = d; view = d; cur = null;
+    sess = PE.session();
+    fillPool(d);
     if (root.NavHistory && root.NavHistory.open) { root.NavHistory.open(NAV_TAG, rawEnd); navOpen = true; }
     if (d === 'find') {
       listener = (NL && root.Tuner && root.Tuner.dsp) ? NL.create({ dsp: root.Tuner.dsp, band: NL.bandFor(profile.strings, 12) }) : null;
@@ -339,11 +396,13 @@
       findNext();
       if (mic.want) micStart(); else paintMic();
     } else if (d === 'mode') {
-      var roots = PT.modeRoots(lv);
+      warmOn();
+      var roots = PT.modeRoots(level());
       sess.root = roots[Math.floor(rng() * roots.length) % roots.length];
       el.innerHTML = top(d) + '<div class="dr-body" id="drBody"></div><p class="dr-sr" role="status" aria-live="polite"></p>';
       modeNext();
     } else {
+      warmOn();
       el.innerHTML = top(d) + '<div class="dr-body" id="drBody"></div><p class="dr-sr" role="status" aria-live="polite"></p>';
       buildNext();
     }
@@ -356,7 +415,7 @@
     navOpen = false;
     wakeOff();
     if (view === 'home' || view === 'summary') return;
-    clearTimers(); stopSound(); micStop(); mic.status = 'off'; listener = null;
+    clearTimers(); stopSound(); warmOff(); micStop(); mic.status = 'off'; listener = null;
     var sum = sess ? sess.summary() : null;
     cur = null;
     if (sum && sum.asked > 0) renderSummary(sum); else renderHome();
@@ -376,7 +435,7 @@
     h += '<div class="dr-sum"><h2 class="dr-title" tabindex="-1">Round over</h2>';
     h += '<p class="dr-sumLine">' + sum.asked + ' asked. ' + parts.join(', ') + '.</p>';
     if (sum.mixups.length) {
-      h += '<div class="sub">Mixed up this round</div><ul class="dr-mixList">';
+      h += '<div class="progLbl">Mixed up this round</div><ul class="dr-mixList">';
       sum.mixups.slice(0, 5).forEach(function (m) {
         h += '<li>' + esc(mixPhrase(d, m)) + (m.n > 1 ? ' <span class="dr-times">' + m.n + ' times</span>' : '') + '</li>';
       });
@@ -397,9 +456,9 @@
       + '<span class="dr-meter" aria-hidden="true"><i></i></span>'
       + '<button type="button" class="btn ghost dr-micBtn" data-act="mic">Use the mic</button></div>'
       + '<div class="dr-ask" id="drAsk"></div>'
-      + '<p class="dr-fb"></p><p class="dr-sr" role="status" aria-live="polite"></p>'
-      // the buttons sit ABOVE the diagram so they never move when it appears
+      // the buttons sit ABOVE the feedback and the diagram so they never move
       + '<div class="dr-acts" id="drActs"></div>'
+      + '<p class="dr-fb"></p><p class="dr-sr" role="status" aria-live="polite"></p>'
       + '<p class="dr-cap" hidden>The mic hears the note, not the string. Any octave counts.</p>'
       + '<div class="dr-reveal" id="drReveal"></div>';
   }
@@ -475,7 +534,7 @@
   }
   function findHear() {
     if (!cur) return;
-    sound([{ midi: [cur.item.midi], dur: 1.1 }]);
+    playNote(cur.item.hz);
   }
   function micToggle() {
     if (mic.status === 'on' || mic.status === 'starting') { mic.want = false; state.mic = 'off'; save(); micStop(); setMicStatus('off'); }
@@ -485,7 +544,7 @@
   /* =====================================================================
    * HEAR THE MODE
    * ===================================================================== */
-  function modeNext() {
+  function modeNext(quiet) {
     var lv = level();
     var id = forced && PT.MODE_NAME[forced] ? forced : eng.next(); forced = null;
     var rootName = sess.root;
@@ -496,14 +555,15 @@
     cur = { id: id, root: rootName, phase: 'ask', scored: false, picked: null };
     renderMode();
     announce(lv === 'beginner' ? 'Listen. Major or minor?' : 'Listen. Which mode is it?');
-    later(modePlay, 250);
+    if (!quiet) later(modePlay, Math.max(250, ringUntil - Date.now()));   // never over the last home chord
   }
   function modePlay() {
     if (view !== 'mode' || !cur) return;
     var b = $('[data-act="again"]');
     if (b) b.classList.add('is-playing');
-    sound(PT.modePhrase(cur.root, cur.id, level()), null, function () { var x = $('[data-act="again"]'); if (x) x.classList.remove('is-playing'); });
+    playMode(cur.id, function () { var x = $('[data-act="again"]'); if (x) x.classList.remove('is-playing'); });
   }
+  function playMode(mode, onDone) { playScale(PT.modePhrase(cur.root, mode, level()), PT.modeHome(cur.root, mode, level()), onDone); }
   function renderMode() {
     var lv = level(), opts = PT.modeItems(lv), h = '';
     // Before the answer, a root with two names shows both. Its key-correct
@@ -575,14 +635,14 @@
       if (it.bars > 4) h += '<div class="dr-askHint dr-pattern">' + patternText(it) + '</div>';
     }
     h += '</div>';
-    h += '<div class="dr-slots dr-cols' + (it.form.cols || it.bars) + '" id="drSlots"></div>';
-    h += '<p class="dr-fb"></p>';
-    h += '<div class="dr-pal" id="drPal" role="group" aria-label="Chords">';
+    // the Compose strip and chips: what you built, then the chords on offer
+    h += '<div class="prog dr-slots dr-cols' + (it.form.cols || it.bars) + '" id="drSlots"></div>';
+    h += '<div class="ccChips dr-pal' + (cur.pal.length === 7 ? ' dr-pal7' : '') + '" id="drPal" role="group" aria-label="Chords">';
     cur.pal.forEach(function (c) {
-      h += '<button type="button" class="dr-chord" data-act="chord" data-roman="' + esc(c.roman) + '" aria-label="' + esc(c.chord) + (lv === 'advanced' ? '' : ', the ' + esc(c.roman)) + '">'
-        + '<span class="dr-chordN">' + esc(c.chord) + '</span>' + (lv === 'advanced' ? '' : '<span class="dr-chordR">' + esc(c.roman) + '</span>') + '</button>';
+      h += '<button type="button" class="suggChip dr-chord" data-act="chord" data-roman="' + esc(c.roman) + '" aria-label="' + esc(c.chord) + (lv === 'advanced' ? '' : ', the ' + esc(c.roman)) + '">'
+        + '<span class="scName">' + esc(c.chord) + '</span>' + (lv === 'advanced' ? '' : '<span class="scRn">' + esc(c.roman) + '</span>') + '</button>';
     });
-    h += '</div><div class="dr-acts" id="drActs"></div>';
+    h += '</div><div class="dr-acts" id="drActs"></div><p class="dr-fb"></p>';
     var hadFocus = el.contains(doc.activeElement);
     $('#drBody').innerHTML = h;
     paintSlots(); paintBuildActions();
@@ -599,11 +659,11 @@
     var it = cur.item, lv = level(), h = '';
     cur.slots.forEach(function (r, i) {
       var chord = r ? PT.chordForRoman(it, r) : '', bad = cur.wrong.indexOf(i) >= 0;
-      var cls = 'dr-slot' + (i === cur.sel && cur.phase === 'build' ? ' is-sel' : '') + (bad ? ' is-bad' : '') + (r ? ' is-full' : '');
+      var cls = 'suggChip dr-slot' + (i === cur.sel && cur.phase === 'build' ? ' is-sel' : '') + (bad ? ' is-bad' : '') + (r ? ' is-full' : '');
       var label = slotWord(it) + ' ' + (i + 1) + ': ' + (chord || 'empty') + (bad ? ', not right' : '');
       h += '<button type="button" class="' + cls + '" data-act="slot" data-slot="' + i + '" aria-label="' + esc(label) + '"' + (i === cur.sel && cur.phase === 'build' ? ' aria-current="true"' : '') + '>'
-        + '<span class="dr-slotN">' + (i + 1) + '</span><span class="dr-slotC">' + (bad ? ICON.no : '') + esc(chord) + '</span>'
-        + (r && lv !== 'advanced' ? '<span class="dr-slotR">' + esc(r) + '</span>' : '') + '</button>';
+        + '<span class="dr-slotN">' + (i + 1) + '</span><span class="scName">' + (bad ? ICON.no : '') + esc(chord) + '</span>'
+        + (r && lv !== 'advanced' ? '<span class="scRn">' + esc(r) + '</span>' : '') + '</button>';
     });
     repaint(box, h);
   }
@@ -628,7 +688,7 @@
     cur.hist.push({ i: i, was: cur.slots[i] });
     cur.slots[i] = roman;
     cur.wrong = cur.wrong.filter(function (w) { return w !== i; });
-    sound([{ midi: PT.chordMidi(PT.chordForRoman(cur.item, roman)), dur: 0.55 }]);
+    stopSound(); strum(PT.chordToken(PT.chordForRoman(cur.item, roman)));
     // move to the next slot that still needs a chord (a marked-wrong one first)
     var nextSel = -1, k;
     for (k = 0; k < cur.slots.length && nextSel < 0; k++) if (cur.wrong.indexOf(k) >= 0) nextSel = k;
@@ -675,12 +735,12 @@
   function buildHear() {
     if (!cur) return;
     var idx = [], ev = [];
-    cur.slots.forEach(function (r, i) { if (r) { idx.push(i); ev.push({ midi: PT.chordMidi(PT.chordForRoman(cur.item, r)), dur: 0.6 }); } });
+    cur.slots.forEach(function (r, i) { if (r) { idx.push(i); ev.push(PT.chordToken(PT.chordForRoman(cur.item, r))); } });
     function mark(n) {
       var all = el.querySelectorAll('.dr-slot');
       for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-playing', n != null && i === idx[n]);
     }
-    sound(ev, function (n) { mark(n); }, function () { mark(null); });
+    playChords(ev, mark, function () { mark(null); });
   }
 
   /* =====================================================================
@@ -692,7 +752,7 @@
     var act = b.getAttribute('data-act');
     // a tap is the one moment a browser lets a stalled audio context start again
     if (mic.ctx && mic.ctx.state === 'suspended' && mic.ctx.resume) { try { mic.ctx.resume(); } catch (e) { /* stays stalled, the silent notice covers it */ } }
-    if (act === 'level') { state.level = b.getAttribute('data-level'); save(); renderHome(); var on = $('.dr-seg .on'); if (on) on.focus(); return; }
+    if (act === 'level') { root.GuidanceLevel.set(b.getAttribute('data-level')); var on = $('.dr-seg .on'); if (on) on.focus(); return; }
     if (act === 'start') { startSession(b.getAttribute('data-drill')); return; }
     if (act === 'home') { renderHome(); var c = $('.dr-card'); if (c) c.focus(); return; }
     if (act === 'stop') { stop(); return; }
@@ -705,7 +765,7 @@
     } else if (view === 'mode') {
       if (act === 'again') modePlay();
       else if (act === 'pick') modePick(b.getAttribute('data-mode'));
-      else if (act === 'cmp') sound(PT.modePhrase(cur.root, b.getAttribute('data-mode'), level()));
+      else if (act === 'cmp') playMode(b.getAttribute('data-mode'));
       else if (act === 'next') { clearTimers(); stopSound(); modeNext(); }
     } else if (view === 'build') {
       if (act === 'chord') buildChord(b.getAttribute('data-roman'));
@@ -740,13 +800,16 @@
   function mount(opts) {
     opts = opts || {};
     if (!opts.el || !PE || !PT) return;
-    el = opts.el; profile = opts.profile;
+    el = opts.el; profile = opts.profile; pack = opts.pack || null;
     drawDiagram = opts.diagram || function (frets, o) { return root.Diagram.render(frets, o); };
     state = PE.load();
     renderHome();
     el.addEventListener('click', onClick);
     el.addEventListener('keydown', onKey);
     root.addEventListener('music:tab-shown', onTab);
+    root.addEventListener('music:guidance-level', onLevel);
+    // going to the background drops every hold on the strum engine
+    if (root.ChordAudio && root.ChordAudio.onHardRelease) root.ChordAudio.onHardRelease(function () { warm = false; });
     doc.addEventListener('visibilitychange', onVisibility);
     root.addEventListener('pagehide', function () { stopSound(); micStop(); wakeOff(); });
   }

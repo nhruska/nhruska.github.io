@@ -10,6 +10,7 @@
     "music.theme.v1": "dark"
   },
   "steps": [
+    { "action": "waitFor", "selector": "#s-library .listItem", "timeoutMs": 15000 },
     {
       "action": "tap",
       "selector": ".tabbar button[data-tab=drill]"
@@ -26,8 +27,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "the level follows the player's own level and is announced as pressed",
-      "js": "document.querySelector('.dr-seg button.on').textContent==='Beginner'&&document.querySelector('.dr-seg button.on').getAttribute('aria-pressed')==='true'&&document.querySelectorAll('.dr-seg button[aria-pressed=false]').length===2"
+      "label": "the level follows the player's own level and is announced as the chosen one",
+      "js": "document.querySelector('.dr-seg button.on').textContent==='Beginner'&&document.querySelector('.dr-seg button.on').getAttribute('aria-checked')==='true'&&document.querySelectorAll('.dr-seg button[aria-checked=false]').length===2"
     },
     {
       "action": "assertCount",

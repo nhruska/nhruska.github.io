@@ -8,6 +8,7 @@
   },
   "persona": "intermediate",
   "steps": [
+    { "action": "waitFor", "selector": "#s-library .listItem", "timeoutMs": 15000 },
     {
       "action": "tap",
       "selector": ".tabbar button[data-tab=drill]"

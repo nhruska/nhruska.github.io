@@ -49,7 +49,6 @@
 
   var KEY = 'music.practice.v1';
   var DRILLS = ['find', 'mode', 'build'];
-  var LEVELS = ['beginner', 'intermediate', 'advanced'];
   var MAX_STRENGTH = 4;
   // Draw weight by strength; index 5 is "never seen at all". A weak item is
   // about nine times as likely as a solid one - enough to feel, not enough
@@ -202,14 +201,13 @@
   function empty() {
     var d = {};
     DRILLS.forEach(function (k) { d[k] = emptyDrill(); });
-    return { v: 1, level: null, mic: null, drills: d };
+    return { v: 1, mic: null, drills: d };
   }
   // Anything can be in storage: an older build, a newer build, a hand edit, a
   // restored backup from another device. Keep what is well-formed, drop the rest.
   function sanitize(raw) {
     var out = empty();
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-    if (LEVELS.indexOf(raw.level) >= 0) out.level = raw.level;
     if (raw.mic === 'off') out.mic = 'off';
     var ds = (raw.drills && typeof raw.drills === 'object' && !Array.isArray(raw.drills)) ? raw.drills : {};
     DRILLS.forEach(function (k) {
@@ -293,7 +291,7 @@
   }
 
   var API = {
-    KEY: KEY, DRILLS: DRILLS, LEVELS: LEVELS,
+    KEY: KEY, DRILLS: DRILLS,
     create: create, session: session,
     empty: empty, sanitize: sanitize, load: load, save: save,
     noteMix: noteMix, topMix: topMix

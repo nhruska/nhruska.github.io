@@ -65,7 +65,12 @@
     if (LEVELS.indexOf(value) < 0) return; // fixed vocabulary only - never persists garbage
     var store = defaultStore();
     if (!store) return;
-    try { store.setItem(KEY, value); store.setItem(AT_KEY, new Date().toISOString()); } catch (e) { /* quota / private mode - app still runs */ }
+    try { store.setItem(KEY, value); store.setItem(AT_KEY, new Date().toISOString()); } catch (e) { return; /* quota / private mode - app still runs */ }
+    // Every place that shows or follows the level hears about it from here, so
+    // no setter has to know who else is listening (Settings row, Practice tab).
+    if (root && typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function') {
+      root.dispatchEvent(new root.CustomEvent('music:guidance-level', { detail: { level: value } }));
+    }
   }
   // ISO stamp of the last set(), or null (never set here / older build / blocked).
   function at() {

@@ -40,6 +40,8 @@ He typed `tutor 3 2 3 2 1 2` against six questions (A-F, three options each).
 
 The three drills: **Find the note** (mic), **Hear the mode** (the app plays major, Mixolydian, Dorian or minor from the same root, you name it), **Build it** ("a 12-bar in A", you tap the chords, the app checks).
 
-Rulings that already stood: synth sound via `shared/sound.js`, levels change how much help shows and never lock anything, no LLM at runtime.
+After trying it on a phone (2026-12-24): the app's own tones and strummed chords, one level shared with Settings, the app's chord chips and UI conventions.
+
+Rulings that already stood: sound from the app's own engine, levels change how much help shows and never lock anything, no LLM at runtime.
 
 Reading taken (not his words): with an endless session, "round result" is what shows when he taps Stop.

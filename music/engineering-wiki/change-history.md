@@ -788,5 +788,8 @@ practice-theory, note-listener, practice.js and practice.css, all in CORE.
 tuner.js and sound.js changed additively only (Tuner.dsp, Tuner.micActive,
 Sound.playPhrase). One additive key, music.practice.v1. The version is
 this PR's own number, lower than main's v389-2 by design (version = PR
-number), and still a new cache key. [#387]
+number), and still a new cache key. After the operator tried it on a phone:
+chords strum through the chord pack, single notes use the app's tone, one
+Guidance level shared with Settings (event music:guidance-level), Compose
+chips and strip in Build it (D-PRACTICE-APP-FEEL). [#387]
 ```

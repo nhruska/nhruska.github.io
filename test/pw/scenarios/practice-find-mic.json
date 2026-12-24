@@ -6,6 +6,7 @@
   "persona": "intermediate",
   "fakeMic": "test/fixtures/practice-pluck-a2.wav",
   "steps": [
+    { "action": "waitFor", "selector": "#s-library .listItem", "timeoutMs": 15000 },
     { "action": "tap", "selector": ".tabbar button[data-tab=drill]" },
     { "action": "assertVisible", "selector": ".dr-card[data-drill=find]" },
     { "action": "evalAssert", "label": "force the first question to the open A string", "js": "(window.Practice._sim.ask('guitar-standard|1|0'), true)" },

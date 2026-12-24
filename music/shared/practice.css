@@ -4,9 +4,9 @@
  *
  * Composes songbook.css: its tokens (--accent*, --surface*, --line*,
  * --txt*, --r-*), and its primitives (.btn, .btn.red, .btn.ghost,
- * .modeSwitch, .sub) are used as they are, never restyled. What is new
+ * .themeSeg, .setLbl, .setHint, .progLbl, .prog, .suggChip) are used as they are, never restyled. What is new
  * here is only what the drills add: the question card, the answer
- * choices, the bar slots, the chord palette, the mic status row.
+ * choices, the empty and marked bars, the mic status row.
  *
  * Right and wrong are carried by WORDS and an icon. The fixed status
  * colors (--good / --bad) only tint the icon and the border, so the
@@ -21,11 +21,9 @@
 
 /* ---- home ---- */
 .dr-home{display:flex;flex-direction:column;gap:10px;}
-.dr-lvl .sub{margin-bottom:6px;}
-.dr-seg button{min-height:44px;font-size:.8rem;}
 .dr-note{font-size:.78rem;color:var(--txt-soft);line-height:1.45;}
-.dr-lvl .dr-note{margin:6px 2px 0;}
-.dr-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:78px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,border-color .15s;}
+.drill .setHint{margin:6px 0 0;}
+.dr-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-height:78px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,border-color .15s;}
 .dr-card:active{transform:scale(.985);border-color:var(--accent-dim);}
 .dr-cardT{font-weight:700;font-size:1.05rem;letter-spacing:-.01em;}
 .dr-cardS{font-size:.85rem;color:var(--txt-soft);line-height:1.4;}
@@ -88,25 +86,24 @@
 .dr-opt.is-bad{border-color:var(--bad);color:var(--txt);}
 .dr-opt.is-bad svg{color:var(--bad);}
 
-/* ---- Build it ---- */
-.dr-slots{display:grid;gap:6px;}
+/* ---- Build it ----
+   The Compose strip (.prog) and chips (.suggChip, neutral inside .ccChips). Only
+   what a drill adds is here: fixed bars, the empty bar, and right / wrong. */
+.prog.dr-slots{display:grid;gap:6px;overflow:visible;}
 .dr-cols3{grid-template-columns:repeat(3,1fr);}
 .dr-cols4{grid-template-columns:repeat(4,1fr);}
-.dr-slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;padding:6px 2px 4px;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-btn-sm);color:var(--txt);font-family:inherit;cursor:pointer;}
-.dr-slotN{position:absolute;top:3px;left:6px;font-size:.62rem;font-weight:700;color:var(--txt-dim);}
-.dr-slotC{display:inline-flex;align-items:center;gap:3px;min-height:1.3em;font-family:'Space Mono',monospace;font-weight:700;font-size:1rem;}
-.dr-slotC svg{width:14px;height:14px;}
-.dr-slotR{font-size:.72rem;color:var(--txt-soft);line-height:1.1;}
+.suggChip.dr-slot{position:relative;width:100%;min-width:0;min-height:52px;padding:7px 2px;}
+.dr-slot:not(.is-full){background:var(--surface);border-color:var(--line-strong);}
+.dr-slotN{position:absolute;top:3px;left:6px;font-size:.62rem;font-weight:700;color:var(--txt-soft);}
+.dr-slot .scName{display:inline-flex;align-items:center;gap:3px;}
+.dr-slot .scName svg{width:14px;height:14px;}
 /* "the next chord lands here": a dashed outline, not the accent FILL that means selected */
 .dr-slot.is-sel{border:2px dashed var(--accent-ink);}
 .dr-slot.is-bad{border-color:var(--bad);}
 .dr-slot.is-bad svg{color:var(--bad);}
-.dr-slot.is-playing{background:var(--accent-deep);}
-.dr-pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;}
-.dr-chord{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--r-btn);color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,background .15s;}
-.dr-chord:active{transform:scale(.95);background:var(--accent-deep);}
-.dr-chordN{font-family:'Space Mono',monospace;font-weight:700;font-size:1.1rem;}
-.dr-chordR{font-size:.74rem;color:var(--txt-soft);}
+.dr-slot.is-playing{background:var(--accent-dim);}
+/* the whole key: 4 + 3, never one chord alone on a third row */
+.ccChips.dr-pal7{grid-template-columns:repeat(4,1fr);}
 
 /* ---- the round summary ---- */
 .dr-sum{display:flex;flex-direction:column;gap:10px;}
@@ -126,5 +123,7 @@
   .dr-opts{grid-template-columns:repeat(4,1fr);}
   .dr-opts2{grid-template-columns:1fr 1fr;}
   .dr-cols4{grid-template-columns:repeat(6,1fr);}
-  .dr-slot{min-height:46px;}
+  .suggChip.dr-slot{min-height:46px;}
+  .prog.dr-slots{min-height:0;padding:6px;}
+  .ccChips.dr-pal7{grid-template-columns:repeat(7,1fr);}
 }

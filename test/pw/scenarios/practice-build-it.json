@@ -7,6 +7,7 @@
   },
   "persona": "beginner",
   "steps": [
+    { "action": "waitFor", "selector": "#s-library .listItem", "timeoutMs": 15000 },
     {
       "action": "tap",
       "selector": ".tabbar button[data-tab=drill]"
@@ -34,6 +35,21 @@
       "action": "evalAssert",
       "label": "beginner help: the three chords with their numbers, and the pattern",
       "js": "[].map.call(document.querySelectorAll('.dr-chord'),function(b){return b.textContent;}).join('|')==='AI|DIV|EV'&&/I = A, IV = D, V = E/.test(document.querySelector('.dr-ask').textContent)&&/I I I I \\/ IV IV I I \\/ V IV I I/.test(document.querySelector('.dr-pattern').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the app's own chord chips in the app's own strip, in full rows",
+      "js": "document.querySelectorAll('.ccChips > .suggChip.dr-chord').length===3&&document.querySelectorAll('.prog > .suggChip.dr-slot').length===12&&(function(){var y={};[].forEach.call(document.querySelectorAll('.dr-chord'),function(c){y[c.offsetTop]=1;});return Object.keys(y).length===1;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "no hole between the bars and the chords",
+      "js": "document.querySelector('.dr-pal').getBoundingClientRect().top-document.querySelector('.dr-slots').getBoundingClientRect().bottom<=16"
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen in on the app's strum and tone",
+      "js": "(function(){var A=window.ChordAudio,s=A.strum,t=A.tone;window.__snd=[];A.strum=function(f){window.__snd.push('strum:'+f.join(','));return s.apply(A,arguments);};A.tone=function(h){window.__snd.push('tone:'+Math.round(h));return t.apply(A,arguments);};return true;})()"
     },
     {
       "action": "evalAssert",
@@ -108,6 +124,11 @@
       "js": "window.Practice._sim.peek().slots.join(' ')==='I I I I IV IV I I IV V I I'&&document.querySelector('[data-act=check]').disabled===false"
     },
     {
+      "action": "evalAssert",
+      "label": "every tapped chord was strummed by the app's own strum",
+      "js": "window.__snd.length===12&&window.__snd.every(function(x){return /^strum:/.test(x);})"
+    },
+    {
       "action": "tap",
       "selector": "[data-act=check]"
     },
@@ -115,6 +136,10 @@
       "action": "assertText",
       "selector": ".dr-fb.is-bad",
       "contains": "Bar 9 is the V: E."
+    },
+    {
+      "action": "assertInViewport",
+      "selector": ".dr-fb.is-bad"
     },
     {
       "action": "evalAssert",
@@ -188,6 +213,11 @@
       "contains": "Yes. That is I, IV and V in G."
     },
     {
+      "action": "evalAssert",
+      "label": "forget the taps",
+      "js": "(window.__snd.length=0,true)"
+    },
+    {
       "action": "tap",
       "selector": "[data-act=bhear]"
     },
@@ -195,6 +225,15 @@
       "action": "waitFor",
       "selector": ".dr-slot.is-playing",
       "timeoutMs": 4000
+    },
+    {
+      "action": "wait",
+      "ms": 2400
+    },
+    {
+      "action": "evalAssert",
+      "label": "Hear it strums the three chords in order, then the marker clears",
+      "js": "window.__snd.length===3&&window.__snd.every(function(x){return /^strum:/.test(x);})&&new Set(window.__snd).size===3&&!document.querySelector('.dr-slot.is-playing')"
     },
     {
       "action": "screenshot",

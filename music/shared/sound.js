@@ -54,7 +54,8 @@
  *     phrase: events = [{ midi:[60,64,67], dur:0.5 }, ...], one after another,
  *     several pitches in one event sounding together. Scheduled whole on the
  *     AudioContext clock. opts.onEvent(i), opts.onStop(finished). Used by the
- *     Practice tab (the mode question, a built chord, a reference note).
+ *     Practice tab for the scale in Hear the mode (chords are strummed by the
+ *     chord pack instead).
  *   Sound.stopAll()                              - stop whatever is playing,
  *     app-wide, without holding a handle (teardown safety net for a view
  *     that's going away).

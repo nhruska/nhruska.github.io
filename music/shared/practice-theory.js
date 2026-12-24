@@ -135,24 +135,29 @@
   function modeNotes(rootName, mode) { return Circle.scaleInKey(rootName, mode); }
   function modeRootName(rootName, mode) { return Circle.preferredTonicName(rootName, mode); }
 
-  // What the app plays. events: [{ midi:[...], dur:seconds }] for Sound.playPhrase.
-  // The root always sounds FIRST, low and long, so "home" is never in doubt.
-  //   beginner     - root, the scale up, the home chord
-  //   intermediate - root, the scale up and back down, the home chord
+  // What the app plays. events: [{ midi:[n], dur:seconds }] for Sound.playPhrase,
+  // one note at a time from the octave the scale button uses. The root always
+  // sounds FIRST and longest, so "home" is never in doubt.
+  //   beginner     - root, the scale up, then the home chord (modeHome)
+  //   intermediate - root, the scale up and back down, then the home chord
   //   advanced     - root, the scale up once, quicker, no chord
   function modePhrase(rootName, mode, level) {
     level = lvl(level);
     var pc = pcOf(rootName); if (pc < 0) return [];
-    var steps = modeSteps(mode), bass = 48 + pc, base = 60 + pc, ev = [];
+    var steps = modeSteps(mode), base = 60 + pc, ev = [];
     var step = level === 'advanced' ? 0.26 : 0.32;
-    ev.push({ midi: [bass, base], dur: level === 'advanced' ? 0.6 : 0.85 });
+    ev.push({ midi: [base], dur: level === 'advanced' ? 0.6 : 0.85 });
     var up = steps.map(function (s) { return base + s; }).concat([base + 12]);
     up.forEach(function (m, i) { ev.push({ midi: [m], dur: i === up.length - 1 ? step * 1.6 : step }); });
     if (level === 'intermediate') {
       up.slice(0, -1).reverse().forEach(function (m, i, a) { ev.push({ midi: [m], dur: i === a.length - 1 ? step * 1.6 : step }); });
     }
-    if (level !== 'advanced') ev.push({ midi: [bass, base, base + steps[2], base + steps[4]], dur: 1.1 });
     return ev;
+  }
+  // The home chord strummed after the scale, as a chord token. None at advanced.
+  function modeHome(rootName, mode, level) {
+    if (lvl(level) === 'advanced' || pcOf(rootName) < 0) return null;
+    return pcName(pcOf(rootName)) + (MODE_FAMILY[mode] === 'minor' ? 'm' : '');
   }
   function phraseSeconds(ev) { return ev.reduce(function (t, e) { return t + e.dur; }, 0); }
 
@@ -272,16 +277,11 @@
     var head = (item.bars > 4 ? 'Bar ' : 'Chord ') + (f.bar + 1) + ' is the ' + f.want + ': ' + chordForRoman(item, f.want) + '.';
     return n > 1 ? head + ' ' + (n - 1) + ' more to fix.' : head;
   }
-  // The pitches of a built chord, for Sound.playPhrase (root low, triad above).
-  // Only the three triads the palette offers (major, minor, diminished), so
-  // the intervals are stated here; the root is read from the chord's own
-  // spelling, which is why "E#dim" (the vii of F# major) still sounds.
-  function chordMidi(chord) {
+  // The app's chord TOKEN for a chord spelled in a key: sharps only, which is
+  // what the chord pack looks voicings up by ("Bb" -> "A#", "E#dim" -> "Fdim").
+  function chordToken(chord) {
     var m = /^([A-G][#b]*)(m|dim)?$/.exec(String(chord || ''));
-    var pc = m ? pcOf(m[1]) : -1;
-    if (pc < 0) return [];
-    var r = 48 + pc, third = m[2] ? 3 : 4, fifth = m[2] === 'dim' ? 6 : 7;
-    return [r, r + third, r + fifth, r + 12];
+    return m ? pcName(pcOf(m[1])) + (m[2] || '') : '';
   }
 
   var API = {
@@ -291,10 +291,10 @@
     findItems: findItems, findFrets: findFrets, findWhere: findWhere, checkFind: checkFind,
     MODES: MODES, MODE_NAME: MODE_NAME, MODE_HINT: MODE_HINT, MODE_FAMILY: MODE_FAMILY,
     modeItems: modeItems, modeRoots: modeRoots, modeNotes: modeNotes, modeRootName: modeRootName,
-    modePhrase: modePhrase, phraseSeconds: phraseSeconds, modeTeach: modeTeach,
+    modePhrase: modePhrase, modeHome: modeHome, phraseSeconds: phraseSeconds, modeTeach: modeTeach,
     FORMS: FORMS, BUILD_KEYS: BUILD_KEYS, formById: formById,
     buildItems: buildItems, buildItem: buildItem, buildCanonical: buildCanonical, buildAccepted: buildAccepted,
-    buildPalette: buildPalette, checkBuild: checkBuild, chordForRoman: chordForRoman, buildTeach: buildTeach, chordMidi: chordMidi
+    buildPalette: buildPalette, checkBuild: checkBuild, chordForRoman: chordForRoman, buildTeach: buildTeach, chordToken: chordToken
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.PracticeTheory = API;
