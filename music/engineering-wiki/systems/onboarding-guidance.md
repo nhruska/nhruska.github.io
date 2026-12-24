@@ -46,6 +46,22 @@ Operator ruling: guidance never clutters a working surface.
 - Tests: session-gate block in `test/notables.test.js`; scenarios
   `guidance-calm-quiet.json` / `guidance-calm-session.json`.
 
+## Context hints (S-GUIDE-CONTEXT)
+
+The lasting counterpart of the one-time tips: the song view, the Studio and
+Compose each show ONE line about what is on screen, and a tap opens a little
+more. It replaced the generic help button.
+
+- Builders + copy: [context-hints.js](../../shared/context-hints.js), pure and
+  graded by Guidance level (unset = beginner). Callers pass names already
+  spelled for the key: `renderSongHint` / `renderComposeHint` (songbook.js),
+  `renderGuide` (tracks.js). Each keeps its own open state across re-renders.
+- A song that states no key says "home" only when `firstChordIsHome` agrees
+  (two thirds of the chords fit, and a minor start is not just as likely to be
+  its relative major). Otherwise the line is the chord change to practice.
+- Not a Notable: never pops up, never dismissed, takes no session slot.
+- Tests: `test/context-hints.test.js`, scenario `context-hints.json`.
+
 ## Header orientation (UAT r3 revival)
 
 Tour-only orientation proved too little once lived with - the header now

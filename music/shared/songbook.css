@@ -1953,19 +1953,26 @@ footer{display:none;}
 .toast.warn{color:var(--warn);border-color:var(--warn);}
 .toast.err{color:var(--bad);border-color:var(--bad);}
 
-/* HELP-icon convention: a portable, CSS-only marker for an always-available
-   explainer toggle - add this class ALONGSIDE a toggle's own class (e.g.
-   class="bt-st-why-toggle helpIcon") to prefix its label with a small (i)-style
-   glyph, no markup change needed. Declared here (not tracks.css) so it is reusable
-   app-wide - songbook.css loads on every page. */
-.helpIcon::before{content:'\24D8';margin-right:.35em;opacity:.75;font-weight:400;}
+/* HINT: one quiet line about what is on this screen (context-hints.js), opened
+   by a tap. No fill and no border: it must read as a note, not as a button in a
+   row of buttons - the chevron says it opens. Used by the song view, the Studio
+   and Compose. */
+.ctxHintHost[hidden]{display:none;}
+.ctxHint{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:4px 2px;background:none;border:0;
+  color:var(--txt-soft);font-family:inherit;font-size:.82rem;line-height:1.35;text-align:left;cursor:pointer;}
+.ctxHint::after{content:'';flex:0 0 auto;width:7px;height:7px;margin-top:-4px;border-right:2px solid var(--accent-ink);
+  border-bottom:2px solid var(--accent-ink);transform:rotate(45deg);transition:transform .18s;}
+.ctxHint[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:3px;}
+.ctxHintMore{padding:0 2px 8px;font-size:.8rem;line-height:1.5;color:var(--txt-soft);}
+.ctxHintMore[hidden]{display:none;}
+.ctxHintMore p{margin:0 0 6px;}
 
 /* ACCORDION: the EXCLUSIVE disclosure-group primitive - shared/accordion.js owns
    the one-open-at-a-time state machine; this .accSec/.accBtn/.accBody family is its
    ONE visual (never hand-roll a second accordion look). For PANEL surfaces
    (sheets/dialogs) with a single scroller; Compose stays flattened (no accordions)
    for screen scrollers. Declared here (not a page style) for the same app-wide-SSOT
-   reason as .helpIcon above. */
+   reason as .ctxHint above. */
 /* UAT batch 4 ("accordion items need individual distinction... not clear it's
    accordions... space very small between?"): the sections used to be flush rows
    separated by a hairline, which is the visual grammar of a LIST, not of a set of
@@ -2431,7 +2438,7 @@ body.miniplayer .toast{bottom:calc(max(env(safe-area-inset-bottom,0px), 8px) + 1
   #practiceBody .songActRow .songActBtn{min-height:44px;padding:6px 10px;white-space:nowrap;}
   #practiceBody .queueNav{flex:0 1 220px;order:1;}
   #practiceBody .chordTip{flex:0 0 auto;order:1;}
-  #practiceBody .sheet{order:3;}
+  #practiceBody .sheet,#practiceBody .ctxHintHost{order:3;}
   #practiceBody .actions{order:4;}
   #practiceBody .note{order:5;}
 }

@@ -445,9 +445,8 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
   .bt-st-notes{text-transform:none;letter-spacing:0;}
   /* The controls row: Play (primary; 44px override below - the shared .soundToggle
      is 32px, right for Compose's compact inline preview but too small for the
-     Studio's primary control), Speed (one compact cycling button), and Guide (the
-     app-wide .helpIcon glyph, G4 - was a bespoke `?`; content renders below the
-     fretboard, see the .bt-st-guidebtn wiring). Sits ahead of the notes line so
+     Studio's primary control), and Speed (one compact cycling
+     button). Sits ahead of the notes line so
      it reads as the section's primary controls. */
   .bt-st-ctrlrow{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
   .bt-studio .bt-st-ctrlrow .soundToggle{width:44px;height:44px;}
@@ -462,12 +461,6 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
     font-family:inherit;font-weight:700;font-size:.78rem;border-radius:var(--r-btn-sm);cursor:pointer;
     transition:transform .08s,background .15s,color .15s,border-color .15s;}
   .bt-st-speedbtn:active{transform:scale(.96);}
-  .bt-st-guidebtn.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent-ink);}
-  /* .helpIcon (songbook.css) reserves a right margin for the LABEL TEXT that
-     normally follows its glyph - .bt-st-guidebtn has no label (icon-only, 44px
-     square, flex-centered), so that margin would push the glyph off-center.
-     Zero it here, scoped to this one placement. */
-  .bt-st-guidebtn.helpIcon::before{margin-right:0;}
   /* Studio-only scale-chip row (mode scale default + pent major/minor + blues), solo
      layer only. Mirrors .cofModes/.cofModeChip (Compose tab, below) so the chip
      visual language reads consistently. S-STUDIO-SCALESCROLL (operator UAT
@@ -741,6 +734,7 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
   .bt-st-guide-lbl{flex:0 0 auto;width:58px;font-family:'Space Mono',monospace;font-size:.62rem;
     font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-ink);padding-top:1px;}
   .bt-st-guide-txt{color:var(--txt-soft);}
+  .bt-st-guidewrap .bt-st-why p{margin:0 0 6px;font-size:.8rem;line-height:1.5;color:var(--txt-soft);}
 
 /* =====================================================================
  * Studio position-pager (key-explorer.js .scalePosCtrl/.scalePosBtn, base
@@ -867,7 +861,7 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
   .bt-st-viewseg{margin-left:auto;display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-btn-sm);overflow:hidden;}
   .bt-st-viewseg button{border:0;background:transparent;color:var(--txt-soft);font-family:inherit;font-size:.8rem;font-weight:700;padding:0 12px;min-height:44px;cursor:pointer;}
   .bt-st-viewseg button.on{background:var(--accent-deep);color:var(--accent-ink);}
-  .bt-studio.stview-cof [data-scale],.bt-studio.stview-cof [data-scalechips],.bt-studio.stview-cof [data-guidewrap],.bt-studio.stview-cof .bt-st-guidebtn{display:none;}
+  .bt-studio.stview-cof [data-scale],.bt-studio.stview-cof [data-scalechips],.bt-studio.stview-cof [data-guidewrap],.bt-studio.stview-cof [data-hint]{display:none;}
   .bt-studio:not(.stview-cof) [data-cofhero],.bt-studio:not(.stview-cof) [data-cofreset]{display:none;}
   /* Round 7: chips the SONG itself uses light with the accent OUTLINE (the
      fill->outline->neutral ladder - fill stays reserved for selection). */

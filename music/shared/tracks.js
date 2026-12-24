@@ -223,6 +223,11 @@
     var elPlayer = document.createElement('div');
     elPlayer.className = 'bt-player';
     document.body.appendChild(elPlayer);
+    // The open Studio's hint follows a Guidance level change made in Settings.
+    var refreshStudioHint = null;
+    global.addEventListener && global.addEventListener('music:guidance-level', function () {
+      if (refreshStudioHint) refreshStudioHint();
+    });
     // Eagerly resumes the WebAudio context the instant a finger LANDS
     // anywhere on the player/Studio overlay (pointerdown), rather than
     // waiting for the click on a chord chip that actually schedules the
@@ -870,8 +875,24 @@
       // for every chip - a scale-chip swap changes scaleKey/notes, never the
       // key) as card()'s optional 3rd arg, so any {relMinor}/{relMajor} token
       // in the card text (e.g. pentMajor.shapes) names the concrete instance.
+      var hintState = { open: false }, guideNow = null;
       function renderGuide(scaleKey, notes) {
         if (!guideBox) return;
+        guideNow = [scaleKey, notes];
+        var GL = guidanceLevelRef(), level = GL ? GL.get() : null;
+        var CH = global.ContextHints, C = circleRef();
+        var hint = CH ? CH.studio({ level: level, scaleKey: scaleKey, notes: notes,
+          minorOverMajor: ((C && C.modeInfo && C.modeInfo(th.scaleMode)) || {}).family === 'major' }) : null;
+        if (CH) CH.paint(elPlayer.querySelector('[data-hint]'), hint, hintState, elPlayer.querySelector('[data-guidewrap]'));
+        // A beginner gets the hint's own two lines: the card's words (vamp,
+        // dominant, arpeggio) are past that level.
+        var frame = elPlayer.querySelector('[data-scaleframe]');
+        if (hint && hint.more.length) {
+          if (frame) frame.hidden = true;
+          guideBox.innerHTML = hint.more.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+          return;
+        }
+        if (frame) frame.hidden = !frame.textContent;
         var SG = soloGuideRef();
         var card = SG ? SG.card(scaleKey, notes, th.key) : null;
         if (!card) { guideBox.innerHTML = ''; return; }
@@ -1293,21 +1314,14 @@
         + '</div>'
         + '<div class="bt-st-body">'
         // F12/F13/F15 (operator UAT 2026-07-05): the controls row - Play
-        // (primary, 44px, was a 32px .soundToggle lost among the label text),
+        // (primary, 44px, was a 32px .soundToggle lost among the label text) and
         // Speed (one compact cycling button, replaces the 3-button Slow/Med/
-        // Fast segmented control), and Guide (a `?` icon, replaces the
-        // "Guide" text toggle - its content moves below the fretboard, see
-        // data-guide further down, F18). Sits at the TOP of the solo
+        // Fast segmented control). Sits at the TOP of the solo
         // section, ahead of the notes line, so it reads as the section's
         // primary controls rather than one more inline label decoration.
         + '<div class="bt-st-sec"><div class="bt-st-ctrlrow" data-ctrlrow>'
         + '<button class="iconBtn soundToggle bt-st-soundtoggle" data-soundtoggle type="button" aria-label="Hear this scale" aria-pressed="false">' + PLAY_SVG + '</button>'
         + '<button class="bt-st-speedbtn" data-speedtoggle type="button">' + esc(TEMPO_LABEL[tempo] || TEMPO_LABEL[TEMPO_DEFAULT]) + '</button>'
-        // G4: the app-wide help-icon convention (songbook.css .helpIcon, an
-        // (i)-style glyph prefix) replaces the ad-hoc "?" text - one explainer
-        // glyph for the whole app instead of a bespoke one just for the Studio.
-        // aria-label is unchanged (screen readers never read the visible glyph).
-        + '<button class="iconBtn bt-st-guidebtn helpIcon" data-guidetoggle type="button" aria-label="Show the scale guide" aria-pressed="false"></button>'
         // Round 7 ("need to toggle between COF and fretboard, leaving
         // play/tempo always shown"): one theory visual at a time on a phone.
         // The seg rides the pinned controls row; choice persists.
@@ -1329,31 +1343,16 @@
         // retired - the fretboard always spans frets 0-12 now (see
         // scaleRenderOpts above), so there is nothing left to toggle.
         + '<div class="bt-st-scale" data-scale></div>'
-        // S-STUDIO-GUIDEFOLD (operator UAT 2026-07-27): the scale-DESCRIPTION
-        // (data-scaleframe) and the fretboard LEGEND (data-legend) used to sit in
-        // the always-visible inline flow (between chips and fretboard, and below
-        // it), eating the vertical space that kept the chords-in-key below the
-        // fold. They now live inside ONE on-demand container (data-guidewrap) with
-        // the per-scale mentor card (data-guide), hidden by default and revealed
-        // TOGETHER by the `?` guide toggle in the controls row above. So the inline
-        // flow is free of them; tapping `?` shows description + legend + guide.
-        // Each still re-derives on Studio open + every chip switch (select() writes
-        // data-scaleframe, renderLegend writes data-legend, renderGuide writes
-        // data-guide) regardless of the wrapper's hidden state, so content is never
-        // stale when the toggle opens. data-scaleframe keeps its own [hidden]
-        // (framing-text-present) toggle inside the wrapper - no framing == no empty
-        // description row even when the wrapper is open.
+        // One hint about the scale on screen (context-hints.js). Tapping it opens
+        // data-guidewrap: the scale description, the dot legend and the scale
+        // card. They stay folded so the chords-in-key keep their place above the
+        // fold (S-STUDIO-GUIDEFOLD, operator UAT 2026-07-27), and re-derive on
+        // every chip switch whether folded or not.
+        + '<div class="ctxHintHost" data-hint></div>'
         + '<div class="bt-st-guidewrap" data-guidewrap hidden>'
-        // M-EAR wave 1.6 (U16): the Legend primitive (shared/legend.js) - dot-
-        // swatch + label rows. An empty container (Legend.render() returned null)
-        // is already invisible; Legend.render()'s element carries its own .legend
-        // styling.
         + '<div class="bt-st-scaleframe" data-scaleframe hidden></div>'
-        + '<div data-legend></div>'
-        // M-GUIDE W3a: the per-scale mentor card (SoloGuide). Re-derives on every
-        // chip switch, so the `?` is a cheap re-open affordance (not a one-shot
-        // dismiss). No [hidden] here - the wrapper owns the show/hide now.
         + '<div class="bt-st-why" data-guide></div>'
+        + '<div data-legend></div>'
         + '</div>'
         + '</div>'
         // Circle-of-fifths wheel - BELOW the fretboard (operator UAT
@@ -1419,11 +1418,7 @@
       // true) sets the real state) - this class is cleared here so the render
       // never asserts a state setVid has not resolved yet.
       elPlayer.classList.remove('vidopen');
-      // M-GUIDE W3a, relocated (F18): Guide toggle/box element refs (built
-      // above in the template string, so they exist as soon as
-      // elPlayer.innerHTML lands) - guideToggle now lives in the controls
-      // row, guideBox now renders below the fretboard/legend.
-      var guideToggle = elPlayer.querySelector('[data-guidetoggle]'), guideBox = elPlayer.querySelector('[data-guide]');
+      var guideBox = elPlayer.querySelector('[data-guide]');
       // M-EAR wave 1.6 (U16): the Legend container ref (replaces the old
       // target-caption ref).
       var legendEl = elPlayer.querySelector('[data-legend]');
@@ -1968,6 +1963,8 @@
         if (chordTrail) { chordTrail.clear(); renderTrail(); } // old-key taps do not belong to the new key
         wireScaleChips({ forceMode: true }); // rebuild chip set for new key, default 'mode'
         renderFretboard(th, 'mode');   // th.rootPc (live) -> the new key
+        var frameEl = elPlayer.querySelector('[data-scaleframe]');
+        if (frameEl) frameEl.textContent = ''; // the last chip's words, about the old key
         renderGuide(th.scaleMode, th.notes);
         renderJamPanel('mode');
         renderLegend();
@@ -1998,11 +1995,8 @@
       // consumer in this app (firstrun/diagrampref/backup all already do
       // this - whynote/scaletip are auto-appearing guidance exactly like
       // them, so they get the same one-tap-gone-for-good affordance). The
-      // on-demand '?' SoloGuide card (data-guide, above) is deliberately
-      // UNCHANGED by this fix - it is a manual collapse/expand toggle the
-      // user opens themselves, never auto-shown, so it is not "unbidden"
-      // guidance and does not need a dismiss-forever affordance (see its own
-      // comment above, "not a one-shot Notable dismiss").
+      // scale hint (data-hint, above) is not one of these: it is quiet, always
+      // there and opened by the user, so it has no dismiss.
       try {
         var wnOpts = whynoteBanner(th);
         if (wnOpts) wnOpts.onDismiss = function () { if (wnEl && wnEl.parentNode) wnEl.parentNode.removeChild(wnEl); };
@@ -2362,17 +2356,7 @@
         cofHero.querySelector('.bt-st-wheel').appendChild(wheelEl);
       }
       renderCofHero();
-      // S-STUDIO-GUIDEFOLD (operator UAT 2026-07-27): the `?` now toggles the whole
-      // on-demand wrapper (data-guidewrap) - description + legend + guide card
-      // together - not just the guide box. guideBox keeps its own ref (renderGuide
-      // writes into it regardless of the wrapper's hidden state, so content is
-      // ready when the wrapper opens).
-      var guideWrap = elPlayer.querySelector('[data-guidewrap]');
-      if (guideToggle && guideWrap) guideToggle.onclick = function () {
-        var show = guideWrap.hidden; guideWrap.hidden = !show;
-        guideToggle.classList.toggle('on', show);
-        guideToggle.setAttribute('aria-pressed', show ? 'true' : 'false');
-      };
+      refreshStudioHint = function () { if (guideNow) renderGuide(guideNow[0], guideNow[1]); };
       // G4 S-JAM-STARTER: tap = load the resolved candidate via activate(), the
       // SAME function every finder result card uses (studio when key+mode
       // resolve, else the bare player) - no duplicate loader. jamStarterCandidate

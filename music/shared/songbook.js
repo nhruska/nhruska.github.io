@@ -416,6 +416,22 @@
     }
     return null;
   }
+  // A song that states no key takes its first chord as home. Pure + exported for
+  // tests: do the other chords back that up well enough to SAY so? Two thirds
+  // must fit the key, and a minor start is withheld when the song also holds
+  // its relative major's I and V (Em C G D is as likely to be in G), unless a
+  // major V settles it (the E7 in Am).
+  function firstChordIsHome(chords, root, mode) {
+    var g = inferKey(chords), mk = canonMode(mode);
+    if (!g || rootPc(g.root) !== rootPc(root) || g.mode !== mk) return false;
+    var fits = chords.filter(function (c) { return chordInKey(c, root, mk); }).length;
+    if (fits * 3 < chords.length * 2) return false;
+    if (mk !== 'Minor') return true;
+    var has = function (st) { // a major chord st semitones above home
+      return chords.some(function (c) { var p = splitChord(c); return p && !/^(m(?!aj)|dim)/.test(p.qual) && rootPc(p.root) === (rootPc(root) + st) % 12; });
+    };
+    return has(7) || !(has(3) && has(10));
+  }
   // Pure + exported for tests: the note names for one chip. scaleId is one of
   // 'mode' | 'pentMajor' | 'pentMinor' | 'blues' | 'mixolydian'. 'mode' resolves
   // to the KEY's own scale - the 6-note blues scale when keyMode is Blues
@@ -1445,6 +1461,41 @@
       if (detail && detail.addEventListener) detail.addEventListener('click', retire, true); // capture: the chips stop the bubble
     }
 
+    // The song's own hint (context-hints.js), under the words so it never moves
+    // them. `known` = the record states its key; otherwise the key came from the
+    // first chord, and the hint only calls it home when the other chords agree.
+    var songHintState = { id: null, open: false };
+    function renderSongHint(s, seq, k, known, disp) {
+      var CH = global.ContextHints, host = el.practiceBody.querySelector('#songHint');
+      if (!CH || !host) return;
+      if (songHintState.id !== s.id) songHintState = { id: s.id, open: false };
+      var chords = seq.filter(function (c, i) { return seq.indexOf(c) === i; });
+      // Playing order comes from the sheet's own [chord] marks; `seq` only lists them.
+      var played = [];
+      (s.sheet || []).forEach(function (row) {
+        String((row && row[1]) || '').replace(/\[([^\]]+)\]/g, function (m, c) { played.push(tpose(c, STATE.transpose)); });
+      });
+      if (played.length < 2) played = seq;
+      var GL = guidanceLevelRef();
+      var d = { level: GL ? GL.get() : null, chords: chords.map(disp), change: CH.topChange(played.map(disp)) };
+      var mk = k.mode && canonMode(k.mode), home = k.key && MODES[mk] ? chordsFromDegrees(k.key, mk, [0])[0] : null;
+      if (home && (known || firstChordIsHome(chords, k.key, mk))
+        && chords.some(function (c) { return rootPc((splitChord(c) || {}).root) === rootPc(k.key) && chordInKey(c, k.key, mk); })) {
+        var ST = global.StudioTheory, C = global.Circle;
+        var tonic = C && C.preferredTonicName ? C.preferredTonicName(k.key, k.mode) : k.key;
+        var id = ST ? ST.inferSoloDefault(k.key, k.mode, seq) : 'mode';
+        var modal = id === 'mixolydian' || id === 'dorian';
+        d.home = disp(home);
+        d.key = tonic + ' ' + mk.toLowerCase();
+        d.romans = chords.map(function (c) { return romanInKey(c, k.key, mk, romanStyle()); });
+        d.outside = chords.filter(function (c) { return !chordInKey(c, k.key, mk); }).map(disp);
+        d.notes = soloChipScale(k.key, modal ? canonMode(id) : mk, modal ? 'mode' : id) || [];
+        d.scale = d.notes.length ? tonic + ' ' + (id === 'pentMajor' ? 'major pentatonic' : id === 'pentMinor' ? 'minor pentatonic'
+          : (modal ? canonMode(id) : mk).toLowerCase()) : null;
+      }
+      CH.paint(host, CH.song(d), songHintState);
+    }
+
     // U5 (ui-ux-polish-20261008): the song view's practice sheet wraps its
     // chord-over-lyric rows at the MEASURED character budget, exactly like the
     // Stage - one measurement (sheetWrapMaxChars, below) serves both. Before
@@ -1609,10 +1660,12 @@
       if (view === 'chords') {
         body = chips
           + '<div class="sheet campfireSheet" id="sheetBox">' + renderSheet(s, STATE.transpose, 'chords', dispMap) + '</div>'
+          + '<div class="ctxHintHost" id="songHint"></div>'
           + actions;
       } else {
         body = chips
           + '<div class="sheet" id="sheetBox"></div>'
+          + '<div class="ctxHintHost" id="songHint"></div>'
           + actions
           + '<p class="note">Sheet shows a short representative snippet. Full lyrics open on a licensed site.</p>';
       }
@@ -1621,6 +1674,7 @@
       var sheetBoxEl = view === 'chords' ? null : el.practiceBody.querySelector('#sheetBox');
       songSheetCtx = sheetBoxEl ? { box: sheetBoxEl, s: s, view: view, map: dispMap, w: 0 } : null;
       if (songSheetCtx) fillSongSheet(songSheetCtx);
+      renderSongHint(s, seq, soloKey, !!(mergedRec && mergedRec.key && mergedRec.mode), dispMap);
       renderSaveBasicsNotable(); // M-GUIDANCE: one-shot beginner cue, prepended above the card
       renderChordTapNotable(); // S-CHORDCHIP-A11Y: one-shot tap-to-hear cue, under the chip row
       var qPrev = el.practiceBody.querySelector('#qPrev'); if (qPrev) qPrev.onclick = function () { navQueue(-1); };
@@ -4569,7 +4623,7 @@
       var scroller = el.composeChords;
       if (scroller) {
         Array.prototype.slice.call(scroller.children).forEach(function (n) {
-          if (n !== grid && n !== el.suggest) scroller.removeChild(n);
+          if (n !== grid && n !== el.suggest && n !== el.composeHint) scroller.removeChild(n);
         });
       }
       var view = effectiveChordView();
@@ -5172,8 +5226,42 @@
       chip.innerHTML = html;
       return chooserChip(chip, c);
     }
+    // Compose's own hint (context-hints.js), under the suggestions: what the
+    // chords so far are doing, or how to begin.
+    var composeHintState = { open: false };
+    function renderComposeHint() {
+      var CH = global.ContextHints, host = el.composeHint;
+      if (!CH || !host) return;
+      var GL = guidanceLevelRef(), root = songKey.root, mk = canonMode(songKey.mode);
+      var d = { level: GL ? GL.get() : null, chords: progression.map(dispChordName) };
+      if (root && MODES[mk]) {
+        var deg = function (list) { return chordsFromDegrees(root, mk, list).map(dispChordName); };
+        // Only a pattern the next chord really finishes, not one it merely continues.
+        var fin = completions(progression, root, mk).filter(function (c) {
+          return PROGRESSIONS.some(function (p) { return p.name === c.name && p.degrees.length === progression.length + 1; });
+        })[0], lastRoot = progression.length && splitChord(progression[progression.length - 1]);
+        d.home = deg([0])[0];
+        d.endsHome = !!lastRoot && rootPc(lastRoot.root) === rootPc(root) && chordInKey(progression[progression.length - 1], root, mk);
+        d.key = (global.Circle && global.Circle.preferredTonicName ? global.Circle.preferredTonicName(root, String(songKey.mode).toLowerCase()) : root) + ' ' + MODES[mk].label.toLowerCase();
+        d.romans = progression.map(labelRoman);
+        d.outside = progression.filter(function (c, i) { return progression.indexOf(c) === i && !chordInKey(c, root, mk); }).map(dispChordName);
+        // What pulls home: V in major, V7 in blues, the flat 7 chord in the rest.
+        d.lead = deg([mk === 'Major' ? 4 : mk === 'Blues' ? 2 : 6])[0];
+        d.starter = mk === 'Major' ? deg([0, 4, 5, 3]) : mk === 'Minor' ? deg([0, 5, 2, 6]) : null;
+        // Borrowed from the parallel key: bVII and iv in major, IV in minor.
+        d.borrow = mk === 'Major' ? [tpose(root, 10), tpose(root, 5) + 'm'].map(dispChordName)
+          : mk === 'Minor' ? [dispChordName(tpose(root, 5))] : null;
+        d.finish = fin && { chord: dispChordName(fin.chord), name: fin.name };
+      }
+      CH.paint(host, CH.compose(d), composeHintState);
+    }
+    if (global.addEventListener) global.addEventListener('music:guidance-level', function () {
+      renderComposeHint();
+      if (STATE.current && currentTab === 'practice') renderPractice();
+    });
     function renderSuggest() {
       if (!el.suggest) return;
+      renderComposeHint();
       el.suggest.innerHTML = '';
       if (progression.length === 0) {
         // S-COMPOSE-CALM adaptive default (operator interview 2026-07-19): an
@@ -7560,7 +7648,7 @@
     buildClearSnapshot: buildClearSnapshot,
     applyClearSnapshot: applyClearSnapshot,
     // M-GUIDE W3b: Compose key-view solo-scale preview - pure derivation, exposed for tests
-    soloChipScale: soloChipScale,
+    soloChipScale: soloChipScale, firstChordIsHome: firstChordIsHome,
     soloChipCaption: soloChipCaption,
     // S-CHIPS-PLUS: degrees-line derivation, same export pattern as the two above
     soloChipDegrees: soloChipDegrees
