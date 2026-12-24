@@ -48,7 +48,7 @@
     {
       "action": "evalAssert",
       "label": "default is classical: A minor counts within its own scale",
-      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"i III iv v VI VII\""
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"i III iv v VI VII ii\u00b0\""
     },
     {
       "action": "tapChord",
@@ -104,7 +104,7 @@
     {
       "action": "evalAssert",
       "label": "lead sheet applies as Settings closes: palette counts from the major scale",
-      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"i bIII iv v bVI bVII\""
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"i bIII iv v bVI bVII ii\u00b0\""
     },
     {
       "action": "evalAssert",
@@ -144,7 +144,7 @@
     {
       "action": "evalAssert",
       "label": "a major key reads the same in lead sheet",
-      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii iii IV V vi\""
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii iii IV V vi vii\u00b0\""
     },
     {
       "action": "tap",
@@ -166,7 +166,7 @@
     {
       "action": "evalAssert",
       "label": "Mixolydian's seventh reads bVII",
-      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii IV v vi bVII\""
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii IV v vi bVII iii\u00b0\""
     },
     {
       "action": "tap",
@@ -191,7 +191,7 @@
     {
       "action": "evalAssert",
       "label": "and classical comes straight back",
-      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii IV v vi VII\""
+      "js": "(Array.from(document.querySelectorAll('.inKeyLead .scRn')).map(function(e){return e.textContent.trim()})).join(' ')===\"I ii IV v vi VII iii\u00b0\""
     }
   ]
 }

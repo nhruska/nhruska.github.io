@@ -62,9 +62,11 @@ test('#maxClose is a labeled type=button', function () {
   assert.ok(/type="button"/.test(m[0]) && /aria-label="Close"/.test(m[0]), m[0]);
 });
 
-test('Tune card h3 does not repeat the header purpose line (U3)', function () {
+test('Tune explains itself once, inside the tuner card (U3)', function () {
   assert.ok(!/<h3>Tuner\s*<span class="subNote">/.test(html), 'Tuner h3 must not carry the subNote');
-  assert.strictEqual((html.match(/bring each string up to the post/g) || []).length, 1, 'purpose line must appear exactly once (the contexts.tune header string)');
+  // The tuner card's own hint says what to do; the page around it does not repeat it.
+  assert.ok(!/bring each string up to the post|class="sub refSub"/.test(html), 'only the tuner card explains the tuner');
+  assert.ok(/id="tStrings"[^>]*aria-label="Strings\./.test(html), 'the string tiles keep their instructions for screen readers');
 });
 
 run();

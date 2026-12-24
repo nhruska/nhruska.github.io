@@ -106,6 +106,12 @@
     });
     return out;
   }
+  // The degrees diatonicChords drops: the key's diminished triads, in degree order.
+  function dimChords(root, modeKey) {
+    var rp = rootPc(root), m = MODES[canonMode(modeKey)]; if (rp == null || !m) return [];
+    return m.steps.filter(function (s, i) { return m.quals[i] === 'dim'; })
+      .map(function (s) { return ROOTS[(rp + s) % 12] + 'dim'; });
+  }
   // Does `chord` belong to the key's usable in-key set? Its root must sit on a
   // scale degree AND its triad quality must match that degree's quality - a 7th
   // reduces to its triad (D7 counts as D in G major; Dm7 does not). Used to keep
@@ -343,6 +349,7 @@
     chordRootFreq: chordRootFreq,
     rootPc: rootPc,
     diatonicChords: diatonicChords,
+    dimChords: dimChords,
     canonMode: canonMode,
     chordInKey: chordInKey,
     romanInKey: romanInKey,

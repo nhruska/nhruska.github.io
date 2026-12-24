@@ -1,0 +1,91 @@
+{
+  "name": "phone-list-landscape",
+  "note": "Ranked phone-review list, item 4: a song opened sideways showed its controls and no words. The words must show without a scroll on common sideways phones, with every control still 44px.",
+  "viewport": {
+    "width": 915,
+    "height": 412
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/index.html?p=guitar-standard"
+    },
+    {
+      "action": "wait",
+      "ms": 1100
+    },
+    {
+      "action": "evalAssert",
+      "label": "open Three Little Birds",
+      "js": "(function(){document.querySelector('.tabbar [data-tab=library]').click();document.querySelector('#segAll').click();var r=[].slice.call(document.querySelectorAll('#songsList .listItem')).find(function(x){return x.textContent.indexOf('Three Little Birds')>=0;});r.querySelector('.li-lead').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "resize",
+      "width": 915,
+      "height": 412,
+      "settleMs": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "4: 915x412 at least three chord lines show without a scroll",
+      "js": "[].slice.call(document.querySelectorAll('#practiceBody .lyrLine')).filter(function(l){var r=l.getBoundingClientRect();return r.top>0&&r.bottom<=innerHeight;}).length>=3"
+    },
+    {
+      "action": "evalAssert",
+      "label": "4: 915x412 nothing overlaps or runs off, and every control keeps 44px",
+      "js": "(function(){var d=document.querySelector('#practiceBody .detail'),D=d.getBoundingClientRect(),b=[].slice.call(d.querySelectorAll('.detailHead button,.practiceRow button,.songActRow button,.chordChips [data-c]')).filter(function(e){return e.offsetWidth;}).map(function(e){return [e,e.getBoundingClientRect()];});b.forEach(function(x){if(x[0].offsetHeight<42||x[1].right>D.right+1)throw new Error((x[0].id||x[0].textContent)+' '+x[0].offsetHeight+' '+x[1].right);});for(var i=0;i<b.length;i++)for(var j=i+1;j<b.length;j++){var p=b[i][1],q=b[j][1];if(b[i][0].contains(b[j][0]))continue;if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)throw new Error('overlap '+b[i][0].textContent+'/'+b[j][0].textContent);}return true;})()"
+    },
+    {
+      "action": "resize",
+      "width": 844,
+      "height": 390,
+      "settleMs": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "4: 844x390 at least three chord lines show without a scroll",
+      "js": "[].slice.call(document.querySelectorAll('#practiceBody .lyrLine')).filter(function(l){var r=l.getBoundingClientRect();return r.top>0&&r.bottom<=innerHeight;}).length>=3"
+    },
+    {
+      "action": "evalAssert",
+      "label": "4: 844x390 nothing overlaps or runs off, and every control keeps 44px",
+      "js": "(function(){var d=document.querySelector('#practiceBody .detail'),D=d.getBoundingClientRect(),b=[].slice.call(d.querySelectorAll('.detailHead button,.practiceRow button,.songActRow button,.chordChips [data-c]')).filter(function(e){return e.offsetWidth;}).map(function(e){return [e,e.getBoundingClientRect()];});b.forEach(function(x){if(x[0].offsetHeight<42||x[1].right>D.right+1)throw new Error((x[0].id||x[0].textContent)+' '+x[0].offsetHeight+' '+x[1].right);});for(var i=0;i<b.length;i++)for(var j=i+1;j<b.length;j++){var p=b[i][1],q=b[j][1];if(b[i][0].contains(b[j][0]))continue;if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)throw new Error('overlap '+b[i][0].textContent+'/'+b[j][0].textContent);}return true;})()"
+    },
+    {
+      "action": "resize",
+      "width": 740,
+      "height": 360,
+      "settleMs": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "4: 740x360 at least three chord lines show without a scroll",
+      "js": "[].slice.call(document.querySelectorAll('#practiceBody .lyrLine')).filter(function(l){var r=l.getBoundingClientRect();return r.top>0&&r.bottom<=innerHeight;}).length>=3"
+    },
+    {
+      "action": "evalAssert",
+      "label": "4: 740x360 nothing overlaps or runs off, and every control keeps 44px",
+      "js": "(function(){var d=document.querySelector('#practiceBody .detail'),D=d.getBoundingClientRect(),b=[].slice.call(d.querySelectorAll('.detailHead button,.practiceRow button,.songActRow button,.chordChips [data-c]')).filter(function(e){return e.offsetWidth;}).map(function(e){return [e,e.getBoundingClientRect()];});b.forEach(function(x){if(x[0].offsetHeight<42||x[1].right>D.right+1)throw new Error((x[0].id||x[0].textContent)+' '+x[0].offsetHeight+' '+x[1].right);});for(var i=0;i<b.length;i++)for(var j=i+1;j<b.length;j++){var p=b[i][1],q=b[j][1];if(b[i][0].contains(b[j][0]))continue;if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)throw new Error('overlap '+b[i][0].textContent+'/'+b[j][0].textContent);}return true;})()"
+    },
+    {
+      "action": "resize",
+      "width": 667,
+      "height": 375,
+      "settleMs": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "4: 667x375 at least three chord lines show without a scroll",
+      "js": "[].slice.call(document.querySelectorAll('#practiceBody .lyrLine')).filter(function(l){var r=l.getBoundingClientRect();return r.top>0&&r.bottom<=innerHeight;}).length>=3"
+    },
+    {
+      "action": "evalAssert",
+      "label": "4: 667x375 nothing overlaps or runs off, and every control keeps 44px",
+      "js": "(function(){var d=document.querySelector('#practiceBody .detail'),D=d.getBoundingClientRect(),b=[].slice.call(d.querySelectorAll('.detailHead button,.practiceRow button,.songActRow button,.chordChips [data-c]')).filter(function(e){return e.offsetWidth;}).map(function(e){return [e,e.getBoundingClientRect()];});b.forEach(function(x){if(x[0].offsetHeight<42||x[1].right>D.right+1)throw new Error((x[0].id||x[0].textContent)+' '+x[0].offsetHeight+' '+x[1].right);});for(var i=0;i<b.length;i++)for(var j=i+1;j<b.length;j++){var p=b[i][1],q=b[j][1];if(b[i][0].contains(b[j][0]))continue;if(p.left<q.right-1&&q.left<p.right-1&&p.top<q.bottom-1&&q.top<p.bottom-1)throw new Error('overlap '+b[i][0].textContent+'/'+b[j][0].textContent);}return true;})()"
+    }
+  ]
+}

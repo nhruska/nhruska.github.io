@@ -1,0 +1,63 @@
+{
+  "name": "phone-list-studio",
+  "note": "Ranked phone-review list, items 7 (the Studio's circle fills the width) and 11 (the big video's handle and dock take a 44px tap, and the player still clears the tab bar).",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/index.html?p=guitar-standard"
+    },
+    {
+      "action": "wait",
+      "ms": 1100
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .li-body"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".bt-player.mini.vidopen .bt-st-media",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "11: the shrink handle is 44px tall",
+      "js": "(function(){var a=[].slice.call(document.querySelectorAll('.bt-st-thmin,.bt-st-thdock')).filter(function(e){return e.offsetWidth;});return a.length>0&&a.every(function(e){return e.offsetHeight>=44&&e.offsetWidth>=44;});})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "11: the video card clears the mini player",
+      "js": "(function(){var m=[].slice.call(document.querySelectorAll('.bt-st-thmin,.bt-st-thdock')).reduce(function(a,e){return Math.max(a,e.getBoundingClientRect().bottom);},0),h=document.querySelector('.bt-player.mini .bt-st-head').getBoundingClientRect();return m<=h.top+1;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-vidscrim]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "open the Studio on its circle",
+      "js": "(function(){document.querySelector('.bt-player.mini .bt-st-head .bt-st-title').click();document.querySelector('[data-stview=cof]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "7: the circle fills most of the phone's width, whole and centered",
+      "js": "(function(){var r=[].slice.call(document.querySelectorAll('.cofWheel')).map(function(e){return e.getBoundingClientRect();}).filter(function(r){return r.width;})[0];return r.width>=innerWidth*.65&&r.left>=0&&r.right<=innerWidth&&Math.abs(r.left+r.right-innerWidth)<4&&Math.abs(r.width-r.height)<2;})()"
+    }
+  ]
+}

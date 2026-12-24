@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f12">
 <title>Music</title>
 <!-- Theme-resolution helpers, shared by this boot script, the Settings script, and the unit test. -->
@@ -118,11 +118,12 @@
           <button class="btn red" id="filterDone" type="button">Done</button>
         </div>
       </div>
-      <!-- SETLIST-view chrome: the count, the destructive Clear (arm-to-red) and
-           Start. Unmoved from the old Jam surface - operator ruling: Start stays
-           in the Setlist segment header, beside Clear. -->
+      <!-- SETLIST-view chrome: the count, a menu holding the destructive Clear
+           (arm-to-red), and Start. Clear sat bare beside Start; one level in, a
+           hurried Start tap can no longer land on it. -->
       <div class="setHead" id="setHead" hidden><div class="ti"><p id="setCount">No songs yet</p></div>
-        <button class="iconBtn setDelete" id="setClear" type="button" title="Clear setlist" aria-label="Clear setlist"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="moreWrap" id="setMoreWrap"><button class="iconBtn moreBtn" id="setMore" type="button" title="Setlist actions" aria-label="Setlist actions" aria-haspopup="true" aria-expanded="false"></button>
+          <div class="moreMenu" id="setMenu" hidden><button class="moreItem moreItemDanger" id="setClear" type="button">Clear setlist</button></div></div>
         <button class="btn red" id="performBtn" title="Start performance">Start</button></div>
       <!-- Repertoire list (merged songs + tracks) -->
       <div class="libSongs" id="libSongs">
@@ -228,8 +229,7 @@
           <h3>Tuner</h3>
           <div class="micBox" id="micBox"></div>
         </div>
-        <div class="sub refSub">Strings - tap one to jump to it. When the tuner is off, a tap plays its tone.</div>
-        <div class="tStrings" id="tStrings"></div>
+        <div class="tStrings" id="tStrings" role="group" aria-label="Strings. Tap one to jump to it, or to hear it when the tuner is off."></div>
         <!-- Accent colour lives in the Settings sheet (gear in the appbar). -->
       </div>
     </section>
@@ -891,7 +891,7 @@
 
   function start(profile, songs) {
     document.title = profile.label + ' - Music';
-    var contexts = Object.assign({}, CONTEXTS_BASE, { tune: 'Start, then bring each string up to the post - ' + profile.tuning });
+    var contexts = Object.assign({}, CONTEXTS_BASE, { tune: 'Tuning: ' + profile.tuning });
     var pack = window.ChordPackAdapter.buildAdapter(profile);
     // Backing Tracks tab: same instrument pack -> the Studio can draw the fretboard
     // scale + chord shapes for a track's key. Mounted here (not earlier) so the pack exists.
@@ -995,7 +995,7 @@
         songsList: el('songsList'), genreSel: el('genreSel'), keySel: el('keySel'), filterBtn: el('filterBtn'), filterLabel: el('filterLabel'), filterClear: el('filterClear'), filterSheet: el('filterSheet'), filterDone: el('filterDone'), search: el('search'), searchClear: el('searchClear'), libCount: el('libCount'),
         addBtn: el('addBtn'), searchWrap: el('searchWrap'), libSongs: el('libSongs'), libTracks: el('s-tracks'), libSet: el('libSet'),
         practiceEmpty: el('practiceEmpty'), practiceBody: el('practiceBody'),
-        setBody: el('setBody'), setBar: el('setBar'), setCount: el('setCount'), setClear: el('setClear'), performBtn: el('performBtn'),
+        setBody: el('setBody'), setBar: el('setBar'), setCount: el('setCount'), setClear: el('setClear'), setMore: el('setMore'), setMenu: el('setMenu'), performBtn: el('performBtn'),
         // SONGS-MERGE phase 1: the segmented All|Setlist switch and the two
         // chrome blocks it swaps (search+filters vs the setlist head row).
         songsSeg: el('songsSeg'), segAll: el('segAll'), segJams: el('segJams'), segSet: el('segSet'), segSetCount: el('segSetCount'),

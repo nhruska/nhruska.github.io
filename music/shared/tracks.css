@@ -232,8 +232,8 @@
      Chrome 100vh is the LARGE viewport (URL bar retracted), so in a short
      landscape viewport (~915x340) a 100vh budget grew the card past the bar
      and over its transport - the operator's "video covers the controls".
-     Budget: 58 top + card + 24 handle + gap + the 140px bar/tabbar stack. */
-  width:min(100vw - 20px, 540px, (100dvh - 260px - env(safe-area-inset-top,0px))*1.7778);z-index:96;
+     Budget: 58 top + card + 44 handle + gap + the 140px bar/tabbar stack. */
+  width:min(100vw - 20px, 540px, (100dvh - 280px - env(safe-area-inset-top,0px))*1.7778);z-index:96;
   border:1px solid var(--accent-ink);border-radius:12px;overflow:hidden;
   background:var(--video-bg);box-shadow:0 12px 32px var(--shadow);transition:none;
   display:flex;flex-direction:column;
@@ -248,7 +248,7 @@
    theater card (sheet-handle grammar, chevron down toward the PIP dock).
    Hidden in every other state. */
 .bt-player.vidopen .bt-st-media:not(.min):not(.hid) .bt-st-thmin{
-  display:flex;align-items:center;justify-content:center;width:100%;height:24px;
+  display:flex;align-items:center;justify-content:center;width:100%;height:44px;
   border:0;border-top:1px solid var(--accent-ink);background:var(--surface-2);
   color:var(--accent-ink);cursor:pointer;padding:0;font-size:18px;line-height:1;
 }
@@ -260,7 +260,7 @@
 .bt-st-thdock{display:none;}
 .bt-player.vidopen .bt-st-media:not(.min):not(.hid) .bt-st-thdock{
   display:flex;align-items:center;justify-content:center;
-  position:absolute;right:0;bottom:0;width:44px;height:24px;z-index:1;
+  position:absolute;right:0;bottom:0;width:56px;height:44px;z-index:1;
   border:0;border-top:1px solid var(--accent-ink);border-left:1px solid var(--accent-ink);
   background:var(--surface-2);color:var(--accent-ink);cursor:pointer;padding:0;
   font-size:14px;line-height:1;
@@ -476,7 +476,7 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
      .chips / .cofModes scrolling strip (flex-wrap:nowrap;overflow-x:auto), so 6+
      chips stay on one line and the fretboard/chords stay above the fold. */
   .bt-st-scalechips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:-10px 0 -1px;
-    padding:10px 0;scrollbar-width:none;touch-action:pan-x;}
+    padding:10px 0;scrollbar-width:none;touch-action:pan-x pinch-zoom;}
   .bt-st-scalechips::-webkit-scrollbar{display:none;}
   /* Pill-shaped chip on the .chip family's canonical radius (songbook.css). */
   .bt-st-scalechip{flex:0 0 auto;border:1px solid var(--line-strong);background:transparent;color:var(--txt-soft);
@@ -567,12 +567,12 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
   .bt-st-why-toggle:hover,.bt-st-why-toggle.on{text-decoration-color:var(--accent-ink);}
   .bt-st-why{padding-top:4px;}
   .bt-st-wheel{display:flex;justify-content:center;margin-top:14px;}
-  /* Circle-of-fifths CROWN: the promoted top hero (co-hero with the fretboard).
-     Compact vs the old bottom-panel wheel so circle + board share the top of a
-     phone above the fold. */
+  /* Circle-of-fifths CROWN: the promoted top hero. The Fretboard / Circle switch
+     shows one at a time, so the circle takes the phone's width and its slices are
+     a thumb wide. */
   .bt-st-cofhero{display:flex;justify-content:center;padding:4px 0 2px;flex:0 0 auto;}
   .bt-st-cofhero .bt-st-wheel{margin-top:0;}
-  .bt-st-cofhero .cofWheel{width:188px;height:188px;max-width:56vw;}
+  .bt-st-cofhero .cofWheel{width:min(100%, 420px, 52dvh);height:auto;aspect-ratio:1;max-width:none;}
   /* S-COF-INTERACTIVE: "back to song key" reset - shown only while a circle tap
      has retuned the surfaces to an explored key (JS toggles [hidden]). Centered
      accent-outline pill; >=44px tall per the a11y tap-target floor. */
@@ -998,6 +998,8 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
     align-items:flex-start;justify-content:flex-end;padding:2px 6px;font-size:16px;
     background:linear-gradient(to bottom left, rgba(0,0,0,.55), transparent 55%);color:rgba(255,255,255,.92);}
   .bt-st-media.min + .bt-st-piphide{display:none;}
+  /* Beside the rail the circle shares a short pane with the key's chords. */
+  .bt-st-cofhero .cofWheel{width:min(100%, 188px);}
   .bt-player.vidopen .bt-st-media:not(.min):not(.hid){
     top:calc(env(safe-area-inset-top,0px) + 8px);
     left:calc(var(--rail-w,76px) + (100vw - var(--rail-w,76px) - env(safe-area-inset-right,0px)) / 2);
