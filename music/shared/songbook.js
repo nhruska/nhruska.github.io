@@ -3188,7 +3188,7 @@
       var wrap = document.querySelector('.composeWrap');
       if (wrap) {
         wrap.classList.toggle('maxed', maxed);
-        // Save is the compose PRIMARY only once there is something to save. On an empty
+        // Save is never the primary with nothing to save. On an empty
         // canvas it demotes to an outline so it does not out-shout the chord cards - the
         // real "obvious next move" (visual-language.md emphasis ladder).
         wrap.classList.toggle('progEmpty', progression.length === 0);
@@ -4507,6 +4507,10 @@
         // establish a key). Pin display inline (wins over any external
         // stylesheet rule short of !important) so hidden actually hides it.
         el.soloBackingBtn.style.display = showSolo ? '' : 'none';
+        // S-POSTPROG-FLOW: practicing leads once chords are built. While Solo is on
+        // offer it takes the accent fill and Save steps down to an outline.
+        var composeWrap = document.querySelector('.composeWrap');
+        if (composeWrap) composeWrap.classList.toggle('soloReady', showSolo);
         // G2 S-POSTPROG-CUE: tell the guidance layer whether the progression is
         // Solo-ready - the postprog notable renders/clears off this event (same
         // notifyGuidanceEvent seam as music:compose-transposed).
@@ -6034,11 +6038,13 @@
       // BEGINNER vocabulary budget - no internal jargon ("Studio"), no mechanism
       // names ("Save", "Skip"). Universal copy (better for every level), choice
       // semantics unchanged ('save'/'skip'/'cancel' below).
-      msg.textContent = 'Keep this progression, or just practice over it?';
+      // S-POSTPROG-FLOW: practicing is the primary, keeping is second - the message
+      // names the two in the same order as the buttons.
+      msg.textContent = 'Practice over these chords now, or keep them first?';
       var saveBtn = document.createElement('button');
-      saveBtn.type = 'button'; saveBtn.className = 'btn red ctrlBtn'; saveBtn.textContent = 'Keep + practice';
+      saveBtn.type = 'button'; saveBtn.className = 'btn ghost ctrlBtn'; saveBtn.textContent = 'Keep + practice';
       var skipBtn = document.createElement('button');
-      skipBtn.type = 'button'; skipBtn.className = 'btn ghost ctrlBtn'; skipBtn.textContent = 'Just practice';
+      skipBtn.type = 'button'; skipBtn.className = 'btn red ctrlBtn'; skipBtn.textContent = 'Just practice';
       var delivered = false;
       // S-NAVHIST (2026-07-04, PR #144 finding): 'save' hands this SAME
       // composeRow container off to openSaveNameRow (it re-renders in place -
@@ -6091,7 +6097,7 @@
       cancelBtn.onclick = function () { choose('cancel'); };
       var btnRow = document.createElement('div');
       btnRow.className = 'composeRowBtns';
-      btnRow.appendChild(saveBtn); btnRow.appendChild(skipBtn); btnRow.appendChild(cancelBtn);
+      btnRow.appendChild(skipBtn); btnRow.appendChild(saveBtn); btnRow.appendChild(cancelBtn);
       composeRow.appendChild(msg); composeRow.appendChild(btnRow);
       composeRow.focus();
     }

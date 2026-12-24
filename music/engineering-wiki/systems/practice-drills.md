@@ -1,7 +1,8 @@
 # Practice drills - the deterministic tutor, version one
 
-> The fourth bottom tab, **Practice**, holds three endless drills: Find the
-> note (the mic checks the pitch), Hear the mode, Build it. No LLM, no
+> The fourth bottom tab, **Practice**, holds five endless drills: Find the
+> note (the mic checks the pitch), Find the chord, Hear the mode, Hear the
+> change, Build it. No LLM, no
 > network, no score. A round ends when the player stops, shows only that
 > round's result and the pairs they mixed up, and quietly asks the missed
 > items again sooner. Not the Studio: that is
@@ -23,7 +24,7 @@ new tab is therefore `data-tab="drill"` / `#s-drill` / `.drill` in code and
 | File | Owns | DOM? |
 |---|---|---|
 | `music/shared/practice-engine.js` (`PracticeEngine`) | What to ask next (repeat-the-misses), the round tally, the stored state and its defensive reader | no |
-| `music/shared/practice-theory.js` (`PracticeTheory`) | The questions and the answer checks for all three drills, every profile | no |
+| `music/shared/practice-theory.js` (`PracticeTheory`) | The questions and the answer checks for all five drills, every profile | no |
 | `music/shared/note-listener.js` (`NoteListener`) | Turns frames of audio into at most one verdict per played note. Wraps the tuner's own detectors | no |
 | `music/shared/practice.js` (`Practice.mount`) | The tab UI, the round flow, mic ownership, the `Practice._sim` test seam | yes |
 | `music/shared/practice.css` | Every `.drill` / `.dr-*` rule, composed from songbook tokens | - |
@@ -46,7 +47,9 @@ question and its tally kept. Practice stores no copy.
 | | Beginner | Intermediate | Advanced |
 |---|---|---|---|
 | **Find the note** | natural notes, open to fret 3 | every note, open to fret 5 | every note, open to fret 11 |
+| **Find the chord** | the eight first chords (C D E G A Am Dm Em) | every major, minor and 7th on a natural root; one wrong shape shares the root, the rest are close fingerings | every root, plus maj7 and m7 where the instrument lists them |
 | **Hear the mode** | major or minor, hint on each answer, root stays put | all four (major, Mixolydian, Dorian, minor), hints, root stays put | all four, no hints, quicker phrase without the home chord, root moves every question |
+| **Hear the change** | IV or V, chord name and a plain hint, home stays put | ii IV V vi, chord names, home stays put | ii iii IV V vi bVII, numerals only, home moves every question |
 | **Build it** | I IV V and the 12-bar, five easy keys, number map and pattern shown | adds I V vi IV, I vi IV V, vi IV I V, ii V I, six keys | all twelve keys, adds the quick-change 12-bar, no numerals on the chords |
 
 Tables: `FIND_MAX_FRET`, `modeItems` / `modeRoots` / `modePhrase`, `FORMS` /
@@ -135,7 +138,8 @@ trip is due, then a weighted draw (missed and unseen items weigh more).
 A wrong or shown answer is due again 2 to 3 questions later; answered right
 then, once more 5 to 6 later. Never the same item twice in a row
 (`minGap`), except Hear the mode, where the same mode may repeat once
-because the root or the ear's memory differs (`minGap: 0, maxRun: 2`).
+because the root or the ear's memory differs (`minGap: 0, maxRun: 2`). Hear the change does the same: with two
+answers, never repeating would give the answer away.
 
 Mix-ups are stored as a PAIR and named that way: "Dorian heard as minor",
 "F played as A", "12-bar blues, bar 9 is the V, not the IV". `topMix` feeds the "Still
@@ -148,7 +152,7 @@ the `music.` prefix; see [data-model.md](data-model.md)):
 
 ```
 { v:1, mic: 'off'|null,
-  drills: { find|mode|build: { items: { id: [right, wrong, shown, lastMs] },
+  drills: { find|chord|mode|change|build: { items: { id: [right, wrong, shown, lastMs] },
                                mix:   { key: [count, lastMs, asked, given] } } } }
 ```
 
@@ -156,6 +160,26 @@ the `music.` prefix; see [data-model.md](data-model.md)):
 wrong type, a future field), so an old cached build and a newer one can
 share the key. Find item ids carry the profile id, so each instrument keeps
 its own history.
+
+## Find the chord - which shapes, which wrong answers
+
+- A shape is asked only if the instrument's own profile lists it
+  (`chordItems` reads `profile.chords`), so the drill teaches the fingering
+  the app draws and strums. The unit test checks that every one sounds only
+  its chord's notes, with the root, the 3rd and any 7th.
+- `passesFor` keeps a fair answer from being marked wrong: Em is Cmaj7
+  without its root, so it is never a wrong choice for Cmaj7. Plain A does not
+  pass for A7, because it lacks the 7th.
+- The shapes are unnamed until the answer, and each one reads its frets to a
+  screen reader. A miss names the shape that was picked and the notes that
+  differ (`chordTeach`). Item ids carry the profile id.
+
+## Hear the change - why home sounds twice
+
+Home, one chord, home. Two bare chords a 4th apart could be I IV or V I, so
+home frames the asked chord on both sides (`changePhrase`), 950 ms apart. A
+miss says how the chord sits against home (`changeTeach`), checked against
+its real notes in all twelve keys.
 
 ## Theory trust
 
@@ -179,9 +203,11 @@ its own history.
 | Phrase player scheduling | `test/sound.test.js` (section 9) |
 | A real mic path end to end (Chromium fake capture device playing a wav) | `test/pw/scenarios/practice-find-mic.json` (`fakeMic` runner key) |
 | One shared level both ways and mid-round, the app's strum, tone, chips and segmented control | `test/pw/scenarios/practice-app-feel.json` (strums also asserted in `practice-build-it`, `practice-hear-mode`) |
+| Shapes, wrong choices, the explanation above the fold at 360x740 and 740x360 | `test/pw/scenarios/practice-find-chord.json` |
+| Home, chord, home; teaching line; levels mid-round; leaving the tab stops the sound | `test/pw/scenarios/practice-hear-change.json` |
 | Denied, silent, background, lost, Back | `test/pw/scenarios/practice-mic-states.json` |
 | No mic at 360 wide, dark; Hear the mode; Build it; landscape and desktop | `practice-find-selfcheck`, `practice-hear-mode`, `practice-build-it`, `practice-layout` |
-| Every Practice control has an accessible name (six screens walked) | `scripts/a11y-check.py` (`WALKS`) |
+| Every Practice control has an accessible name (eight screens walked) | `scripts/a11y-check.py` (`WALKS`) |
 | The stylesheet only composes shared tokens; right and wrong never follow the accent | `test/practice-css-lint.test.js` |
 
 `Practice._sim` (`feed`, `clock`, `ask`, `rng`, `listening`, `peek`) is the

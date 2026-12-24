@@ -60,6 +60,7 @@ in the node suite. Real mic input, real audio and phone feel stay manual.
 | compose-all-f-major-b | NH-2: keyed to F, the All/Major palette reads B (not Cb) and Bb |
 | roman-style-setting | S-ROMAN: Settings switches every Compose numeral between classical (F in A minor = VI) and lead sheet (bVI), live and after a reload; major keys read the same in both |
 | solo-cancel | S-POSTPROG-FLOW: Solo modal cancellable, progression kept |
+| postprog-practice-first | S-POSTPROG-FLOW: with chords built, Solo is filled and Save an outline; the choice leads with Just practice, which saves nothing and keeps the chords for a later Save |
 | solo-skip-mixolydian | progression-aware picker: C-F-A# (bVII) -> Mixolydian default + mode chips + key-aware Bb in notes |
 | studio-scale-tap-dorian | Studio chip switch re-renders scale (Dorian b3 = D#) |
 | prog-fit-6 | S-PROG-FIT-6: 6 chords keep the toggle row above the fold at 412x915 |

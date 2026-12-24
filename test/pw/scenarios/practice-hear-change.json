@@ -1,0 +1,202 @@
+{
+  "name": "practice-hear-change",
+  "note": "Hear the change: the app strums home, one chord, home again and the player names the middle one. Two choices for a beginner, four then six above. The strum is the app's own, a miss teaches with the real chord of this key, and leaving the tab stops the sound.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "persona": "beginner",
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "#s-library .listItem",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen in on the app's strum and tone",
+      "js": "(function(){var A=window.ChordAudio,s=A.strum,t=A.tone;window.__snd=[];A.strum=function(f){window.__snd.push('strum:'+f.join(','));return s.apply(A,arguments);};A.tone=function(h){window.__snd.push('tone:'+Math.round(h));return t.apply(A,arguments);};return true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for V",
+      "js": "(window.Practice._sim.ask('V'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=change]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "two choices for a beginner, numeral, chord and a plain hint",
+      "js": "(function(){var k=window.Practice._sim.peek().root,P=window.PracticeTheory;return [].map.call(document.querySelectorAll('.dr-opt'),function(b){return b.textContent;}).join('|')==='IV'+P.changeChord(k,'IV')+', a gentle step away|V'+P.changeChord(k,'V')+', wants to go home';})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-change-ask"
+    },
+    {
+      "action": "wait",
+      "ms": 3600
+    },
+    {
+      "action": "evalAssert",
+      "label": "home, the chord, home: three strums, the first and last the same",
+      "js": "window.__snd.length===3&&window.__snd[0]===window.__snd[2]&&window.__snd[1]!==window.__snd[0]&&window.__snd.every(function(s){return /^strum:/.test(s);})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-opt[data-pick=IV]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a miss teaches with the real chord in this key",
+      "js": "document.querySelector('.dr-fb.is-bad span').textContent===window.PracticeTheory.changeTeach(window.Practice._sim.peek().root,'V')"
+    },
+    {
+      "action": "screenshot",
+      "name": "02-change-wrong"
+    },
+    {
+      "action": "evalAssert",
+      "label": "forget the sounds so far",
+      "js": "(window.__snd=[],true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=cmp][data-pick=IV]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=cmp][data-pick=V]"
+    },
+    {
+      "action": "wait",
+      "ms": 3200
+    },
+    {
+      "action": "evalAssert",
+      "label": "comparing starts over cleanly: one strum of the first, then all three of the second",
+      "js": "window.__snd.length===4&&window.__snd[0]===window.__snd[1]&&window.__snd[1]===window.__snd[3]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for IV",
+      "js": "(window.Practice._sim.ask('IV'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=next]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-opt[data-pick=IV]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "right names it",
+      "js": "/^Yes\\. The IV: [A-G]#?b?\\.$/.test(document.querySelector('.dr-fb.is-good span').textContent)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the round names the pair",
+      "js": "document.querySelector('.dr-mixList li').textContent==='V heard as IV'"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=home]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-seg button[data-level=intermediate]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=change]"
+    },
+    {
+      "action": "assertCount",
+      "selector": ".dr-opt",
+      "min": 4
+    },
+    {
+      "action": "screenshot",
+      "name": "03-change-intermediate"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the level changed in Settings carries on here with six choices and no chord names",
+      "js": "(window.GuidanceLevel.set('advanced'),[].map.call(document.querySelectorAll('.dr-opt'),function(b){return b.textContent;}).join(' ')==='ii iii IV V vi bVII')"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-change-advanced"
+    },
+    {
+      "action": "resize",
+      "width": 740,
+      "height": 360
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape: six answers in one row on screen",
+      "js": "(function(){var b=[].slice.call(document.querySelectorAll('.dr-opt')),t=b[0].getBoundingClientRect().top;return b.every(function(x){var r=x.getBoundingClientRect();return r.top===t&&r.bottom<=window.innerHeight;});})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth<=window.innerWidth"
+    },
+    {
+      "action": "screenshot",
+      "name": "05-change-landscape"
+    },
+    {
+      "action": "evalAssert",
+      "label": "forget the sounds so far",
+      "js": "(window.__snd=[],true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=again]"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=tune]"
+    },
+    {
+      "action": "wait",
+      "ms": 2400
+    },
+    {
+      "action": "evalAssert",
+      "label": "leaving the tab stops the rest of the chords",
+      "js": "window.__snd.length===1"
+    }
+  ]
+}

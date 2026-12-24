@@ -1,5 +1,5 @@
 /* =====================================================================
- * practice-theory.test.js  -  the musical content of the three drills.
+ * practice-theory.test.js  -  the musical content of the five drills.
  * Run: node test/practice-theory.test.js   (no deps)
  *
  * A wrong "wrong" is the fastest way to lose a musician, so every claim the
@@ -327,6 +327,106 @@ test('short forms name the slot as a chord, long forms as a bar', function () {
   var res = PT.checkBuild(it, ['I', 'IV', 'vi', 'IV']);
   assert.strictEqual(PT.buildTeach(it, res), 'Chord 2 is the V: G.');
   assert.strictEqual(PT.buildTeach(it, PT.checkBuild(it, ['I', 'V', 'vi', 'IV'])), '');
+});
+
+
+/* ---------- Find the chord: every profile ---------- */
+function eachChordItem(fn) {
+  IDS.forEach(function (id) { PT.LEVELS.forEach(function (lv) { var items = PT.chordItems(P[id], lv); items.forEach(function (it) { fn(it, items, id, lv); }); }); });
+}
+test('every shape asked really sounds its chord: only its notes, with root, 3rd and any 7th', function () {
+  var n = 0;
+  eachChordItem(function (it, items, id) {
+    n++;
+    it.pcs.forEach(function (pc) { assert.ok(it.tones.indexOf(pc) >= 0, id + ' ' + it.name + ' sounds ' + PT.pcName(pc)); });
+    [it.tones[0], it.tones[1]].concat(it.tones.length > 3 ? [it.tones[3]] : []).forEach(function (pc) { assert.ok(it.pcs.indexOf(pc) >= 0, id + ' ' + it.name + ' is missing ' + PT.pcName(pc)); });
+  });
+  assert.ok(n > 300, 'checked ' + n);
+});
+test('the shapes are the app\'s own, one item per chord, and levels only widen the pool', function () {
+  IDS.forEach(function (id) {
+    var ids = PT.LEVELS.map(function (lv) { return PT.chordItems(P[id], lv).map(function (i) { assert.strictEqual(i.frets, P[id].chords[i.name]); return i.id; }); });
+    ids.forEach(function (l) { assert.strictEqual(new Set(l).size, l.length, id); });
+    assert.strictEqual(ids[0].length, 8, id + ' has the eight first chords');
+    ids[0].forEach(function (x) { assert.ok(ids[1].indexOf(x) >= 0); });
+    ids[1].forEach(function (x) { assert.ok(ids[2].indexOf(x) >= 0); });
+    assert.ok(ids[2].length > ids[1].length);
+  });
+});
+test('four different shapes, the asked one once, and no wrong one that would pass for it', function () {
+  var r = 1; function rng() { r = (r * 16807) % 2147483647; return r / 2147483647; }
+  var places = [0, 0, 0, 0];
+  eachChordItem(function (it, items, id, lv) {
+    for (var k = 0; k < 4; k++) {
+      var c = PT.chordChoices(items, it, lv, rng);
+      assert.strictEqual(c.length, 4, id + ' ' + lv + ' ' + it.name);
+      assert.strictEqual(new Set(c.map(function (o) { return o.frets.join(); })).size, 4);
+      assert.strictEqual(c.filter(function (o) { return o === it; }).length, 1);
+      c.forEach(function (o) { assert.ok(o === it || !PT.passesFor(o, it), id + ': ' + o.name + ' passes for ' + it.name); });
+      places[c.indexOf(it)]++;
+    }
+  });
+  places.forEach(function (n) { assert.ok(n > 200, 'the answer favors a position: ' + places); });
+});
+test('what would pass: Em for Cmaj7 and C for Am7, but never plain A for A7', function () {
+  var by = {}; PT.chordItems(P['guitar-standard'], 'advanced').forEach(function (i) { by[i.name] = i; });
+  assert.ok(PT.passesFor(by.Em, by.Cmaj7)); assert.ok(PT.passesFor(by.C, by.Am7));
+  assert.ok(!PT.passesFor(by.A, by.A7)); assert.ok(!PT.passesFor(by.A7, by.A)); assert.ok(!PT.passesFor(by.Am, by.A));
+});
+test('past the first level one wrong shape shares the root, when there is one', function () {
+  var items = PT.chordItems(P['guitar-standard'], 'intermediate');
+  items.forEach(function (it) {
+    assert.ok(PT.chordChoices(items, it, 'intermediate', function () { return 0.4; }).some(function (o) { return o !== it && o.pc === it.pc; }), it.name);
+  });
+});
+test('a wrong shape is named, with the notes that differ', function () {
+  var by = {}; PT.chordItems(P['guitar-standard'], 'advanced').forEach(function (i) { by[i.name] = i; });
+  assert.strictEqual(PT.chordTeach(by.A, by.Am), 'That shape is Am. A has C#, not C.');
+  assert.strictEqual(PT.chordTeach(by.A7, by.A), 'That shape is A. A7 has G as well.');
+  assert.strictEqual(PT.chordTeach(by.A, by.A7), 'That shape is A7. A has no G.');
+  assert.strictEqual(PT.chordTeach(by.G, by.D), 'That shape is D. The check mark is on G.');
+  assert.deepStrictEqual(PT.chordNotes(by.Bb), ['Bb', 'D', 'F']);
+});
+
+/* ---------- Hear the change ---------- */
+test('home, the asked chord, home again, in every key', function () {
+  assert.deepStrictEqual(PT.changePhrase('G', 'V'), ['G', 'D', 'G']);
+  assert.deepStrictEqual(PT.changePhrase('A#', 'IV'), ['A#', 'D#', 'A#']);
+  assert.deepStrictEqual(PT.changePhrase('C', 'bVII'), ['C', 'A#', 'C']);
+  Circle.ORDER.forEach(function (k) {
+    PT.changeItems('advanced').forEach(function (r) {
+      var c = PT.changeChord(k, r);
+      assert.strictEqual(Circle.romanFor(c, k), r, k + ' ' + r + ' = ' + c);
+    });
+  });
+});
+test('changes widen by level, spelled in the key', function () {
+  assert.deepStrictEqual(PT.changeItems('beginner'), ['IV', 'V']);
+  assert.strictEqual(PT.changeItems('intermediate').length, 4);
+  assert.strictEqual(PT.changeItems('advanced').length, 6);
+  PT.changeItems('beginner').forEach(function (r) { assert.ok(PT.CHANGE_HINT[r]); });
+  assert.strictEqual(PT.changeChord('C', 'bVII'), 'Bb'); assert.strictEqual(PT.changeChord('A#', 'IV'), 'Eb');
+});
+test('what a miss teaches is true of the notes: shared home note, the pull, the step', function () {
+  Circle.ORDER.forEach(function (k) {
+    PT.changeItems('advanced').forEach(function (r) {
+      var c = PT.changeChord(k, r), minor = /m$/.test(c), root = PT.pcOf(c.replace(/m$/, '')), home = PT.pcOf(k);
+      var tones = [0, minor ? 3 : 4, 7].map(function (t) { return (root + t) % 12; }), line = PT.changeTeach(k, r);
+      assert.strictEqual(/is minor/.test(line), minor, line);
+      assert.strictEqual(/keeps the home note/.test(line), tones.indexOf(home) >= 0, line);
+      assert.strictEqual(/just under home|pulls up/.test(line), tones.indexOf((home + 11) % 12) >= 0, line);
+      if (/step above/.test(line)) assert.strictEqual((root - home + 12) % 12, 2);
+      if (/step below/.test(line)) assert.strictEqual((root - home + 12) % 12, 10);
+    });
+  });
+});
+test('every chord in Hear the change has a voicing on every instrument', function () {
+  global.window = global.window || global;
+  var A = require('../music/shared/chord-pack-adapter.js');
+  IDS.forEach(function (id) {
+    var pack = A.buildAdapter(P[id]);
+    Circle.ORDER.forEach(function (k) { PT.changeItems('advanced').forEach(function (r) { PT.changePhrase(k, r).forEach(function (t) { assert.ok(pack.hasChord(t), id + ' ' + t); }); }); });
+  });
 });
 
 run();

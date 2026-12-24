@@ -25,7 +25,7 @@
     {"action": "evalAssert", "label": "no in-surface Shapes chip: chart display is a Settings choice (#281)", "js": "!document.querySelector('.ccShapes')"},
     {
       "action": "assertInViewport",
-      "selector": ".inKeyLead .ccChips .suggChip:last-child"
+      "selector": ".inKeyLead .ccChips > .chordPair:last-child"
     },
     {
       "action": "evalAssert",

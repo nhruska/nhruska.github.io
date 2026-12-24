@@ -15,7 +15,7 @@ A self-contained **static** slice of the GitHub Pages site, served from `main`. 
   - `tracks.js` — the merged Repertoire, backing-track Studio, curation queue.
   - `repertoire.js` / `repertoire-form.js` — the unified song+track model + the Add/Edit form.
   - `tuner.js` — mic autocorrelation tuner + reference tones.
-  - `practice.js` + `practice-engine.js` / `practice-theory.js` / `note-listener.js` / `practice.css` — the Practice tab's three drills (in code the tab is `drill`; `practice` is the song view). Read [engineering-wiki/systems/practice-drills.md](engineering-wiki/systems/practice-drills.md) first.
+  - `practice.js` + `practice-engine.js` / `practice-theory.js` / `note-listener.js` / `practice.css` — the Practice tab's five drills (in code the tab is `drill`; `practice` is the song view). Read [engineering-wiki/systems/practice-drills.md](engineering-wiki/systems/practice-drills.md) first.
   - `context-hints.js` — the one-line hint on the song view, the Studio and Compose (copy per guidance level + the `.ctxHint` button).
   - `diagram.js`, `audio.js`, `key-explorer.js` — chord diagrams, strum/tone audio, scale/key theory.
   - `songbook.css` / `tracks.css` / `repertoire-form.css` — the theme + every component.

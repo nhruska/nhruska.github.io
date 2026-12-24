@@ -13,7 +13,8 @@ A self-contained **static** slice of the GitHub Pages site, served from `main`.
 `index.html` (UI shell) + `app.js` (controller) + `engine.js` (pure
 `window.MathEngine`, no DOM/storage) + `skills.js` (pure `window.MathSkills`:
 the 12-skill path, stars, earned, portable export/import) + `store.js`
-(`window.MathStore`, persistence only) + `math.css` + `version.js` + `sw.js` + `manifest.webmanifest`
+(`window.MathStore`, persistence only) + `backup.js` (`window.MathBackup`:
+the every-player backup file, merged back on restore) + `math.css` + `version.js` + `sw.js` + `manifest.webmanifest`
 + `icon.svg`. Seam contracts: [goal-math-app-v1-20260925.md](../docs/plans/goal-math-app-v1-20260925.md).
 
 ## Conventions that bite if ignored
@@ -33,6 +34,10 @@ the 12-skill path, stars, earned, portable export/import) + `store.js`
 - **`math.` storage prefix, additive-only.** Every `MathStore` reader is
   defensive (try/catch -> safe default). A BREAKING shape change needs a
   `MIGRATIONS[n]` step, same discipline as Music's `backup.js`.
+- **Math has its OWN backup file** (operator pick 2026-12-24: two files, so songs
+  and kids' names never share one). Never add `math.` to Music's
+  `OWNED_PREFIXES`. Restore merges and never overwrites, so a new per-player
+  `math.` key needs a line in `backup.js` `plan()` or it will not come back.
 - **ALL CSS is external**, in `math.css`, using Music's `songbook.css` tokens
   only - no new hues, no inline `style=`.
 - **Math links `../music/shared/{songbook.css,theme.js,esc.js,toast.js}`
