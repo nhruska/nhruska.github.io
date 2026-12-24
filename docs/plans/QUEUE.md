@@ -18,7 +18,8 @@
 |---|---|---|
 | **S-GUIDE-CONTEXT (picked 2026-10-08)** | SHIPPED in [#397](https://github.com/nhruska/nhruska.github.io/pull/397): in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away. | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
 | **S-POSTPROG-FLOW (picked 2026-10-08)** | SHIPPED in [#392](https://github.com/nhruska/nhruska.github.io/pull/392): once chords are built Solo is the filled button and Save an outline, and the Solo choice leads with "Just practice". | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
-| **M-13 tutor-guided entry + desktop layout** | INTERVIEW NEXT (picked 2026-10-08): each gets its own vision interview session. M-PERFORM stays parked. | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
+| **M-13 desktop layout** | SHIPPED in [#394](https://github.com/nhruska/nhruska.github.io/pull/394). Interviewed 2026-12-24, picks `1 3 1 1 3`: everything on one screen for laptops and tablets. | [goal-desktop-layout-20261224](goal-desktop-layout-20261224.md) |
+| **M-13 tutor-guided entry** | INTERVIEW NEXT (picked 2026-10-08): its own vision interview session. M-PERFORM stays parked. | [ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4 |
 
 ## SHORT (launch-ready - gated, fire when capacity frees)
 
