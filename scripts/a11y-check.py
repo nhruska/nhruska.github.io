@@ -76,13 +76,13 @@ WALKS = [
 
 def chrome_path():
     """Chromium resolution, same convention as test/pw/run-scenario.py:
-    $PW_CHROME > /opt/pw-browsers/chromium-*/chrome-linux/chrome (Claude web
+    $PW_CHROME > /opt/pw-browsers/chromium-*/chrome-linux*/chrome (Claude web
     container) > None (Playwright's own default on the laptop shared install).
     Without this the bare launch() looks for a headless shell the container
     does not ship and the gate cannot run where CI parity is checked."""
     if os.environ.get('PW_CHROME'):
         return os.environ['PW_CHROME']
-    hits = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux/chrome'))
+    hits = sorted(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome'))  # chrome-linux or chrome-linux64, same as run-scenario.py
     return hits[-1] if hits else None
 
 
