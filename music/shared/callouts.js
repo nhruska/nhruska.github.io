@@ -44,7 +44,7 @@
       // the non-obvious one; three coach marks at once is already a crowded
       // screen.
       secondary: [
-        { sel: '#addBtn', text: 'Add saves a song to your setlist' },
+        { sel: '#addBtn', text: 'Add a song or video of your own' },
         { sel: '#segSet', text: 'Your setlist lives here - Start plays it hands-free' }
       ]
     },
@@ -113,25 +113,68 @@
     return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < (global.innerHeight || 9999);
   }
 
-  // (Re)position an existing ring+label pair over `el` from its CURRENT rect.
-  // Split out from placeMark so the settle-window loop below can re-hug the
-  // target after first-load reflow (fonts, banners, URL-bar) without rebuilding.
-  function positionMark(el, ring, lab, primary) {
-    var r = el.getBoundingClientRect();
-    var pad = primary ? 6 : 3;
-    ring.style.left = (r.left - pad) + 'px';
-    ring.style.top = (r.top - pad) + 'px';
-    ring.style.width = (r.width + pad * 2) + 'px';
-    ring.style.height = (r.height + pad * 2) + 'px';
-    // Prefer below the target; flip above if it would run off the bottom.
-    var vh = global.innerHeight || 800;
-    var belowTop = r.bottom + pad + 8;
-    lab.style.left = Math.max(8, Math.min(r.left, (global.innerWidth || 400) - 220)) + 'px';
-    lab.style.top = (belowTop + 44 > vh) ? Math.max(8, r.top - pad - 40) + 'px' : belowTop + 'px';
+  /* ---------- pure: label placement ----------
+   * Put each label beside its target without touching the screen edge, another
+   * label, another target, or a fixed bar. `items` = [{ rect, w, h }] in priority
+   * order (primary first), `blocks` = extra rects to stay off. Returns one
+   * { left, top } per item, or null for a label with no free spot: a tip that
+   * cannot be read is worse than no tip, and its ring still marks the control.
+   * The primary always gets a place: with no room around a screen-tall target it
+   * goes at that target's top, never over the button at its foot. */
+  function hits(a, b) {
+    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  }
+  function box(left, top, w, h) { return { left: left, top: top, right: left + w, bottom: top + h }; }
+  function placeLabels(items, blocks, vw, vh) {
+    var EDGE = 8, GAP = 14, STEP = 12, placed = [];
+    return items.map(function (it, i) {
+      var r = it.rect, maxTop = vh - it.h - EDGE;
+      var left = Math.max(EDGE, Math.min(r.left, vw - it.w - EDGE));
+      var avoid = placed.concat(blocks || []);
+      items.forEach(function (o) { avoid.push(o.rect); });
+      function free(l, t) {
+        if (t < EDGE || t > maxTop) return false;
+        var b = box(l, t, it.w, it.h);
+        return !avoid.some(function (o) { return hits(b, o); });
+      }
+      var spot = null, below = r.bottom + GAP, above = r.top - GAP - it.h;
+      for (var d = 0; d <= 72 && !spot; d += STEP) {
+        if (free(left, below + d)) spot = { left: left, top: below + d };
+        else if (free(left, above - d)) spot = { left: left, top: above - d };
+      }
+      if (!spot && i === 0) spot = { left: left, top: Math.max(EDGE, Math.min(r.top, maxTop)) };
+      if (spot) placed.push(box(spot.left, spot.top, it.w, it.h));
+      return spot;
+    });
   }
 
-  // Build one ring+label pair over `el` and return the mark so it can be
-  // re-positioned. `primary` sizes/brightens it.
+  // (Re)position every ring + label from the targets' CURRENT rects. Split out
+  // from placeMark so the settle-window loop below can re-hug the targets after
+  // first-load reflow (fonts, banners, URL-bar) without rebuilding.
+  function positionMarks(doc, marks) {
+    var items = marks.map(function (m) {
+      var r = m.el.getBoundingClientRect(), pad = m.primary ? 6 : 3;
+      m.ring.style.left = (r.left - pad) + 'px';
+      m.ring.style.top = (r.top - pad) + 'px';
+      m.ring.style.width = (r.width + pad * 2) + 'px';
+      m.ring.style.height = (r.height + pad * 2) + 'px';
+      return { rect: r, w: m.lab.offsetWidth, h: m.lab.offsetHeight };
+    });
+    var blocks = [];
+    ['.tabbar', '.bt-player.mini .bt-st-head'].forEach(function (sel) {
+      var b = doc.querySelector(sel), r = b && b.getBoundingClientRect();
+      if (r && r.width && r.height) blocks.push(r);
+    });
+    var spots = placeLabels(items, blocks, global.innerWidth || 400, global.innerHeight || 800);
+    marks.forEach(function (m, i) {
+      m.lab.style.visibility = spots[i] ? '' : 'hidden';
+      if (!spots[i]) return;
+      m.lab.style.left = spots[i].left + 'px';
+      m.lab.style.top = spots[i].top + 'px';
+    });
+  }
+
+  // Build one ring+label pair over `el`. `primary` sizes/brightens it.
   function placeMark(doc, layer, el, text, primary) {
     var ring = doc.createElement('div');
     ring.className = 'coRing' + (primary ? ' coPrimary' : ' coMuted');
@@ -140,7 +183,6 @@
     lab.className = 'coLabel' + (primary ? ' coPrimary' : ' coMuted');
     lab.textContent = text;
     layer.appendChild(lab);
-    positionMark(el, ring, lab, primary);
     return { el: el, ring: ring, lab: lab, primary: primary };
   }
 
@@ -159,6 +201,7 @@
       if (visible(el)) marks.push(placeMark(doc, layer, el, s.text, false));
     });
 
+    positionMarks(doc, marks);
     markShown(tab); // once drawn, it has served its first-run turn
 
     var killed = false, timer = null;
@@ -171,7 +214,7 @@
     // (+ once fonts settle), stopping the moment it's killed. Cheap, exact fit.
     function reposition() {
       if (killed) return;
-      for (var i = 0; i < marks.length; i++) positionMark(marks[i].el, marks[i].ring, marks[i].lab, marks[i].primary);
+      positionMarks(doc, marks);
     }
     if (global.requestAnimationFrame) {
       var settleStart = null;
@@ -257,6 +300,7 @@
   global.Callouts = {
     STORE: STORE, CONFIG: CONFIG, TABS: TABS,
     shownFor: shownFor, markShown: markShown, reset: reset, configFor: configFor,
+    placeLabels: placeLabels,
     mount: mount
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.Callouts;

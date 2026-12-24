@@ -63,6 +63,36 @@ test('configFor returns null for an unknown tab', function () {
   assert.strictEqual(Callouts.configFor('nope'), null);
 });
 
+function overlap(a, aw, ah, b, bw, bh) { return a.left < b.left + bw && b.left < a.left + aw && a.top < b.top + bh && b.top < a.top + ah; }
+function rect(l, t, w, h) { return { left: l, top: t, right: l + w, bottom: t + h }; }
+
+test('placeLabels: neighbours in one bar never get stacked labels (phone review: Save tip hid the key tip)', function () {
+  var items = [
+    { rect: rect(14, 230, 332, 80), w: 240, h: 48 },
+    { rect: rect(60, 86, 88, 44), w: 170, h: 30 },
+    { rect: rect(300, 86, 46, 44), w: 180, h: 30 }
+  ];
+  var s = Callouts.placeLabels(items, [], 360, 640);
+  assert.ok(s[0] && s[1] && s[2], 'all three fit');
+  for (var i = 0; i < 3; i++) for (var j = i + 1; j < 3; j++) {
+    assert.ok(!overlap(s[i], items[i].w, items[i].h, s[j], items[j].w, items[j].h), i + ' vs ' + j);
+  }
+});
+
+test('placeLabels: a label wider than the old 220px allowance stays inside the right edge', function () {
+  var s = Callouts.placeLabels([{ rect: rect(240, 86, 100, 44), w: 240, h: 44 }], [], 360, 640);
+  assert.ok(s[0].left + 240 <= 352, 'right edge ' + (s[0].left + 240));
+});
+
+test('placeLabels: stays off a fixed bar, and drops a secondary that has no spot near its target', function () {
+  var bar = rect(0, 560, 360, 80);
+  var s = Callouts.placeLabels([{ rect: rect(14, 500, 332, 50), w: 200, h: 40 }], [bar], 360, 640);
+  assert.ok(s[0].top + 40 <= 500, 'flips above rather than under the bar');
+  var none = Callouts.placeLabels([{ rect: rect(0, 0, 360, 200), w: 200, h: 40 }, { rect: rect(0, 200, 360, 440), w: 200, h: 40 }], [], 360, 640);
+  assert.strictEqual(none[1], null);
+  assert.ok(none[0], 'the primary is always placed');
+});
+
 test('shownFor is false before any mark', function () {
   resetLocalStorage();
   assert.strictEqual(Callouts.shownFor('library'), false);

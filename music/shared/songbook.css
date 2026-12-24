@@ -622,13 +622,17 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .modeSwitch{display:flex;gap:2px;flex:1;min-width:0;background:var(--bg-2);border:1px solid var(--line-strong);border-radius:var(--r-btn);padding:3px;}
 .modeSwitch button{flex:1;border:none;background:transparent;font-family:inherit;font-weight:700;font-size:.72rem;color:var(--txt-dim);padding:10px 3px;border-radius:var(--r-btn-sm);cursor:pointer;transition:background .15s,color .15s,transform .08s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .modeSwitch button:active{transform:scale(.95);}
+/* Song view: the inset moves from the container's padding into each button's own
+   transparent border, so the pill looks the same and the whole 44px takes the tap. */
+.modeSwitch:not(.songsSeg){padding:0;}
+.modeSwitch:not(.songsSeg) button{min-height:44px;border:3px solid transparent;background-clip:padding-box;padding:0;}
 /* Selected state uses the SAME accent-fill grammar (background:accent,
    color:on-accent) as .chip.on / #setEdit.on / .iconBtn.setBtn.on /
    .pSpeed .psBtn.on - ONE selected-state grammar app-wide. No border-color
    override needed: the base rule has border:none (unlike .chip, which does). */
 .modeSwitch button.on{background:var(--accent);color:var(--on-accent);}
-.transposeChip{display:flex;align-items:center;gap:0;flex:0 0 auto;background:var(--bg-2);border:1px solid var(--line-strong);border-radius:var(--r-btn);padding:4px;}
-.transposeChip button{border:none;background:var(--surface-2);color:var(--txt);font-family:'Space Mono';font-weight:700;font-size:.95rem;width:30px;height:34px;border-radius:var(--r-btn-sm);cursor:pointer;transition:background .15s,transform .08s,color .15s;}
+.transposeChip{display:flex;align-items:center;gap:0;flex:0 0 auto;background:var(--bg-2);border:1px solid var(--line-strong);border-radius:var(--r-btn);padding:0;}
+.transposeChip button{border:4px solid transparent;background-clip:padding-box;background:var(--surface-2);color:var(--txt);font-family:'Space Mono';font-weight:700;font-size:1.25rem;width:44px;height:44px;border-radius:var(--r-btn-sm);cursor:pointer;transition:background .15s,transform .08s,color .15s;}
 .transposeChip button:active{transform:scale(.86);background:var(--accent);color:var(--on-accent);}
 /* ch (not px) so the reserved width tracks the monospace glyph itself - a
    min-width in px only covers a fixed pixel count and lets a wider label
@@ -1277,7 +1281,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .suggChip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:58px;min-height:48px;padding:7px 12px;border-radius:12px;border:1px solid var(--accent-ink);background:var(--accent-deep);font-family:inherit;cursor:pointer;transition:transform .08s,background .15s,border-color .15s;}
 .suggChip:active{transform:scale(.93);background:var(--accent-deep);border-color:var(--accent-ink);}
 .suggChip .scName{font-family:'Space Mono',monospace;font-weight:700;font-size:.92rem;color:var(--accent-ink);}
-.suggChip .scRn{font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;color:var(--txt-dim);letter-spacing:.04em;}
+.suggChip .scRn{font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;color:var(--txt-soft);letter-spacing:.04em;}
 .suggChip.complete{border-color:var(--accent-ink);box-shadow:0 0 0 1px var(--accent),0 4px 12px rgba(94,234,212,.18);}
 /* S-SUGG-DIFFERENTIATE: the ranked "Suggested Chords" row carries a small
    recommended-marker dot (top-left: the + owns the right side) so the recommendation reads apart from
@@ -1451,7 +1455,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .keyPickerCompact.shifted .kpcMode{color:var(--on-accent);}
 .keyPickerCompact.shifted .kpcCaret{color:var(--on-accent);}
 .keyPickerCompact .kpcMode{color:var(--txt-soft);font-weight:600;overflow:hidden;text-overflow:ellipsis;}
-.keyPickerCompact .kpcCaret{font-size:.7rem;color:var(--accent-dim);transition:transform .15s;flex:0 0 auto;}
+.keyPickerCompact .kpcCaret{font-size:.7rem;color:var(--accent-ink);transition:transform .15s;flex:0 0 auto;}
 .keyPickerCompact[aria-expanded="true"] .kpcCaret{transform:rotate(180deg);color:var(--accent-ink);}
 /* Slot the chip is injected into - inline so it sits inside the button-bar flex row. */
 .keyChipSlot{display:inline-flex;flex:0 0 auto;}
@@ -1580,7 +1584,7 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 /* Deep-dive link (Compose fly-out "Triads & Inversions" + the Studio's "Walk the
    full cycle" - tracks.js renders the same class). Compose links to the fly-out
    scale; the Studio owns fretboard/scale teaching. */
-.hsrMore{display:inline-block;margin:6px 0 14px;font-size:.78rem;color:var(--accent-ink);text-decoration:none;border-bottom:1px dashed var(--accent-dim);padding-bottom:1px;}
+.hsrMore{display:inline-flex;align-items:center;min-height:44px;margin:0;font-size:.78rem;color:var(--accent-ink);text-decoration:underline dashed;text-decoration-color:var(--accent-dim);text-underline-offset:3px;}
 .hsrMore:active{opacity:.6;}
 /* ---- Compose layout ----
    FLATTENED Compose (no accordions). A flex column: a FIXED top region (button bar +
@@ -1699,6 +1703,18 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 /* Visual-only resequence (DOM/tab order unchanged - this app is touch-first; see
    composeWireTap/wireTap for the actual tap-safety layer). */
 .ctrlBar #cClear{order:-1;}
+/* Below 375px the bar's own labels no longer fit: gaps first, then label padding.
+   Below 351px even that runs off the right edge, so Clear + Save take a second row. */
+@media (max-width:374px){
+  .ctrlBar{gap:2px;}
+  .ctrlBtn{padding-left:6px;padding-right:6px;}
+}
+@media (max-width:350px){
+  .ctrlBar{flex-wrap:wrap;gap:6px;}
+  .ctrlBar .ctrlSpacer{display:none;}
+  .ctrlBar #cClear{order:0;}
+  .ctrlBar .ctrlBtn{flex:1 1 40%;}
+}
 /* At the chord cap only ADDING stops: every + grays out, and a tap still sounds the
    chord. Starters (.progPick) load chords, so they gray out too. */
 .maxNote{flex:0 0 auto;font-size:.7rem;color:var(--warn);font-weight:600;margin:0 2px 10px;}
@@ -2067,6 +2083,9 @@ footer{display:none;}
 /* accent swatches - rendered inline in the Settings sheet (accentSwatches) */
 .sw{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2px solid transparent;padding:0;
   background:var(--sc);transition:transform .08s;}
+.sw{position:relative;}
+/* the 30px dot keeps its size; the tap box around it is 44px */
+.sw::after{content:'';position:absolute;inset:-9px;}
 .sw:active{transform:scale(.88);}
 .sw.on{border-color:var(--txt);box-shadow:0 0 0 2px var(--surface-2),0 0 0 4px var(--sc);}
 /* Settings sheet (gear in the appbar): accent + backup/restore + build. Bottom
@@ -2247,7 +2266,7 @@ footer{display:none;}
   color:var(--txt-dim);margin-bottom:9px;}
 .accBody .setLbl:not(:first-child){margin-top:18px;}
 .setHint{color:var(--ink-faint);font-size:.82rem;line-height:1.45;margin:0 0 13px;}
-.themeRow{display:flex;gap:11px;flex-wrap:wrap;}
+.themeRow{display:flex;gap:14px;flex-wrap:wrap;}
 /* Visual preview under the Fretboard-diagrams and Chord-charts toggles. Both
    options shown (contrast at a glance - recognition over recall), the ACTIVE one
    highlighted; the two halves align under the toggle halves above. Content is
@@ -2266,6 +2285,9 @@ footer{display:none;}
    preview cell; the compact chip needs no scaling. */
 .prefEx .chord,.prefEx .bigC{transform:scale(.82);}
 .prefEx .suggChip{margin:0;cursor:default;}
+/* Text-only preview (Roman numerals): no diagram, so no diagram height. */
+.prefPreview--text{margin-bottom:8px;}
+.prefPreview--text .prefEx{min-height:44px;font-family:'Space Mono',monospace;font-weight:700;font-size:.8rem;color:var(--accent-ink);text-align:center;}
 .themeSeg{display:flex;gap:6px;background:var(--bg-2);border:1px solid var(--line);border-radius:11px;padding:4px;}
 .thSeg{flex:1;min-height:44px;padding:9px 8px;border:0;background:transparent;color:var(--txt-soft);font-family:inherit;font-weight:600;font-size:.85rem;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;}
 .thSeg.on{background:var(--accent);color:var(--on-accent);}
@@ -2331,6 +2353,12 @@ body.miniplayer .view{padding-bottom:104px;} /* two-row bar (batch 7) */
    bar already reserves) so the strings sit ABOVE it. Scoped to the Tune tab:
    no other view pins content into that corner. */
 body.pipdock #s-tune .tunerWrap{padding-bottom:162px;}
+/* Compose and Songs scroll INSIDE their own list, so the .view padding above never
+   lets their last rows clear the docked video. The list itself carries the rest of
+   the dock's height (its top is 184px above the tab bar, .view already pads 104). */
+body.pipdock .composeChords,
+body.pipdock #libSongs,
+body.pipdock #libSet{padding-bottom:88px;}
 body.miniplayer .toast{bottom:calc(max(env(safe-area-inset-bottom,0px), 8px) + 132px);}
 
 /* =====================================================================
@@ -2374,7 +2402,12 @@ body.miniplayer .toast{bottom:calc(max(env(safe-area-inset-bottom,0px), 8px) + 1
   body.miniplayer .view{padding-bottom:var(--bar-res);}
   /* The PIP docks inside the bar here (tracks.css), so Tune no longer
      reserves the portrait dock's 162px. */
-  body.pipdock #s-tune .tunerWrap{padding-bottom:0;}
+  body.pipdock #s-tune .tunerWrap,
+  body.pipdock .composeChords,
+  body.pipdock #libSongs,
+  body.pipdock #libSet{padding-bottom:0;}
+  .prog{min-height:0;padding:7px 8px 6px;}
+  .progBox{margin-bottom:4px;}
   .toast{left:calc(var(--rail-w) + (100vw - var(--rail-w)) / 2);bottom:calc(var(--bar-b) + 8px);}
   body.miniplayer .toast{bottom:calc(var(--bar-res) + 4px);}
   /* Songs: switcher + row controls on ONE row, the list below. #segAllChrome

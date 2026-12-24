@@ -239,6 +239,13 @@
       else close();
     }
 
+    // Escape closes the form, like every other dialog here.
+    if (global.document && typeof global.document.addEventListener === 'function') {
+      global.document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && current && el.classList.contains('on')) dismissForm();
+      });
+    }
+
     function render() {
       var editing = current.mode === 'edit';
       var fork = !!current.fork; // forking a catalog song: chords+lyrics come from

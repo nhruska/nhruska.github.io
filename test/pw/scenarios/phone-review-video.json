@@ -1,0 +1,105 @@
+{
+  "name": "phone-review-video",
+  "note": "2026-12-23 phone review, 360x640, docked and big video against the rest of the app. Red on v385: with the video docked, Compose chords (G, Am) and the last Songs button sat under it even at the end of the scroll; with the big video open, going to another tab left its dimming on top and every control there was dead.",
+  "viewport": {
+    "width": 360,
+    "height": 640
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/index.html?p=guitar-standard"
+    },
+    {
+      "action": "wait",
+      "ms": 1100
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "evalAssert",
+      "label": "precondition: the big video is open",
+      "js": "document.querySelector('.bt-player').classList.contains('vidopen')"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"tune\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "going to Tune docks the big video",
+      "js": "!document.querySelector('.bt-player').classList.contains('vidopen')&&document.body.classList.contains('pipdock')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Tune's Start takes a tap",
+      "js": "(function(){function hit(e){var r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h));}return hit(document.getElementById('micToggle'));})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "tune-docked"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "scroll to the end",
+      "js": "(function(){document.querySelectorAll('.screen.on *,#view').forEach(function(e){if(e.scrollHeight>e.clientHeight+4)e.scrollTo({top:99999,behavior:'instant'});});return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "every chord on screen at the end of the scroll is clear of the video",
+      "js": "(function(){var v=document.querySelector('.bt-st-media.min').getBoundingClientRect();return Array.prototype.every.call(document.querySelectorAll('.composeChords .chordCell,.composeChords button'),function(e){var r=e.getBoundingClientRect();return !r.width||r.bottom<=v.top+1||r.right<=v.left+1;});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-docked-end"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "scroll to the end",
+      "js": "(function(){document.querySelectorAll('.screen.on *,#view').forEach(function(e){if(e.scrollHeight>e.clientHeight+4)e.scrollTo({top:99999,behavior:'instant'});});return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "the last Songs control is clear of the video at the end of the scroll",
+      "js": "(function(){var v=document.querySelector('.bt-st-media.min').getBoundingClientRect();return Array.prototype.every.call(document.querySelectorAll('#libSongs button'),function(e){var r=e.getBoundingClientRect();return !r.width||r.bottom<=v.top+1||r.right<=v.left+1;});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "songs-docked-end"
+    }
+  ]
+}

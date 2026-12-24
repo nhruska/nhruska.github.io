@@ -709,7 +709,7 @@
     if (tone) tone.style.display = mode === 'guided' ? '' : 'none';
     if (t) t.textContent = mode === 'guided' ? 'Start' : 'Start mic';
     renderIdle();
-    document.querySelectorAll('.micModes .chip').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
+    document.querySelectorAll('.micModes .chip').forEach(function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     document.querySelectorAll('#tStrings .tStr').forEach(function (b) { b.classList.remove('cur'); b.classList.remove('done'); });
   }
   function renderToneBtn() { var b = el('toneToggle'); if (b) { b.textContent = toneOn() ? 'Tone: on' : 'Tone: off'; b.classList.toggle('on', toneOn()); b.setAttribute('aria-pressed', toneOn() ? 'true' : 'false'); } }
@@ -737,6 +737,12 @@
     box.classList.add('idle');
     el('micToggle').onclick = micToggle;
     el('toneToggle').onclick = toggleTone;
+    // Guided walks the strings; Any string is the free meter. Without this wiring the
+    // chips were inert and free mode was unreachable (S-TUNER-MODE-CHIPS).
+    box.querySelectorAll('.micModes .chip[data-mode]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false');
+      b.onclick = function () { setMode(b.getAttribute('data-mode')); };
+    });
     renderToneBtn();
     // the lab sits right under the runway (the sliders and the puck on one
     // screen - you pluck and drag at the same time); the Tune tab scrolls while

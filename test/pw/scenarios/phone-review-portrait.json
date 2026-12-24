@@ -1,0 +1,138 @@
+{
+  "name": "phone-review-portrait",
+  "note": "2026-12-23 phone review, 360x640 (the smallest common Android width). Each assert is a defect measured on v385: the Any string chip did nothing; Minor on a fresh Compose snapped back to C major on the next chord; Save ran past the bar's edge; the docked video covered Compose chords and the last Songs row with no way to scroll them clear; the big video's dimming stayed over the next tab; the header said Now playing with nothing playing; song-view controls were 30-36px.",
+  "viewport": {
+    "width": 360,
+    "height": 640
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/index.html?p=guitar-standard"
+    },
+    {
+      "action": "wait",
+      "ms": 1100
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"tune\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": ".micModes [data-mode=\"free\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "Any string chip is the selected one",
+      "js": "document.querySelector('.micModes [data-mode=\"free\"]').classList.contains('on')&&!document.querySelector('.micModes [data-mode=\"guided\"]').classList.contains('on')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the free-mode hint and button replace the guided ones",
+      "js": "/play any string/i.test(document.getElementById('micCents').textContent)&&document.getElementById('micToggle').textContent==='Start mic'"
+    },
+    {
+      "action": "tap",
+      "selector": ".micModes [data-mode=\"guided\"]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and Guided comes back",
+      "js": "document.getElementById('micToggle').textContent==='Start'"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "#keyChipSlot button"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tapText",
+      "text": "Minor",
+      "scope": "#keyModes"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": ".inKeyLead .chordCell .chordAdd"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "Minor survives the first added chord (C minor, not back to C major)",
+      "js": "/min/i.test(document.querySelector('#keyChipSlot button').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Save ends inside its bar",
+      "js": "document.getElementById('cSave').getBoundingClientRect().right<=document.querySelector('.ctrlBar').getBoundingClientRect().right+0.5"
+    },
+    {
+      "action": "screenshot",
+      "name": "compose-360"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the header does not claim something is playing when a song is only open",
+      "js": "!/playing/i.test(document.getElementById('tabPill').textContent)&&!/now playing/i.test(document.body.innerText.slice(0,200))"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Lyrics/Chords/Both and key -/+ take a 44px tap (the five on screen: a control on a hidden tab has no box to tap)",
+      "js": "(function(){function span(e){var r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,u=0,d=0,h;while(u<40&&(h=document.elementFromPoint(x,y-u-1))&&(h===e||e.contains(h)))u++;while(d<40&&(h=document.elementFromPoint(x,y+d+1))&&(h===e||e.contains(h)))d++;return u+d+1;}var shown=Array.prototype.filter.call(document.querySelectorAll('.modeSwitch:not(.songsSeg) button,.transposeChip button'),function(b){var r=b.getBoundingClientRect();return r.width>0&&r.height>0;});return shown.length>=5&&shown.every(function(b){return span(b)>=43;});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "song-360"
+    }
+  ]
+}
