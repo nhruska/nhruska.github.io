@@ -291,7 +291,8 @@
         "test/pw/scenarios/practice-layout.json",
         "test/pw/scenarios/practice-app-feel.json",
         "test/pw/scenarios/practice-find-chord.json",
-        "test/pw/scenarios/practice-hear-change.json"
+        "test/pw/scenarios/practice-hear-change.json",
+        "test/pw/scenarios/practice-strum.json"
       ],
       "checks": [
         {
@@ -350,6 +351,12 @@
         {
           "id": "scenario-practice-hear-change",
           "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-hear-change.json --base-url={url}",
+          "needs_runtime": true,
+          "timeout_s": 300
+        },
+        {
+          "id": "scenario-practice-strum",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/practice-strum.json --base-url={url}",
           "needs_runtime": true,
           "timeout_s": 300
         }

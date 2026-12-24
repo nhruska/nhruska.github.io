@@ -1,5 +1,5 @@
 /* =====================================================================
- * practice-theory.js  -  what the five Practice drills ASK and how an
+ * practice-theory.js  -  what the six Practice drills ASK and how an
  * answer is CHECKED. Pure: no DOM, no audio, no storage, no randomness.
  * ---------------------------------------------------------------------
  * Every note name, scale and chord here is read from circle.js (the theory
@@ -19,6 +19,10 @@
  *    that would pass for the asked chord is never offered as a wrong choice.
  *  Hear the mode. One answer per question; the four modes share a root.
  *  Hear the change. One answer: the chord between two home chords.
+ *  Strum in time. Taps are judged against each other and the pattern, never
+ *    against an absolute clock: speakers and headphones add a delay nobody can
+ *    see. A steady delay is taken out first, so only UNEVEN timing, a missed
+ *    strum or an extra tap counts against the player.
  *  Build it. Compared by scale DEGREE (root + major/minor/diminished), so a
  *    chord is the same answer however it is spelled. A 12-bar has several
  *    honest forms: the plain "12-bar blues" accepts all of them, and a NAMED
@@ -311,6 +315,118 @@
   }
 
   /* =====================================================================
+   * STRUM IN TIME
+   * ===================================================================== */
+  // One bar of eighth notes: D down, U up, '.' no strum. The hand keeps
+  // swinging through the gaps, so a down always lands on a beat (even cell)
+  // and an up always lands between beats (odd cell). The unit test holds that.
+  var STRUMS = [
+    { id: 'downs',   title: 'Steady downs',      cells: 'D.D.D.D.', levels: ['beginner'] },
+    { id: 'upthree', title: 'One up after 3',    cells: 'D.D.DUD.', levels: ['beginner'] },
+    { id: 'downup',  title: 'Down, down-up',     cells: 'D.DUD.DU', levels: ['beginner', 'intermediate'] },
+    { id: 'eighths', title: 'Steady down-ups',   cells: 'DUDUDUDU', levels: ['intermediate'] },
+    { id: 'skip3',   title: 'Skip beat 3',       cells: 'D.DU.UD.', levels: ['intermediate'] },
+    { id: 'island',  title: 'Island strum',      cells: 'D.DU.UDU', levels: ['intermediate', 'advanced'] },
+    { id: 'back',    title: 'Only 2 and 4',      cells: '..D...D.', levels: ['advanced'] },
+    { id: 'offbeat', title: 'Only the ups',      cells: '.U.U.U.U', levels: ['advanced'] },
+    { id: 'threes',  title: 'Three, three, two', cells: 'D..U..D.', levels: ['advanced'] },
+    { id: 'skip23',  title: 'Skip 2 and 3',      cells: 'D..U.UDU', levels: ['advanced'] }
+  ];
+  var STRUM_BARS = 2;                                                  // bars to hear, then as many to tap
+  var STRUM_BPM = { beginner: 72, intermediate: 84, advanced: 104 };
+  var STRUM_WINDOW = { beginner: 110, intermediate: 90, advanced: 75 };   // ms either side that is in time
+  function strumItems(level) { level = lvl(level); return STRUMS.filter(function (s) { return s.levels.indexOf(level) >= 0; }).map(function (s) { return s.id; }); }
+  function strumItem(id) { for (var i = 0; i < STRUMS.length; i++) if (STRUMS[i].id === id) return STRUMS[i]; return null; }
+  function strumEighthMs(level) { return 30000 / STRUM_BPM[lvl(level)]; }
+  // where a cell sits in the count: "beat 2", or "the and of 2" between beats
+  function strumPlace(cell) { var b = Math.floor(cell / 2) + 1; return cell % 2 ? 'the "and" of ' + b : 'beat ' + b; }
+  function strumWords(item) {
+    var out = [];
+    item.cells.split('').forEach(function (c, i) { if (c !== '.') out.push((c === 'D' ? 'down on ' : 'up on ') + strumPlace(i)); });
+    return out.join(', ');
+  }
+  function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+  // judgeStrum(item, taps, { eighthMs, windowMs, lag }) -> {
+  //   ok, tapped, lag, drift, strokes:[{ bar, cell, off, mark }], extras:[{ bar, cell }], bad }
+  // taps: ms, 0 = the moment beat 1 of the first tapping bar is heard.
+  // lag:  the steady delay learned from this player's last good round.
+  // mark: 'ok' | 'early' | 'late' | 'missed'.
+  //
+  // THE STEADY DELAY. A tap that is 80 ms late every single time may be the
+  // player or may be the headphones, and nothing here can tell which. So the
+  // delay that fits the taps best is removed before anything is judged. It is
+  // bounded to well under half the closest gap between strums, so tapping a
+  // whole pattern on the wrong half of the beat can never be explained away.
+  function judgeStrum(item, taps, opts) {
+    var e = opts.eighthMs, win = Math.min(opts.windowMs, e * 0.3), prior = opts.lag || 0;
+    var cells = item.cells.split(''), want = [], b, i, bars = STRUM_BARS;
+    for (b = 0; b < bars; b++) for (i = 0; i < 8; i++) if (cells[i] !== '.') want.push({ bar: b, cell: i, at: (b * 8 + i) * e });
+    var minGap = Infinity;
+    for (i = 1; i < want.length; i++) minGap = Math.min(minGap, want[i].at - want[i - 1].at);
+    var room = Math.min(250, e * 0.6, minGap * 0.4), reach = e * 0.6;
+    var sorted = taps.slice().sort(function (x, y) { return x - y; });
+
+    function fit(lag) {
+      var got = want.map(function () { return null; }), extra = [], hits = 0, cost = 0;
+      sorted.forEach(function (raw) {
+        var t = raw - lag;
+        if (Math.min(t, raw) < -e * 0.6 || t > (bars * 8 - 0.35) * e) return;    // still listening, or already done
+        var best = -1;
+        for (var k = 0; k < want.length; k++) if (best < 0 || Math.abs(t - want[k].at) < Math.abs(t - want[best].at)) best = k;
+        var off = t - want[best].at;
+        if (Math.abs(off) > reach) { extra.push(t); return; }
+        if (got[best] === null) got[best] = off;
+        else if (Math.abs(off) < Math.abs(got[best])) { extra.push(want[best].at + got[best]); got[best] = off; }
+        else extra.push(t);
+      });
+      got.forEach(function (o) { if (o === null) cost += win * 3; else { if (Math.abs(o) <= win) hits++; cost += Math.min(Math.abs(o), win * 2); } });
+      return { lag: lag, got: got, extra: extra, hits: hits, score: hits * 1000 - cost - extra.length * win - Math.abs(lag - prior) * 0.2 };
+    }
+    var best = null, step, f;
+    function allowed(lag) { return Math.max(-150, prior - room, Math.min(350, prior + room, lag)); }
+    for (step = -room; step <= room; step += 5) { f = fit(allowed(prior + step)); if (!best || f.score > best.score) best = f; }
+    // then centre on the typical tap: two late strums must read as two late
+    // strums, not as everything else being a little early
+    best = fit(allowed(best.lag + median(best.got.filter(function (o) { return o !== null; }))));
+
+    var strokes = want.map(function (w, k) {
+      var o = best.got[k];
+      return { bar: w.bar, cell: w.cell, off: o, mark: o === null ? 'missed' : Math.abs(o) <= win ? 'ok' : o < 0 ? 'early' : 'late' };
+    });
+    var extras = best.extra.map(function (t) { var c = Math.max(0, Math.min(bars * 8 - 1, Math.round(t / e))); return { bar: Math.floor(c / 8), cell: c % 8 }; });
+    var bad = strokes.filter(function (s) { return s.mark !== 'ok'; }).length + extras.length;
+    function mid(bar) { return median(strokes.filter(function (s) { return s.bar === bar && s.off !== null; }).map(function (s) { return s.off; })); }
+    var res = {
+      tapped: strokes.some(function (s) { return s.off !== null; }) || extras.length > 0,
+      ok: false, lag: best.lag, drift: mid(bars - 1) - mid(0), strokes: strokes, extras: extras, bad: bad
+    };
+    // One slip in a bar or so is still in time. The same slip in both bars is
+    // not a slip: it is a different pattern.
+    res.ok = bad === 0 || (bad <= Math.floor(want.length / 6) && strumSlip(res).n < 2);
+    return res;
+  }
+  // The place that went wrong most (first in the bar on a tie), or null.
+  function strumSlip(res) {
+    var by = {}, best = null;
+    function add(cell, kind) { var k = cell + kind; by[k] = by[k] || { cell: cell, kind: kind, n: 0 }; by[k].n++; }
+    res.strokes.forEach(function (s) { if (s.mark !== 'ok') add(s.cell, s.mark); });
+    res.extras.forEach(function (x) { add(x.cell, 'extra'); });
+    Object.keys(by).forEach(function (k) { var c = by[k]; if (!best || c.n > best.n || (c.n === best.n && c.cell < best.cell)) best = c; });
+    return best;
+  }
+  var STRUM_SLIP = { early: 'Early on ', late: 'Late on ', missed: 'Missed ', extra: 'Extra tap on ' };
+  function strumSlipWords(s) { return (STRUM_SLIP[s.kind] + strumPlace(s.cell)).toLowerCase(); }
+  function strumTeach(res) {
+    var s = strumSlip(res); if (!s) return '';
+    // the whole pattern pulling one way says more than any single strum
+    var fell = res.strokes.filter(function (x) { return x.mark === 'missed'; }).length;
+    if (Math.abs(res.drift) > 60 && fell <= 1) return res.drift < 0 ? 'You sped up in the second bar. Let the beat pull you back.' : 'You slowed down in the second bar. Stay with the beat.';
+    var more = res.bad - s.n;
+    return STRUM_SLIP[s.kind] + strumPlace(s.cell) + (s.n > 1 ? ', both times' : '') + '.' + (more > 0 ? ' ' + more + ' more to fix.' : '');
+  }
+
+  /* =====================================================================
    * BUILD IT
    * ===================================================================== */
   // segs: the form in chunks; each chunk lists the bar patterns that are
@@ -422,6 +538,8 @@
     modePhrase: modePhrase, modeHome: modeHome, phraseSeconds: phraseSeconds, modeTeach: modeTeach,
     chordItems: chordItems, chordChoices: chordChoices, chordNotes: chordNotes, passesFor: passesFor, chordTeach: chordTeach,
     CHANGES: CHANGES, CHANGE_HINT: CHANGE_HINT, changeItems: changeItems, changeChord: changeChord, changePhrase: changePhrase, changeTeach: changeTeach,
+    STRUM_BARS: STRUM_BARS, STRUM_BPM: STRUM_BPM, strumItems: strumItems, strumItem: strumItem, strumPlace: strumPlace,
+    STRUM_WINDOW: STRUM_WINDOW, strumWords: strumWords, strumEighthMs: strumEighthMs, judgeStrum: judgeStrum, strumSlip: strumSlip, strumSlipWords: strumSlipWords, strumTeach: strumTeach,
     FORMS: FORMS, BUILD_KEYS: BUILD_KEYS, formById: formById,
     buildItems: buildItems, buildItem: buildItem, buildCanonical: buildCanonical, buildAccepted: buildAccepted,
     buildPalette: buildPalette, checkBuild: checkBuild, chordForRoman: chordForRoman, buildTeach: buildTeach, chordToken: chordToken

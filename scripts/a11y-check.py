@@ -69,6 +69,7 @@ WALKS = [
     ('/music/play/', 'play:practice-find-shown', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=find]', '[data-act=show]']),
     ('/music/play/', 'play:practice-chord', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=chord]']),
     ('/music/play/', 'play:practice-change', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=change]']),
+    ('/music/play/', 'play:practice-strum', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=strum]']),
     ('/music/play/', 'play:practice-mode', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=mode]']),
     ('/music/play/', 'play:practice-build', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=build]']),
     ('/music/play/', 'play:practice-summary', ['.tabbar button[data-tab=drill]', '.dr-card[data-drill=find]',
