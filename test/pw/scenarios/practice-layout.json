@@ -1,0 +1,230 @@
+{
+  "name": "practice-layout",
+  "note": "The Practice tab's shape at every size it ships to: a phone in landscape (the left-rail shell, where four tabs must all fit in the rail with no scrolling), a desktop window, and a guitar at the advanced level (accidentals shown with both spellings, 'F# / Gb', never uppercased into nonsense). At each size: every control clears 44px, nothing overflows sideways, and the primary action of each drill is on screen without scrolling. Evidence shots for all three drills in landscape.",
+  "url": "/music/play/?p=guitar-standard",
+  "viewport": {
+    "width": 740,
+    "height": 360
+  },
+  "persona": "advanced",
+  "seed": {
+    "music.theme.v1": "dark"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape: the tab bar is a left rail and all four tabs fit in it without scrolling",
+      "js": "(function(){var bar=document.querySelector('.tabbar'),b=[].slice.call(bar.querySelectorAll('button'));var br=bar.getBoundingClientRect();return b.length===4&&br.width<120&&br.height>200&&b.every(function(x){var r=x.getBoundingClientRect();return x.offsetHeight>=44&&x.offsetWidth>=44&&r.top>=0&&r.bottom<=window.innerHeight+0.5;})&&bar.scrollHeight<=bar.clientHeight+1;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape home: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape home: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth <= window.innerWidth && [].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=window.innerWidth+0.5);})"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": ".dr-card[data-drill=build]"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-landscape-home"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for F sharp on the low E string",
+      "js": "(window.Practice._sim.ask('guitar-standard|0|2'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=find]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-ask"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-askNote",
+      "contains": "F# / Gb"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the accidental is not uppercased or clipped",
+      "js": "(function(){var n=document.querySelector('.dr-askNote');return getComputedStyle(n).textTransform==='none'&&n.scrollWidth<=n.clientWidth+1;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "advanced: no range hint (less help), but Hear it and Show me are still there (nothing locked)",
+      "js": "!document.querySelector('.dr-askHint')&&!!document.querySelector('[data-act=hear]')&&!!document.querySelector('[data-act=show]')"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "[data-act=show]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape find: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape find: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth <= window.innerWidth && [].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=window.innerWidth+0.5);})"
+    },
+    {
+      "action": "screenshot",
+      "name": "02-landscape-find"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=mode]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-opt"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": ".dr-opt[data-mode=minor]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape mode: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "03-landscape-mode"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for the 12-bar in B flat",
+      "js": "(window.Practice._sim.ask('blues12|A#'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=build]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-askForm",
+      "contains": "a 12-bar blues in Bb"
+    },
+    {
+      "action": "evalAssert",
+      "label": "advanced: seven chords spelled in the key (flats, never A#), no numerals on them",
+      "js": "[].map.call(document.querySelectorAll('.dr-chord'),function(b){return b.textContent;}).join(' ')==='Bb Cm Dm Eb F Gm Adim'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape build: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape build: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth <= window.innerWidth && [].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=window.innerWidth+0.5);})"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-landscape-build"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "resize",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "desktop: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth <= window.innerWidth && [].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=window.innerWidth+0.5);})"
+    },
+    {
+      "action": "screenshot",
+      "name": "05-desktop-home"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=build]"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "[data-act=check]"
+    },
+    {
+      "action": "screenshot",
+      "name": "06-desktop-build"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "resize",
+      "width": 412,
+      "height": 915
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for a sharp at phone size",
+      "js": "(window.Practice._sim.ask('guitar-standard|0|2'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=find]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=show]"
+    },
+    {
+      "action": "assertVisible",
+      "selector": "#drReveal svg"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "[data-act=self][data-ok='1']"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "#drReveal svg"
+    },
+    {
+      "action": "screenshot",
+      "name": "07-phone-dark-find-shown"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    }
+  ]
+}

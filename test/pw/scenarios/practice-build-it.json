@@ -1,0 +1,226 @@
+{
+  "name": "practice-build-it",
+  "note": "Build it at the narrowest phone (360 wide), beginner. 'A 12-bar blues in A': the player taps chords into the twelve bars. A real mistake (the IV in bar 9) is caught, the bar is marked with an icon, and one line says what belongs there ('Bar 9 is the V: E.'). The V in bar 10 is NOT called wrong, because V V I I is a real 12-bar. Fixing the bar and checking again passes without changing the score. Then a short form (I, IV and V in G) is built right first time and played back. The summary names the mix-up as a pair.",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "persona": "beginner",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for the 12-bar in A",
+      "js": "(window.Practice._sim.ask('blues12|A'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=build]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-askForm",
+      "contains": "a 12-bar blues in A"
+    },
+    {
+      "action": "assertCount",
+      "selector": ".dr-slot",
+      "min": 12
+    },
+    {
+      "action": "evalAssert",
+      "label": "beginner help: the three chords with their numbers, and the pattern",
+      "js": "[].map.call(document.querySelectorAll('.dr-chord'),function(b){return b.textContent;}).join('|')==='AI|DIV|EV'&&/I = A, IV = D, V = E/.test(document.querySelector('.dr-ask').textContent)&&/I I I I \\/ IV IV I I \\/ V IV I I/.test(document.querySelector('.dr-pattern').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Check is off until every bar has a chord",
+      "js": "document.querySelector('[data-act=check]').disabled===true"
+    },
+    {
+      "action": "evalAssert",
+      "label": "build: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "build: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth <= window.innerWidth && [].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=window.innerWidth+0.5);})"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-build-empty-360"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='IV']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='IV']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='IV']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='V']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "evalAssert",
+      "label": "all twelve bars are filled, in order",
+      "js": "window.Practice._sim.peek().slots.join(' ')==='I I I I IV IV I I IV V I I'&&document.querySelector('[data-act=check]').disabled===false"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=check]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb.is-bad",
+      "contains": "Bar 9 is the V: E."
+    },
+    {
+      "action": "evalAssert",
+      "label": "only bar 9 is marked (bar 10 as a V is a real 12-bar), with an icon and a spoken label",
+      "js": "(function(){var bad=document.querySelectorAll('.dr-slot.is-bad');return bad.length===1&&bad[0].getAttribute('data-slot')==='8'&&!!bad[0].querySelector('svg')&&/Bar 9: D, not right/.test(bad[0].getAttribute('aria-label'))&&bad[0].classList.contains('is-sel');})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "02-build-wrong-360"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='V']"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=check]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb.is-good",
+      "contains": "That is it now."
+    },
+    {
+      "action": "evalAssert",
+      "label": "fixing it does not rewrite the score: still one question, missed",
+      "js": "(function(){var s=window.Practice._sim.peek().summary;return s.asked===1&&s.wrong===1&&s.right===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "queue the short form",
+      "js": "(window.Practice._sim.ask('rock3|G'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=next]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-askForm",
+      "contains": "I, IV and V in G"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='I']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='IV']"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='V']"
+    },
+    {
+      "action": "evalAssert",
+      "label": "undo takes the last chord back",
+      "js": "(document.querySelector('[data-act=undo]').click(),window.Practice._sim.peek().slots.join(' ')==='I IV ')"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-chord[data-roman='V']"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=check]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb.is-good",
+      "contains": "Yes. That is I, IV and V in G."
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=bhear]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-slot.is-playing",
+      "timeoutMs": 4000
+    },
+    {
+      "action": "screenshot",
+      "name": "03-build-right-360"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-sum"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-sumLine",
+      "contains": "2 asked. 1 right, 1 missed."
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-mixList",
+      "contains": "12-bar blues, bar 9 is the V, not the IV"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-build-summary-360"
+    }
+  ]
+}

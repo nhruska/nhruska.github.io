@@ -38,7 +38,7 @@
 .drill .dr-stop{flex:0 0 auto;min-width:84px;padding:10px 16px;}
 .dr-body{display:flex;flex-direction:column;gap:10px;}
 
-.dr-ask{text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px 12px;}
+.dr-ask{text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:12px;}
 .dr-askK{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--txt-dim);}
 /* the note name: music data, so Space Mono, and never uppercased (a flat's b must stay a b) */
 .dr-askNote{font-family:'Space Mono',monospace;font-size:3.2rem;font-weight:700;line-height:1.1;color:var(--accent-ink);margin:2px 0;}
@@ -46,6 +46,7 @@
 .dr-askForm{font-size:1.2rem;font-weight:700;line-height:1.25;margin-top:4px;}
 .dr-askHint{font-size:.78rem;color:var(--txt-soft);line-height:1.4;margin-top:6px;}
 .dr-pattern{font-family:'Space Mono',monospace;}
+.dr-ask.is-shown .dr-askHint{display:none;}
 
 /* feedback keeps its height when empty so the buttons below never jump */
 .dr-fb{display:flex;align-items:flex-start;gap:8px;min-height:46px;padding:11px 12px;border:1px solid transparent;border-radius:var(--r-card);font-size:.92rem;font-weight:600;line-height:1.4;color:var(--txt);}

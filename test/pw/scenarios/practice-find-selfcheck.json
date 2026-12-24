@@ -1,0 +1,245 @@
+{
+  "name": "practice-find-selfcheck",
+  "note": "Find the note on a device with NO microphone (a headless browser has none), at the narrowest phone (360 wide), dark theme, beginner. The drill must stay useful and honest: it says there is no mic, makes no claim about listening, and the player checks themselves (Show me, then Got it or Missed it). Also pins the phone-size contract for the new tab: four tabs fit at 360, every control clears the 44px floor, nothing overflows sideways, beginner questions are natural notes named with the instrument's own string labels (re-entrant ukulele), a missed note comes back within 3 questions, and Escape stops the round.",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "persona": "beginner",
+  "seed": {
+    "music.theme.v1": "dark"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "four tabs fit at 360: each at least 44px, inside the screen, label not clipped, in order",
+      "js": "(function(){var b=[].slice.call(document.querySelectorAll('.tabbar button'));return b.length===4&&b.every(function(x){var r=x.getBoundingClientRect();var l=x.querySelector('.lbl');return x.offsetHeight>=44&&x.offsetWidth>=44&&r.left>=0&&r.right<=window.innerWidth+0.5&&r.bottom<=window.innerHeight+0.5&&l.scrollWidth<=l.clientWidth+1;})&&b.map(function(x){return x.textContent.trim();}).join('|')==='Songs|Compose|Tune|Practice';})()"
+    },
+    {
+      "action": "assertText",
+      "selector": "#tabPill",
+      "contains": "Practice"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the level follows the player's own level and is announced as pressed",
+      "js": "document.querySelector('.dr-seg button.on').textContent==='Beginner'&&document.querySelector('.dr-seg button.on').getAttribute('aria-pressed')==='true'&&document.querySelectorAll('.dr-seg button[aria-pressed=false]').length===2"
+    },
+    {
+      "action": "assertCount",
+      "selector": ".dr-card",
+      "min": 3
+    },
+    {
+      "action": "evalAssert",
+      "label": "home: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "home: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth <= window.innerWidth && [].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=window.innerWidth+0.5);})"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-home-360-dark"
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=find]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-mic[data-mic=none]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-micTxt",
+      "contains": "No mic found, so you check yourself."
+    },
+    {
+      "action": "assertHidden",
+      "selector": ".dr-cap"
+    },
+    {
+      "action": "evalAssert",
+      "label": "no mic is held and nothing claims to be listening",
+      "js": "window.Practice._sim.peek().micLive===false&&!/Listening/.test(document.querySelector('.dr-mic').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a beginner is asked a natural note, on a string named the way this ukulele names it",
+      "js": "(function(){var p=window.Practice._sim.peek(),n=document.querySelector('.dr-askNote').textContent,s=document.querySelector('.dr-askStr').textContent;var labels=window.MusicProfiles['ukulele-gcea'].strings.map(function(x){return 'on the '+x.l;});return /^[A-G]$/.test(n)&&labels.indexOf(s)>=0&&p.id.indexOf('ukulele-gcea|')===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the question is announced to a screen reader",
+      "js": "/^Play [A-G] on the /.test(document.querySelector('.dr-sr').textContent)&&document.querySelector('.dr-sr').getAttribute('aria-live')==='polite'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "find: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "find: nothing overflows sideways",
+      "js": "document.documentElement.scrollWidth <= window.innerWidth && [].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=window.innerWidth+0.5);})"
+    },
+    {
+      "action": "screenshot",
+      "name": "02-find-ask-360-dark"
+    },
+    {
+      "action": "evalAssert",
+      "label": "remember the first question",
+      "js": "(window.__q1=window.Practice._sim.peek().id,window.__ids=[window.__q1],true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=hear]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=show]"
+    },
+    {
+      "action": "assertVisible",
+      "selector": "#drReveal svg"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the answer is one plain line naming fret and string",
+      "js": "/^[A-G] is (fret [1-3] on the|the open) .*string/.test(document.querySelector('.dr-fb').textContent)"
+    },
+    {
+      "action": "assertVisible",
+      "selector": "[data-act=self][data-ok='1']"
+    },
+    {
+      "action": "evalAssert",
+      "label": "shown: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "03-find-shown-360-dark"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=self][data-ok='0']"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a new question appeared, and it is not the same one twice in a row",
+      "js": "window.Practice._sim.peek().id!==window.__q1&&window.Practice._sim.peek().phase==='ask'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "note question 2",
+      "js": "(window.__ids=(window.__ids||[]).concat([window.Practice._sim.peek().id]),true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=show]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=self][data-ok='1']"
+    },
+    {
+      "action": "evalAssert",
+      "label": "note question 3",
+      "js": "(window.__ids=(window.__ids||[]).concat([window.Practice._sim.peek().id]),true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=show]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=self][data-ok='1']"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the missed note came back as question 3 or 4, never straight away",
+      "js": "(function(){var a=window.__ids.concat([window.Practice._sim.peek().id]);return a.length===4&&a[1]!==a[0]&&(a[2]===a[0]||a[3]===a[0]);})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "round so far: 3 asked, 2 right, 1 missed, saved under music.practice.v1",
+      "js": "(function(){var s=window.Practice._sim.peek().summary,st=JSON.parse(localStorage.getItem('music.practice.v1'));return s.asked===3&&s.right===2&&s.wrong===1&&Object.keys(st.drills.find.items).length>=2&&st.drills.find.items[window.__q1][1]===1;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "keyboard focus survived the re-renders: it is on a control inside the drill",
+      "js": "document.getElementById('drill').contains(document.activeElement)&&document.activeElement.tagName==='BUTTON'"
+    },
+    {
+      "action": "press",
+      "key": "Escape"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-sum"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-sumLine",
+      "contains": "3 asked. 2 right, 1 missed."
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-sum",
+      "contains": "The ones you missed will come up more often."
+    },
+    {
+      "action": "evalAssert",
+      "label": "no score, streak or bar anywhere in the summary",
+      "js": "!document.querySelector('.dr-sum progress, .dr-sum meter, .dr-sum [role=progressbar]')&&!/streak|score|%/i.test(document.querySelector('.dr-sum').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "summary: every control clears 44px",
+      "js": "(function(){var sel='button,a,[role=\"button\"],input,select,textarea,label,[onclick]';var bad=[];Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-summary-360-dark"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=start]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-ask"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Go again starts a fresh round",
+      "js": "window.Practice._sim.peek().summary.asked===0&&window.Practice._sim.peek().view==='find'"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "assertVisible",
+      "selector": ".dr-card[data-drill=find]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "stopping with nothing asked goes straight home (no empty summary)",
+      "js": "window.Practice._sim.peek().view==='home'"
+    }
+  ]
+}

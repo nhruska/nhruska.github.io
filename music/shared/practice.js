@@ -56,6 +56,7 @@
   var play = null;                       // the phrase now sounding, if any
   var forced = null;                     // test seam: the next question's id
   var navOpen = false;                   // this session's Back-button layer is open
+  var focusInTab = false;                // the player is driving the tab from a keyboard
   var rng = Math.random;
   var simClock = null;
   // the mic: want = the player's choice for this session, status = what is true now
@@ -65,6 +66,23 @@
   function now() { return simClock != null ? simClock : (root.performance && root.performance.now ? root.performance.now() : Date.now()); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function $(sel) { return el ? el.querySelector(sel) : null; }
+  // Replace a region's markup without dropping keyboard focus on the floor.
+  // If focus was inside, it lands on the same control again, else on the
+  // region's main action, so a keyboard or switch user is never sent back to
+  // the top of the page by a re-render.
+  function repaint(box, html) {
+    if (!box) return;
+    var a = doc.activeElement, had = a && box.contains(a) ? (a.getAttribute('data-act') || '') + '|' + (a.getAttribute('data-mode') || a.getAttribute('data-slot') || a.getAttribute('data-roman') || a.getAttribute('data-ok') || '') : null;
+    box.innerHTML = html;
+    if (had == null) return;
+    var want = had.split('|'), list = box.querySelectorAll('button:not([disabled])'), pick = null, i;
+    for (i = 0; i < list.length && !pick; i++) {
+      var b = list[i], key = b.getAttribute('data-mode') || b.getAttribute('data-slot') || b.getAttribute('data-roman') || b.getAttribute('data-ok') || '';
+      if (b.getAttribute('data-act') === want[0] && key === want[1]) pick = b;
+    }
+    pick = pick || box.querySelector('.btn.red:not([disabled])') || box.querySelector('[data-act="show"]') || list[0];
+    if (pick) pick.focus();
+  }
   function later(fn, ms) { var t = root.setTimeout(function () { timers = timers.filter(function (x) { return x !== t; }); fn(); }, ms); timers.push(t); return t; }
   function clearTimers() { timers.forEach(function (t) { root.clearTimeout(t); }); timers = []; }
   function level() {
@@ -325,9 +343,10 @@
       + '<button type="button" class="btn ghost dr-micBtn" data-act="mic">Use the mic</button></div>'
       + '<div class="dr-ask" id="drAsk"></div>'
       + '<p class="dr-fb"></p><p class="dr-sr" role="status" aria-live="polite"></p>'
-      + '<div class="dr-reveal" id="drReveal"></div>'
+      // the buttons sit ABOVE the diagram so they never move when it appears
       + '<div class="dr-acts" id="drActs"></div>'
-      + '<p class="dr-cap" hidden>The mic hears the note, not the string. Any octave counts.</p>';
+      + '<p class="dr-cap" hidden>The mic hears the note, not the string. Any octave counts.</p>'
+      + '<div class="dr-reveal" id="drReveal"></div>';
   }
   function findNext() {
     var id = forced && itemsById[forced] ? forced : eng.next(); forced = null;
@@ -335,6 +354,7 @@
     cur = { id: id, item: it, phase: 'ask', scored: false };
     var lv = level(), maxFret = PT.FIND_MAX_FRET[lv];
     var ask = $('#drAsk');
+    ask.classList.remove('is-shown');
     ask.innerHTML = '<div class="dr-askK">Play</div><div class="dr-askNote">' + esc(it.label) + '</div>'
       + '<div class="dr-askStr">on the ' + esc(it.stringLabel) + '</div>'
       + (lv === 'advanced' ? '' : '<div class="dr-askHint">' + (PT.isDroneString(profile, it.string) ? 'This string is played open.' : 'Open string to fret ' + maxFret + '.') + '</div>');
@@ -342,7 +362,9 @@
     say('', '');
     announce('Play ' + it.label + ' on the ' + it.stringLabel + '.');
     if (listener) { listener.setTarget(it.midi); listener.arm(now(), 150); }
+    var lost = doc.activeElement === doc.body || doc.activeElement == null;
     paintFindActions();
+    if (lost && focusInTab) { var fb = $('#drActs button'); if (fb) fb.focus(); }
   }
   function paintFindActions() {
     var box = $('#drActs'); if (!box || view !== 'find' || !cur) return;
@@ -351,10 +373,11 @@
     else if (cur.phase === 'shown' && selfCheck() && !cur.scored) {
       h += '<button type="button" class="btn" data-act="self" data-ok="0">Missed it</button><button type="button" class="btn red" data-act="self" data-ok="1">Got it</button>';
     } else if (cur.phase !== 'done') h += '<button type="button" class="btn red" data-act="next">Next</button>';
-    box.innerHTML = h;
+    repaint(box, h);
   }
   function findReveal() {
     var box = $('#drReveal'); if (!box || box.firstChild) return;
+    var ask = $('#drAsk'); if (ask) ask.classList.add('is-shown');   // the range hint has done its job
     try { var d = drawDiagram(PT.findFrets(profile, cur.item), { size: 'big', name: cur.item.label }); if (d) box.appendChild(d); } catch (e) { /* the line of text still says where it is */ }
   }
   function findAdvance(ms) { cur.phase = 'done'; paintFindActions(); later(function () { if (view === 'find') findNext(); }, ms); }
@@ -445,7 +468,7 @@
     });
     h += '</div><p class="dr-fb"></p>';
     h += '<div class="dr-acts" id="drActs"></div>';
-    $('#drBody').innerHTML = h;
+    repaint($('#drBody'), h);
   }
   function modePick(m) {
     if (!cur || cur.phase !== 'ask' || !PT.MODE_NAME[m]) return;
@@ -468,6 +491,8 @@
     $('#drActs').innerHTML = '<button type="button" class="btn" data-act="cmp" data-mode="' + cur.id + '">Hear ' + PT.MODE_NAME[cur.id] + '</button>'
       + '<button type="button" class="btn" data-act="cmp" data-mode="' + m + '">Hear ' + PT.MODE_NAME[m] + '</button>'
       + '<button type="button" class="btn red" data-act="next">Next</button>';
+    // the answers are now locked, so keyboard focus moves to the way forward
+    if (el.contains(doc.activeElement) || doc.activeElement === doc.body) { var nx = $('[data-act="next"]'); if (nx) nx.focus(); }
   }
 
   /* =====================================================================
@@ -500,8 +525,10 @@
         + '<span class="dr-chordN">' + esc(c.chord) + '</span>' + (lv === 'advanced' ? '' : '<span class="dr-chordR">' + esc(c.roman) + '</span>') + '</button>';
     });
     h += '</div><div class="dr-acts" id="drActs"></div>';
+    var hadFocus = el.contains(doc.activeElement);
     $('#drBody').innerHTML = h;
     paintSlots(); paintBuildActions();
+    if (hadFocus) { var first = $('.dr-chord'); if (first) first.focus(); }
   }
   // the form as numbers, four bars to a line: "I I I I / IV IV I I / V IV I I"
   function patternText(it) {
@@ -520,7 +547,7 @@
         + '<span class="dr-slotN">' + (i + 1) + '</span><span class="dr-slotC">' + (bad ? ICON.no : '') + esc(chord) + '</span>'
         + (r && lv !== 'advanced' ? '<span class="dr-slotR">' + esc(r) + '</span>' : '') + '</button>';
     });
-    box.innerHTML = h;
+    repaint(box, h);
   }
   function buildFull() { return cur.slots.every(function (r) { return !!r; }); }
   function paintBuildActions() {
@@ -534,7 +561,7 @@
       else h += '<button type="button" class="btn" data-act="bhear"' + (cur.slots.some(function (r) { return !!r; }) ? '' : ' disabled') + '>Hear it</button>';
       h += '<button type="button" class="btn' + (buildFull() ? ' red' : '') + '" data-act="check"' + (buildFull() ? '' : ' disabled') + '>Check</button>';
     }
-    box.innerHTML = h;
+    repaint(box, h);
   }
   function buildChord(roman) {
     if (!cur || cur.phase !== 'build') return;
@@ -622,7 +649,7 @@
       else if (act === 'next') { clearTimers(); stopSound(); modeNext(); }
     } else if (view === 'build') {
       if (act === 'chord') buildChord(b.getAttribute('data-roman'));
-      else if (act === 'slot') { if (cur.phase === 'build') { cur.sel = +b.getAttribute('data-slot'); paintSlots(); var s = el.querySelector('.dr-slot.is-sel'); if (s) s.focus(); } }
+      else if (act === 'slot') { if (cur.phase === 'build') { cur.sel = +b.getAttribute('data-slot'); paintSlots(); } }
       else if (act === 'undo') buildUndo();
       else if (act === 'check') buildCheck();
       else if (act === 'answer') buildAnswer();
@@ -631,7 +658,10 @@
     }
   }
   function inSession() { return view === 'find' || view === 'mode' || view === 'build'; }
-  function onKey(ev) { if (ev.key === 'Escape' && inSession() && el.contains(doc.activeElement)) { ev.preventDefault(); stop(); } }
+  function onKey(ev) {
+    focusInTab = true;
+    if (ev.key === 'Escape' && inSession() && el.contains(doc.activeElement)) { ev.preventDefault(); stop(); }
+  }
   function onTab(ev) {
     var tab = ev && ev.detail && ev.detail.tab;
     if (tab !== TAB && inSession()) { navOpen = false; rawEnd(); }   // leaving the tab ends the round and frees the mic
