@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T16:37:54Z",
+  "generatedAt": "2026-12-25T16:41:39Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,60 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-24T11:17:19Z",
-    "sha": "2d2b1cbd1216e8ca0a8358fe35702e763c823eaa",
-    "subject": "feat(music): Practice tab with three no-AI drills (#387)",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/2d2b1cbd1216e8ca0a8358fe35702e763c823eaa"
+    "date": "2026-12-24T19:06:16Z",
+    "sha": "1cef40c52a660e08d36a5bd08ae33e34970192b1",
+    "subject": "feat(music): laptops and tablets show everything on one screen (#394)",
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/1cef40c52a660e08d36a5bd08ae33e34970192b1"
   },
   "commits": [
+    {
+      "date": "2026-12-24T19:06:16Z",
+      "sha": "1cef40c52a660e08d36a5bd08ae33e34970192b1",
+      "subject": "feat(music): laptops and tablets show everything on one screen (#394)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/1cef40c52a660e08d36a5bd08ae33e34970192b1"
+    },
+    {
+      "date": "2026-12-24T18:47:28Z",
+      "sha": "9f2f5875ac6ca49f58222237aa72c4cab93cca49",
+      "subject": "feat(music): one hint per screen replaces the help button (#397)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/9f2f5875ac6ca49f58222237aa72c4cab93cca49"
+    },
+    {
+      "date": "2026-12-24T18:40:22Z",
+      "sha": "0a7170689a4d6c3c2fb260481eaa0669e55b0b1c",
+      "subject": "feat(music): two more Practice drills, chord shapes and chord changes (#393)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/0a7170689a4d6c3c2fb260481eaa0669e55b0b1c"
+    },
+    {
+      "date": "2026-12-24T18:33:59Z",
+      "sha": "1c26c1c99372c1612a9d53ca2fb9444bd7523ddc",
+      "subject": "feat(music): practice first after building chords (#392)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/1c26c1c99372c1612a9d53ca2fb9444bd7523ddc"
+    },
+    {
+      "date": "2026-12-24T18:26:11Z",
+      "sha": "3e159f4d0b568c7af9d0c8bed0bf7a7b0ce2b13e",
+      "subject": "feat(math): back up and restore every player in one Math file (#395)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/3e159f4d0b568c7af9d0c8bed0bf7a7b0ce2b13e"
+    },
+    {
+      "date": "2026-12-24T18:20:10Z",
+      "sha": "6f2b2d76d4dd0e78ab5c0f1613838a595043d205",
+      "subject": "test(math): stop the repeat-streak check failing on a random draw (#398)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/6f2b2d76d4dd0e78ab5c0f1613838a595043d205"
+    },
+    {
+      "date": "2026-12-24T18:14:38Z",
+      "sha": "d7aff99f25711bdd4a240b4704964e1f4f1ac3fc",
+      "subject": "test(music): chord-collapse scenario finds the last chip again (#396)",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/d7aff99f25711bdd4a240b4704964e1f4f1ac3fc"
+    },
+    {
+      "date": "2026-12-24T16:38:53Z",
+      "sha": "bfc1d3792c5fb88500261499a124d07caf4d8b42",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/bfc1d3792c5fb88500261499a124d07caf4d8b42"
+    },
     {
       "date": "2026-12-24T11:17:19Z",
       "sha": "2d2b1cbd1216e8ca0a8358fe35702e763c823eaa",
@@ -42,62 +90,14 @@
       "sha": "05d0830170b3df131833e86a724141ee72f64847",
       "subject": "fix(music): clear bugs from the phone review (music-v389) (#389)",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/05d0830170b3df131833e86a724141ee72f64847"
-    },
-    {
-      "date": "2026-12-23T23:50:22Z",
-      "sha": "944ec5b543be0c2f17e2e9ea67763503f53484af",
-      "subject": "feat(music): choose classical or lead-sheet Roman numerals (music-v388-2) (#388)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/944ec5b543be0c2f17e2e9ea67763503f53484af"
-    },
-    {
-      "date": "2026-12-23T23:14:57Z",
-      "sha": "07a499c4e1b82ddd3b7c33502cdbdec91ad3bebb",
-      "subject": "feat(music): mark a likely next chord under the circle (music-v386) (#386)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/07a499c4e1b82ddd3b7c33502cdbdec91ad3bebb"
-    },
-    {
-      "date": "2026-12-23T23:10:01Z",
-      "sha": "0f9a2f273cadfe719f59cefb89df37d128515476",
-      "subject": "music: add the new jazz swing track from the YouTube playlist (#385)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/0f9a2f273cadfe719f59cefb89df37d128515476"
-    },
-    {
-      "date": "2026-12-23T23:08:05Z",
-      "sha": "c33909e7b14fdd58f9a1d7e44f9d6a79f881985f",
-      "subject": "docs(queue): record what shipped 2026-12-22/23 and drop tap tempo (#384)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/c33909e7b14fdd58f9a1d7e44f9d6a79f881985f"
-    },
-    {
-      "date": "2026-12-23T23:06:49Z",
-      "sha": "cf39d9a216b66bcd5ff081a7d59f7a47b6cdc1bc",
-      "subject": "ci: stop the browser journeys installing fonts from the Ubuntu mirror (#383)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/cf39d9a216b66bcd5ff081a7d59f7a47b6cdc1bc"
-    },
-    {
-      "date": "2026-12-23T22:39:16Z",
-      "sha": "84cf3a7dc16c2d857247176ac170b87f3a28c72c",
-      "subject": "music: add 4 new backing tracks from the YouTube playlist (#382)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/84cf3a7dc16c2d857247176ac170b87f3a28c72c"
-    },
-    {
-      "date": "2026-12-23T16:44:43Z",
-      "sha": "f6b76460edbb3ee84b9e5d4a2d06fd2be8e97356",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/f6b76460edbb3ee84b9e5d4a2d06fd2be8e97356"
-    },
-    {
-      "date": "2026-12-22T16:58:31Z",
-      "sha": "56311dfb048691eb9a3fdc778aae6a2b62a92bcb",
-      "subject": "cc: nightly snapshot refresh",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/56311dfb048691eb9a3fdc778aae6a2b62a92bcb"
     }
   ],
   "openPRs": [
     {
-      "number": 362,
-      "title": "chore(claude): allow merge-resolution commands on PR branches in sprint sessions",
-      "branch": "claude/sprint-merge-resolution-permissions",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/362",
+      "number": 401,
+      "title": "feat(music): Strum in time, a rhythm drill in Practice",
+      "branch": "claude/project-thread-o94pcf",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/401",
       "draft": true,
       "ciState": "green",
       "checks": [
@@ -106,19 +106,137 @@
           "workflow": "PR preview link",
           "status": "COMPLETED",
           "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37243242166/job/111555974299"
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51657589975/job/159678673363"
         },
         {
           "name": "unit",
           "workflow": "tests",
           "status": "COMPLETED",
           "conclusion": "SUCCESS",
-          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/37243242247/job/111555974406"
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51657590177/job/159678674091"
+        },
+        {
+          "name": "journeys",
+          "workflow": "tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51657590177/job/159678674557"
+        }
+      ]
+    },
+    {
+      "number": 400,
+      "title": "feat(music): the song hint shows without scrolling",
+      "branch": "claude/project-thread-uw1ttw",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/400",
+      "draft": true,
+      "ciState": "green",
+      "checks": [
+        {
+          "name": "preview",
+          "workflow": "PR preview link",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51656851884/job/159676230795"
+        },
+        {
+          "name": "unit",
+          "workflow": "tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51656851915/job/159676230700"
+        },
+        {
+          "name": "journeys",
+          "workflow": "tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51656851915/job/159676231110"
+        }
+      ]
+    },
+    {
+      "number": 399,
+      "title": "feat(music): the scale follows the song you open on laptops and tablets",
+      "branch": "claude/project-thread-x3v4kn",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/399",
+      "draft": true,
+      "ciState": "green",
+      "checks": [
+        {
+          "name": "preview",
+          "workflow": "PR preview link",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51658266762/job/159680891860"
+        },
+        {
+          "name": "unit",
+          "workflow": "tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51658266841/job/159680892288"
+        },
+        {
+          "name": "journeys",
+          "workflow": "tests",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51658266841/job/159680892735"
         }
       ]
     }
   ],
   "recentMerges": [
+    {
+      "createdAt": "2026-12-24T18:03:52Z",
+      "mergedAt": "2026-12-24T18:20:11Z",
+      "number": 398,
+      "title": "test(math): stop the repeat-streak check failing on a random draw",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/398"
+    },
+    {
+      "createdAt": "2026-12-24T18:03:10Z",
+      "mergedAt": "2026-12-24T18:47:29Z",
+      "number": 397,
+      "title": "feat(music): one hint per screen replaces the help button",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/397"
+    },
+    {
+      "createdAt": "2026-12-24T17:58:44Z",
+      "mergedAt": "2026-12-24T18:14:39Z",
+      "number": 396,
+      "title": "test(music): fix the chord-collapse browser test that fails on main",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/396"
+    },
+    {
+      "createdAt": "2026-12-24T17:57:35Z",
+      "mergedAt": "2026-12-24T18:26:12Z",
+      "number": 395,
+      "title": "feat(math): back up and restore every player in one Math file",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/395"
+    },
+    {
+      "createdAt": "2026-12-24T17:54:08Z",
+      "mergedAt": "2026-12-24T19:06:17Z",
+      "number": 394,
+      "title": "feat(music): everything on one screen for laptops and tablets",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/394"
+    },
+    {
+      "createdAt": "2026-12-24T17:52:23Z",
+      "mergedAt": "2026-12-24T18:40:23Z",
+      "number": 393,
+      "title": "feat(music): two more Practice drills, no mic needed",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/393"
+    },
+    {
+      "createdAt": "2026-12-24T17:48:39Z",
+      "mergedAt": "2026-12-24T18:34:00Z",
+      "number": 392,
+      "title": "feat(music): practice first after building chords",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/392"
+    },
     {
       "createdAt": "2026-12-24T00:06:27Z",
       "mergedAt": "2026-12-24T10:20:34Z",
@@ -174,72 +292,23 @@
       "number": 384,
       "title": "docs(queue): record what shipped and drop tap tempo",
       "url": "https://github.com/nhruska/nhruska.github.io/pull/384"
-    },
-    {
-      "createdAt": "2026-12-23T22:40:23Z",
-      "mergedAt": "2026-12-23T23:06:50Z",
-      "number": 383,
-      "title": "ci: stop slow font downloads from stalling the browser journeys",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/383"
-    },
-    {
-      "createdAt": "2026-12-22T15:37:04Z",
-      "mergedAt": "2026-12-23T22:39:17Z",
-      "number": 382,
-      "title": "music: add 4 new backing tracks from the YouTube playlist",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/382"
-    },
-    {
-      "createdAt": "2026-12-22T11:59:07Z",
-      "mergedAt": "2026-12-22T15:59:15Z",
-      "number": 381,
-      "title": "fix(music): Mixolydian and Dorian keys start Solo on their own scale (music-v381)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/381"
-    },
-    {
-      "createdAt": "2026-12-22T11:54:49Z",
-      "mergedAt": "2026-12-22T15:34:55Z",
-      "number": 380,
-      "title": "fix(music): restore the Musician profile and backup warning (music-v380)",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/380"
-    },
-    {
-      "createdAt": "2026-12-22T11:45:45Z",
-      "mergedAt": "2026-12-22T15:56:32Z",
-      "number": 379,
-      "title": "feat(music): in Compose, tap a chord to hear it and + to add it",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/379"
-    },
-    {
-      "createdAt": "2026-12-22T10:12:16Z",
-      "mergedAt": "2026-12-22T11:55:40Z",
-      "number": 378,
-      "title": "Run the main Music journeys in the browser on every PR",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/378"
-    },
-    {
-      "createdAt": "2026-12-22T10:02:53Z",
-      "mergedAt": "2026-12-22T15:37:28Z",
-      "number": 377,
-      "title": "feat(music): keep the chords you tap under the circle and send them to Compose",
-      "url": "https://github.com/nhruska/nhruska.github.io/pull/377"
     }
   ],
   "lastCiRun": {
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-24T16:37:44Z",
-    "durationSeconds": 8,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51626429325",
+    "runStartedAt": "2026-12-25T16:41:30Z",
+    "durationSeconds": 7,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51816213031",
     "headBranch": "main"
   },
   "velocity": {
     "window_days": 7,
-    "merged_count": 19,
+    "merged_count": 26,
     "loc": null,
     "loc_note": "checkout history is too shallow to cover the 7-day window - LOC omitted, never guessed",
-    "typical_merge_hours": 3.67,
+    "typical_merge_hours": 0.65,
     "weekly": null
   },
   "deploy": {
@@ -249,8 +318,8 @@
       "sourceBranch": "main",
       "buildType": "legacy"
     },
-    "liveCacheVersion": "music-v387-12",
-    "localCacheVersion": "music-v387-12",
+    "liveCacheVersion": "music-v394-2",
+    "localCacheVersion": "music-v394-2",
     "cacheMatch": true
   },
   "missions": [
@@ -314,17 +383,22 @@
     "NOW": [
       {
         "Mission": "**S-GUIDE-CONTEXT (picked 2026-10-08)**",
-        "State": "LAUNCH-READY: in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away. Next polish PR after #372.",
+        "State": "SHIPPED in [#397](https://github.com/nhruska/nhruska.github.io/pull/397): in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away.",
         "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
       },
       {
         "Mission": "**S-POSTPROG-FLOW (picked 2026-10-08)**",
-        "State": "LAUNCH-READY: after a progression is built the primary action is \"practice over a track\" (Studio bridge), save/name secondary.",
+        "State": "SHIPPED in [#392](https://github.com/nhruska/nhruska.github.io/pull/392): once chords are built Solo is the filled button and Save an outline, and the Solo choice leads with \"Just practice\".",
         "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
       },
       {
-        "Mission": "**M-13 tutor-guided entry + desktop layout**",
-        "State": "INTERVIEW NEXT (picked 2026-10-08): each gets its own vision interview session. M-PERFORM stays parked.",
+        "Mission": "**M-13 desktop layout**",
+        "State": "SHIPPED in [#394](https://github.com/nhruska/nhruska.github.io/pull/394). Interviewed 2026-12-24, picks `1 3 1 1 3`: everything on one screen for laptops and tablets.",
+        "Spec": "[goal-desktop-layout-20261224](goal-desktop-layout-20261224.md)"
+      },
+      {
+        "Mission": "**M-13 tutor-guided entry**",
+        "State": "INTERVIEW NEXT (picked 2026-10-08): its own vision interview session. M-PERFORM stays parked.",
         "Spec": "[ui-ux-polish-20261008](ui-ux-polish-20261008.md) G4"
       }
     ],
@@ -355,7 +429,7 @@
       },
       {
         "#": "S12",
-        "Mission": "S-GUIDE-CONTEXT: rethink the ? guidance CTA - operator round 7: \"I want the guidance, but it's not a good CTA and could be guidance elsewhere or served individually based on the song/scale\". Direction: per-song/per-scale guidance served contextually (e.g. a one-line mentor hint under the scale that deepens on tap) instead of a generic ? icon; composes the existing SoloGuide/mentor-card content, pedagogy-coach owns the grading.",
+        "Mission": "S-GUIDE-CONTEXT (**SHIPPED in [#397](https://github.com/nhruska/nhruska.github.io/pull/397)**): rethink the ? guidance CTA - operator round 7: \"I want the guidance, but it's not a good CTA and could be guidance elsewhere or served individually based on the song/scale\". Direction: per-song/per-scale guidance served contextually (e.g. a one-line mentor hint under the scale that deepens on tap) instead of a generic ? icon; composes the existing SoloGuide/mentor-card content, pedagogy-coach owns the grading.",
         "Trigger / launch condition": "Operator picks the direction, then **go guide-context**",
         "Spec state": "This QUEUE row is the spec seed"
       },
@@ -403,7 +477,7 @@
       },
       {
         "#": "M-MATH-BACKUP",
-        "Candidate": "**Math data in Backup/Restore**: `math.` keys join Music's backup.js envelope (or a Math-side export) so a kid's progress survives a device change",
+        "Candidate": "**Math data in its own backup file**: IN REVIEW, draft PR [#395](https://github.com/nhruska/nhruska.github.io/pull/395). Operator picked two separate files over one shared with Music (2026-12-24). One math-backup file holds every player with stars, facts and race history; restore merges",
         "Vision source": "[goal-math-app-v1](goal-math-app-v1-20260925.md) Deferred"
       },
       {
@@ -413,7 +487,7 @@
       },
       {
         "#": "M-0",
-        "Candidate": "**DETERMINISTIC TUTOR (vision captured 2026-07-05)**: skill ladder + progressive disclosure + ear-training/pitch/recognition drills + spaced repetition - ALL no-LLM on shipped machinery; the Tier-2 sitting centerpiece merging #84 + P4/P5 + M-CONSTRUCT/M-PHRASE. **SLICE 1 BUILT 2026-12-24 on draft PR [#387](https://github.com/nhruska/nhruska.github.io/pull/387) (not merged - operator merges):** a fourth tab, Practice, with three endless no-LLM drills at all three levels - Find the note (the mic checks the pitch class and never claims the string), Hear the mode (major / Mixolydian / Dorian / minor from one root), Build it (12-bar and the common progressions) - on a pure repeat-the-misses engine that names mix-ups as pairs; no score, no streaks; levels change help and never lock. System page: [practice-drills](../../music/engineering-wiki/systems/practice-drills.md). **STILL OPEN:** retune the note listener on a real phone with a real instrument (constants are tuned on synthesized plucks only), the skill ladder, rhythm and chord-quality drills, spacing across days",
+        "Candidate": "**DETERMINISTIC TUTOR (vision captured 2026-07-05)**: skill ladder + progressive disclosure + ear-training/pitch/recognition drills + spaced repetition - ALL no-LLM on shipped machinery; the Tier-2 sitting centerpiece merging #84 + P4/P5 + M-CONSTRUCT/M-PHRASE. **SLICE 1 SHIPPED 2026-12-24 in [#387](https://github.com/nhruska/nhruska.github.io/pull/387) (music-v387-12):** a fourth tab, Practice, with three endless no-LLM drills at all three levels - Find the note (the mic checks the pitch class and never claims the string), Hear the mode (major / Mixolydian / Dorian / minor from one root), Build it (12-bar and the common progressions) - on a pure repeat-the-misses engine that names mix-ups as pairs; no score, no streaks; levels change help and never lock. System page: [practice-drills](../../music/engineering-wiki/systems/practice-drills.md). **SLICE 2 (2026-12-24, SHIPPED in [#393](https://github.com/nhruska/nhruska.github.io/pull/393) (music-v393-2)):** Find the chord and Hear the change, no mic. **STILL OPEN:** retune the note listener on a real phone with a real instrument (constants are tuned on synthesized plucks only), the skill ladder, rhythm and chord-quality drills, spacing across days",
         "Vision source": "[vision-tutor-deterministic](vision-tutor-deterministic-20260705.md)"
       },
       {
@@ -506,8 +580,8 @@
     ]
   },
   "suite": {
-    "testFileCount": 94,
-    "testCaseCount": 4568,
+    "testFileCount": 97,
+    "testCaseCount": 4608,
     "testFailedCount": 0,
     "workflow": ".github/workflows/tests.yml",
     "runner": "node test/run-all.js"

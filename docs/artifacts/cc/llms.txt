@@ -1,12 +1,15 @@
 # Repo Command Center - nhruska/nhruska.github.io - Problem Solutions (agent-readable brief)
-Generated: 2026-12-24T16:37:54Z
+Generated: 2026-12-25T16:41:39Z
 Status: ok
 
 ## NOW
-- Queue NOW: LAUNCH-READY: in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away. Next polish PR after #372.
-- Queue NOW: LAUNCH-READY: after a progression is built the primary action is "practice over a track" (Studio bridge), save/name secondary.
-- Queue NOW: INTERVIEW NEXT (picked 2026-10-08): each gets its own vision interview session. M-PERFORM stays parked.
-- Open draft PR #362 (CI green): chore(claude): allow merge-resolution commands on PR branches in sprint sessions - https://github.com/nhruska/nhruska.github.io/pull/362
+- Queue NOW: SHIPPED in [#397](https://github.com/nhruska/nhruska.github.io/pull/397): in-context hints replace the generic ? button, one line per surface (song view, Studio, Compose); copy-coach budget per level; the ? affordance goes away.
+- Queue NOW: SHIPPED in [#392](https://github.com/nhruska/nhruska.github.io/pull/392): once chords are built Solo is the filled button and Save an outline, and the Solo choice leads with "Just practice".
+- Queue NOW: SHIPPED in [#394](https://github.com/nhruska/nhruska.github.io/pull/394). Interviewed 2026-12-24, picks `1 3 1 1 3`: everything on one screen for laptops and tablets.
+- Queue NOW: INTERVIEW NEXT (picked 2026-10-08): its own vision interview session. M-PERFORM stays parked.
+- Open draft PR #401 (CI green): feat(music): Strum in time, a rhythm drill in Practice - https://github.com/nhruska/nhruska.github.io/pull/401
+- Open draft PR #400 (CI green): feat(music): the song hint shows without scrolling - https://github.com/nhruska/nhruska.github.io/pull/400
+- Open draft PR #399 (CI green): feat(music): the scale follows the song you open on laptops and tablets - https://github.com/nhruska/nhruska.github.io/pull/399
 
 ## Open gaps / to-wire
 - Vision CAPTURED: Vision Capture: Command Center Hierarchy (operator, 2026-07-05) - https://github.com/nhruska/nhruska.github.io/blob/main/docs/plans/vision-command-center-20260705.md
@@ -14,14 +17,14 @@ Status: ok
 - Vision CAPTURED: Vision Capture: Deterministic Adaptive Tutor (operator, 2026-07-05) - https://github.com/nhruska/nhruska.github.io/blob/main/docs/plans/vision-tutor-deterministic-20260705.md
 
 ## Recent work products
+- #398 - test(math): stop the repeat-streak check failing on a random draw (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/398
+- #397 - feat(music): one hint per screen replaces the help button (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/397
+- #396 - test(music): fix the chord-collapse browser test that fails on main (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/396
+- #395 - feat(math): back up and restore every player in one Math file (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/395
+- #394 - feat(music): everything on one screen for laptops and tablets (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/394
+- #393 - feat(music): two more Practice drills, no mic needed (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/393
+- #392 - feat(music): practice first after building chords (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/392
 - #391 - feat(music): the rest of the phone review's ranked list (music-v391) (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/391
-- #390 - fix(music): lyrics keep their spacing under chords (music-v390) (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/390
-- #389 - fix(music): clear bugs from the phone review (music-v389) (2026-12-23) - https://github.com/nhruska/nhruska.github.io/pull/389
-- #388 - feat(music): choose classical or lead-sheet Roman numerals (2026-12-23) - https://github.com/nhruska/nhruska.github.io/pull/388
-- #387 - feat(music): Practice tab with three no-AI drills (2026-12-24) - https://github.com/nhruska/nhruska.github.io/pull/387
-- #386 - feat(music): mark a likely next chord under the circle (music-v386-2) (2026-12-23) - https://github.com/nhruska/nhruska.github.io/pull/386
-- #385 - music: add the new jazz swing track from the YouTube playlist (2026-12-23) - https://github.com/nhruska/nhruska.github.io/pull/385
-- #384 - docs(queue): record what shipped and drop tap tempo (2026-12-23) - https://github.com/nhruska/nhruska.github.io/pull/384
 
 ## Links
 - Repo Command Center: https://nhruska.github.io/docs/artifacts/cc/repo.html
@@ -34,6 +37,6 @@ Status: ok
 ## Conventions
 - Payload: docs/artifacts/cc/payload-repo.json
 - Regen: python3 scripts/command-center-gen.py (rewrites the payload AND this file together)
-- Suite: node test/run-all.js (4568 cases / 94 suites)
+- Suite: node test/run-all.js (4608 cases / 97 suites)
 - CACHE discipline: music/shared|play changes require a music/sw.js CACHE bump - scripts/check-cache-bump.sh
 - Public repo: payload + this brief carry public data only (no session-file content)
