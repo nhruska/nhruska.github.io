@@ -14,7 +14,7 @@
     "transposetip",
     "scaletip"
   ],
-  "note": "S-GUIDE-CONTEXT: the generic ? button is gone. The song view, the Studio and Compose each carry one line drawn from what is on screen, closed until tapped, that follows the Guidance level and the chords and keeps its open state. 360x740, the smallest phone we check.",
+  "note": "S-GUIDE-CONTEXT: the generic ? button is gone. The song view, the Studio and Compose each carry one line drawn from what is on screen, closed until tapped, that follows the Guidance level and the chords and keeps its open state. 360x740, the smallest phone we check, plus the song hint sideways at 844x390.",
   "viewport": {
     "width": 360,
     "height": 740
@@ -65,6 +65,34 @@
       "action": "evalAssert",
       "label": "Song, beginner: one closed line names home, 44px, not cut off",
       "js": "(function(){var b=document.querySelector('#songHint .ctxHint');if(!b||!b.offsetParent)return false;var r=b.getBoundingClientRect();if(r.height<44||b.scrollWidth>b.clientWidth+1||r.right>innerWidth+1)return false;return b.textContent===\"C is home - the song rests there\"&&b.getAttribute('aria-expanded')==='false'&&document.getElementById(b.getAttribute('aria-controls')).hidden===true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song hint sits between the chords and the words, on screen without a scroll",
+      "js": "(function(){var t=function(s){return document.querySelector('#practiceBody '+s).getBoundingClientRect();},h=t('.ctxHint');return h.top>=t('.chordChips').bottom-1&&h.bottom<=t('.sheet').top+1&&h.bottom<=document.querySelector('.tabbar').getBoundingClientRect().top;})()"
+    },
+    {
+      "action": "resize",
+      "width": 844,
+      "height": 390
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "sideways it shares the chord row, and opening it does not move it",
+      "js": "(function(){var b=document.querySelector('#songHint .ctxHint'),c=document.querySelector('#practiceBody .chordChips'),y=function(e){return e.getBoundingClientRect();},a=y(b).top,l=y(b).left;if(Math.abs(a-y(c).top)>2||y(b).bottom>y(document.querySelector('#practiceBody .sheet')).top)return false;b.click();var ok=y(b).top===a&&y(b).left===l&&y(document.querySelector('#songHint .ctxHintMore')).height>0;b.click();return ok;})()"
+    },
+    {
+      "action": "resize",
+      "width": 360,
+      "height": 740
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "tap",
