@@ -1,5 +1,5 @@
 /* =====================================================================
- * practice.css  -  the Practice tab (five drills). practice.js renders
+ * practice.css  -  the Practice tab (six drills). practice.js renders
  * into #drill; every rule here is scoped under .drill / .dr-*.
  *
  * Composes songbook.css: its tokens (--accent*, --surface*, --line*,
@@ -20,10 +20,10 @@
 .dr-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;}
 
 /* ---- home ---- */
-.dr-home{display:flex;flex-direction:column;gap:10px;}
+.dr-home{display:flex;flex-direction:column;gap:8px;}
 .dr-note{font-size:.78rem;color:var(--txt-soft);line-height:1.45;}
 .drill .setHint{margin:6px 0 0;}
-.dr-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-height:78px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,border-color .15s;}
+.dr-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;width:100%;min-height:68px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:9px 14px;color:var(--txt);font-family:inherit;cursor:pointer;transition:transform .08s,border-color .15s;}
 .dr-card:active{transform:scale(.985);border-color:var(--accent-dim);}
 .dr-cardT{font-weight:700;font-size:1.05rem;letter-spacing:-.01em;}
 .dr-cardS{font-size:.85rem;color:var(--txt-soft);line-height:1.4;}
@@ -100,6 +100,30 @@
 .dr-shape .chord-name{display:none;}
 .dr-shape svg:not([aria-hidden]){display:block;width:auto;height:100px;}
 
+/* ---- Strum in time ----
+   One bar as eight eighth notes. The arrow is the strum, the count sits under it,
+   and after the taps each strum carries its own word (early, late, missed). */
+.dr-askStrum{display:flex;flex-direction:column;gap:8px;}
+.dr-askStrum .dr-askHint{margin-top:0;}
+.dr-bars{display:grid;gap:8px;}
+.dr-strum{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;}
+.dr-cell{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 0;border:1px solid transparent;border-radius:var(--r-btn-sm);}
+.dr-cellA{height:24px;color:var(--accent-ink);}
+.dr-cellN{font-family:'Space Mono',monospace;font-size:.86rem;font-weight:700;line-height:1.2;}
+.dr-cell.is-and .dr-cellN{color:var(--txt-soft);font-weight:400;}
+.dr-cellM{display:flex;align-items:center;justify-content:center;height:16px;font-size:.66rem;font-weight:700;letter-spacing:-.02em;}
+.dr-cellM svg{width:14px;height:14px;color:var(--good);}
+.dr-cell.is-bad{border-color:var(--bad);}
+.dr-cell.is-playing{background:var(--accent-dim);}
+/* the pad is hit with a thumb while the eyes are on the arrows: as big as the screen allows */
+.dr-pad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:132px;background:var(--surface-2);border:2px solid var(--line-strong);border-radius:var(--r-card);color:var(--txt);font-family:inherit;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;}
+.dr-padT{font-size:1.2rem;font-weight:700;}
+.dr-padN{min-height:1.2em;font-family:'Space Mono',monospace;font-size:2.2rem;font-weight:700;line-height:1.2;color:var(--accent-ink);}
+.dr-pad.is-live{border-color:var(--accent-ink);}
+.dr-pad.is-hit{background:var(--accent-dim);}
+.dr-pad[disabled]{color:var(--txt-soft);cursor:default;}
+.dr-pad[disabled] .dr-padN{display:none;}
+
 /* ---- Build it ----
    The Compose strip (.prog) and chips (.suggChip, neutral inside .ccChips). Only
    what a drill adds is here: fixed bars, the empty bar, and right / wrong. */
@@ -140,6 +164,11 @@
   .dr-askShape{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 12px;}
   .dr-askShape .dr-askNote{font-size:1.6rem;}
   .dr-shape svg:not([aria-hidden]){height:80px;}
+  .dr-askStrum{gap:4px;}
+  .dr-bars{grid-template-columns:1fr 1fr;gap:12px;}
+  .dr-strum{gap:0;}
+  .dr-pad{min-height:104px;}
+  .dr-pad[disabled]{display:none;}
   .dr-cols4{grid-template-columns:repeat(6,1fr);}
   .suggChip.dr-slot{min-height:46px;}
   .prog.dr-slots{min-height:0;padding:6px;}

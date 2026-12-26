@@ -1,0 +1,389 @@
+{
+  "name": "practice-strum",
+  "note": "Strum in time: two bars to hear, two to tap. The strums are the app's own, placed on the audio clock. A steady delay is not the player's fault, an uneven tap is, and each strum says early, late or missed in words. Try again never scores twice, and nothing sounds after Stop.",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "persona": "beginner",
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "#s-library .listItem",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=drill]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen in on the strums, and get a tapper that taps when each strum is due",
+      "js": "(function(){var A=ChordAudio,s=A.strum;window.__s=[];A.strum=function(f,o,d,x){__s.push({at:x&&x.at,bass:!!(x&&x.bass),dir:x&&x.direction,late:x&&x.at?A.clock().t-x.at:null});return s.apply(A,arguments);};window.__tapper=function(fn){var S=Practice._sim,p=S.peek(),q=p.strum,c=PracticeTheory.strumItem(p.id).cells,b,i,out=[];if(!q||!q.heard0)return false;for(b=0;b<2;b++)for(i=0;i<8;i++)if(c.charAt(i)!=='.')out=out.concat(fn((b*8+i)*q.eighth,i,b));out.forEach(function(t){var due=q.heard0+q.tapFrom+t;setTimeout(function(){S.tapAt(due);},Math.max(0,due-performance.now()));});return true;};return true;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "ask for a pattern",
+      "js": "(Practice._sim.ask('downup'),true)"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-card[data-drill=strum]",
+      "contains": "Hear a strum pattern. Tap along in time."
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-card[data-drill=strum]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-padT",
+      "contains": "Listen"
+    },
+    {
+      "action": "evalAssert",
+      "label": "six arrows, down on the beat and up between, read out in words",
+      "js": "document.querySelectorAll('.dr-cell svg').length===6&&/^down on beat 1, down on beat 2, up on the .and. of 2/.test(document.querySelector('.dr-strum').getAttribute('aria-label'))"
+    },
+    {
+      "action": "evalAssert",
+      "label": "steady 40 ms behind, as through a speaker",
+      "js": "__tapper(function(t){return [t+40];})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "fits",
+      "js": "document.documentElement.scrollWidth<=innerWidth&&[].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=innerWidth+0.5);})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every control clears 44px",
+      "js": "(function(){var bad=[];[].forEach.call(document.querySelectorAll('button,a,[role=\"button\"],input,select,textarea,label'),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "pad above the fold",
+      "js": "(function(){var bar=document.querySelector('.tabbar').getBoundingClientRect(),floor=bar.width>bar.height?bar.top:innerHeight;return [].every.call(document.querySelectorAll('.dr-pad,#drActs button,.dr-fb.is-bad,.dr-fb.is-good'),function(e){var r=e.getBoundingClientRect();return r.height===0||(r.top>=0&&r.bottom<=floor+0.5);});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "01-strum-listen"
+    },
+    {
+      "action": "wait",
+      "ms": 7300
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-padT",
+      "contains": "Tap"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the pad is live",
+      "js": "document.querySelector('.dr-pad').classList.contains('is-live')"
+    },
+    {
+      "action": "screenshot",
+      "name": "02-strum-tap"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-fb.is-good",
+      "timeoutMs": 9000
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb",
+      "contains": "Yes. Every strum in time."
+    },
+    {
+      "action": "evalAssert",
+      "label": "the steady delay was learned, not marked",
+      "js": "(function(){var s=Practice._sim.peek().strum;return s.res.ok&&s.lag>10&&s.lag<80&&s.res.bad===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the app's own strum, four bars of the pattern, ups strummed up, on the audio clock an eighth apart",
+      "js": "(function(){var x=__s.filter(function(s){return !s.bass;}),b=__s.filter(function(s){return s.bass;}),e=30/72;return x.length===24&&b.length===16&&x.filter(function(s){return s.dir==='up';}).length===8&&x.every(function(s){return s.late<0;})&&Math.abs((x[1].at-x[0].at)-2*e)<1e-6&&Math.abs((x[2].at-x[1].at)-e)<1e-6;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "fits",
+      "js": "document.documentElement.scrollWidth<=innerWidth&&[].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=innerWidth+0.5);})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "result above the fold",
+      "js": "(function(){var bar=document.querySelector('.tabbar').getBoundingClientRect(),floor=bar.width>bar.height?bar.top:innerHeight;return [].every.call(document.querySelectorAll('.dr-pad,#drActs button,.dr-fb.is-bad,.dr-fb.is-good'),function(e){var r=e.getBoundingClientRect();return r.height===0||(r.top>=0&&r.bottom<=floor+0.5);});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "03-strum-good"
+    },
+    {
+      "action": "evalAssert",
+      "label": "next: the same pattern again",
+      "js": "(Practice._sim.ask('downs'),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 650
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=next]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "late on 3 both times, and one strum forgotten",
+      "js": "__tapper(function(t,i,b){return i===4?[t+190]:(i===6&&b===1)?[]:[t];})"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-fb.is-bad",
+      "timeoutMs": 18000
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb",
+      "contains": "Late on beat 3, both times. 1 more to fix."
+    },
+    {
+      "action": "evalAssert",
+      "label": "two bars, each strum with its own word",
+      "js": "(function(){var r=document.querySelectorAll('.dr-strum');return r.length===2&&r[0].textContent.indexOf('late')>0&&r[1].textContent.indexOf('miss')>0&&/^Bar 2: beat 1 in time, beat 2 in time, beat 3 late, beat 4 missed$/.test(r[1].getAttribute('aria-label'));})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "fits",
+      "js": "document.documentElement.scrollWidth<=innerWidth&&[].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=innerWidth+0.5);})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every control clears 44px",
+      "js": "(function(){var bad=[];[].forEach.call(document.querySelectorAll('button,a,[role=\"button\"],input,select,textarea,label'),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "result above the fold",
+      "js": "(function(){var bar=document.querySelector('.tabbar').getBoundingClientRect(),floor=bar.width>bar.height?bar.top:innerHeight;return [].every.call(document.querySelectorAll('.dr-pad,#drActs button,.dr-fb.is-bad,.dr-fb.is-good'),function(e){var r=e.getBoundingClientRect();return r.height===0||(r.top>=0&&r.bottom<=floor+0.5);});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "04-strum-missed"
+    },
+    {
+      "action": "wait",
+      "ms": 650
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=go]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "try again counts taps but does not score twice",
+      "js": "(function(){var p=Practice._sim.peek();return p.phase==='ask'&&p.summary.asked===2&&p.id==='downs';})()"
+    },
+    {
+      "action": "wait",
+      "ms": 6800
+    },
+    {
+      "action": "tap",
+      "selector": ".dr-pad"
+    },
+    {
+      "action": "press",
+      "key": " "
+    },
+    {
+      "action": "evalAssert",
+      "label": "a real tap and the space bar both land",
+      "js": "Practice._sim.peek().strum.taps===2"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=stop]"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-sum",
+      "contains": "2 asked. 1 right, 1 missed."
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-sum",
+      "contains": "Slipped this round"
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-sum",
+      "contains": "Steady downs, late on beat 3"
+    },
+    {
+      "action": "screenshot",
+      "name": "05-strum-summary"
+    },
+    {
+      "action": "evalAssert",
+      "label": "silence after Stop: nothing more is scheduled",
+      "js": "(window.__n=__s.length,true)"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "no strum after Stop",
+      "js": "__s.length===__n"
+    },
+    {
+      "action": "resize",
+      "width": 740,
+      "height": 360
+    },
+    {
+      "action": "evalAssert",
+      "label": "advanced",
+      "js": "(GuidanceLevel.set('advanced'),__s.length=0,Practice._sim.ask('island'),true)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=start]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-askHint",
+      "contains": "The strums stop after two bars. Keep tapping them."
+    },
+    {
+      "action": "evalAssert",
+      "label": "landscape: pad on screen",
+      "js": "(function(){var bar=document.querySelector('.tabbar').getBoundingClientRect(),floor=bar.width>bar.height?bar.top:innerHeight;return [].every.call(document.querySelectorAll('.dr-pad,#drActs button,.dr-fb.is-bad,.dr-fb.is-good'),function(e){var r=e.getBoundingClientRect();return r.height===0||(r.top>=0&&r.bottom<=floor+0.5);});})()"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-fb.is-nudge",
+      "timeoutMs": 12000
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb",
+      "contains": "No taps yet. Tap the big button, or press the space bar."
+    },
+    {
+      "action": "evalAssert",
+      "label": "no taps is not a wrong answer",
+      "js": "Practice._sim.peek().summary.asked===0"
+    },
+    {
+      "action": "evalAssert",
+      "label": "advanced: the strums stop after two bars, the beat goes on",
+      "js": "__s.filter(function(x){return !x.bass;}).length===12&&__s.filter(function(x){return x.bass;}).length===16"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a thumb still tapping cannot press Play",
+      "js": "(document.querySelector('[data-act=go]').click(),Practice._sim.peek().phase==='idle')"
+    },
+    {
+      "action": "wait",
+      "ms": 650
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=go]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "half a beat late all the way through",
+      "js": "__tapper(function(t){return [t+30000/104];})"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".dr-fb.is-bad",
+      "timeoutMs": 12000
+    },
+    {
+      "action": "assertText",
+      "selector": ".dr-fb",
+      "contains": "Wireless headphones can lag, so try the speaker."
+    },
+    {
+      "action": "evalAssert",
+      "label": "fits",
+      "js": "document.documentElement.scrollWidth<=innerWidth&&[].every.call(document.querySelectorAll('#drill *'),function(e){var r=e.getBoundingClientRect();return r.width===0||(r.left>=-0.5&&r.right<=innerWidth+0.5);})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every control clears 44px",
+      "js": "(function(){var bad=[];[].forEach.call(document.querySelectorAll('button,a,[role=\"button\"],input,select,textarea,label'),function(el){if(el.offsetWidth===0||el.offsetHeight===0)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.opacity==='0')return;if(el.offsetWidth<44||el.offsetHeight<44)bad.push(el.className+':'+el.offsetWidth+'x'+el.offsetHeight);});return bad.length===0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "result above the fold",
+      "js": "(function(){var bar=document.querySelector('.tabbar').getBoundingClientRect(),floor=bar.width>bar.height?bar.top:innerHeight;return [].every.call(document.querySelectorAll('.dr-pad,#drActs button,.dr-fb.is-bad,.dr-fb.is-good'),function(e){var r=e.getBoundingClientRect();return r.height===0||(r.top>=0&&r.bottom<=floor+0.5);});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "06-strum-landscape"
+    },
+    {
+      "action": "wait",
+      "ms": 650
+    },
+    {
+      "action": "tap",
+      "selector": "[data-act=hear]"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar button[data-tab=library]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "mark",
+      "js": "(window.__n=__s.length,true)"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "leaving the tab stops it",
+      "js": "__s.length===__n"
+    }
+  ]
+}

@@ -32,8 +32,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "five drills, all on one screen",
-      "js": "(function(){var c=[].slice.call(document.querySelectorAll('.dr-card')),t=document.querySelector('.tabbar').getBoundingClientRect().top;return c.map(function(x){return x.getAttribute('data-drill')}).join()==='find,chord,mode,change,build'&&c[4].getBoundingClientRect().bottom<=t;})()"
+      "label": "six drills, all on one screen",
+      "js": "(function(){var c=[].slice.call(document.querySelectorAll('.dr-card')),t=document.querySelector('.tabbar').getBoundingClientRect().top;return c.map(function(x){return x.getAttribute('data-drill')}).join()==='find,chord,mode,change,strum,build'&&c[5].getBoundingClientRect().bottom<=t;})()"
     },
     {
       "action": "screenshot",
