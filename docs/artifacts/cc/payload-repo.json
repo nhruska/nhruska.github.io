@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T16:41:39Z",
+  "generatedAt": "2026-12-26T15:45:48Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,18 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-24T19:06:16Z",
-    "sha": "1cef40c52a660e08d36a5bd08ae33e34970192b1",
-    "subject": "feat(music): laptops and tablets show everything on one screen (#394)",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/1cef40c52a660e08d36a5bd08ae33e34970192b1"
+    "date": "2026-12-25T16:42:35Z",
+    "sha": "bf903f331534a107b883e0aa8b762cd636f8e3c7",
+    "subject": "cc: nightly snapshot refresh",
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/bf903f331534a107b883e0aa8b762cd636f8e3c7"
   },
   "commits": [
+    {
+      "date": "2026-12-25T16:42:35Z",
+      "sha": "bf903f331534a107b883e0aa8b762cd636f8e3c7",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/bf903f331534a107b883e0aa8b762cd636f8e3c7"
+    },
     {
       "date": "2026-12-24T19:06:16Z",
       "sha": "1cef40c52a660e08d36a5bd08ae33e34970192b1",
@@ -84,12 +90,6 @@
       "sha": "847f1f39eba9b04f321a60ff8ba751903c6b85df",
       "subject": "fix(music): lyrics keep their spacing under chords (music-v390) (#390)",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/847f1f39eba9b04f321a60ff8ba751903c6b85df"
-    },
-    {
-      "date": "2026-12-23T23:59:45Z",
-      "sha": "05d0830170b3df131833e86a724141ee72f64847",
-      "subject": "fix(music): clear bugs from the phone review (music-v389) (#389)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/05d0830170b3df131833e86a724141ee72f64847"
     }
   ],
   "openPRs": [
@@ -298,9 +298,9 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-25T16:41:30Z",
-    "durationSeconds": 7,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51816213031",
+    "runStartedAt": "2026-12-26T15:45:37Z",
+    "durationSeconds": 8,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51970254533",
     "headBranch": "main"
   },
   "velocity": {
