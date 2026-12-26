@@ -485,7 +485,7 @@
         if (expanded && global.NavHistory) global.NavHistory.dismiss(); else dockStudio();
         if (elPlayer._setVid && vidState !== 'hid') elPlayer._setVid('theater', true);
       } else if (!nowPlaying) closePlayer(); // a phone shows theory only when asked
-      else minimizeStudio();
+      else { if (elPlayer._theoryFor) elPlayer._theoryFor(null); minimizeStudio(); }
     });
     function minimizeStudio(keepTheater) {
       if (nowPlaying && deskOn()) { dockStudio(); return; }
@@ -802,6 +802,9 @@
       // the explored key too; on the song key they are exactly t.key/t.mode.
       var songRoot = th.key, songScaleMode = th.scaleMode;
       var soloKey = t.key, soloMode = t.mode;
+      // Whose key the theory surfaces belong to. The track itself, except on a
+      // wide screen while another song is open beside it (_theoryFor, below).
+      var home = t;
       // M-TRACKLIB wave 1: jam-discovery panel selection state - per-open only
       // (no persistence, matching the Guide/scale-chip pattern). jamFeel
       // persists across scale-chip switches (a "slow" preference likely
@@ -1967,23 +1970,42 @@
       // the whole harmony HUD. newMode is a mode string studioTheory accepts
       // ('ionian'/'aeolian' from a wheel tap, or the song's own t.mode on reset).
       function retuneTo(newRoot, newMode) {
+        if (reskin(newRoot, newMode, true)) startAudition(); // hear the new key's scale on the synth
+      }
+      // Wide screens: show the scale and chords of song x while t keeps playing.
+      // null hands them back to t. Nothing here touches the iframe or the bar.
+      var homeSig = '';
+      elPlayer._theoryFor = function (x) {
+        if (x && trackKey(x) === trackKey(t) && x.key === t.key && x.mode === t.mode) x = null;
+        var next = x || t, sig = x ? [trackKey(x), x.key, x.mode].join('|') : '';
+        // Same song again (a re-render): keep a scale or key picked meanwhile.
+        if (sig === homeSig) return;
+        var nth = studioTheory(next.key, next.mode);
+        if (!nth) return;
+        homeSig = sig; home = next;
+        songRoot = nth.key; songScaleMode = nth.scaleMode;
+        reskin(next.key, next.mode, false);
+      };
+      // explored = a wheel tap: land on the plain mode. Otherwise land where a
+      // fresh open of `home` would (its remembered or inferred solo scale).
+      function reskin(newRoot, newMode, explored) {
         // TRAP 1: kill any live audition FIRST - its onNote callback references
         // DOM/bundle a re-skin replaces; a loop ticking against stale nodes is
         // the dangling-handle trap. stopStudioSound() is the ONE genuine stop.
         stopStudioSound();
         var nth = studioTheory(newRoot, newMode);
-        if (!nth) return; // unresolvable key - keep the current surfaces on screen
+        if (!nth) return false; // unresolvable key - keep the current surfaces on screen
         th = nth; // REASSIGN the shared var - every closure now reads the new key
         curBundle = th; curScaleId = 'mode'; activeTargetChord = null;
         var onSong = (th.key === songRoot && th.scaleMode === songScaleMode);
         // On the song key, restore the exact original soloKey/soloMode (raw
-        // t.key/t.mode) so the scale-chip machinery + any persistence match a
+        // home.key/home.mode) so the scale-chip machinery + any persistence match a
         // fresh open; on an explored key, follow the explored key (no persist).
-        if (onSong) { soloKey = t.key; soloMode = t.mode; }
+        if (onSong) { soloKey = home.key; soloMode = home.mode; }
         else { soloKey = newRoot; soloMode = newMode; }
         // Re-skin each surface IN PLACE (never a full elPlayer-innerHTML rebuild):
         var metaEl = elPlayer.querySelector('.bt-st-meta');
-        if (metaEl) metaEl.innerHTML = metaFor(th);
+        if (metaEl && home === t) metaEl.innerHTML = metaFor(th); // the bar names what you hear
         var notesEl = elPlayer.querySelector('[data-solonotes]');
         if (notesEl) notesEl.innerHTML = renderNoteTokens(th.notes);
         var neckEl = elPlayer.querySelector('.hsrMore');
@@ -1994,7 +2016,6 @@
         renderCofHero();
         renderChordChips();            // th.chords -> the new key
         if (chordTrail) { chordTrail.clear(); renderTrail(); } // old-key taps do not belong to the new key
-        wireScaleChips({ forceMode: true }); // rebuild chip set for new key, default 'mode'
         renderFretboard(th, 'mode');   // th.rootPc (live) -> the new key
         var frameEl = elPlayer.querySelector('[data-scaleframe]');
         if (frameEl) frameEl.textContent = ''; // the last chip's words, about the old key
@@ -2003,12 +2024,18 @@
         renderLegend();
         var resetWrap = elPlayer.querySelector('[data-cofreset]');
         if (resetWrap) resetWrap.hidden = onSong; // reset control only off-song
-        startAudition();               // audition the new key's scale on the synth
+        if (wnEl) {
+          var wnText = wnEl.querySelector('.notableBanner-body');
+          if (wnText) wnText.textContent = whynoteScaleText(th.key, 'mode', th.scaleMode, th.label);
+        }
+        // Last: landing on a pentatonic re-renders the neck and notes drawn above.
+        wireScaleChips({ forceMode: explored });
+        return true;
       }
       var cofResetBtn = elPlayer.querySelector('[data-cofresetbtn]');
       // Reset re-tunes to the song's own key+mode; retuneTo detects onSong and
       // re-hides this control, so no explicit hide needed here.
-      if (cofResetBtn) cofResetBtn.onclick = function () { retuneTo(t.key, t.mode); };
+      if (cofResetBtn) cofResetBtn.onclick = function () { retuneTo(home.key, home.mode); };
       // S-WHYNOTE: one-shot JIT "why" banner, prepended above the scale/chords
       // content it explains - built via the shared Notables banner (same
       // accent-card + dismiss wiring every consumer reuses), never hand-rolled.
@@ -2139,11 +2166,11 @@
         var chipIds = CHIPS.map(function (c) { return c.id; });
         // S-COF-INTERACTIVE: a retune forces 'mode' (no stored/inferred lookup -
         // an explored key is not the song and has no persisted default).
-        var storedScaleId = forceMode ? null : readSoloScaleFor(t);
+        var storedScaleId = forceMode ? null : readSoloScaleFor(home);
         var curId = forceMode ? 'mode'
           : (storedScaleId != null && chipIds.indexOf(storedScaleId) >= 0)
             ? storedScaleId
-            : inferSoloDefault(t.key, t.mode, t.seq);
+            : inferSoloDefault(home.key, home.mode, home.seq);
         if (chipIds.indexOf(curId) < 0) {
           curId = chipIds.indexOf('pentMajor') >= 0 ? 'pentMajor'
             : chipIds.indexOf('pentMinor') >= 0 ? 'pentMinor' : 'mode';
@@ -2177,7 +2204,7 @@
           // S-COF-INTERACTIVE: only persist a solo-scale choice while ON the
           // song key - an explored key is not the track, so its chip taps must
           // not overwrite the song's stored default.
-          if (persist && soloKey === t.key && soloMode === t.mode) writeSoloScaleFor(t, scaleId);
+          if (persist && soloKey === home.key && soloMode === home.mode) writeSoloScaleFor(home, scaleId);
           render();
           if (notesLineEl) notesLineEl.innerHTML = renderNoteTokens(bundle.notes);
           // G5 S-WHYNOTE-SCALE: the whynote banner (if it won its slot and is
@@ -2301,7 +2328,7 @@
         // uses. Match on base triad (normalized root + m/dim quality) so 'Am7'
         // in the sheet lights the 'Am' chip; unknown/absent seq marks nothing.
         var songTok = {};
-        (t.seq || t.chords || []).forEach(function (c) {
+        (home.seq || home.chords || []).forEach(function (c) {
           var m = /^([A-G][#b]?)(dim|m(?!aj))?/.exec(String(c));
           if (m) songTok[normRoot(m[1]) + (m[2] || '')] = 1;
         });
@@ -2847,6 +2874,8 @@
       // without opening the overlay.
       nowPlaying: function () { return nowPlaying ? { key: trackKey(nowPlaying), paused: userPaused } : null; },
       togglePlay: togglePlayCtl,
+      // Wide screens: the open song's scale and chords while something else plays.
+      theoryFor: function (t) { if (nowPlaying && elPlayer.classList.contains('studio') && elPlayer._theoryFor) elPlayer._theoryFor(t || null); },
       // PLAYER-FEEL v3: the tabbar stays live under the expanded Studio sheet.
       // A tab tap collapses the sheet (NavHistory.settleAfter in songbook's
       // tab wiring pairs THIS raw close with the tab's own layer swap - the

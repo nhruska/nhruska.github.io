@@ -1222,6 +1222,12 @@ test('S-COF-INTERACTIVE: retuneTo reassigns th via studioTheory and re-skins in 
   var src = readSrc('music/shared/tracks.js');
   var body = extractFunctionBody(src, /function retuneTo\(newRoot, newMode\) \{/);
   assert.ok(body, 'retuneTo(newRoot, newMode) not found in tracks.js');
+  assert.ok(/reskin\(newRoot, newMode, true\)/.test(body), 'retuneTo must re-skin through the shared reskin()');
+  var skin = extractFunctionBody(src, /function reskin\(newRoot, newMode, explored\) \{/);
+  assert.ok(skin, 'reskin(newRoot, newMode, explored) not found in tracks.js');
+  // Shared with the wide-screen open song, which must stay silent: only a wheel tap auditions.
+  assert.ok(!/startAudition\(\)/.test(skin), 'reskin must not start a sound - opening a song beside a playing jam uses it too');
+  body += skin;
   assert.ok(/studioTheory\(newRoot, newMode\)/.test(body) && /\bth = nth\b/.test(body),
     'retuneTo must REASSIGN the shared th from studioTheory(newRoot, newMode) so every closure reads the new key');
   assert.ok(!/elPlayer\.innerHTML\s*=/.test(body),
