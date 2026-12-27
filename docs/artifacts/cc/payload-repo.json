@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T15:45:48Z",
+  "generatedAt": "2026-12-27T16:21:44Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,18 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-25T16:42:35Z",
-    "sha": "bf903f331534a107b883e0aa8b762cd636f8e3c7",
+    "date": "2026-12-26T15:46:54Z",
+    "sha": "446ff802d06ad6c481917b969a26dde0f564bf95",
     "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/bf903f331534a107b883e0aa8b762cd636f8e3c7"
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/446ff802d06ad6c481917b969a26dde0f564bf95"
   },
   "commits": [
+    {
+      "date": "2026-12-26T15:46:54Z",
+      "sha": "446ff802d06ad6c481917b969a26dde0f564bf95",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/446ff802d06ad6c481917b969a26dde0f564bf95"
+    },
     {
       "date": "2026-12-25T16:42:35Z",
       "sha": "bf903f331534a107b883e0aa8b762cd636f8e3c7",
@@ -84,12 +90,6 @@
       "sha": "ec29547d76a89a134e740a0d82809affcde54f4f",
       "subject": "feat(music): the rest of the phone review's ranked list (music-v391) (#391)",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/ec29547d76a89a134e740a0d82809affcde54f4f"
-    },
-    {
-      "date": "2026-12-24T10:18:16Z",
-      "sha": "847f1f39eba9b04f321a60ff8ba751903c6b85df",
-      "subject": "fix(music): lyrics keep their spacing under chords (music-v390) (#390)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/847f1f39eba9b04f321a60ff8ba751903c6b85df"
     }
   ],
   "openPRs": [
@@ -298,9 +298,9 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-26T15:45:37Z",
+    "runStartedAt": "2026-12-27T16:21:33Z",
     "durationSeconds": 8,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/51970254533",
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/52136859411",
     "headBranch": "main"
   },
   "velocity": {
