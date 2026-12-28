@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T16:21:44Z",
+  "generatedAt": "2026-12-28T20:10:48Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,18 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-26T15:46:54Z",
-    "sha": "446ff802d06ad6c481917b969a26dde0f564bf95",
+    "date": "2026-12-27T16:22:44Z",
+    "sha": "251fa2a7aa8645d17527b02d161c8bfefa1ec658",
     "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/446ff802d06ad6c481917b969a26dde0f564bf95"
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/251fa2a7aa8645d17527b02d161c8bfefa1ec658"
   },
   "commits": [
+    {
+      "date": "2026-12-27T16:22:44Z",
+      "sha": "251fa2a7aa8645d17527b02d161c8bfefa1ec658",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/251fa2a7aa8645d17527b02d161c8bfefa1ec658"
+    },
     {
       "date": "2026-12-26T15:46:54Z",
       "sha": "446ff802d06ad6c481917b969a26dde0f564bf95",
@@ -84,12 +90,6 @@
       "sha": "2d2b1cbd1216e8ca0a8358fe35702e763c823eaa",
       "subject": "feat(music): Practice tab with three no-AI drills (#387)",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/2d2b1cbd1216e8ca0a8358fe35702e763c823eaa"
-    },
-    {
-      "date": "2026-12-24T10:20:34Z",
-      "sha": "ec29547d76a89a134e740a0d82809affcde54f4f",
-      "subject": "feat(music): the rest of the phone review's ranked list (music-v391) (#391)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/ec29547d76a89a134e740a0d82809affcde54f4f"
     }
   ],
   "openPRs": [
@@ -298,9 +298,9 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-27T16:21:33Z",
-    "durationSeconds": 8,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/52136859411",
+    "runStartedAt": "2026-12-28T20:10:37Z",
+    "durationSeconds": 9,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/52376085507",
     "headBranch": "main"
   },
   "velocity": {
