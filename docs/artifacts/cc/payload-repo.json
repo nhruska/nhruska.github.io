@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T20:10:48Z",
+  "generatedAt": "2026-12-29T17:24:26Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,18 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-27T16:22:44Z",
-    "sha": "251fa2a7aa8645d17527b02d161c8bfefa1ec658",
+    "date": "2026-12-28T20:11:54Z",
+    "sha": "9127b8a9c7923390a9a0fee22f53b6f10be84044",
     "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/251fa2a7aa8645d17527b02d161c8bfefa1ec658"
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/9127b8a9c7923390a9a0fee22f53b6f10be84044"
   },
   "commits": [
+    {
+      "date": "2026-12-28T20:11:54Z",
+      "sha": "9127b8a9c7923390a9a0fee22f53b6f10be84044",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/9127b8a9c7923390a9a0fee22f53b6f10be84044"
+    },
     {
       "date": "2026-12-27T16:22:44Z",
       "sha": "251fa2a7aa8645d17527b02d161c8bfefa1ec658",
@@ -84,12 +90,6 @@
       "sha": "bfc1d3792c5fb88500261499a124d07caf4d8b42",
       "subject": "cc: nightly snapshot refresh",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/bfc1d3792c5fb88500261499a124d07caf4d8b42"
-    },
-    {
-      "date": "2026-12-24T11:17:19Z",
-      "sha": "2d2b1cbd1216e8ca0a8358fe35702e763c823eaa",
-      "subject": "feat(music): Practice tab with three no-AI drills (#387)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/2d2b1cbd1216e8ca0a8358fe35702e763c823eaa"
     }
   ],
   "openPRs": [
@@ -298,9 +298,9 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-28T20:10:37Z",
-    "durationSeconds": 9,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/52376085507",
+    "runStartedAt": "2026-12-29T17:24:16Z",
+    "durationSeconds": 7,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/52574249144",
     "headBranch": "main"
   },
   "velocity": {
