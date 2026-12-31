@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T20:38:33Z",
+  "generatedAt": "2026-12-31T17:21:59Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,18 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-29T17:25:27Z",
-    "sha": "68bc3d0cfc7677ae67e4e47bf905e94c8cc8378b",
+    "date": "2026-12-30T20:39:33Z",
+    "sha": "ffae878f46f77204e89b6af1ffcdd0584669c4b0",
     "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/68bc3d0cfc7677ae67e4e47bf905e94c8cc8378b"
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/ffae878f46f77204e89b6af1ffcdd0584669c4b0"
   },
   "commits": [
+    {
+      "date": "2026-12-30T20:39:33Z",
+      "sha": "ffae878f46f77204e89b6af1ffcdd0584669c4b0",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/ffae878f46f77204e89b6af1ffcdd0584669c4b0"
+    },
     {
       "date": "2026-12-29T17:25:27Z",
       "sha": "68bc3d0cfc7677ae67e4e47bf905e94c8cc8378b",
@@ -84,12 +90,6 @@
       "sha": "6f2b2d76d4dd0e78ab5c0f1613838a595043d205",
       "subject": "test(math): stop the repeat-streak check failing on a random draw (#398)",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/6f2b2d76d4dd0e78ab5c0f1613838a595043d205"
-    },
-    {
-      "date": "2026-12-24T18:14:38Z",
-      "sha": "d7aff99f25711bdd4a240b4704964e1f4f1ac3fc",
-      "subject": "test(music): chord-collapse scenario finds the last chip again (#396)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/d7aff99f25711bdd4a240b4704964e1f4f1ac3fc"
     }
   ],
   "openPRs": [
@@ -298,14 +298,14 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-30T17:09:06Z",
-    "durationSeconds": 12564,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/52799145451",
+    "runStartedAt": "2026-12-31T17:21:53Z",
+    "durationSeconds": 3,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/53007534101",
     "headBranch": "main"
   },
   "velocity": {
     "window_days": 7,
-    "merged_count": 17,
+    "merged_count": 10,
     "loc": null,
     "loc_note": "checkout history is too shallow to cover the 7-day window - LOC omitted, never guessed",
     "typical_merge_hours": 0.65,
