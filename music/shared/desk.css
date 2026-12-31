@@ -62,7 +62,7 @@
 .desk #practiceBody .chordChips{flex:1 1 200px;order:1;}
 .desk #practiceBody .songActRow{flex:0 0 auto;order:1;}
 .desk #practiceBody .songActRow .songActBtn{padding:0 16px;}
-.desk #practiceBody .detail > .queueNav,.desk #practiceBody .detail > .chordTip{order:2;}
+.desk #practiceBody .detail > .queueNav,.desk #practiceBody .detail > .chordTip,.desk #practiceBody .detail > .ctxHintHost{order:2;}
 .desk #practiceBody .sheet{order:3;}
 .desk #practiceBody .actions{order:4;}
 .desk #practiceBody .note{order:5;}

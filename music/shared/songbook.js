@@ -1600,8 +1600,8 @@
       if (detail && detail.addEventListener) detail.addEventListener('click', retire, true); // capture: the chips stop the bubble
     }
 
-    // The song's own hint (context-hints.js), under the words so it never moves
-    // them. `known` = the record states its key; otherwise the key came from the
+    // The song's own hint (context-hints.js), between the chords and the words
+    // (operator pick 2026-12-24: it must show without a scroll). `known` = the record states its key; otherwise the key came from the
     // first chord, and the hint only calls it home when the other chords agree.
     var songHintState = { id: null, open: false };
     function renderSongHint(s, seq, k, known, disp) {
@@ -1787,7 +1787,8 @@
       var chips = '<div class="chordChips">' + seq.map(function (c) {
         var label = escHTML(dispMap(c));
         return '<button type="button" class="c" data-c="' + escHTML(c) + '" aria-label="Play ' + label + '">' + label + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>'
+        + '<div class="ctxHintHost" id="songHint"></div>'; // above the words, so it shows without a scroll
       // F28: the Solo button now lives in the practiceRow controls row above (the
       // canSolo gate is unchanged) - .actions stays as the Edit/Delete/fork-revert
       // action-ladder host appended further down for custom/catalog songs.
@@ -1799,12 +1800,10 @@
       if (view === 'chords') {
         body = chips
           + '<div class="sheet campfireSheet" id="sheetBox">' + renderSheet(s, STATE.transpose, 'chords', dispMap) + '</div>'
-          + '<div class="ctxHintHost" id="songHint"></div>'
           + actions;
       } else {
         body = chips
           + '<div class="sheet" id="sheetBox"></div>'
-          + '<div class="ctxHintHost" id="songHint"></div>'
           + actions
           + '<p class="note">Sheet shows a short representative snippet. Full lyrics open on a licensed site.</p>';
       }

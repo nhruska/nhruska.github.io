@@ -2438,9 +2438,26 @@ body.miniplayer .toast{bottom:calc(max(env(safe-area-inset-bottom,0px), 8px) + 1
   #practiceBody .songActRow .songActBtn{min-height:44px;padding:6px 10px;white-space:nowrap;}
   #practiceBody .queueNav{flex:0 1 220px;order:1;}
   #practiceBody .chordTip{flex:0 0 auto;order:1;}
-  #practiceBody .sheet,#practiceBody .ctxHintHost{order:3;}
+  /* The hint line sits beside the chords when the row has room, so it costs the
+     words nothing, and stays put when opened: only its text takes a new row. */
+  #practiceBody .ctxHintHost:not([hidden]){display:contents;}
+  #practiceBody .ctxHint{flex:0 1 auto;width:auto;order:1;}
+  #practiceBody .ctxHintMore{flex:1 1 100%;order:2;}
+  #practiceBody .sheet{order:3;}
   #practiceBody .actions{order:4;}
   #practiceBody .note{order:5;}
+}
+/* No room beside the chords: the words keep their lines and the hint follows
+   them. True under 800px, and up to 900px with six chords or the chord tip. */
+@media (orientation:landscape) and (max-height:560px) and (min-height:280px) and (max-width:800px){
+  #practiceBody .ctxHint{flex:1 1 100%;order:4;}
+  #practiceBody .ctxHintMore{order:4;}
+}
+@media (orientation:landscape) and (max-height:560px) and (min-height:280px) and (max-width:900px){
+  #practiceBody .chordTip ~ .ctxHintHost .ctxHint,
+  #practiceBody .chordChips:has(.c:nth-child(6)) ~ .ctxHintHost .ctxHint{flex:1 1 100%;order:4;}
+  #practiceBody .chordTip ~ .ctxHintHost .ctxHintMore,
+  #practiceBody .chordChips:has(.c:nth-child(6)) ~ .ctxHintHost .ctxHintMore{order:4;}
 }
 
 /* The key's diminished chord in the Compose palette: there, but quiet. */
