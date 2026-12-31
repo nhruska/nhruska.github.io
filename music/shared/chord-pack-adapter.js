@@ -327,7 +327,8 @@
         var openPcs = profile.strings.map(function (s) { return freqPc(s.f); });
         return window.Diagram.scale({ openPcs: openPcs, scalePcs: scalePcs, rootPc: rootPc, frets: frets || 7, startFret: startFret || 0, names: names, tones: tones });
       },
-      playChord: function (name) { var fr = voicingFor(name); if (fr) window.ChordAudio.strum(fr, openFreqs); else window.ChordAudio.tone(rootFreq(name)); },
+      // opts (optional): how to strum it - ChordAudio.strum's own opts, plus `dur`
+      playChord: function (name, opts) { var fr = voicingFor(name); if (fr) { if (opts) window.ChordAudio.strum(fr, openFreqs, opts.dur, opts); else window.ChordAudio.strum(fr, openFreqs); } else window.ChordAudio.tone(rootFreq(name)); },
       playNote: function (name) { window.ChordAudio.tone(rootFreq(name), 1.1); },
       playFreq: function (freq, dur) { window.ChordAudio.tone(freq, dur || 1.1); },
       onLeaveTuner: function () { if (window.Tuner) window.Tuner.stop(); },

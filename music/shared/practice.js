@@ -1,5 +1,5 @@
 /* =====================================================================
- * practice.js  -  the Practice tab: five endless drills, no LLM.
+ * practice.js  -  the Practice tab: six endless drills, no LLM.
  * ---------------------------------------------------------------------
  *   Find the note   the app names a note and a string, the player plays it,
  *                   the mic checks the note (note-listener.js).
@@ -8,6 +8,8 @@
  *                   names it.
  *   Hear the change the app strums home, a chord, home. The player names
  *                   the one in the middle.
+ *   Strum in time   the app strums a pattern for two bars, the player taps it
+ *                   for two more and sees which taps were early or late.
  *   Build it        "a 12-bar blues in A": the player taps the chords, the
  *                   app checks them (practice-theory.js checkBuild).
  *
@@ -50,6 +52,7 @@
     chord: { title: 'Find the chord' },
     mode: { title: 'Hear the mode' },
     change: { title: 'Hear the change' },
+    strum: { title: 'Strum in time' },
     build: { title: 'Build it' }
   };
   var LEVEL_NAME = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
@@ -109,6 +112,8 @@
     no: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     hint: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>',
     mic: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+    down: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg>',
+    up: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6"/></svg>',
     play: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
   };
 
@@ -305,6 +310,7 @@
   function mixPhrase(d, m) {
     if (d === 'find') return m.asked + ' played as ' + m.given;
     if (d === 'chord') return m.asked + ' and ' + m.given;
+    if (d === 'strum') return m.asked + ', ' + m.given;
     if (d === 'change') return m.asked + ' heard as ' + m.given;
     // Dorian and Mixolydian are names; major and minor are plain words mid-sentence
     if (d === 'mode') return m.asked + ' heard as ' + (m.given === 'Major' || m.given === 'Minor' ? m.given.toLowerCase() : m.given);
@@ -314,6 +320,7 @@
     if (d === 'find') return 'The app names a note. You play it.';
     if (d === 'chord') return 'The app names a chord. You pick its shape.';
     if (d === 'change') return 'Hear three chords. Name the middle one.';
+    if (d === 'strum') return 'Hear a strum pattern. Tap along in time.';
     if (d === 'mode') return lv === 'beginner' ? 'Hear a scale. Say if it is major or minor.' : 'Hear a scale. Name its mode.';
     return lv === 'beginner' ? 'Put the chords of a song in order.' : 'Tap out the chords of a progression.';
   }
@@ -332,7 +339,7 @@
       h += '<button type="button" class="dr-card" data-act="start" data-drill="' + d + '">'
         + '<span class="dr-cardT">' + DRILLS[d].title + '</span>'
         + '<span class="dr-cardS">' + esc(blurb(d, lv)) + '</span>'
-        + (m ? '<span class="dr-cardM">Still mixing up: ' + esc(mixPhrase(d, m)) + '</span>' : '')
+        + (m ? '<span class="dr-cardM">' + (d === 'strum' ? 'Still slipping: ' : 'Still mixing up: ') + esc(mixPhrase(d, m)) + '</span>' : '')
         + '</button>';
     });
     h += '</div>';
@@ -381,6 +388,7 @@
       ids = chordPool.map(function (it) { return it.id; });
     } else if (d === 'mode') ids = PT.modeItems(lv);
     else if (d === 'change') ids = PT.changeItems(lv);
+    else if (d === 'strum') ids = PT.strumItems(lv);
     else ids = PT.buildItems(lv);
     eng = PE.create({
       items: ids, stats: state.drills[d].items, rng: function () { return rng(); }, now: function () { return Date.now(); },
@@ -398,6 +406,7 @@
     else if (view === 'chord') chordNext();
     else if (view === 'mode') modeNext(true);     // silent: Settings is open on top
     else if (view === 'change') changeNext(true);
+    else if (view === 'strum') strumNext(true);
     else buildNext();
   }
   function startSession(d) {
@@ -421,6 +430,7 @@
       if (d === 'chord') chordNext();
       else if (d === 'mode') modeNext();
       else if (d === 'change') changeNext();
+      else if (d === 'strum') strumNext();
       else buildNext();
     }
     wakeOn();
@@ -452,7 +462,7 @@
     h += '<div class="dr-sum"><h2 class="dr-title" tabindex="-1">Round over</h2>';
     h += '<p class="dr-sumLine">' + sum.asked + ' asked. ' + parts.join(', ') + '.</p>';
     if (sum.mixups.length) {
-      h += '<div class="progLbl">Mixed up this round</div><ul class="dr-mixList">';
+      h += '<div class="progLbl">' + (d === 'strum' ? 'Slipped this round' : 'Mixed up this round') + '</div><ul class="dr-mixList">';
       sum.mixups.slice(0, 5).forEach(function (m) {
         h += '<li>' + esc(mixPhrase(d, m)) + (m.n > 1 ? ' <span class="dr-times">' + m.n + ' times</span>' : '') + '</li>';
       });
@@ -752,6 +762,153 @@
   }
 
   /* =====================================================================
+   * STRUM IN TIME
+   * ---------------------------------------------------------------------
+   * Two bars to hear, two bars to tap. Strums are placed on the audio clock a
+   * little ahead (ChordAudio.strum's `at`), never on a JS timer, and a tap is
+   * read from its own event time, so a busy phone does not make the player
+   * look late. What counts as in time is PT.judgeStrum's business.
+   * ===================================================================== */
+  var STRUM_AHEAD_S = 0.15;    // how far ahead strums are handed to the audio clock
+  var STRUM_SETTLE_MS = 600;   // buttons that appear as the taps end ignore a thumb still tapping
+  var strumEndAt = -1e9;
+  var STRUM_LEAD_S = 0.4;      // a breath before beat 1
+  function perf() { return root.performance.now(); }
+  // one chord per question, from the first chords every instrument has
+  function strumChord() {
+    var all = PT.chordItems(profile, 'beginner'), prev = cur && cur.chord, list = all.filter(function (c) { return !prev || c.name !== prev.name; });
+    return list[Math.floor(rng() * list.length) % list.length] || all[0];
+  }
+  function strumNext(quiet) {
+    var id = forced && PT.strumItem(forced) ? forced : eng.next(); forced = null;
+    cur = { id: id, item: PT.strumItem(id), chord: strumChord(), phase: 'idle', scored: false, res: null, taps: [], run: null };
+    renderStrum();
+    if (!quiet) later(function () { if (view === 'strum') strumGo('ask'); }, Math.max(250, ringUntil - Date.now()));
+  }
+  // mode: 'ask' = hear it, then tap it. 'hear' = play it once, nothing asked.
+  function strumGo(mode) {
+    if (view !== 'strum' || !cur || !pack || !root.ChordAudio || !root.ChordAudio.ready) return;
+    clearTimers(); stopSound();
+    var q = cur, lv = level(), e = PT.strumEighthMs(lv) / 1000, cells = q.item.cells;
+    var hear = PT.STRUM_BARS * 8, total = mode === 'ask' ? hear * 2 : 8, quietAfter = mode === 'ask' && lv === 'advanced' ? hear : total;
+    var run = { mode: mode, t0: 0, heard0: 0, eighth: e * 1000, tapFrom: hear * e * 1000, timer: 0, next: 0, cell: -1 };
+    var mine = { stop: function () { finish(false); } }, ended = false;
+    function finish(done) {
+      if (ended) return;
+      ended = true; root.clearInterval(run.timer);
+      if (play === mine) play = null;
+      if (cur !== q || view !== 'strum') return;
+      q.run = null; paintBeat(-1);
+      if (mode === 'ask') { if (done) strumDone(run); else { q.phase = 'idle'; renderStrum(); } }
+    }
+    play = mine; q.run = run;
+    if (mode === 'ask') { q.phase = 'ask'; q.taps = []; renderStrum(); announce('Listen for two bars, then tap along. ' + q.item.title + ': ' + PT.strumWords(q.item) + '.'); }
+    root.ChordAudio.ready(function () {
+      if (ended) return;
+      var c = root.ChordAudio.clock();
+      run.t0 = c.t + STRUM_LEAD_S;
+      run.heard0 = perf() + (STRUM_LEAD_S + c.lag) * 1000;
+      function gapAfter(i) { for (var k = 1; k <= 8; k++) if (cells.charAt((i + k) % 8) !== '.') return k; return 8; }
+      function tick() {
+        var t = root.ChordAudio.clock().t;
+        while (run.next < total && run.t0 + run.next * e < t + STRUM_AHEAD_S) {
+          var i = run.next++, at = run.t0 + i * e, ch = cells.charAt(i % 8);
+          // the beat itself, so a pattern that skips a beat still has one to lean on
+          if (i % 2 === 0) pack.playChord(q.chord.name, { at: at, bass: true, velocity: i % 8 === 0 ? 0.8 : 0.6, dur: e * 1.4 });
+          if (ch !== '.' && i < quietAfter) pack.playChord(q.chord.name, { at: at, direction: ch === 'U' ? 'up' : 'down', velocity: i % 8 === 0 ? 0.85 : 0.7, dur: Math.max(0.3, gapAfter(i) * e) });
+        }
+        var n = Math.floor((perf() - run.heard0) / run.eighth);
+        if (n >= 0 && n < total && n !== run.cell) { run.cell = n; paintBeat(n); }
+        if (perf() > run.heard0 + total * run.eighth + (mode === 'ask' ? 150 : 0)) finish(true);
+      }
+      run.timer = root.setInterval(tick, 25);
+      tick();
+    });
+  }
+  // light the cell now sounding, and say what the player should be doing
+  function paintBeat(n) {
+    var all = el.querySelectorAll('.dr-cell'), pad = $('.dr-pad'), run = cur && cur.run;
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('is-playing', n >= 0 && i === n % 8);
+    if (!pad || !run || run.mode !== 'ask' || n < 0) return;
+    var hear = PT.STRUM_BARS * 8, tapping = n >= hear;
+    pad.classList.toggle('is-live', tapping);
+    pad.querySelector('.dr-padT').textContent = tapping ? 'Tap' : n >= hear - 8 ? 'Get ready' : 'Listen';
+    pad.querySelector('.dr-padN').textContent = String(Math.floor((n % 8) / 2) + 1);
+  }
+  function strumTap(at) {
+    if (!cur || cur.phase !== 'ask' || !cur.run || !cur.run.heard0) return;
+    var t = typeof at === 'number' && Math.abs(perf() - at) < 1000 ? at : perf();   // some browsers stamp events on another clock
+    cur.taps.push(t - cur.run.heard0 - cur.run.tapFrom);
+    var pad = $('.dr-pad');
+    if (pad) { pad.classList.add('is-hit'); later(function () { pad.classList.remove('is-hit'); }, 90); }
+  }
+  function strumDone(run) {
+    strumEndAt = perf();
+    var lv = level(), res = PT.judgeStrum(cur.item, cur.taps, { eighthMs: run.eighth, windowMs: PT.STRUM_WINDOW[lv], lag: sess.lag || 0 });
+    if (!res.tapped) {       // nobody tapped: that is not a wrong answer
+      cur.phase = 'idle'; renderStrum();
+      say('nudge', 'No taps yet. Tap the big button, or press the space bar.');
+      return;
+    }
+    cur.res = res;
+    if (res.ok) {
+      cur.phase = 'done'; buzz(); sess.lag = res.lag;
+      if (!cur.scored) { cur.scored = true; score(cur.id, 'right'); }
+      renderStrum();
+      say('good', res.bad ? 'Yes. In time, with one slip.' : 'Yes. Every strum in time.');
+      later(function () { if (view === 'strum') strumNext(); }, 2200);
+      return;
+    }
+    cur.phase = 'review';
+    if (!cur.scored) {
+      cur.scored = true;
+      var s = PT.strumSlip(res);
+      score(cur.id, 'wrong', { key: cur.id + '>' + s.cell + ':' + s.kind, asked: cur.item.title, given: PT.strumSlipWords(s) });
+    }
+    renderStrum();
+    // most of it off is more often headphones or a lost count than bad timing
+    var lost = res.bad * 2 > res.strokes.length;
+    say('bad', PT.strumTeach(res) + (lost ? ' Wireless headphones can lag, so try the speaker.' : ''));
+  }
+  var STRUM_MARK = { early: 'early', late: 'late', missed: 'miss' };
+  function strumRow(bar) {
+    var h = '', res = cur.res;
+    cur.item.cells.split('').forEach(function (c, i) {
+      var st = res ? res.strokes.filter(function (s) { return s.bar === bar && s.cell === i; })[0] : null;
+      var ex = res ? res.extras.some(function (x) { return x.bar === bar && x.cell === i; }) : false;
+      var bad = (st && st.mark !== 'ok') || ex;
+      h += '<span class="dr-cell' + (i % 2 ? ' is-and' : '') + (bad ? ' is-bad' : st ? ' is-good' : '') + '">'
+        + '<span class="dr-cellA">' + (c === '.' ? '' : c === 'D' ? ICON.down : ICON.up) + '</span>'
+        + '<span class="dr-cellN">' + (i % 2 ? '&amp;' : i / 2 + 1) + '</span>'
+        + (res ? '<span class="dr-cellM">' + (st && st.mark !== 'ok' ? STRUM_MARK[st.mark] : ex ? 'extra' : st ? ICON.ok : '') + '</span>' : '') + '</span>';
+    });
+    return h;
+  }
+  function strumBarWords(bar) {
+    return cur.res.strokes.filter(function (s) { return s.bar === bar; }).map(function (s) { return PT.strumPlace(s.cell) + ' ' + (s.mark === 'ok' ? 'in time' : s.mark); })
+      .concat(cur.res.extras.filter(function (x) { return x.bar === bar; }).map(function (x) { return 'an extra tap on ' + PT.strumPlace(x.cell); })).join(', ');
+  }
+  function renderStrum() {
+    var lv = level(), res = cur.res, h = '';
+    h += '<div class="dr-ask dr-askStrum"><div class="dr-askStr">' + esc(cur.item.title) + '</div>';
+    if (!res) h += '<div class="dr-strum" role="img" aria-label="' + esc(PT.strumWords(cur.item)) + '">' + strumRow(0) + '</div>';
+    else { h += '<div class="dr-bars">'; for (var b = 0; b < PT.STRUM_BARS; b++) h += '<div class="dr-strum" role="img" aria-label="' + esc('Bar ' + (b + 1) + ': ' + strumBarWords(b)) + '">' + strumRow(b) + '</div>'; h += '</div>'; }
+    if (!res) h += '<div class="dr-askHint">' + (lv === 'advanced' ? 'The strums stop after two bars. Keep tapping them.' : 'Hear it for two bars. Then tap once for every arrow.') + '</div>';
+    h += '</div>';
+    var busy = cur.phase === 'ask';
+    h += '<button type="button" class="dr-pad" data-act="tap"' + (busy ? '' : ' disabled') + ' aria-label="Tap in time"><span class="dr-padT">' + (busy ? 'Listen' : cur.phase === 'idle' ? 'Tap here' : 'Done') + '</span><span class="dr-padN">' + (busy ? '1' : '') + '</span></button>';
+    h += '<div class="dr-acts" id="drActs">';
+    if (cur.phase === 'idle') h += '<button type="button" class="btn red" data-act="go">Play</button>';
+    else if (cur.phase === 'review') h += '<button type="button" class="btn ghost" data-act="hear">Hear it</button><button type="button" class="btn" data-act="go">Try again</button><button type="button" class="btn red" data-act="next">Next</button>';
+    else if (cur.phase === 'done') h += '<button type="button" class="btn red" data-act="next">Next</button>';
+    h += '</div><p class="dr-fb"></p>';
+    var had = el.contains(doc.activeElement) || doc.activeElement === doc.body;
+    repaint($('#drBody'), h);
+    // a keyboard player taps with the pad, then needs the way forward
+    if (had && focusInTab) { var f = $(busy ? '.dr-pad' : '#drActs .btn.red'); if (f) f.focus(); }
+  }
+
+  /* =====================================================================
    * BUILD IT
    * ===================================================================== */
   function buildNext() {
@@ -917,6 +1074,14 @@
       else if (act === 'pick') changePick(b.getAttribute('data-pick'));
       else if (act === 'cmp') changePlay(b.getAttribute('data-pick'));
       else if (act === 'next') { clearTimers(); stopSound(); changeNext(); }
+    } else if (view === 'strum') {
+      // a finger lands on pointerdown and a key on keydown; a click with neither
+      // behind it is a screen reader or a switch
+      if (act !== 'tap' && perf() - strumEndAt < STRUM_SETTLE_MS) return;
+      if (act === 'tap') { if (perf() - tapSeen > 700) strumTap(ev.timeStamp); }
+      else if (act === 'go') { cur.res = null; strumGo('ask'); }
+      else if (act === 'hear') strumGo('hear');
+      else if (act === 'next') { clearTimers(); stopSound(); strumNext(); }
     } else if (view === 'build') {
       if (act === 'chord') buildChord(b.getAttribute('data-roman'));
       else if (act === 'slot') { if (cur.phase === 'build') { cur.sel = +b.getAttribute('data-slot'); paintSlots(); } }
@@ -928,8 +1093,19 @@
     }
   }
   function inSession() { return !!DRILLS[view]; }
+  var tapSeen = -1e9;                    // when a finger or key last tapped the pad
+  function onDown(ev) {
+    var b = view === 'strum' && ev.target && ev.target.closest ? ev.target.closest('.dr-pad') : null;
+    if (!b || b.disabled) return;
+    tapSeen = perf(); strumTap(ev.timeStamp);
+  }
   function onKey(ev) {
     focusInTab = true;
+    // while the pattern plays, the space bar and Enter tap from anywhere but another button
+    if (view === 'strum' && cur && cur.phase === 'ask' && (ev.key === ' ' || ev.key === 'Enter')) {
+      var on = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (!on || on.classList.contains('dr-pad')) { ev.preventDefault(); if (!ev.repeat) { tapSeen = perf(); strumTap(ev.timeStamp); } return; }
+    }
     if (ev.key === 'Escape' && inSession() && el.contains(doc.activeElement)) { ev.preventDefault(); stop(); }
   }
   function onTab(ev) {
@@ -956,6 +1132,7 @@
     renderHome();
     el.addEventListener('click', onClick);
     el.addEventListener('keydown', onKey);
+    el.addEventListener('pointerdown', onDown);
     root.addEventListener('music:tab-shown', onTab);
     root.addEventListener('music:guidance-level', onLevel);
     // going to the background drops every hold on the strum engine
@@ -977,11 +1154,14 @@
         mic.status = on ? 'on' : 'off'; mic.want = !!on; paintMic();
         if (on && cur && listener) { listener.setTarget(cur.item.midi); listener.arm(now(), 0); }
       },
+      // a tap on the pad, stamped at a performance.now() time (Strum in time)
+      tapAt: function (ms) { strumTap(ms); },
       peek: function () {
         return {
           view: view, drill: drill, level: level(), id: cur && cur.id, phase: cur && cur.phase, root: cur && cur.root,
           midi: cur && cur.item && cur.item.midi, mic: mic.status, micLive: micLive(), wake: !!wake, listener: listener ? listener.state() : null,
           opts: cur && cur.opts ? cur.opts.map(function (o) { return o.id; }) : null,
+          strum: cur && cur.taps ? { taps: cur.taps.length, chord: cur.chord.name, heard0: cur.run ? cur.run.heard0 : 0, eighth: cur.run ? cur.run.eighth : 0, tapFrom: cur.run ? cur.run.tapFrom : 0, res: cur.res, lag: sess && sess.lag } : null,
           slots: cur && cur.slots ? cur.slots.slice() : null, summary: sess ? sess.summary() : null
         };
       }

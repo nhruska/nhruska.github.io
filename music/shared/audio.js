@@ -532,6 +532,9 @@
   // openFreqs[]: the same-order open-string frequencies from the profile.
   // opts.direction 'down' (default, low->high) | 'up' (high->low, lighter)
   // opts.velocity  0..1 strum force (default 0.85) - louder + brighter when hard
+  // opts.at         AudioContext time to strike at (see clock()). For rhythm: a
+  //                 pattern is placed on the audio clock, never on a JS timer.
+  // opts.bass       true = only the lowest sounding string, as a beat to play to
   function strum(frets, openFreqs, dur, opts) {
     if (!frets || !openFreqs) return;
     dur = dur || 1.6;
@@ -549,6 +552,7 @@
         voices.push({ s: s, freq: freqForString(openFreqs[s], fr) });
       });
       if (!voices.length) return;
+      if (opts.bass) voices = [voices.reduce(function (lo, v) { return v.freq < lo.freq ? v : lo; })];
       if (up) voices.reverse();                        // up-strum hits high->low
 
       // The hand: strings speak in sequence, and a real strum ACCELERATES
@@ -558,7 +562,9 @@
       var accel = 0.85;                                // each gap a touch shorter
       // Scheduling pad: a running context schedules reliably ~6ms out; only the
       // just-resumed path needs the generous 20ms pad (its clock just unfroze).
-      var t0 = a.currentTime + (wasRunning ? 0.006 : 0.02), t = t0, gap = base;
+      var t0 = a.currentTime + (wasRunning ? 0.006 : 0.02), t, gap = base;
+      if (typeof opts.at === 'number') t0 = Math.max(t0, opts.at);
+      t = t0;
       voices.forEach(function (v, i) {
         // Micro-detune (+/- ~4 cents) so no two strings are phase-locked -
         // the difference between a chord and a synth stack.
@@ -595,7 +601,18 @@
     });
   }
 
+  // The audio clock, for callers that place strums ahead of time (opts.at).
+  //   lag: seconds between a sound's clock time and the ear, as far as the
+  //   browser knows (0 when it does not say; Bluetooth is often under-reported).
+  function clock() {
+    var a = ctx(), out = a.outputLatency || a.baseLatency || 0;
+    return { t: a.currentTime, lag: out > 0 && out < 1 ? out : 0, running: a.state === 'running' };
+  }
+  // cb() once the clock is really moving (now, if it already is)
+  function ready(cb) { whenRunning(ctx(), cb); }
+
   global.ChordAudio = {
+    clock: clock, ready: ready,
     tone: tone, strum: strum, freqForString: freqForString, ksRender: ksRender,
     scrapeRender: scrapeRender, VoiceCache: VoiceCache,
     keepWarm: keepWarm, releaseWarm: releaseWarm, isWarm: isWarm, primeNow: primeNow,

@@ -1,5 +1,5 @@
 /* =====================================================================
- * practice-theory.test.js  -  the musical content of the five drills.
+ * practice-theory.test.js  -  the musical content of the six drills.
  * Run: node test/practice-theory.test.js   (no deps)
  *
  * A wrong "wrong" is the fastest way to lose a musician, so every claim the
@@ -427,6 +427,66 @@ test('every chord in Hear the change has a voicing on every instrument', functio
     var pack = A.buildAdapter(P[id]);
     Circle.ORDER.forEach(function (k) { PT.changeItems('advanced').forEach(function (r) { PT.changePhrase(k, r).forEach(function (t) { assert.ok(pack.hasChord(t), id + ' ' + t); }); }); });
   });
+});
+
+/* ---------- strum in time ---------- */
+function seededN(seed) { var s = seed >>> 0 || 1; function u() { s = (s * 1664525 + 1013904223) >>> 0; return (s + 0.5) / 4294967296; } return { u: u, gauss: function () { return Math.sqrt(-2 * Math.log(u())) * Math.cos(6.283185307 * u()); } }; }
+function perfectTaps(it, e) { var out = []; for (var b = 0; b < PT.STRUM_BARS; b++) it.cells.split('').forEach(function (c, i) { if (c !== '.') out.push((b * 8 + i) * e); }); return out; }
+function judge(id, taps, lv, lag) { return PT.judgeStrum(PT.strumItem(id), taps, { eighthMs: PT.strumEighthMs(lv), windowMs: PT.STRUM_WINDOW[lv], lag: lag || 0 }); }
+function eachStrum(fn) { PT.LEVELS.forEach(function (lv) { PT.strumItems(lv).forEach(function (id) { fn(id, lv, PT.strumEighthMs(lv), PT.strumItem(id)); }); }); }
+test('every pattern is one bar a swinging hand can play: downs on the beat, ups between', function () {
+  var seen = {};
+  eachStrum(function (id, lv, e, it) {
+    seen[it.cells] = id;
+    assert.strictEqual(it.cells.length, 8, id);
+    it.cells.split('').forEach(function (c, i) { assert.ok(c === '.' || c === (i % 2 ? 'U' : 'D'), id + ' cell ' + i); });
+  });
+  assert.strictEqual(Object.keys(seen).length, 10, 'ten different patterns');
+  PT.LEVELS.forEach(function (lv) { assert.ok(PT.strumItems(lv).length >= 3, lv); });
+  assert.strictEqual(PT.strumWords(PT.strumItem('island')), 'down on beat 1, down on beat 2, up on the "and" of 2, up on the "and" of 3, down on beat 4, up on the "and" of 4');
+});
+test('a player with human timing passes, whatever steady delay the speaker adds', function () {
+  var r = seededN(11);
+  eachStrum(function (id, lv, e) {
+    var fails = 0, n = 200, k, minGap = Infinity, p = perfectTaps(PT.strumItem(id), e);
+    for (k = 1; k < p.length; k++) minGap = Math.min(minGap, p[k] - p[k - 1]);
+    var room = Math.min(250, e * 0.6, minGap * 0.4) - 20;
+    for (k = 0; k < n; k++) { var lag = (r.u() * 2 - 1) * room; if (!judge(id, p.map(function (t) { return t + lag + r.gauss() * 22; }), lv).ok) fails++; }
+    assert.ok(fails <= 4, id + ' at ' + lv + ': ' + fails + ' of ' + n + ' good players marked wrong');
+  });
+});
+test('a long headphone delay learned in one round carries into the next', function () {
+  var e = PT.strumEighthMs('beginner'), a = judge('downs', perfectTaps(PT.strumItem('downs'), e).map(function (t) { return t + 220; }), 'beginner');
+  assert.ok(a.ok); assert.ok(Math.abs(a.lag - 220) < 40, String(a.lag));
+  assert.ok(judge('downup', perfectTaps(PT.strumItem('downup'), e).map(function (t) { return t + 220; }), 'beginner', a.lag).ok);
+});
+test('tapping something else never passes: half a beat off, another pattern, or at random', function () {
+  var r = seededN(5);
+  eachStrum(function (id, lv, e, it) {
+    var p = perfectTaps(it, e);
+    // an unbroken run of eighths moved by one is still an unbroken run of eighths
+    if (id !== 'eighths') [e, -e].forEach(function (shift) { assert.ok(!judge(id, p.map(function (t) { return t + shift; }), lv).ok, id + ' half a beat off'); });
+    PT.strumItems(lv).forEach(function (o) { if (o !== id) assert.ok(!judge(id, perfectTaps(PT.strumItem(o), e), lv).ok, o + ' tapped for ' + id); });
+    var lucky = 0, k;
+    for (k = 0; k < 300; k++) if (judge(id, p.map(function () { return r.u() * 16 * e; }), lv).ok) lucky++;
+    assert.ok(lucky <= 3, id + ': ' + lucky + ' random rounds passed');
+  });
+});
+test('what went wrong is named: early, late, missed, extra, and where', function () {
+  var lv = 'beginner', e = PT.strumEighthMs(lv), p = perfectTaps(PT.strumItem('downup'), e);   // cells 0 2 3 4 6 7, twice
+  function off(cell, ms) { return p.map(function (t) { return Math.round(t / e) % 8 === cell ? t + ms : t; }); }
+  assert.strictEqual(PT.strumTeach(judge('downup', off(3, 170), lv)), 'Late on the "and" of 2, both times.');
+  assert.strictEqual(PT.strumTeach(judge('downup', off(4, -170), lv)), 'Early on beat 3, both times.');
+  assert.strictEqual(PT.strumTeach(judge('downup', p.filter(function (t) { return Math.round(t / e) % 8 !== 7; }), lv)), 'Missed the "and" of 4, both times.');
+  assert.strictEqual(PT.strumTeach(judge('downup', p.concat([e, 9 * e]), lv)), 'Extra tap on the "and" of 1, both times.');
+  var one = judge('downup', p.slice(1), lv);
+  assert.ok(!one.ok || one.bad === 1); assert.strictEqual(one.strokes[0].mark, 'missed');
+});
+test('speeding up says so, and no taps at all is not a wrong answer', function () {
+  var lv = 'advanced', e = PT.strumEighthMs(lv), p = perfectTaps(PT.strumItem('island'), e);
+  assert.ok(/sped up/.test(PT.strumTeach(judge('island', p.map(function (t) { return t * 0.96; }), lv))), PT.strumTeach(judge('island', p.map(function (t) { return t * 0.96; }), lv)));
+  assert.strictEqual(judge('island', [], lv).tapped, false);
+  assert.strictEqual(judge('island', p.map(function (t) { return t - 16 * e; }), lv).tapped, false, 'taps while listening are not judged');
 });
 
 run();

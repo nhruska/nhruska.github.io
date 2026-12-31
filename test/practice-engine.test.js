@@ -243,7 +243,7 @@ test('sanitize keeps the good rows and drops the bad ones', function () {
   assert.strictEqual(out.mic, 'off');
   assert.deepStrictEqual(out.drills.find.items, { ok: [3, 1, 2, 500], clamp: [1, 0, 4, 5] });
   assert.deepStrictEqual(out.drills.find.mix, { 'a>b': [2, 9, 'F', 'F#'] });
-  assert.deepStrictEqual(Object.keys(out.drills).sort(), ['build', 'change', 'chord', 'find', 'mode']);
+  assert.deepStrictEqual(Object.keys(out.drills).sort(), ['build', 'change', 'chord', 'find', 'mode', 'strum']);
 });
 test('load and save never throw: broken JSON, a blocked store, no store at all', function () {
   assert.deepStrictEqual(E.load(fakeStore({ 'music.practice.v1': '{not json' })), E.empty());

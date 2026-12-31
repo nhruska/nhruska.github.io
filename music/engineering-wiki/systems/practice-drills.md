@@ -1,8 +1,8 @@
 # Practice drills - the deterministic tutor, version one
 
-> The fourth bottom tab, **Practice**, holds five endless drills: Find the
+> The fourth bottom tab, **Practice**, holds six endless drills: Find the
 > note (the mic checks the pitch), Find the chord, Hear the mode, Hear the
-> change, Build it. No LLM, no
+> change, Strum in time, Build it. No LLM, no
 > network, no score. A round ends when the player stops, shows only that
 > round's result and the pairs they mixed up, and quietly asks the missed
 > items again sooner. Not the Studio: that is
@@ -24,7 +24,7 @@ new tab is therefore `data-tab="drill"` / `#s-drill` / `.drill` in code and
 | File | Owns | DOM? |
 |---|---|---|
 | `music/shared/practice-engine.js` (`PracticeEngine`) | What to ask next (repeat-the-misses), the round tally, the stored state and its defensive reader | no |
-| `music/shared/practice-theory.js` (`PracticeTheory`) | The questions and the answer checks for all five drills, every profile | no |
+| `music/shared/practice-theory.js` (`PracticeTheory`) | The questions and the answer checks for all six drills, every profile | no |
 | `music/shared/note-listener.js` (`NoteListener`) | Turns frames of audio into at most one verdict per played note. Wraps the tuner's own detectors | no |
 | `music/shared/practice.js` (`Practice.mount`) | The tab UI, the round flow, mic ownership, the `Practice._sim` test seam | yes |
 | `music/shared/practice.css` | Every `.drill` / `.dr-*` rule, composed from songbook tokens | - |
@@ -50,6 +50,7 @@ question and its tally kept. Practice stores no copy.
 | **Find the chord** | the eight first chords (C D E G A Am Dm Em) | every major, minor and 7th on a natural root; one wrong shape shares the root, the rest are close fingerings | every root, plus maj7 and m7 where the instrument lists them |
 | **Hear the mode** | major or minor, hint on each answer, root stays put | all four (major, Mixolydian, Dorian, minor), hints, root stays put | all four, no hints, quicker phrase without the home chord, root moves every question |
 | **Hear the change** | IV or V, chord name and a plain hint, home stays put | ii IV V vi, chord names, home stays put | ii iii IV V vi bVII, numerals only, home moves every question |
+| **Strum in time** | three patterns with ups only where the hand has room, 72 bpm, the app strums along | all eighths and skipped beats, 84 bpm, the app strums along | six patterns off the beat, 104 bpm, the strums stop after two bars and only the beat goes on |
 | **Build it** | I IV V and the 12-bar, five easy keys, number map and pattern shown | adds I V vi IV, I vi IV V, vi IV I V, ii V I, six keys | all twelve keys, adds the quick-change 12-bar, no numerals on the chords |
 
 Tables: `FIND_MAX_FRET`, `modeItems` / `modeRoots` / `modePhrase`, `FORMS` /
@@ -64,6 +65,7 @@ A drill never brings its own voice or its own control.
 | A chord (tap, Hear it, the home chord after a scale) | `pack.playChord`, the strum every chord in the app makes, looked up by sharp token (`PracticeTheory.chordToken`). A progression is spaced 650 ms, as the song view plays a section |
 | A single note (Find the note, Hear it) | `pack.playFreq`, the app's note tone |
 | A scale (Hear the mode) | `Sound.playPhrase`, the voice and octave of the Studio and Compose scale button, one note at a time |
+| A strum pattern (Strum in time) | `pack.playChord(name, { at, direction, velocity, dur })`, the same strum placed on the audio clock. The beat under it is the chord's lowest string (`bass: true`) |
 | The level control | `.setLbl` + `.themeSeg` / `.thSeg` + `.setHint`, the Settings row |
 | Chords on offer / chords built | `.suggChip` in `.ccChips` / `.suggChip` in the `.prog` strip, as in Compose |
 
@@ -152,7 +154,7 @@ the `music.` prefix; see [data-model.md](data-model.md)):
 
 ```
 { v:1, mic: 'off'|null,
-  drills: { find|chord|mode|change|build: { items: { id: [right, wrong, shown, lastMs] },
+  drills: { find|chord|mode|change|strum|build: { items: { id: [right, wrong, shown, lastMs] },
                                mix:   { key: [count, lastMs, asked, given] } } } }
 ```
 
@@ -181,6 +183,26 @@ home frames the asked chord on both sides (`changePhrase`), 950 ms apart. A
 miss says how the chord sits against home (`changeTeach`), checked against
 its real notes in all twelve keys.
 
+## Strum in time - what a tap can and cannot say
+
+- **Two bars to hear, two to tap.** `strumGo` hands strums to the audio clock
+  150 ms ahead (`ChordAudio.strum`'s `at`). A tap is timed by its own event
+  stamp on `pointerdown` or `keydown`, not by when the handler ran.
+- **A steady delay is nobody's fault.** 80 ms late every time may be the
+  player or the headphones, and the app cannot tell. `judgeStrum` finds the
+  delay that fits the taps, centres on the typical tap and removes it, then
+  judges what is left. The delay is bounded (at most 0.6 of an eighth note
+  from the last good round), so a pattern tapped half a beat off still fails.
+  A good round's delay carries into the next question of the round.
+- **In time** is within 110 / 90 / 75 ms by level. One slip in six strums
+  passes. The same slip in both bars does not: that is another pattern.
+- **No taps is not a wrong answer.** It asks again and counts nothing. Try
+  again never scores twice.
+- **The pad cannot tell a down from an up**, and nothing on screen claims it.
+- Buttons that appear as the taps end ignore the first 600 ms, so a thumb
+  still tapping cannot press Next.
+- Not measured on a real phone or on Bluetooth yet.
+
 ## Theory trust
 
 - Build it compares by scale degree, so any spelling of the right chord
@@ -205,9 +227,11 @@ its real notes in all twelve keys.
 | One shared level both ways and mid-round, the app's strum, tone, chips and segmented control | `test/pw/scenarios/practice-app-feel.json` (strums also asserted in `practice-build-it`, `practice-hear-mode`) |
 | Shapes, wrong choices, the explanation above the fold at 360x740 and 740x360 | `test/pw/scenarios/practice-find-chord.json` |
 | Home, chord, home; teaching line; levels mid-round; leaving the tab stops the sound | `test/pw/scenarios/practice-hear-change.json` |
+| Timing: human jitter passes at any steady delay, half a beat off, another pattern and random taps fail | `test/practice-theory.test.js` (strum in time) |
+| The strums on the audio clock, taps by pad and space bar, words per strum, no double score, silence after Stop | `test/pw/scenarios/practice-strum.json` |
 | Denied, silent, background, lost, Back | `test/pw/scenarios/practice-mic-states.json` |
 | No mic at 360 wide, dark; Hear the mode; Build it; landscape and desktop | `practice-find-selfcheck`, `practice-hear-mode`, `practice-build-it`, `practice-layout` |
-| Every Practice control has an accessible name (eight screens walked) | `scripts/a11y-check.py` (`WALKS`) |
+| Every Practice control has an accessible name (nine screens walked) | `scripts/a11y-check.py` (`WALKS`) |
 | The stylesheet only composes shared tokens; right and wrong never follow the accent | `test/practice-css-lint.test.js` |
 
 `Practice._sim` (`feed`, `clock`, `ask`, `rng`, `listening`, `peek`) is the
@@ -215,7 +239,7 @@ scenario seam. `feed` enters at the same function as the live mic loop.
 
 ## Not built yet
 
-Rhythm and timing, chord-quality ear drills, a skill ladder, any score or
+Chord-quality ear drills, a skill ladder, any score or
 streak (ruled out for now: see D-PRACTICE-NO-SCORE in
 [decisions.md](../decisions.md)), and a pass on a real phone with a real
 instrument to retune the listener constants.
