@@ -574,7 +574,13 @@
     // supplies the (seed + URL overlay + custom) track list; openStudioCb(track) opens
     // the Practice Studio (solo scale + chords + circle) for a track or a composed key.
     var getTracks = opts.getTracks || function () { return []; };
-    var openStudioCb = opts.openStudio || null;
+    // On a wide screen the Studio is a panel of the Songs tab, so an open that was
+    // asked for (not a quiet one, not play-from-row) has to go where it shows.
+    var openStudioCb = opts.openStudio ? function (t, o) {
+      opts.openStudio(t, o);
+      if (!(o && (o.quiet || o.startMini))) deskTake(t);
+    } : null;
+    var theoryForCb = opts.theoryFor || null;
     // PLAYER-FEEL: now-playing state + transport from the tracks controller.
     // getNowPlayingCb() -> {key: trackKey, paused} | null; togglePlayCb() routes
     // through the Studio strip's real pp button. Both optional - rows render
@@ -1372,14 +1378,20 @@
       if (s.custom) payload.custom = true;
       return payload;
     }
-    // The open song's scale and chords, silently, unless something is playing
-    // (then the side column belongs to the track you hear).
+    // The scale and chords belong to the open song, whether or not something else
+    // is playing. Playing: the panel re-keys in place and the music carries on.
+    // Silent: a quiet open.
     var deskTheorySig = null;
     function deskTheory() {
       if (!deskOn() || !openStudioCb || !STATE.current || !hasChordSheet(STATE.current)) return;
-      if (getNowPlayingCb && getNowPlayingCb()) { deskTheorySig = null; return; }
+      if (global.Desk.mid() !== 'song') return;
       var s = STATE.current;
       var p = studioPayload(s, s.seq.map(function (c) { return tpose(c, STATE.transpose); }));
+      if (getNowPlayingCb && getNowPlayingCb()) {
+        deskTheorySig = null;
+        if (theoryForCb) theoryForCb(p.key && p.mode ? p : null);
+        return;
+      }
       if (!p.key || !p.mode) return;
       var sig = [p.id, p.key, p.mode, p.yt, REPERTOIRE.length].join('|');
       if (sig === deskTheorySig && document.querySelector('.bt-player.studio.on')) return;
@@ -1392,10 +1404,23 @@
       renderPractice();
     }
     // The middle follows the music: its chord sheet, or its scale when it has none.
+    // deskHeard is the track it last followed, so a song opened since stays put
+    // until another track starts.
+    var deskHeard = null;
     function deskFollow(rec) {
       if (!deskOn()) return;
-      var s = rec.id != null ? songById(rec.id) : null;
-      if (hasChordSheet(s)) deskShowSong(s); else { global.Desk.mid('jam'); deskMarkOpen(); }
+      var s = rec.id != null ? songById(rec.id) : null, np = getNowPlayingCb ? getNowPlayingCb() : null;
+      deskHeard = np ? np.key : null;
+      if (hasChordSheet(s)) { deskShowSong(s); return; }
+      global.Desk.mid('jam');
+      if (theoryForCb) theoryForCb(null);
+      deskMarkOpen();
+    }
+    function deskTake(t) {
+      if (!deskOn()) return;
+      deskTheorySig = null;
+      if (currentTab !== 'library') switchTab('library');
+      deskFollow(t);
     }
     // One tap on a row: play it if it can play, and show what there is to read.
     function deskOpen(rec) {
@@ -1416,10 +1441,12 @@
       if (!deskOn()) return;
       if (currentTab === 'practice') { switchTab('library'); }
       var np = getNowPlayingCb ? getNowPlayingCb() : null;
-      if (np) {
-        var rec = playablePool().filter(function (r) { return npKeyFor(r) === np.key; })[0];
-        if (rec) { deskFollow(rec); return; }
+      if (np && np.key !== deskHeard) {
+        deskFollow(playablePool().filter(function (r) { return npKeyFor(r) === np.key; })[0] || {});
+        return;
       }
+      // A scale with no song sheet (a jam, or chords sent from Compose) stays up.
+      if (global.Desk.mid() === 'jam' && document.querySelector('.bt-player.studio.on')) return;
       if (!STATE.current || !songById(STATE.current.id)) {
         var last = songById(loadLast());
         STATE.current = hasChordSheet(last) ? last : ALLSONGS.filter(hasChordSheet)[0] || null;
@@ -1454,6 +1481,9 @@
       document.addEventListener('music:desk', function () { deskFill(); deskMarkOpen(); });
       // Stopping the player hands the side column back to the open song.
       document.addEventListener('music:nowplaying', function (e) {
+        // A panel built under an open song (its own jam button, a video saved)
+        // comes up in the track's key: hand it to the song.
+        if (deskOn() && e.detail && e.detail.key && currentTab === 'library' && global.Desk.mid() === 'song') { deskHeard = e.detail.key; deskTheory(); }
         if (!deskOn() || (e.detail && e.detail.key) || document.querySelector('.bt-player.studio.on')) return;
         deskTheorySig = null;
         setTimeout(function () { if (!document.querySelector('.bt-player.on')) deskFill(); }, 0);
@@ -7660,6 +7690,7 @@
       // PLAYER-FEEL v6: the player's prev/next/auto-advance entry (see
       // playablePool/playNeighbor above; wired via Tracks.mount's `advance`).
       playNeighbor: playNeighbor,
+      deskTake: deskTake,
       // M2: opens the Add/Edit form for an existing custom item by id. Exposed on
       // the controller so tracks.js's Studio "Edit this track" link (wired via
       // Tracks.mount's onEditRequest) can reach it without a circular require.
