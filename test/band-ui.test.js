@@ -37,6 +37,9 @@ test('off by default, On is stored, Off removes the key, and each change is anno
   ui.setOn(false); assert.ok(!('music.band.v1' in store)); assert.strictEqual(ui.on(), false);
   assert.deepStrictEqual(sent, ['music:band', 'music:band']);
 });
+test('Off when it is already off announces nothing', () => {
+  const ui = fresh(); sent = []; ui.setOn(false); assert.deepStrictEqual(sent, []);
+});
 test('a link switches it on for the visit without storing anything', () => {
   const ui = fresh(); ui.startVisit();
   assert.strictEqual(ui.on(), true); assert.deepStrictEqual(Object.keys(store), []);

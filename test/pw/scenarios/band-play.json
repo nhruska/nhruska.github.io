@@ -212,6 +212,131 @@
       "action": "evalAssert",
       "label": "a cued link offers Play, not Pause",
       "js": "document.querySelector('[data-nppp]').getAttribute('aria-label')==='Play'"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "tap",
+      "selector": "#segJams"
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "tap",
+      "selector": "[data-npprev]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "Jams: the button before the first jam leads to a jam, never a hidden band song",
+      "js": "!!document.querySelector('.bt-player iframe')&&!document.querySelector('[data-band]')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a docked video reserves its space",
+      "js": "(document.querySelector('.bt-player')._setVid('pip'),document.body.classList.contains('pipdock'))"
+    },
+    {
+      "action": "tap",
+      "selector": "#segBand"
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList [data-sid='band:signal-alley'] .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "evalAssert",
+      "label": "the band takes the docked video's space back",
+      "js": "!!document.querySelector('[data-band]')&&!document.body.classList.contains('pipdock')"
+    },
+    {
+      "action": "tap",
+      "selector": "#segJams"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-npnext]"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "a band song playing under the Jams list is followed by another band song",
+      "js": "!!document.querySelector('[data-band]')&&!document.querySelector('.bt-player iframe')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Off in Settings closes the player",
+      "js": "(function(){document.querySelector('#bandSeg [data-m=\"off\"]').click();return !document.querySelector('[data-band]')&&!document.querySelector('.bt-player').classList.contains('on')&&!document.body.classList.contains('miniplayer');})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "back on for the wide screen",
+      "js": "(function(){document.querySelector('#bandSeg [data-m=\"on\"]').click();return localStorage.getItem('music.band.v1')==='1';})()"
+    },
+    {
+      "action": "resize",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "#segBand"
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList [data-sid='band:signal-alley'] [data-act=lead]"
+    },
+    {
+      "action": "wait",
+      "ms": 800
+    },
+    {
+      "action": "evalAssert",
+      "label": "wide screen: the quiet view offers the band, not a video",
+      "js": "(document.querySelector('[data-jamstarter]')||{}).textContent==='Play with the band'&&!document.querySelector('[data-jamfindtoggle]')"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-jamstarter]"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "and the band plays beside the chords",
+      "js": "!!document.querySelector('[data-band]')&&!document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "screenshot",
+      "name": "band-wide-1440"
     }
   ]
 }

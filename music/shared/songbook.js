@@ -1030,9 +1030,12 @@
     // PLAYER-FEEL v6 (UAT batch 6, "keep playing to the next song in the
     // currently selected list filter"): the player's QUEUE is the current
     // view's playable pool, re-derived from STATE at advance time (not a
-    // snapshot) - All and Jams share one pool (the playable filter IS the
-    // Jams filter), the Setlist segment walks the set in its hand order.
+    // snapshot) - All holds every playable row, Jams all but the band's, and the
+    // Setlist segment walks the set in its hand order. A band song still playing
+    // under the Jams list keeps the band's queue: it never turns into a video.
     // Search/genre/key filters apply exactly as rendered.
+    function nowKey() { var np = getNowPlayingCb ? getNowPlayingCb() : null; return np ? np.key : null; }
+    function bandQueue() { return songsSeg === 'band' || (songsSeg === 'jams' && /^band:/.test(nowKey() || '')); }
     function playablePool() {
       var recs;
       if (songsSeg === 'set') {
@@ -1040,7 +1043,8 @@
       } else {
         buildRepertoire();
         recs = libraryFilter(global.Repertoire, REPERTOIRE, { q: STATE.search, genre: STATE.genre, key: STATE.key, mine: STATE.mineOnly });
-        if (songsSeg === 'band') recs = recs.filter(inBandView);
+        if (bandQueue()) recs = recs.filter(inBandView);
+        else if (songsSeg === 'jams') recs = recs.filter(function (r) { return !r.band; });
       }
       return recs.filter(function (r) { return npKeyFor(r) != null; });
     }
@@ -1055,7 +1059,7 @@
       var idx = -1;
       for (var i = 0; i < pool.length; i++) { if (npKeyFor(pool[i]) === currentKey) { idx = i; break; } }
       var rec;
-      if (shuffle && songsSeg === 'band' && pool.length > 1) {
+      if (shuffle && bandQueue() && pool.length > 1) {
         // Every song in the station once before any comes round again.
         if (!bandBag) bandBag = global.BandUI.bag();
         if (idx >= 0) bandBag.played(pool[idx].id);
@@ -1154,7 +1158,7 @@
       el.bandBar.hidden = songsSeg !== 'band';
       if (!el.bandBar.hidden) global.BandUI.renderStations(el.bandBar, bandStation, setBandStation, function () {
         if (setShuffleCb) setShuffleCb(true);
-        playNeighbor('next', true, null);
+        playNeighbor('next', true, nowKey()); // never the one already playing
       }, global.Tracks && global.Tracks.ICON_SHUFFLE);
     }
     function setBandStation(slug) { bandStation = slug; renderBandBar(); renderSongs(); }

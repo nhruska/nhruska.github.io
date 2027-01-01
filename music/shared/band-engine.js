@@ -209,6 +209,7 @@
         if (!score.charts[chartId]) return;
         if (status !== 'playing' && status !== 'preparing') {
           var x = cuedInstance({ index: -1, role: 'form' }, chartId);
+          cued = null; looping = false; finishing = false; // a jump replaces what was pending
           if (x) restartFrom(x, 0);
           return;
         }

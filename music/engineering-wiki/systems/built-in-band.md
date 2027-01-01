@@ -58,7 +58,7 @@ The solo scale follows the section until the person picks one. It changes only
 when at least two chords fight the home scale and another scale on the same
 tonic fixes at least two notes (`BandGuide.sectionMode`).
 
-A hidden page pauses the band, and it resumes from the top of that bar.
+A hidden page pauses the band. The next tap on Play starts from the top of that bar.
 
 ## Which primitive draws what [STABLE]
 
@@ -82,7 +82,9 @@ The sounds and recipes came from outside this repo. Nothing on screen did: every
   written to storage. A setlist stores the id, and `BandUI.song(id)` answers
   with the switch off too, so a setlist never loses a song.
 - Band songs never merge with a catalog track in `Repertoire.build`.
-- They list in Band and at the end of All. Jams stays the video list.
+- They list in Band and at the end of All. Jams stays the video list, and its
+  Next never leads to a band song. A band song still playing while Jams is open
+  is followed by another band song.
 - There is no Edit on a band song: a copy would lose its band.
 - Turning the switch off while the band plays closes the player.
 

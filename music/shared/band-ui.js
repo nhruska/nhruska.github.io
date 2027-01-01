@@ -55,6 +55,7 @@
   }
   function changed() { try { document.dispatchEvent(new CustomEvent('music:band', { detail: { on: on() } })); } catch (e) {} }
   function setOn(v) {
+    if (!v && !on()) return; // already off: nothing to announce
     visit = false;
     try { if (v) global.localStorage.setItem(FLAG, '1'); else global.localStorage.removeItem(FLAG); } catch (e) { visit = !!v; }
     changed();
