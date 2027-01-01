@@ -1215,7 +1215,7 @@
       // now-playing (studio target with a video), so "in Jams" and "can play"
       // can never drift apart.
       if (songsSeg === 'jams') {
-        filtered = filtered.filter(function (rec) { return npKeyFor(rec) != null; });
+        filtered = filtered.filter(function (rec) { return npKeyFor(rec) != null && !rec.band; }); // the band has its own segment
         // UAT 2026-08-09 (round 5): the 'welcome' jam (the tour's landing
         // track - the ad-free reggae original) leads the list, then
         // 'featured' rows (Harry Hood), then the rest. Data-driven stable
@@ -1959,7 +1959,7 @@
         // Delete / Revert moved to the header OVERFLOW (#delSongBtn) - a
         // rarely-used, destructive action tucked out of the primary ladder
         // (operator UAT). Wired below alongside the overflow menu.
-      } else if (act && !s.custom) {
+      } else if (act && !s.custom && !s.band) { // a copy of a band song would lose its band
         // Catalog song: fork it into an editable, user-owned copy that SHADOWS
         // the original (add a video, rename, re-key). Chords + lyrics preserved.
         var mb = document.createElement('button');

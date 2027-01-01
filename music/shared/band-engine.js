@@ -1,15 +1,17 @@
 /* =====================================================================
  * band-engine.js  -  plays a band score: the clock and the speaker
  * ---------------------------------------------------------------------
- * transport(opts) owns time. It schedules notes a little ahead on the audio
- * clock (never on a timer), and everything on screen reads position() from the
- * same clock, so the chart, the fretboard and the sound cannot drift apart.
+ * transport(opts) owns time. A timer only wakes the loop: every note is placed
+ * on the audio clock, and everything on screen reads position() from that same
+ * clock, so the chart, the fretboard and the sound cannot drift apart. Notes are
+ * handed over LOOKAHEAD (0.35 s) early. Those are never taken back: a cue, a loop,
+ * an End or a tempo change rewrites what comes after them, so nothing doubles.
  *
  *   play / pause / toggle / dispose     pause resumes from the top of that bar
  *   cue(chartId)   jump there when this section ends (the bass walk-up into it is
  *                  rewritten to the real next chord)
  *   loop(on)       stay in this section      finish()  ending, then stop
- *   seek(fraction) to a bar                  setBpm(n) from the next unplayed note
+ *   seek(fraction) to a bar                  setBpm(n) from the next note not yet handed over
  *   setMute(lane, on)  a gain only: muting never changes what is played
  *   position()     { inst, tick, bar, beat, chord, next, elapsed, total, ... }
  *
@@ -68,10 +70,10 @@
     }
     function nextChordOf(inst) { var f = following(inst); return f && f.chords.length ? f.chords[0].chord : null; }
 
-    function addSegment(inst, tick, t0) {
+    function addSegment(inst, tick, t0, from) {
       var next = nextChordOf(inst), evs = S.compile(score, inst, next), ei = 0;
       while (ei < evs.length && evs[ei].tick < tick) ei++;
-      segs.push({ inst: inst, tick0: tick, t0: t0, spt: S.secondsPerTick(bpm), evs: evs, ei: ei, done: tick, next: next });
+      segs.push({ inst: inst, tick0: tick, t0: t0, spt: S.secondsPerTick(bpm), evs: evs, ei: ei, done: tick, next: next, cue: from || null });
     }
     // A cue, loop or finish changed what comes next: rewrite only the unplayed notes.
     function replan() {
@@ -99,8 +101,9 @@
         if (endT >= horizon) break;
         var n = following(seg.inst);
         if (!n) { endAt = endT + TAIL; break; }
+        var from = cued;
         cued = null; // consumed by the section it chose
-        addSegment(n, 0, endT);
+        addSegment(n, 0, endT, from);
       }
       while (segs.length > 1 && segs[1].t0 < now - 2) segs.shift(); // heard, and no longer on screen
       if (sink.warm && tail()) sink.warm(tail().evs, tail().ei);
@@ -149,7 +152,11 @@
     function pause() {
       if (status !== 'playing' && status !== 'preparing') return;
       var p = status === 'playing' ? position() : null;
-      if (p) at = { inst: p.inst, tick: p.bar * S.BAR };
+      if (p) {
+        at = { inst: p.inst, tick: p.bar * S.BAR };
+        // The cued section was lined up but not heard yet: the cue still stands.
+        if (!cued && tail().cue && tail().inst !== p.inst) cued = tail().cue;
+      }
       halt();
       setStatus('paused');
     }
@@ -157,6 +164,7 @@
       var was = status === 'playing' || status === 'preparing';
       if (was) halt();
       at = { inst: inst, tick: tick };
+      if (status === 'ended') setStatus('paused'); // moved off the end
       if (was) { status = 'paused'; return play(); }
       emit('section', position()); emit('chord', position());
       return Promise.resolve();
@@ -238,7 +246,7 @@
         var seg = tail();
         if (status === 'playing' && seg && endAt == null) {
           var from = Math.min(seg.done, seg.inst.ticks);
-          segs.push({ inst: seg.inst, tick0: from, t0: timeAt(seg, from), spt: S.secondsPerTick(bpm), evs: seg.evs, ei: seg.ei, done: from, next: seg.next });
+          segs.push({ inst: seg.inst, tick0: from, t0: timeAt(seg, from), spt: S.secondsPerTick(bpm), evs: seg.evs, ei: seg.ei, done: from, next: seg.next, cue: seg.cue });
         }
         return bpm;
       },

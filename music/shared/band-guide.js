@@ -65,6 +65,8 @@
   function degree(p, pc) {
     return pc === p.pc ? 'root' : pc === p.third ? '3rd' : pc === p.seventh ? '7th' : pc === p.fifth ? '5th' : 'color';
   }
+  // The closest new note of the next chord: a half step beats a whole step, then a
+  // 3rd or 7th beats the root and 5th, which are offered only when they are closer.
   // -> { from, to, semis, degree, keep } with pcs + names, or null.
   function landing(fromChord, toChord, tonic, mode) {
     var S = score(), a = S.parseChord(fromChord), b = S.parseChord(toChord);
@@ -75,7 +77,6 @@
       src.forEach(function (from) {
         var d = mod12(to - from); if (d > 6) d -= 12;
         if (!d || Math.abs(d) > 2) return;
-        // A half step beats a whole step, a 3rd or 7th beats the root.
         var rank = Math.abs(d) * 10 + (i === 0 ? 5 : 0) + (from === a.pc ? 2 : 0) + (i === 2 ? 1 : 0);
         if (!best || rank < best.rank) best = { rank: rank, from: from, to: to, semis: d };
       });

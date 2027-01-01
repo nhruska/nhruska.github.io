@@ -78,7 +78,7 @@ test('repertoire: a track with the same title and artist never merges into a ban
   assert.strictEqual(list.length, 2);
   assert.ok(!list[0].yt && list[0].band === s.id);
   assert.strictEqual(list[1].yt, 'abcdefghijk');
-  assert.strictEqual(Repertoire.playability(s).video, true);
+  assert.strictEqual(Repertoire.playability(s).video, false, 'a band song has no video');
 });
 
 test('links: station, preset, section, pass and practice come through', () => {
@@ -119,6 +119,17 @@ test('one playback owner: every way another track opens stops the band first', (
 });
 test('band songs are appended after your own, and only when switched on', () => {
   assert.ok(/ALLSONGS = buildAllSongs\(CATALOG, customSongs\);\s*if \(bandOn\(\)\) ALLSONGS = ALLSONGS\.concat\(global\.BandUI\.songs\(\)\);/.test(book));
+});
+
+test('a band song is never copied, and lives in Band and All, not in Jams', () => {
+  assert.strictEqual((book.match(/openForkForm\(/g) || []).length, 2, 'one caller and the function');
+  assert.ok(/else if \(act && !s\.custom && !s\.band\) \{/.test(book));
+  assert.ok(/songsSeg === 'jams'\) \{\s*filtered = filtered\.filter\(function \(rec\) \{ return npKeyFor\(rec\) != null && !rec\.band; \}\)/.test(book));
+});
+test('a band link waits out the first-run welcome instead of being dropped', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'music', 'play', 'index.html'), 'utf8');
+  assert.strictEqual((page.match(/openBandLink\(bandLinked\)/g) || []).length, 1);
+  assert.strictEqual((page.match(/if \((!?)hasLink\) \{/g) || []).length, 2, 'both halves of the instrument reload');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

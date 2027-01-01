@@ -35,6 +35,8 @@ song opens and `stopBand()` before anything else may sound.
   song's deduplicated `seq`.
 - **Sound and screen read one clock.** Notes are scheduled ahead on the audio
   clock and the panel reads `position()` from it. Timers only wake the loop.
+- **Notes handed over are never taken back.** They go out 0.35 s early. A cue,
+  Loop, End or tempo change rewrites what follows them, so nothing doubles.
 - **One audio context for the page**, suspended while the band is not playing,
   so it never holds audio focus.
 - **Every `play()` has a generation.** A late answer from an old one is
@@ -80,11 +82,15 @@ The sounds and recipes came from outside this repo. Nothing on screen did: every
   written to storage. A setlist stores the id, and `BandUI.song(id)` answers
   with the switch off too, so a setlist never loses a song.
 - Band songs never merge with a catalog track in `Repertoire.build`.
+- They list in Band and at the end of All. Jams stays the video list.
+- There is no Edit on a band song: a copy would lose its band.
+- Turning the switch off while the band plays closes the player.
 
 ## Links
 
 `?band=1` turns the band on for that visit and stores nothing. Every value is
-checked against a fixed list, and an unknown one is ignored.
+checked against a fixed list, and an unknown one is ignored. On a first visit the
+link opens when the welcome closes, like a jam link (`openBandLink`).
 
 | Query | Opens |
 |---|---|

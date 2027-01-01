@@ -182,7 +182,7 @@
     return {
       sheet: hasSheet,
       studio: !hasSheet && !!(k.key && k.mode),
-      video: !!(rec.yt || rec.video || rec.band)
+      video: !!(rec.yt || rec.video)
     };
   }
 

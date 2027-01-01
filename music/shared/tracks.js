@@ -349,6 +349,12 @@
     // playback owner: it is disposed before any other track may sound.
     var bandCtl = null;
     function stopBand() { if (bandCtl) { bandCtl.dispose(); bandCtl = null; } }
+    // Switched off in Settings while it plays: same as the bar's own close.
+    document.addEventListener('music:band', function (e) {
+      if (e.detail.on || !bandCtl) return;
+      var x = elPlayer.querySelector('[data-minix]');
+      if (x) x.click(); else closePlayer();
+    });
     function closePlayer() {
       stopBand();
       if (global.Sound) global.Sound.stopAll();
@@ -698,7 +704,7 @@
     function jamStarterRowHtml(cand) {
       var g = cand.track.genre ? esc(cand.track.genre) + ' jam' : 'jam';
       return '<div class="bt-st-addvidrow"><button class="bt-jam-starter" data-jamstarter type="button">'
-        + (cand.own ? 'Play the video' : 'Play a ' + g + ' in ' + esc(keyLabelFor(cand.track.key, cand.track.mode)))
+        + (cand.track.band ? 'Play with the band' : cand.own ? 'Play the video' : 'Play a ' + g + ' in ' + esc(keyLabelFor(cand.track.key, cand.track.mode)))
         + '</button></div>';
     }
     // G4 late fill: a no-video Studio opened BEFORE the tracks.json fetch
@@ -1352,7 +1358,7 @@
         // track the urlEditor already renders INSIDE the `...` fly-out menu (see
         // playerBlock), so it must NOT render a second time here - only the
         // no-video path keeps the stage-level card.
-        + (t.band ? '' : (t.yt ? '' : jamStarterHtml + '<div class="bt-st-addvidrow"><button class="bt-st-addvid" data-jamfindtoggle type="button" aria-expanded="false">' + noVideoLabel + '</button></div>' + urlEditor))
+        + (t.band ? '' : ownVideo && ownVideo.band ? jamStarterHtml : (t.yt ? '' : jamStarterHtml + '<div class="bt-st-addvidrow"><button class="bt-st-addvid" data-jamfindtoggle type="button" aria-expanded="false">' + noVideoLabel + '</button></div>' + urlEditor))
         + '</div>'
         + '<div class="bt-st-body">'
         // F12/F13/F15 (operator UAT 2026-07-05): the controls row - Play
@@ -1504,6 +1510,7 @@
         }
         if (t.band) { // no video to show or hide: band-ui.js drives this bar
           elPlayer.classList.remove('vidhid'); elPlayer._setVid = null;
+          document.body.classList.remove('pipdock');
           return;
         }
         var mediaEl = elPlayer.querySelector('[data-media]');

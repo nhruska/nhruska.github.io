@@ -173,6 +173,11 @@
       "selector": "#segJams"
     },
     {
+      "action": "evalAssert",
+      "label": "Jams stays the video list: no band song in it",
+      "js": "document.querySelectorAll('#songsList .listItem').length>0&&!document.querySelector('#songsList [data-sid^=\"band:\"]')"
+    },
+    {
       "action": "tap",
       "selector": "#songsList .listItem .li-body"
     },
@@ -202,6 +207,11 @@
     {
       "action": "screenshot",
       "name": "band-link-412"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a cued link offers Play, not Pause",
+      "js": "document.querySelector('[data-nppp]').getAttribute('aria-label')==='Play'"
     }
   ]
 }

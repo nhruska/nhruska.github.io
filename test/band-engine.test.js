@@ -230,6 +230,17 @@ async function start(r) { r.t.play(); await flush(); assert.strictEqual(r.t.stat
   ok(r.t.goTo('B', 99) && r.t.position().inst.occurrence === 0, 'an impossible repeat falls back to the first');
   ok(!r.t.goTo('Z', 0) && r.t.status() === 'idle', 'finding a place never starts the sound');
 
+  // Paused after the cued section is lined up but before it is heard: the cue stands.
+  r = rig(preset('signal-alley'), { mode: 'jam' }); await start(r);
+  r.t.cue('B'); r.run(24 - 0.2); // A is 24 s and starts after the 0.08 s lead-in
+  eq([r.t.position().inst.chart, r.t.position().cued], ['A', null], 'B is lined up, A is still heard');
+  r.t.pause(); eq(r.t.position().cued, 'B');
+  await start(r); r.run(4); eq(r.t.position().inst.chart, 'B', 'and B still comes next');
+
+  // Scrubbing back after the end leaves the end.
+  r = rig(preset('signal-alley'), { mode: 'groove' }); await start(r); r.run(120);
+  eq(r.t.status(), 'ended'); r.t.seek(0.2); eq([r.t.status(), r.t.position().tick > 0], ['paused', true]);
+
   // A slow start that is overtaken by pause or dispose stays silent.
   r = rig(preset('signal-alley')); var open; r.hold = new Promise(function (y) { open = y; });
   r.t.play(); eq(r.t.status(), 'preparing'); r.t.pause(); open(); await flush();

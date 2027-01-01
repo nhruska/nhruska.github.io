@@ -334,7 +334,7 @@
     var first = band.position();
     hooks.scale(Guide().sectionMode(first.inst.chords, score.tonic, score.mode));
     hooks.target(first.chord.shape);
-    if (o.play) band.play();
+    if (o.play) band.play(); else paintState({ status: band.status() }); // cued: the button says Play
 
     return {
       transport: band,
