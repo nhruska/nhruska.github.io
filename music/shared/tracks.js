@@ -489,12 +489,17 @@
       elPlayer.onclick = null;
       dispatchNowPlaying();
     }
+    var studioUnderNeck = false; // docked while the neck was open, so one Back step is spare
+    function neckClosed() { if (studioUnderNeck) { studioUnderNeck = false; setTimeout(global.NavHistory.dismiss, 0); } }
     document.addEventListener('music:desk', function (e) {
       if (!elPlayer.classList.contains('studio')) return;
       var expanded = !elPlayer.classList.contains('mini');
       if (e.detail.on) {
         // An open sheet holds a Back layer: leave through it, then dock.
-        if (expanded && global.NavHistory) global.NavHistory.dismiss(); else dockStudio();
+        // Under the fretboard it is not the top layer: dock now, leave its layer when the neck goes.
+        var under = expanded && global.BandNeck && global.BandNeck.isOpen();
+        if (under) { studioUnderNeck = true; dockStudio(); }
+        else if (expanded && global.NavHistory) global.NavHistory.dismiss(); else dockStudio();
         if (elPlayer._setVid && vidState !== 'hid') elPlayer._setVid('theater', true);
       } else if (!nowPlaying) closePlayer(); // a phone shows theory only when asked
       else minimizeStudio();
@@ -2608,7 +2613,7 @@
       // o.cue (a link, so no tap yet) opens the band ready but silent.
       if (t.band) {
         var neckBtn = elPlayer.querySelector('[data-bandneck]');
-        if (neckBtn) neckBtn.onclick = function () { global.BandNeck.open({ now: global.BandUI.now, icons: { play: ICON_PLAY, pause: ICON_PAUSE }, profile: pack && pack.id }); };
+        if (neckBtn) neckBtn.onclick = function () { global.BandNeck.open({ now: global.BandUI.now, icons: { play: ICON_PLAY, pause: ICON_PAUSE }, profile: pack && pack.id, closed: neckClosed }); };
         bandCtl = global.BandUI.wire(elPlayer, t, {
           state: function (playing) { if (userPaused === !playing) return; userPaused = !playing; dispatchNowPlaying(); },
           scale: bandScale,

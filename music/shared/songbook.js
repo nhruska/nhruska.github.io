@@ -1511,8 +1511,8 @@
         if (!deskOn()) return;
         // Sheets and dialogs with their own Escape close themselves. Asked on the
         // way DOWN (capture), while they are still open, so one press closes one.
-        var layer = document.querySelector('.perform.on,.maxOv.on,.setOv:not([hidden]),.welcomeOv:not([hidden]),.rf-ov.on,.invModal.on,.bt-qpanel.on');
-        var selfClosing = layer && layer.matches('.setOv,.welcomeOv,.rf-ov');
+        var layer = document.querySelector('.perform.on,.maxOv.on,.setOv:not([hidden]),.welcomeOv:not([hidden]),.rf-ov.on,.invModal.on,.bt-qpanel.on,.nk');
+        var selfClosing = layer && layer.matches('.setOv,.welcomeOv,.rf-ov,.nk');
         var a = document.activeElement, field = global.Desk.typing(a);
         var act = global.Desk.action({
           key: e.key, mod: e.ctrlKey || e.metaKey || e.altKey, typing: field,

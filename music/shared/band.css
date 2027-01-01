@@ -50,6 +50,7 @@
 .nk-now{flex:1 1 150px;min-width:0;}
 .nk-chords{margin:0;display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;}
 .nk-chords .bd-chord{font-size:1.3rem;}
+.nk-chords + .bd-cue{white-space:normal;height:2.8em;} /* two lines kept free, so the neck never moves */
 .nk-then{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;color:var(--txt-soft);}
 .nk-then b{font-family:'Space Mono',monospace;}
 .nk-tools{flex:1 1 100%;display:flex;align-items:center;gap:6px;min-width:0;}
@@ -79,7 +80,10 @@
   .nk{gap:2px;padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px);}
   .nk-top{flex-wrap:nowrap;}
   .nk-tools{flex:0 1 auto;}
+  .nk-chords + .bd-cue{white-space:nowrap;height:1.4em;}
 }
+/* No room for both: the cue wins, and Options names the scale. Scoped: a fret can carry nk-scale too. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:760px){.nk-tools .nk-scale{display:none;}}
 /* The station strip: chips scroll, Shuffle stays put. */
 .bandBar{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
 .bandBar[hidden]{display:none;}

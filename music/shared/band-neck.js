@@ -213,6 +213,7 @@
   function save(c) { try { global.localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
 
   /* ---- the screen ---- */
+  var notes = []; // what was played while practicing, kept until the page closes, so Back loses nothing
   var shown = null;
   function esc(s) { return dep('Esc', './esc.js').esc(s); }
   function chip(what, label) { return '<button class="chip" type="button" data-nk="' + what + '" aria-pressed="false">' + label + '</button>'; }
@@ -248,14 +249,15 @@
     root.innerHTML = html(o.icons);
     document.body.appendChild(root);
     var $ = function (s) { return root.querySelector(s); }, board = $('[data-nkboard]'), act = function (n) { return $('[data-nk="' + n + '"]'); };
-    var drill = false, goal = null, landed = 0, tries = 0, notes = [];
+    var drill = false, goal = null, landed = 0, tries = 0;
 
     /* sound: its own context, tuned for touch. The band's is tuned for not dropping out. */
-    var AC = global.AudioContext || global.webkitAudioContext, ctx = null, strings = null, buffers = {}, loading = 0;
+    var AC = global.AudioContext || global.webkitAudioContext, ctx = null, strings = null, buffers = {}, loading = 0, failed = false;
     function say(t) { var el = $('[data-nksay]'); if (el.textContent !== t) el.textContent = t; }
     function wakeSound() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(function () {}); }
     function fetchSound() {
       var need = keysFor(choice.layout, choice.sound).filter(function (k) { return !buffers[k]; }), turn = ++loading;
+      failed = false;
       if (!need.length) { say(''); return; }
       var slow = setTimeout(function () { if (turn === loading && !closed) say('Getting this instrument ready.'); }, 400);
       global.BandRecorder.samples(need).then(function (got) {
@@ -267,7 +269,7 @@
           buffers[k] = b;
         });
         if (turn === loading) say('');
-      }, function () { clearTimeout(slow); if (!closed && turn === loading) say('The instrument did not load. Check your connection, then pick it again in Options.'); });
+      }, function () { clearTimeout(slow); if (!closed && turn === loading) { failed = true; say('The instrument did not load. Check your connection, then touch a fret to try again.'); } });
     }
     try {
       ctx = new AC({ latencyHint: 'interactive' });
@@ -295,6 +297,7 @@
       var key = [v.scale.name, v.tones, v.next, choice.guided, choice.target].join();
       if (key === drawn) return;
       drawn = key;
+      var at = document.activeElement, here = board.contains(at);
       Array.prototype.forEach.call(board.children, function (b) {
         var pc = +b.getAttribute('data-note') % 12, kind = v.kind(pc), name = v.name(pc);
         var next = choice.target && pc === v.next, was = b.classList.contains('ringing');
@@ -306,6 +309,7 @@
       });
       var stop = board.querySelector('[tabindex="0"]');
       if (!stop || stop.disabled) { if (stop) stop.tabIndex = -1; stop = board.querySelector('.nk-pad:not(:disabled)'); if (stop) stop.tabIndex = 0; }
+      if (here && at.disabled && stop) stop.focus({ preventScroll: true }); // the note it was on left the scale
     }
     function text(sel, t) { var el = $(sel); if (el.textContent !== t) el.textContent = t; }
     function roman(ev) { var C = global.Circle; return ev && C && C.romanFor ? C.romanFor(ev.chord, song.score.tonic) : ''; }
@@ -315,6 +319,7 @@
       if (!song || s.transport !== song.transport) { song = s; seen = ''; goal = null; fillOptions(); }
       var p = song.transport.position(), on = /^(playing|preparing)$/.test(song.transport.status());
       if (!p) return;
+      if (!on) goal = null; // stopped: the change it was waiting for has moved
       var key = [p.inst.index, p.inst.chart, p.inst.role, p.chordIndex, p.next && p.next.chord, on].join();
       if (key !== seen) {
         seen = key;
@@ -355,8 +360,8 @@
     function strike(b, pressure, art) {
       var note = +b.getAttribute('data-note');
       var voice = strings && strings.pluck({ note: note, sound: choice.sound, layout: choice.layout, string: b.getAttribute('data-row'), pressure: pressure, art: art, delay: wait() });
-      b.classList.add('ringing');
-      touched(note);
+      if (voice) { b.classList.add('ringing'); touched(note); } // no recording yet: nothing was played
+      else if (failed) fetchSound();
       return voice;
     }
     function expressive() { return choice.express && choice.sound !== 'piano'; }
@@ -412,7 +417,11 @@
       setTimeout(function () { b.classList.remove('ringing'); if (voice) voice.damp(true); }, 350);
     });
     root.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); leave(); return; }
+      if (e.key === 'Escape') { // Options first, then the neck
+        e.preventDefault(); e.stopPropagation();
+        if ($('[data-nkopts]').hidden) leave(); else { toggleOptions(false); act('options').focus(); }
+        return;
+      }
       if (e.key === 'Tab') { // the song behind is covered: stay in here
         var all = Array.prototype.filter.call(root.querySelectorAll('button,select'), function (x) { return !x.disabled && x.tabIndex >= 0 && x.getClientRects().length; });
         var end = e.shiftKey ? all[0] : all[all.length - 1];
@@ -490,24 +499,27 @@
       else if (k === 'options') toggleOptions($('[data-nkopts]').hidden);
       else if (k === 'export') exportNotes();
       else {
-        if (k === 'drill') { drill = !drill; goal = null; if (drill) { landed = tries = 0; notes = []; choice.target = true; } else say(''); }
+        if (k === 'drill') { drill = !drill; goal = null; if (drill) { landed = tries = 0; choice.target = true; } else say(''); }
         else choice[k] = !choice[k];
         save(choice); seen = ''; look(); paintOptions();
       }
     });
     function onHide() { if (document.visibilityState !== 'visible') liftAll(); }
     document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('blur', liftAll);
 
     function finish() { // the one way out: Back, the button and the end of the band all get here
       if (closed) return;
       closed = true; shown = null;
       clearInterval(timer); liftAll();
       document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('blur', liftAll);
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
       var c = ctx; ctx = null; buffers = {};
       if (c) setTimeout(function () { c.close().catch(function () {}); }, 200);
       root.remove();
       if (from && from.isConnected) from.focus({ preventScroll: true });
+      if (o.closed) o.closed();
     }
     function leave() { if (global.NavHistory) global.NavHistory.dismiss(); else finish(); }
 

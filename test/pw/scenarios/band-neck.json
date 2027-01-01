@@ -243,6 +243,140 @@
       "action": "evalAssert",
       "label": "the Studio is still there",
       "js": "!document.querySelector('.nk')&&document.querySelector('.bt-studio').offsetWidth>0"
+    },
+    {
+      "action": "resize",
+      "width": 700,
+      "height": 1000
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&preset=band:signal-alley"
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bandneck]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "resize",
+      "width": 1000,
+      "height": 700
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "turning a tablet to the laptop layout keeps the neck open",
+      "js": "!!document.querySelector('.nk')"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nk=\"back\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "and closing it leaves no spare Back step",
+      "js": "!document.querySelector('.nk')&&NavHistory.depth()===0&&document.querySelector('.bt-player').classList.contains('mini')"
+    },
+    {
+      "action": "resize",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&preset=band:signal-alley"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bandneck]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a fret has the keyboard",
+      "js": "(function(){document.querySelector('.nk-pad:not(:disabled)').focus();return document.activeElement.classList.contains('nk-pad')})()"
+    },
+    {
+      "action": "press",
+      "key": "ArrowRight"
+    },
+    {
+      "action": "press",
+      "key": "ArrowRight"
+    },
+    {
+      "action": "press",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "on a laptop the arrow keys move on the neck, not through the songs",
+      "js": "BandUI.now().title==='Signal Alley'&&document.activeElement.classList.contains('nk-pad')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a scale change never drops the keyboard",
+      "js": "(function(){var s=document.querySelector('[data-nksel=scale]'),lost=0,gone=0;for(var i=0;i<s.options.length;i++)for(var j=0;j<36;j+=7){var p=document.querySelectorAll('.nk-pad:not(:disabled)'),a=p[j%p.length];a.focus();s.selectedIndex=i;s.dispatchEvent(new Event('change',{bubbles:true}));if(a.disabled)gone++;if(!document.activeElement.classList.contains('nk-pad')||document.activeElement.disabled)lost++}return gone>0&&lost===0})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nk=\"options\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "press",
+      "key": "Escape"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "Escape closes Options first",
+      "js": "!!document.querySelector('.nk')&&document.querySelector('[data-nkopts]').hidden"
+    },
+    {
+      "action": "press",
+      "key": "Escape"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "then the neck",
+      "js": "!document.querySelector('.nk')&&BandUI.now().title==='Signal Alley'"
     }
   ]
 }

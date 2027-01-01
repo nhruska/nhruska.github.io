@@ -140,7 +140,7 @@ bass) and sound are picked apart, so a ukulele can sound like a banjo.
 - **It owns no song.** It reads `BandUI.now()` and follows into the next song. Back closes
   the neck only, and the band plays on.
 - **Its own audio context**, set for the shortest delay. A touch sounds at once unless Snap
-  to the beat is on. No recording, no sound: nothing is made up.
+  to the beat is on (then on the next sixteenth). No recording, no sound: nothing is made up.
 - **Strings behave.** One note per string. Slide along it (7 frets at most), hold then pull
   to bend (2 frets), rock for vibrato, touch a second fret to hammer on, lift it to pull off.
   Piano takes none of these.
@@ -149,7 +149,8 @@ bass) and sound are picked apart, so a ukulele can sound like a banjo.
 - **Scale:** home (default), each chord's own, home five notes, the seven modes of the same
   notes, or three five-note shapes. A landing outside a five-note shape is not asked for.
 - **Practice changes** scores a landing: play the note that moves, then the ringed one, from
-  60 ms before the change to one beat after. Save practice notes writes the last 512 as a file.
+  80 ms before the change to one beat after. Save practice notes writes the last 512 as a file. They are kept until the page closes.
+  If the instrument did not load, the next touch tries again. Escape closes Options, then the neck.
 - Every touch while the song plays fires `band:practice` on `document` (song, section, bar,
   beat, note, chord, scale).
 
