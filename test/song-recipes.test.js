@@ -99,4 +99,21 @@ function lastChord(key, mode, parts) {
 }
 eq([lastChord('A', 'minor', [['Am', 'F'], ['A', 'E']]), lastChord('C', 'major', [['Cmaj7', 'F'], ['C7', 'F']]), lastChord('A', 'blues', [['Am7', 'D7'], ['E7']])], ['Am', 'Cmaj7', 'Am7']);
 
+/* ---- a verse the player writes keeps the key they picked, borrowed chords and all ---- */
+var K = require('../music/shared/suggest-model.js').keyOfChords;
+function keyFor(seq, root, mode) { var k = K(seq.split(' '), root ? { root: root, mode: mode } : null); return k && k.root + ' ' + k.mode; }
+[['C', 'Major', 'C Bb F C'], ['C', 'Major', 'C D7 G C'], ['A', 'Minor', 'Am D Am D'], ['G', 'Major', 'G A7 D G'],
+  ['A', 'Major', 'A G D A'], ['A', 'Minor', 'F G Am Am'], ['A', 'Minor', 'F E7 Am9'], ['C', 'Major', 'F G Am']].forEach(function (c) {
+  eq(keyFor(c[2], c[0], c[1]), c[0] + ' ' + c[1].toLowerCase(), c[2] + ' stays in the picked key');
+});
+// A key left over from something else gives way to what was written.
+eq([keyFor('D A Bm G', 'C', 'Major'), keyFor('Am F E Am', 'A', 'Major')], ['D major', 'A minor']);
+// Nothing picked: the verse says.
+eq([keyFor('Dm E Am Am'), keyFor('F E Am Am'), keyFor('E7 Am E7 Am'), keyFor('Am F C G'), keyFor('C G Am F'), keyFor('Bdim')],
+  ['A minor', 'A minor', 'A minor', 'A minor', 'C major', null]);
+
+// One section is a loop to practise over, even when it is set to repeat.
+function loops(secs) { return UI.own({ id: 'l', title: 'L', key: 'C', mode: 'major', bpm: 92, genre: 'Groove', sections: secs }).loop; }
+eq([loops([{ label: 'Verse', seq: ['C', 'F'], times: 2 }]), loops([{ label: 'Verse', seq: ['C', 'F'] }, { label: 'Chorus', seq: ['F', 'G'] }])], [true, false]);
+
 console.log('song-recipes.test.js: ' + n + ' checks passed');

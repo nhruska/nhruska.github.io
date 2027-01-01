@@ -37,8 +37,10 @@
 - **Bars and repeats the player set survive a new style** (`beats`, `timesSet`).
 - **The first tap sets the key.** A suggestion stores the key it was offered in. The
   first chord is never used to guess it again (Am F C G in C stays in C).
-  A verse the player writes takes the key picked on the Chords screen when it holds
-  the chords as well as any other key does, else the key that holds them best.
+  A verse the player writes takes the key picked on the Chords screen when it starts
+  or ends on that key's home chord, or holds as many chords as any other key. One
+  borrowed chord never moves the song. Otherwise it takes the key that holds the
+  chords best (`keyOfChords` in `suggest-model.js`).
 - **Edit renames a song, Continue building changes it.** The Edit form of a song with
   sections has no Chords box and its key is locked (`built` in `repertoire-form.js`):
   the song plays from its sections, so chords typed there would never be heard.
@@ -70,7 +72,7 @@
 
 It works with the Built-in band switch off: the switch lists the fifty songs, and
 this is the player's own. The song plays top to bottom once and ends on one bar of
-the home chord. A single section loops. The track id carries a hash of the chords,
+the home chord. A single section loops, whatever its repeat count. The track id carries a hash of the chords,
 bars, key and tempo, so an edit is a new track and a rename is not.
 
 ## Saved data (additive)

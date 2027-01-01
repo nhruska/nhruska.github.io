@@ -997,7 +997,7 @@
       // detail: the key/scale HUD is their content.
       if (rec.id != null && songById(rec.id)) {
         var s = songById(rec.id);
-        if (s.custom && (!s.seq || !s.seq.length)) { openEditForm(rec.id); return; }
+        if (s.custom && (!s.seq || !s.seq.length) && !sectionsFromSheet(s.sheet).length) { openEditForm(rec.id); return; }
         openPractice(rec.id);
         return;
       }
@@ -4630,20 +4630,12 @@
       }
       commitSongSection(label, pulled);
     }
-    // The key these chords were written in: the one on the Chords screen when it
-    // holds them as well as any other does. F G Am in A minor is not F major.
-    function keyOfChords(seq) {
-      function held(k) { return seq.filter(function (c) { return chordInKey(c, k.root, k.mode); }).length; }
-      var best = inferKey(seq), picked = songKey.root && !songKey.defaulted ? songKey : null;
-      var k = picked && (!best || held(picked) >= held(best)) ? picked : best;
-      return k ? { root: k.root, mode: String(k.mode).toLowerCase() } : null;
-    }
     // The actual section commit - shared by the direct path and the
     // transpose-on-pull ask (which may hand over a transposed copy).
     function commitSongSection(label, seq) {
       // The first chords brought in set the song's key, unless the player chose one.
       if (!songSections.length && !songRecipe.keyed) {
-        var k = keyOfChords(seq);
+        var k = S.keyOfChords(seq, songKey.root && songKey.explicit && !songKey.defaulted ? songKey : null);
         songRecipe.root = k ? k.root : null; songRecipe.mode = k ? k.mode : null; saveRecipe();
       }
       songSections.push({ label: label, seq: seq });

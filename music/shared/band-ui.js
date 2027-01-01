@@ -111,7 +111,7 @@
         mode: BAND_MODE[spec.mode] || 'ionian', bpm: spec.bpm, written: true }, charts, order);
       // The id carries the notes, so an edited song is a new track and an unchanged one is not.
       var sig = Score().hash([score.tonic, score.mode, score.bpm, score.genre, JSON.stringify(charts), order.join()].join('|'));
-      return { band: 'band:my:' + spec.id + ':' + sig, score: score, loop: order.length === 1,
+      return { band: 'band:my:' + spec.id + ':' + sig, score: score, loop: (spec.sections || []).length === 1,
         title: spec.title, artist: '', genre: score.genre, key: score.tonic, mode: spec.mode || 'major', bpm: score.bpm, seq: Score().seq(score) };
     } catch (e) { return null; }
   }

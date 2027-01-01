@@ -383,6 +383,29 @@
     });
     return (best && best.score >= 2) ? { root: best.root, mode: best.mode } : null;
   }
+  // The key a hand-written verse is in. `picked` is the key on the Chords screen,
+  // or null. It wins when the verse starts or ends on its home chord, so one
+  // borrowed chord (C Bb F C in C) never moves the song, and when it holds as
+  // many chords as any other key. With nothing picked, the verse's last and first
+  // chords are tried as home too: Dm E Am is A minor.
+  function keyOfChords(seq, picked) {
+    if (!seq || !seq.length) return null;
+    function minorish(mode) { return /^(minor|dorian)$/i.test(mode); }
+    function homeOf(c) {
+      var p = splitChord(c);
+      return p && !/dim|aug|b5|[+°ø]/.test(p.qual) ? { root: p.root, mode: /^m(?!aj)/.test(p.qual) ? 'minor' : 'major' } : null;
+    }
+    function held(k) { return seq.filter(function (c) { return T.chordInKey(c, k.root, k.mode); }).length; }
+    var first = homeOf(seq[0]), last = homeOf(seq[seq.length - 1]);
+    if (picked && [first, last].some(function (h) {
+      return h && h.root === picked.root && minorish(h.mode) === minorish(picked.mode);
+    })) return { root: picked.root, mode: String(picked.mode).toLowerCase() };
+    var win = null;
+    [picked, inferKey(seq), last, first].forEach(function (k) {
+      if (k && k.root && (!win || held(k) > held(win))) win = k;
+    });
+    return win ? { root: win.root, mode: String(win.mode).toLowerCase() } : null;
+  }
   global.SongbookSuggest = {
     suggestionComplexity: suggestionComplexity,
     prefWords: prefWords,
@@ -394,6 +417,7 @@
     completions: completions,
     baseTriad: baseTriad,
     inferKey: inferKey,
+    keyOfChords: keyOfChords,
     followersOf: followersOf,
     COMPLEXITY_SIMPLE_MAX: COMPLEXITY_SIMPLE_MAX,
     COMPLEXITY_VARIED_MIN: COMPLEXITY_VARIED_MIN,
