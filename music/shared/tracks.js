@@ -311,6 +311,7 @@
       // No video = nothing to embed: a bare iframe would load /embed/undefined.
       // Send the player to a YouTube search for the track instead.
       if (!t.yt) { openSearch(searchQuery(t)); return; }
+      stopBand();
       elPlayer.innerHTML =
         '<div class="bt-pl-box" role="dialog" aria-label="Player">'
         + '<div class="bt-pl-head"><span class="bt-pl-t">' + esc(t.title || '') + '</span>'
@@ -344,7 +345,12 @@
     if (window.ChordAudio && window.ChordAudio.onHardRelease) {
       window.ChordAudio.onHardRelease(function () { studioAudioWarm = false; });
     }
+    // The built-in band behind the open Studio (band-ui.js), or null. One
+    // playback owner: it is disposed before any other track may sound.
+    var bandCtl = null;
+    function stopBand() { if (bandCtl) { bandCtl.dispose(); bandCtl = null; } }
     function closePlayer() {
+      stopBand();
       if (global.Sound) global.Sound.stopAll();
       studioSound = null;
       if (studioAudioWarm && window.ChordAudio) window.ChordAudio.releaseWarm();
@@ -703,7 +709,7 @@
     // resolve now, insert the row above the Find-a-jam row, wire through the
     // same activate() path the render-time button uses.
     function injectJamStarterLate() {
-      if (!nowPlaying || nowPlaying.yt) return;
+      if (!nowPlaying || nowPlaying.yt || nowPlaying.band) return;
       if (!elPlayer.classList.contains('studio')) return;
       if (elPlayer.querySelector('[data-jamstarter]')) return;
       var findBtn = elPlayer.querySelector('[data-jamfindtoggle]');
@@ -732,10 +738,12 @@
       // required: the curated-url save path re-opens the same trackKey with a
       // NEW video id and genuinely needs the rebuild.
       if (nowPlaying && t && elPlayer.classList.contains('studio')
-          && trackKey(t) === trackKey(nowPlaying) && (t.yt || null) === (nowPlaying.yt || null)) {
+          && trackKey(t) === trackKey(nowPlaying) && (t.yt || null) === (nowPlaying.yt || null)
+          && (!t.band || t.key === nowPlaying.key)) { // the band plays in the key it was opened in
         if (!o.startMini && elPlayer.classList.contains('mini')) expandStudio();
         return;
       }
+      stopBand();
       exitMini();
       // Rehydrate from the merged track list BEFORE rendering: a bridge payload
       // (songbook's "Solo over it") carries only the song record's yt, so a
@@ -745,11 +753,11 @@
       // its video. The video it would have played becomes the play button.
       var ownVideo = null;
       if (o.quiet) {
-        ownVideo = t.yt ? t : state.tracks.filter(function (x) { return x.yt && trackKey(x) === trackKey(t); })[0] || null;
+        ownVideo = (t.yt || t.band) ? t : state.tracks.filter(function (x) { return x.yt && trackKey(x) === trackKey(t); })[0] || null;
         if (ownVideo) ownVideo = Object.assign({}, t, { yt: ownVideo.yt, ytSource: ownVideo.ytSource });
-        t = Object.assign({}, t, { yt: null });
+        t = Object.assign({}, t, { yt: null, band: null });
       }
-      if (!t.yt && !o.quiet) {
+      if (!t.yt && !t.band && !o.quiet) {
         var hydrated = state.tracks.filter(function (x) { return trackKey(x) === trackKey(t); })[0];
         if (hydrated && hydrated.yt) t = Object.assign({}, t, { yt: hydrated.yt, ytSource: hydrated.ytSource });
       }
@@ -1141,7 +1149,8 @@
       // own key/mode - a blues/modal theory key coarsens to a major/minor
       // family match (normMode), so labeling the chip with th's "C blues"
       // would promise a specificity the resolution doesn't perform.
-      var jamStarterCandidate = t.yt ? null : ownVideo ? { track: ownVideo, own: true } : resolveJamStarter(th);
+      var playsHere = !!(t.yt || t.band); // has something for the now-playing bar to drive
+      var jamStarterCandidate = playsHere ? null : ownVideo ? { track: ownVideo, own: true } : resolveJamStarter(th);
       var jamStarterHtml = jamStarterCandidate ? jamStarterRowHtml(jamStarterCandidate) : '';
       // Add/edit-video-URL affordance. A custom user song owns its yt id directly.
       // State-aware (operator UAT): the wording must never say "add a video" once one
@@ -1224,7 +1233,7 @@
       // own play/pause - the bar's pp/progress/time hide behind the Hide-video
       // CTA. The pp stays in the DOM while hidden, so togglePlay()'s
       // programmatic .click() route works in every state.
-      var barStrip = t.yt
+      var barStrip = playsHere
         // UAT 2026-08-09 ("move the shuffle button into the now playing"):
         // shuffle LEADS the transport cluster on the ONE bar (the Spotify
         // order: shuffle-prev-play-next), so it rides in mini AND expanded.
@@ -1248,7 +1257,7 @@
       // the title keeps its width beside the transport. Accent-bordered track
       // (batch 6) unchanged; the row hides with the rest of the transport in
       // the vidopen state (CSS).
-      var progRow = t.yt
+      var progRow = playsHere
         ? '<div class="bt-st-progrow">'
           + '<div class="bt-st-np-prog" data-npprog role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Playback position"><i data-npfill></i></div>'
           + '<span class="bt-st-np-time" data-nptime></span>'
@@ -1315,6 +1324,7 @@
           // its Keep-open / Minimize-now controls are GONE. Nothing hides the
           // video on a timer any more, so there is no window to narrate.
           + jamPanelHtml
+        : t.band ? global.BandUI.panelHtml()
         : jamPanelHtml;
       // .bt-st-stage wraps the sheet's top chrome + video: one column in
       // portrait, the left pane in the landscape two-pane split (CSS). Practice
@@ -1342,7 +1352,7 @@
         // track the urlEditor already renders INSIDE the `...` fly-out menu (see
         // playerBlock), so it must NOT render a second time here - only the
         // no-video path keeps the stage-level card.
-        + (t.yt ? '' : jamStarterHtml + '<div class="bt-st-addvidrow"><button class="bt-st-addvid" data-jamfindtoggle type="button" aria-expanded="false">' + noVideoLabel + '</button></div>' + urlEditor)
+        + (t.band ? '' : (t.yt ? '' : jamStarterHtml + '<div class="bt-st-addvidrow"><button class="bt-st-addvid" data-jamfindtoggle type="button" aria-expanded="false">' + noVideoLabel + '</button></div>' + urlEditor))
         + '</div>'
         + '<div class="bt-st-body">'
         // F12/F13/F15 (operator UAT 2026-07-05): the controls row - Play
@@ -1434,7 +1444,7 @@
         // UAT batch 7: two stacked rows - controls up top, progress+time below
         // (the title recovers the width the inline prog/time consumed).
         + '<div class="bt-st-barrow">'
-        + (t.yt ? '<span class="li-eq bt-st-bareq" aria-hidden="true"><i></i><i></i><i></i></span>' : '')
+        + (playsHere ? '<span class="li-eq bt-st-bareq" aria-hidden="true"><i></i><i></i><i></i></span>' : '')
         + '<div class="bt-st-id"><span class="bt-st-t"><span class="bt-st-tx">' + esc(t.title || '') + '</span></span>'
         + '<span class="bt-st-meta">' + meta + '</span></div>'
         + barStrip
@@ -1491,6 +1501,10 @@
         }
         function writeVidPref(state) {
           try { localStorage.setItem(VID_PREF_KEY, state); } catch (e) {}
+        }
+        if (t.band) { // no video to show or hide: band-ui.js drives this bar
+          elPlayer.classList.remove('vidhid'); elPlayer._setVid = null;
+          return;
         }
         var mediaEl = elPlayer.querySelector('[data-media]');
         var vidToggle = elPlayer.querySelector('[data-vidtoggle]');
@@ -1975,6 +1989,7 @@
         if (!nth) return; // unresolvable key - keep the current surfaces on screen
         th = nth; // REASSIGN the shared var - every closure now reads the new key
         curBundle = th; curScaleId = 'mode'; activeTargetChord = null;
+        bandMode = null;
         var onSong = (th.key === songRoot && th.scaleMode === songScaleMode);
         // On the song key, restore the exact original soloKey/soloMode (raw
         // t.key/t.mode) so the scale-chip machinery + any persistence match a
@@ -2004,6 +2019,27 @@
         var resetWrap = elPlayer.querySelector('[data-cofreset]');
         if (resetWrap) resetWrap.hidden = onSong; // reset control only off-song
         startAudition();               // audition the new key's scale on the synth
+        if (onSong && bandCtl) bandCtl.refresh();
+      }
+      // The band moved on. bandScale: this section's scale goes on the neck,
+      // unless the player picked another scale chip or another key. bandTarget:
+      // the chord sounding now lights its own notes.
+      var bandMode = null;
+      function onSongKey() { return th.key === songRoot && th.scaleMode === songScaleMode; }
+      function bandScale(mode) {
+        if (!onSongKey() || mode === bandMode) return;
+        bandMode = mode;
+        if (curScaleId === 'mode') elPlayer.querySelector('[data-scaleid="mode"]').onclick(null);
+      }
+      function bandTarget(chord) {
+        if (!onSongKey()) return;
+        activeTargetChord = chord;
+        var base = function (c) { var m = /^([A-G][#b]?)(dim|m(?!aj))?/.exec(c); return m ? normRoot(m[1]) + (m[2] || '') : ''; };
+        Array.prototype.forEach.call(elPlayer.querySelectorAll('.bt-st-chordchip'), function (el) {
+          el.classList.toggle('targeted', base(el.getAttribute('data-chord')) === base(chord));
+        });
+        renderLegend();
+        if (scaleBoxWrap && typeof scaleBoxWrap.setTones === 'function') scaleBoxWrap.setTones(computeTones(curBundle, curScaleId));
       }
       var cofResetBtn = elPlayer.querySelector('[data-cofresetbtn]');
       // Reset re-tunes to the song's own key+mode; retuneTo detects onSong and
@@ -2143,12 +2179,13 @@
         var curId = forceMode ? 'mode'
           : (storedScaleId != null && chipIds.indexOf(storedScaleId) >= 0)
             ? storedScaleId
-            : inferSoloDefault(t.key, t.mode, t.seq);
+            : t.band ? 'mode' : inferSoloDefault(t.key, t.mode, t.seq);
         if (chipIds.indexOf(curId) < 0) {
           curId = chipIds.indexOf('pentMajor') >= 0 ? 'pentMajor'
             : chipIds.indexOf('pentMinor') >= 0 ? 'pentMinor' : 'mode';
         }
         function render() {
+          if (bandMode) CHIPS[0].label = studioTheory(soloKey, bandMode).label;
           chipsEl.innerHTML = CHIPS.map(function (c) {
             return '<button class="bt-st-scalechip' + (curId === c.id ? ' on' : '') + '" data-scaleid="' + esc(c.id) + '" type="button">'
               + esc(c.label) + '</button>';
@@ -2158,13 +2195,14 @@
             // select() call below (the initial default landing) passes no 2nd
             // arg, so opening the Studio never writes an inferred default as if
             // it were a deliberate pick.
-            b.onclick = function () { select(b.getAttribute('data-scaleid'), true); };
+            // No event = the band asking for its section's scale, not a choice to keep.
+            b.onclick = function (e) { select(b.getAttribute('data-scaleid'), !!e); };
           });
         }
         function select(scaleId, persist) {
           // S-COF-INTERACTIVE: bundle from the CURRENT key (soloKey/soloMode),
           // so an explored-key chip tap gives that key's scales, not the song's.
-          var bundle = soloBundle(soloKey, soloMode, scaleId);
+          var bundle = soloBundle(soloKey, (scaleId === 'mode' && bandMode) || soloMode, scaleId);
           if (!bundle) return;
           // M-EAR wave 1.5 (U11): a scale-chip switch WHILE auditioning
           // retargets the live loop at the next note boundary instead of
@@ -2207,7 +2245,7 @@
           // scale-reactive note names live in the "Solo over it" label. There is
           // no whyBox to sync, so the #6 refresh is moot here and removed to avoid
           // a dangling reference to the deleted panel.)
-          renderGuide(scaleKeyFor(scaleId, th.scaleMode), bundle.notes);
+          renderGuide(scaleKeyFor(scaleId, bandMode || th.scaleMode), bundle.notes);
           // M-TRACKLIB wave 1: the jam-discovery panel is scale-context-reactive
           // too - a chip switch re-derives its genre list + query LIVE (the spec's
           // own words), never a show/hide of the panel itself (D-HERO-REMOVED).
@@ -2479,8 +2517,8 @@
       // it, and register dismissStudio (minimize, not teardown) as the close fn
       // so back/dismiss keeps the music going as the bottom bar. A videoless
       // Studio dismisses to a full close exactly as before (dismissStudio picks).
-      nowPlaying = t.yt ? t : null;
-      userPaused = false;
+      nowPlaying = playsHere ? t : null;
+      userPaused = !!(t.band && o.cue);
       var miniX = elPlayer.querySelector('[data-minix]');
       // PLAYER-FEEL v3: the x lives on the ONE bar, visible in BOTH states.
       // Expanded: the Studio holds a NavHistory slot - settle it during the
@@ -2514,7 +2552,7 @@
       // OUR session (and whether audio may continue in the background at all -
       // YouTube pauses non-Premium background playback in its own player) is
       // outside the page's control. Everything here degrades to a no-op.
-      if (t.yt && ('mediaSession' in navigator)) {
+      if (playsHere && ('mediaSession' in navigator)) {
         try {
           navigator.mediaSession.metadata = new MediaMetadata({
             title: t.title || 'Backing track',
@@ -2534,6 +2572,15 @@
       } else {
         if (window.NavHistory) window.NavHistory.open('studio', dismissStudio);
         dispatchNowPlaying();
+      }
+      // o.cue (a link, so no tap yet) opens the band ready but silent.
+      if (t.band) {
+        bandCtl = global.BandUI.wire(elPlayer, t, {
+          state: function (playing) { if (userPaused === !playing) return; userPaused = !playing; dispatchNowPlaying(); },
+          scale: bandScale,
+          target: bandTarget,
+          end: function () { if (advanceCb) advanceCb('next', shuffleOn, trackKey(t)); }
+        }, { play: !o.cue, section: o.section, occurrence: o.occurrence, practice: o.practice, icons: { play: ICON_PLAY, pause: ICON_PAUSE } });
       }
     }
 
@@ -2847,6 +2894,7 @@
       // without opening the overlay.
       nowPlaying: function () { return nowPlaying ? { key: trackKey(nowPlaying), paused: userPaused } : null; },
       togglePlay: togglePlayCtl,
+      setShuffle: setShuffle,
       // PLAYER-FEEL v3: the tabbar stays live under the expanded Studio sheet.
       // A tab tap collapses the sheet (NavHistory.settleAfter in songbook's
       // tab wiring pairs THIS raw close with the tab's own layer swap - the

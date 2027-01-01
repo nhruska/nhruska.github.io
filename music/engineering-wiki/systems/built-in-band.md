@@ -1,0 +1,101 @@
+# Built-in band - fifty backing tracks with no video and no network
+
+> Settings has a **Built-in band** switch, off by default. On, it adds fifty
+> original songs to Songs (a **Band** segment with five stations, and the end
+> of All). Each opens in the Practice Studio, plays as drums, bass, keys and
+> guitar made on the phone, and shows the chord, the next chord and a note to
+> land on. Not the YouTube tracks: those are [practice-studio.md](practice-studio.md).
+
+[Index](../index.md) > systems > built-in-band
+
+`[ACTIVE since 2027-01-01]` - shipped in PR #402.
+
+## Modules
+
+| File | Owns | DOM? |
+|---|---|---|
+| `music/shared/band-presets.js` (`BandPresets`) | The 50 recipes and 5 stations. Data only | no |
+| `music/shared/band-score.js` (`BandScore`) | `resolve` a recipe into timed charts, `compile` one section into notes | no |
+| `music/shared/band-guide.js` (`BandGuide`) | The scale for a section and the landing note | no |
+| `music/shared/band-voices.js` (`BandVoices`) | Each instrument as math, one note to samples | no |
+| `music/shared/band-engine.js` (`BandEngine`) | `transport` (the clock, cue, loop, finish) and `sink` (Web Audio) | no |
+| `music/shared/band-ui.js` (`BandUI`) | The switch, the song records, the links, the Studio panel | yes |
+| `music/shared/band.css` | The panel (`.bd*`) and station strip (`.bandBar`) | - |
+
+tracks.js stays the one playback owner. It calls `BandUI.wire()` when a band
+song opens and `stopBand()` before anything else may sound.
+
+## Rules [STABLE]
+
+- **A recipe row never changes.** A person may have it in a setlist, and the
+  same recipe and seed must always play the same notes. Add rows, never edit.
+- **Mute is a volume, never an arrangement change.** Random numbers are seeded
+  per lane, so turning the drums off leaves the other parts note for note.
+- **Time is integer ticks** (480 a quarter). Never rebuild rhythm from a
+  song's deduplicated `seq`.
+- **Sound and screen read one clock.** Notes are scheduled ahead on the audio
+  clock and the panel reads `position()` from it. Timers only wake the loop.
+- **One audio context for the page**, suspended while the band is not playing,
+  so it never holds audio focus.
+- **Every `play()` has a generation.** A late answer from an old one is
+  ignored, so skipping quickly cannot leave a second band playing.
+- **`end` fires once**, at the end of the song, never between sections.
+- **Spelling follows the key.** Tokens are canonical-sharp (`A#m9`), `name` is
+  the display spelling (`Bbm9`), `shape` is the 7th chord the packs can draw.
+
+## What the person controls
+
+| Control | What it does |
+|---|---|
+| Section (A, B, C) | Playing: a cue, so that section comes next. Paused: jumps there |
+| Loop | Stays in this section |
+| Mix | Lanes on or off, length (Short, Song, Jam), End, tempo |
+| Bar: next, shuffle, x | The same transport the YouTube tracks use |
+
+The solo scale follows the section until the person picks one. It changes only
+when at least two chords fight the home scale and another scale on the same
+tonic fixes at least two notes (`BandGuide.sectionMode`).
+
+A hidden page pauses the band, and it resumes from the top of that bar.
+
+## Switch, records and storage
+
+- `music.band.v1` is `'1'` or absent. Key row: [data-model.md](data-model.md).
+- A song is a songs.json-shaped record plus `band: 'band:<slug>'`. It is never
+  written to storage. A setlist stores the id, and `BandUI.song(id)` answers
+  with the switch off too, so a setlist never loses a song.
+- Band songs never merge with a catalog track in `Repertoire.build`.
+
+## Links
+
+`?band=1` turns the band on for that visit and stores nothing. Every value is
+checked against a fixed list, and an unknown one is ignored.
+
+| Query | Opens |
+|---|---|
+| `?band=1&station=late-night` | That station |
+| `?band=1&preset=band:signal-alley` | The song, cued and silent |
+| `...&section=B&occurrence=1&action=practice` | The same, at B with Loop on. `occurrence` counts from 1 |
+
+A link that also carries `jam` or `yt` is a jam link, and the band ignores it.
+
+## Not built
+
+Compose and your own songs played by the band, transposing inside the panel,
+new takes of a song, and recorded instruments.
+
+## Verification
+
+| What | Where |
+|---|---|
+| Recipes, timing, harmony, seeds, clock, cues, sounds | `test/band-engine.test.js` |
+| Switch, records, links, one-player wiring | `test/band-ui.test.js` |
+| Off by default, play with the network off, cue, mix, YouTube takes over, links | `test/pw/scenarios/band-play.json` |
+
+How it sounds on a real phone is a listening check. No test covers it.
+
+## Related
+
+- [practice-studio.md](practice-studio.md) - the host screen and the player bar
+- [offline-pwa.md](offline-pwa.md) - why the files are in CORE
+- [desktop-layout.md](desktop-layout.md) - where the panel sits on a laptop

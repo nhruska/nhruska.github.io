@@ -587,13 +587,14 @@
     // dismiss (minimize yt-backed / close videoless), NavHistory-free.
     var getStudioExpandedCb = opts.getStudioExpanded || null;
     var collapseStudioRawCb = opts.collapseStudioRaw || null;
+    var setShuffleCb = opts.setShuffle || null;
     // The stable identity a row shares with the Studio's now-playing track:
     // trackKey of the row's OWN studio target. Null for rows that can't be the
     // player's content (no video), so they never light up.
     function npKeyFor(rec) {
       if (!global.Tracks || !global.Tracks.trackKey) return null;
       var t = studioTarget(rec);
-      if (!t || !(t.yt || t.video)) return null;
+      if (!t || !(t.yt || t.video || t.band)) return null;
       return global.Tracks.trackKey(t);
     }
     // M2: the unified Add/Edit form (repertoire-form.js) - one mounted overlay reused
@@ -738,7 +739,11 @@
     // Fork-to-custom SHADOW + composed-custom append: the pure fold lives in the
     // module-scope buildAllSongs(catalog, customs) (exported + unit-tested). Deleting
     // a fork drops it from customs, so its catalog original reappears (revert).
-    function rebuildAll() { ALLSONGS = buildAllSongs(CATALOG, customSongs); }
+    function rebuildAll() {
+      ALLSONGS = buildAllSongs(CATALOG, customSongs);
+      if (bandOn()) ALLSONGS = ALLSONGS.concat(global.BandUI.songs());
+    }
+    function bandOn() { return !!(global.BandUI && global.BandUI.on()); }
     var ALLSONGS = [];
 
     /* ---------- state + persistence ---------- */
@@ -865,7 +870,9 @@
     // An older pref with no fingerprint is treated as not matching - resuming
     // at the top once is the safe direction to be wrong in.
     var savedSetFp = (typeof _pp.setfp === 'string') ? _pp.setfp : null;
-    function songById(id) { for (var i = 0; i < ALLSONGS.length; i++) if (ALLSONGS[i].id === id) return ALLSONGS[i]; return null; }
+    function songById(id) { for (var i = 0; i < ALLSONGS.length; i++) if (ALLSONGS[i].id === id) return ALLSONGS[i];
+      // Switched off, band songs leave the lists but a setlist keeps the ones it holds.
+      return global.BandUI ? global.BandUI.song(id) : null; }
 
     /* ===================== LIBRARY (unified Repertoire; Set lives on the Jam tab) =====
      * The old Songs|Tracks split is dissolved: a song and its curated backing track
@@ -891,7 +898,9 @@
         // own custom track that happens to share the title (that's their data, keep it).
         tracks = tracks.filter(function (t) { return t.custom || !suppress[global.Repertoire.matchKey(t)]; });
       }
-      REPERTOIRE = global.Repertoire.build(ALLSONGS, tracks);
+      var built = global.Repertoire.build(ALLSONGS, tracks);
+      // Band songs go last, so they never push your own songs or jams down.
+      REPERTOIRE = built.filter(function (r) { return !r.band; }).concat(built.filter(function (r) { return r.band; }));
       return REPERTOIRE;
     }
     function chipBtn(label, on, fn) {
@@ -1009,7 +1018,7 @@
       // lives on its linked track plays like any other playable row (batch 4:
       // the setlist path hands raw song records straight in).
       var t = studioTarget(rec);
-      if (t && (t.yt || t.video) && openStudioCb) {
+      if (t && (t.yt || t.video || t.band) && openStudioCb) {
         var np = getNowPlayingCb ? getNowPlayingCb() : null;
         var nk = npKeyFor(rec);
         if (np && nk && np.key === nk && togglePlayCb) { togglePlayCb(); return; }
@@ -1031,6 +1040,7 @@
       } else {
         buildRepertoire();
         recs = libraryFilter(global.Repertoire, REPERTOIRE, { q: STATE.search, genre: STATE.genre, key: STATE.key, mine: STATE.mineOnly });
+        if (songsSeg === 'band') recs = recs.filter(inBandView);
       }
       return recs.filter(function (r) { return npKeyFor(r) != null; });
     }
@@ -1045,7 +1055,13 @@
       var idx = -1;
       for (var i = 0; i < pool.length; i++) { if (npKeyFor(pool[i]) === currentKey) { idx = i; break; } }
       var rec;
-      if (shuffle && pool.length > 1) {
+      if (shuffle && songsSeg === 'band' && pool.length > 1) {
+        // Every song in the station once before any comes round again.
+        if (!bandBag) bandBag = global.BandUI.bag();
+        if (idx >= 0) bandBag.played(pool[idx].id);
+        var pick = bandBag.next(pool.map(function (r) { return r.id; }));
+        rec = pool.filter(function (r) { return r.id === pick; })[0];
+      } else if (shuffle && pool.length > 1) {
         do { rec = pool[Math.floor(Math.random() * pool.length)]; } while (npKeyFor(rec) === currentKey);
       } else if (pool.length === 1 && idx === 0) {
         return false; // the only playable IS the current one - nothing to advance to
@@ -1087,6 +1103,8 @@
     // The real record (navigation/actions/queries) is never mutated.
     function displayRecFor(rec) {
       var artistVal = rec.artist != null ? rec.artist : rec.a;
+      // A groove is picked by tempo and style, and the two fit one line.
+      if (rec.band) return Object.assign({}, rec, { seq: null });
       if (artistVal === 'search') return Object.assign({}, rec, { artist: 'Unknown', a: 'Unknown' });
       if (!artistVal) return Object.assign({}, rec, { y: null, year: null });
       return rec;
@@ -1128,6 +1146,24 @@
     // PLAY (the music-player identity), All is one tap away. Pairs with the
     // Jams-first segment order in play/index.html.
     var songsSeg = 'jams';
+    // The built-in band's own view: its songs, all of them or one station.
+    var bandStation = null, bandBag = null;
+    function inBandView(rec) { return !!rec.band && global.BandUI.inStation(rec, bandStation); }
+    function renderBandBar() {
+      if (!el.bandBar) return;
+      el.bandBar.hidden = songsSeg !== 'band';
+      if (!el.bandBar.hidden) global.BandUI.renderStations(el.bandBar, bandStation, setBandStation, function () {
+        if (setShuffleCb) setShuffleCb(true);
+        playNeighbor('next', true, null);
+      });
+    }
+    function setBandStation(slug) { bandStation = slug; renderBandBar(); renderSongs(); }
+    document.addEventListener('music:band', function () {
+      rebuildAll(); renderFilterChips();
+      if (!bandOn() && songsSeg === 'band') songsSeg = 'jams';
+      applySongsSeg();
+      if (songsSeg === 'set') renderSetlist(); else renderSongs();
+    });
     function applySongsSeg() {
       var isSet = songsSeg === 'set';
       // UAT 2026-08-08: Jams = the playable subset ("they can be played! it's
@@ -1136,6 +1172,8 @@
       var isJams = songsSeg === 'jams';
       if (el.segAll) { el.segAll.classList.toggle('on', songsSeg === 'all'); el.segAll.setAttribute('aria-selected', String(songsSeg === 'all')); }
       if (el.segJams) { el.segJams.classList.toggle('on', isJams); el.segJams.setAttribute('aria-selected', String(isJams)); }
+      if (el.segBand) { el.segBand.hidden = !bandOn(); el.segBand.classList.toggle('on', songsSeg === 'band'); el.segBand.setAttribute('aria-selected', String(songsSeg === 'band')); }
+      renderBandBar();
       if (el.segSet) { el.segSet.classList.toggle('on', isSet); el.segSet.setAttribute('aria-selected', String(isSet)); }
       // Chrome swaps wholesale: a setlist is hand-ordered, not searched.
       if (el.segAllChrome) el.segAllChrome.hidden = isSet;
@@ -1152,7 +1190,7 @@
       }
     }
     function setSongsSeg(seg) {
-      if (seg !== 'all' && seg !== 'jams' && seg !== 'set') return;
+      if (seg !== 'all' && seg !== 'jams' && seg !== 'set' && !(seg === 'band' && bandOn())) return;
       if (seg === songsSeg) { applySongsSeg(); return; }
       songsSeg = seg;
       applySongsSeg();
@@ -1189,7 +1227,7 @@
           (tags.indexOf('welcome') >= 0 ? lead : tags.indexOf('featured') >= 0 ? feat : rest).push(rec);
         });
         filtered = lead.concat(feat, rest);
-      }
+      } else if (songsSeg === 'band') filtered = filtered.filter(inBandView);
       if (filtered.length === 0) {
         var es = libraryEmptyState({ key: STATE.key });
         var box = document.createElement('div');
@@ -1353,7 +1391,7 @@
       // CAME FROM - setlist entries go back to the Setlist, library entries to
       // the Library (it always went to Library before). Capture the origin tab
       // at open time; queue-nav re-renders (openCurrent) never overwrite it.
-      practiceOrigin = (currentTab === 'library' && (songsSeg === 'set' || songsSeg === 'jams')) ? songsSeg : 'all';
+      practiceOrigin = (currentTab === 'library' && songsSeg !== 'all') ? songsSeg : 'all';
       if (queueIds && queueIds.length > 1 && queueIds.indexOf(id) >= 0) QUEUE.set(queueIds, queueIds.indexOf(id));
       else QUEUE.set([id]);
       STATE.queueSkipNotice = null; // fresh open - any stale notice from a prior practice session doesn't carry over
@@ -1370,6 +1408,7 @@
       var sk = soloKeyFor((mr && mr.key && mr.mode) ? mr : s, seq, STATE.transpose);
       var payload = { id: s.id, title: s.t, artist: s.a, key: sk.key, mode: sk.mode, yt: (csv && csv.yt) || s.yt || null };
       if (s.custom) payload.custom = true;
+      if (s.band) Object.assign(payload, { band: s.band, bpm: s.bpm, genre: s.genre, seq: seq });
       return payload;
     }
     // The open song's scale and chords, silently, unless something is playing
@@ -1687,7 +1726,7 @@
       // render empty, so the view is pinned to Chords. A FORK of a catalog song
       // DOES carry lyrics (preserved sheet), so it respects the view choice like
       // a catalog song.
-      var forcedChords = s.custom && !s.forkOf;
+      var forcedChords = (s.custom && !s.forkOf) || !!s.band; // no lyrics to show
       var view = forcedChords ? 'chords' : STATE.songView;
       // Resolve the Solo entry + the key-aware chord speller BEFORE the header is
       // built, so Stage + Solo can live in the header actions (operator UAT: they
@@ -1716,7 +1755,7 @@
       // clean and the key controls stay in reach (operator UAT).
       var ytURL = ytSearchURL(mergedRec || s);
       var geniusURL = 'https://genius.com/search?q=' + encodeURIComponent(s.t + ' ' + s.a);
-      var overflowItems = '<a class="moreItem" href="' + ytURL + '" target="_blank" rel="noopener">Hear on YouTube ↗</a>'
+      var overflowItems = s.band ? '' : '<a class="moreItem" href="' + ytURL + '" target="_blank" rel="noopener">Hear on YouTube ↗</a>'
         + '<a class="moreItem" href="' + geniusURL + '" target="_blank" rel="noopener">Full lyrics on Genius ↗</a>'
         + (s.custom ? '<button class="moreItem moreItemDanger" id="delSongBtn" type="button">' + (s.forkOf ? 'Revert to original' : 'Delete this song') + '</button>' : '');
       // Header: a prominent ARROW-ONLY Back (top-left) - the likeliest next tap, so
@@ -1728,10 +1767,10 @@
         // Artist-mirrors-title fix (S5): a Compose-saved song stores an empty
         // artist (no hardcoded placeholder to duplicate the title) - omit the
         // ' · ' separator entirely rather than showing a leading, artist-less dot.
-        + '<div class="ti"><h2>' + escHTML(s.t) + '</h2><p>' + (s.a ? escHTML(s.a) + ' · ' : '') + escHTML(s.y) + '</p></div>'
+        + '<div class="ti"><h2>' + escHTML(s.t) + '</h2><p>' + (s.a ? escHTML(s.a) + ' · ' : '') + escHTML(s.band ? s.genre : s.y) + '</p></div>'
         + '<div class="headActions">'
         + '<button class="iconBtn setBtn' + (inSet ? ' on' : '') + '" id="setToggle" title="' + (inSet ? 'Remove from setlist' : 'Add to setlist') + '">' + (inSet ? '✓' : '+') + '</button>'
-        + '<div class="moreWrap"><button class="iconBtn moreBtn" id="moreBtn" type="button" title="More actions" aria-label="More actions" aria-haspopup="true" aria-expanded="false">' + DOTS_SVG + '</button>'
+        + '<div class="moreWrap"' + (overflowItems ? '' : ' hidden') + '><button class="iconBtn moreBtn" id="moreBtn" type="button" title="More actions" aria-label="More actions" aria-haspopup="true" aria-expanded="false">' + DOTS_SVG + '</button>'
         + '<div class="moreMenu" id="moreMenu" hidden>' + overflowItems + '</div></div>'
         + '</div></div>';
       // View row: just Lyrics / Chords / Both + the transpose chip now (Stage +
@@ -1832,7 +1871,7 @@
       el.practiceBody.querySelector('#setToggle').onclick = function () { toggleSet(s.id); renderPractice(); renderSongs(); renderSetlist(); };
       el.practiceBody.querySelector('#backLib').onclick = function () {
         // Restore the SEGMENT as well as the surface - see practiceOrigin.
-        songsSeg = (practiceOrigin === 'set' || practiceOrigin === 'jams') ? practiceOrigin : 'all';
+        songsSeg = (practiceOrigin === 'band' && !bandOn()) ? 'all' : practiceOrigin;
         switchTab('library');
       };
       // Overflow (Stage/Solo) menu: toggle open, dismiss on an outside tap. The
@@ -7066,6 +7105,7 @@
     // what's on screen. Seed currentTab to match so the FIRST real user
     // navigation correctly pushes a back-history layer.
     if (!currentTab) currentTab = 'library';
+    if (bandOn()) applySongsSeg(); // the Band segment is in the markup, hidden
     if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute('data-tab', currentTab);
     if (deskOn()) { wireChordScreenPrime('practice'); deskFill(); }
 
@@ -7646,6 +7686,8 @@
     return {
       switchTab: switchTab,
       openSong: openPractice,
+      // A ?band=1 link (band-ui.js link()): show the Band list on that station.
+      showBand: function (slug) { switchTab('library'); setSongsSeg('band'); setBandStation(slug || null); },
       getState: function () { return STATE; },
       getSongs: function () { return ALLSONGS.slice(); },
       rebuild: function () { rebuildAll(); renderFilterChips(); renderSongs(); renderSetlist(); if (currentTab === 'library') deskFill(); },

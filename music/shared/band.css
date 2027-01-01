@@ -1,0 +1,40 @@
+/* =====================================================================
+ * band.css  -  the built-in band: the Studio's band panel and the station
+ * strip over the Band list. Only layout lives here. Every control is an
+ * existing primitive (.chip, .iconBtn, .themeSeg/.thSeg, .btn) used as it is.
+ * ===================================================================== */
+.bd{padding:2px 12px 8px;display:flex;flex-direction:column;gap:6px;min-width:0;}
+.bd-now{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:8px 12px;}
+.bd-cell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;}
+.bd-then{align-items:flex-end;text-align:right;}
+.bd-lbl{font-size:.72rem;font-weight:600;color:var(--txt-dim);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.bd-chord{font-size:1.75rem;line-height:1.15;font-weight:700;color:var(--txt);white-space:nowrap;}
+.bd-then .bd-chord{font-size:1.35rem;line-height:1.5;color:var(--txt-soft);}
+.bd-beats{flex:0 0 auto;display:flex;gap:6px;}
+.bd-beats i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);}
+.bd-beats i.on{background:var(--accent-ink);}
+/* One reserved line: the chart below never moves when there is nothing to say. */
+.bd-cue{margin:0;min-height:1.4em;font-size:.84rem;line-height:1.4;color:var(--txt-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bd-say{margin:0;font-size:.78rem;line-height:1.4;color:var(--txt-dim);}
+.bd-say:empty{position:absolute;width:1px;height:1px;overflow:hidden;}
+.bd-row{display:flex;align-items:center;gap:6px;min-width:0;}
+.bd-secs{flex:1 1 auto;display:flex;gap:6px;min-width:0;}
+.bd-cued{border-style:dashed;border-color:var(--accent-ink);color:var(--accent-ink);}
+.bd-more{display:flex;flex-direction:column;gap:8px;}
+.bd-more[hidden]{display:none;}
+.bd-more [data-bdlanes] .chip{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;}
+.bd-len{flex:1 1 auto;}
+.bd-hint{margin:0;}
+.bd-more .chip:disabled{opacity:.45;cursor:default;}
+.bd-tempo{justify-content:center;gap:12px;}
+.bd-bpm{min-width:5.5em;text-align:center;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums;}
+/* .modeSwitch button sets display, which would beat the hidden attribute. */
+.songsSeg #segBand[hidden]{display:none;}
+/* The station strip: chips scroll, Shuffle stays put. */
+.bandBar{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.bandBar[hidden]{display:none;}
+.bandBar .chips{flex:1 1 auto;min-width:0;margin-bottom:0;padding-bottom:0;}
+.bandBar .bd-shuffle{flex:0 0 auto;width:auto;min-height:44px;padding:0 16px;}
+/* Wide screens have no sheet to open: the panel heads the side column. */
+.desk[data-tab="library"] .bt-player.studio.mini .bt-st-stage > .bd{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:10px;margin:0 0 var(--k-gap);}
+.desk .bd-now{border:0;padding:0;background:none;}

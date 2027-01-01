@@ -1,0 +1,207 @@
+{
+  "name": "band-play",
+  "viewport": {
+    "width": 412,
+    "height": 923
+  },
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 800
+    },
+    {
+      "action": "evalAssert",
+      "label": "off by default: no Band segment",
+      "js": "(function(){var b=document.querySelector('#segBand');return !!b&&b.offsetWidth===0;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "evalAssert",
+      "label": "off by default: the songbook holds no band song",
+      "js": "!document.querySelector('#songsList [data-sid^=\"band:\"]')&&document.querySelectorAll('#songsList .listItem').length>100"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&station=late-night"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#bandBar",
+      "timeoutMs": 8000
+    },
+    {
+      "action": "evalAssert",
+      "label": "a station link lists that station only and stores nothing",
+      "js": "document.querySelectorAll('#songsList .listItem').length===12&&localStorage.getItem('music.band.v1')===null"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "evalAssert",
+      "label": "the Settings switch turns it on and is remembered",
+      "js": "(function(){document.querySelector('#bandSeg [data-m=\"on\"]').click();return localStorage.getItem('music.band.v1')==='1'&&document.querySelector('#segBand').offsetWidth>0;})()"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "assertVisible",
+      "selector": "#segBand"
+    },
+    {
+      "action": "tap",
+      "selector": "#segBand"
+    },
+    {
+      "action": "evalAssert",
+      "label": "fifty songs, all original, none with a video",
+      "js": "document.querySelectorAll('#songsList [data-sid^=\"band:\"]').length===50"
+    },
+    {
+      "action": "screenshot",
+      "name": "band-list-412"
+    },
+    {
+      "action": "setOffline",
+      "on": true
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList [data-sid='band:signal-alley'] .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 3000
+    },
+    {
+      "action": "evalAssert",
+      "label": "plays with the network off: the clock moved and the bar says playing",
+      "js": "(function(){var p=document.querySelector('.bt-player'),t=document.querySelector('[data-nptime]');return !p.classList.contains('npPaused')&&!!document.querySelector('[data-band]')&&!p.querySelector('iframe')&&!!t&&!/^0:00/.test(t.textContent);})()"
+    },
+    {
+      "action": "setOffline",
+      "on": false
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-id"
+    },
+    {
+      "action": "waitFor",
+      "selector": "[data-bdchord]"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "evalAssert",
+      "label": "now, next and the landing note are on the first screen",
+      "js": "['[data-bdchord]','[data-bdnext]','[data-bdcue]','[data-bdloop]','.bt-st-scale svg'].every(function(s){var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight;})"
+    },
+    {
+      "action": "screenshot",
+      "name": "band-studio-412"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-sec='B']"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a section tap is a cue: B is marked, the band keeps playing",
+      "js": "document.querySelector(\"[data-sec='B']\").className.indexOf('cued')>=0&&!document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdmore]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-lane=drums]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "drums off is remembered by the panel and never stops the song",
+      "js": "document.querySelector('[data-lane=drums]').getAttribute('aria-pressed')==='false'&&!document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "screenshot",
+      "name": "band-mix-412"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nppp]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "pause freezes the bar",
+      "js": "document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nppp]"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-back"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "#segJams"
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 800
+    },
+    {
+      "action": "evalAssert",
+      "label": "one player: a YouTube track replaces the band",
+      "js": "!!document.querySelector('.bt-player iframe')&&!document.querySelector('[data-band]')"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&preset=band%3Amidnight-exchange&section=B&occurrence=1&action=practice"
+    },
+    {
+      "action": "waitFor",
+      "selector": "[data-bdwhere]",
+      "timeoutMs": 8000
+    },
+    {
+      "action": "evalAssert",
+      "label": "a practice link opens at B with Loop on, silent until play is tapped",
+      "js": "/^Section B 1\\//.test(document.querySelector('[data-bdwhere]').textContent)&&document.querySelector('[data-bdloop]').getAttribute('aria-pressed')==='true'&&document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "screenshot",
+      "name": "band-link-412"
+    }
+  ]
+}

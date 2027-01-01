@@ -799,3 +799,11 @@ graded by Guidance level. A song that states no key is only called home when
 firstChordIsHome agrees. .helpIcon removed for .ctxHint. No storage change.
 [#397]
 ```
+M-BAND (2027-01-01, PR #402): v394-2->v402 - a built-in band behind a
+Settings switch, off by default. Fifty generated songs in a Band segment with
+five stations, played by drums, bass, keys and guitar computed on the phone,
+with no video and no network. The Studio panel shows the chord, the next chord
+and a note to land on, and has section cues, Loop and Mix. ?band=1 links open
+a station or a song. New modules band-presets, band-score, band-guide,
+band-voices, band-engine, band-ui and band.css, all in CORE. One additive key,
+music.band.v1 (D-BAND-BUILT-IN, D-BAND-RECIPES-FROZEN). [#402]

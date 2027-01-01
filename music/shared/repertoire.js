@@ -126,7 +126,7 @@
     var consumed = [];
     var out = songs.map(function (s) {
       var mk = matchKey(s);
-      var cands = byMatch[mk];
+      var cands = s.band ? null : byMatch[mk]; // a band song never borrows a same-named track's video
       if (cands && cands.length) {
         var sk = keyLabel(s);
         var idx = 0;
@@ -182,7 +182,7 @@
     return {
       sheet: hasSheet,
       studio: !hasSheet && !!(k.key && k.mode),
-      video: !!(rec.yt || rec.video)
+      video: !!(rec.yt || rec.video || rec.band)
     };
   }
 

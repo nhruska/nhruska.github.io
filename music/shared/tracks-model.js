@@ -173,6 +173,7 @@
   // cosmetic whitespace/case diff doesn't orphan an attached url.
   function trackKey(t) {
     t = t || {};
+    if (t.band) return t.band; // a built-in band song IS its preset, whatever its title or key
     function norm(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
     // Serialize the FULL 5-mode vocabulary (major/minor/dorian/mixolydian/blues): coarsening
     // dorian/mixolydian/blues to 'major' let a modal/blues track collide with a
