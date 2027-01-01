@@ -14,6 +14,8 @@
  *       fork: boolean (optional; forking a catalog song - hides the Chords field
  *             since chords+lyrics are preserved from the original, and relabels
  *             the dialog "Edit" / delete -> "Revert to original"),
+ *       built: boolean (optional; a song written in sections - its chords, key and
+ *             mode only change together in Compose, so none is editable here),
  *       item: {...} (edit mode: the existing custom song/track to prefill; also
  *             the fork seed in fork+create mode),
  *       onSave: function(fields) (host persists; may navigate). A VALID save always
@@ -250,6 +252,7 @@
       var editing = current.mode === 'edit';
       var fork = !!current.fork; // forking a catalog song: chords+lyrics come from
                                  // the original (preserved), so hide the Chords field.
+      var built = !!current.built, lock = built ? ' disabled' : '';
       var it = current.item || {};
       // Prefill from the item in BOTH modes: edit fills from the existing custom
       // item; create fills from a passed-in seed (e.g. a Studio track whose video
@@ -290,14 +293,16 @@
         + '<label class="rf-lbl">Title</label><input data-title class="bt-in" value="' + esc(title) + '" placeholder="Song or track title" autocomplete="off">'
         + '<label class="rf-lbl">Artist</label><input data-artist class="bt-in" value="' + esc(artist) + '" placeholder="Artist (optional)" autocomplete="off">'
         + '<div class="rf-grid">'
-        + '<div><label class="rf-lbl">Key</label><select data-key class="bt-in"><option value="">-</option>' + rootOpts + '</select></div>'
-        + '<div><label class="rf-lbl">Mode</label><select data-mode class="bt-in">'
+        + '<div><label class="rf-lbl">Key</label><select data-key class="bt-in"' + lock + '><option value="">-</option>' + rootOpts + '</select></div>'
+        + '<div><label class="rf-lbl">Mode</label><select data-mode class="bt-in"' + lock + '>'
         + MODES.map(function (m) { return '<option value="' + m + '"' + (mode === m ? ' selected' : '') + '>' + m + '</option>'; }).join('')
         + '</select></div></div>'
         + '<label class="rf-lbl">Genre</label><input data-genre class="bt-in" value="' + esc(genre) + '" placeholder="Genre (optional)" autocomplete="off">'
         // Fork mode preserves the catalog song's chords + lyrics, so the Chords
         // field is hidden (a chord-only edit here would drop the lyric lines).
-        + (fork
+        + (built
+          ? '<div class="rf-note">To change the chords or key, close this and tap Continue building.</div>'
+          : fork
           ? '<div class="rf-note">Chords and lyrics stay from the original song. Editing them is coming next.</div>'
           : '<label class="rf-lbl">Chords <span class="rf-opt">(optional - leave blank for a video-only track)</span></label>'
             + '<textarea data-seq class="bt-in rf-seq" placeholder="e.g. G D Em C" rows="2">' + esc(seqText) + '</textarea>')
@@ -421,7 +426,7 @@
 
     function open(o) {
       current = {
-        mode: o.mode === 'edit' ? 'edit' : 'create', fork: !!o.fork, item: o.item || null,
+        mode: o.mode === 'edit' ? 'edit' : 'create', fork: !!o.fork, built: !!o.built, item: o.item || null,
         onSave: o.onSave || null, onDelete: o.onDelete || null,
         // Playlist import (create mode): onImport(result) receives
         // { entries, skipped, total }; existingYt() returns the yt ids already

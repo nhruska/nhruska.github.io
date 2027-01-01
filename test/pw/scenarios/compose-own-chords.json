@@ -119,6 +119,38 @@
     },
     {
       "action": "evalAssert",
+      "label": "Edit renames it and never offers chords or key it would not play",
+      "js": "(Array.from(document.querySelectorAll('.actions button')).filter(function(x){return x.textContent==='Edit'})[0].click(),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "no chords field, key locked",
+      "js": "!document.querySelector('.rf-box [data-seq]')&&document.querySelector('.rf-box [data-key]').disabled&&document.querySelector('.rf-box [data-mode]').disabled&&/Continue building/.test(document.querySelector('.rf-box .rf-note').textContent)"
+    },
+    {
+      "action": "screenshot",
+      "name": "2b-edit"
+    },
+    {
+      "action": "evalAssert",
+      "label": "save a new title",
+      "js": "(function(){document.querySelector('.rf-box [data-title]').value='Maestro tune 2';document.querySelector('.rf-box [data-save]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "renamed, chords untouched",
+      "js": "(function(){var r=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')).filter(function(x){return x.t==='Maestro tune 2'})[0];return !!r&&/Cmaj7/.test(JSON.stringify(r.sheet))&&r.seq.indexOf('Gadd9')>=0;})()"
+    },
+    {
+      "action": "evalAssert",
       "label": "open it up again",
       "js": "(function(){var b=Array.from(document.querySelectorAll('.actions button')).filter(function(x){return x.textContent==='Continue building'})[0];b.click();return true;})()"
     },

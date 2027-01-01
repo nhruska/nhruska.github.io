@@ -37,6 +37,11 @@
 - **Bars and repeats the player set survive a new style** (`beats`, `timesSet`).
 - **The first tap sets the key.** A suggestion stores the key it was offered in. The
   first chord is never used to guess it again (Am F C G in C stays in C).
+  A verse the player writes takes the key picked on the Chords screen when it holds
+  the chords as well as any other key does, else the key that holds them best.
+- **Edit renames a song, Continue building changes it.** The Edit form of a song with
+  sections has no Chords box and its key is locked (`built` in `repertoire-form.js`):
+  the song plays from its sections, so chords typed there would never be heard.
 - **The same part changes together.** Bars per chord and Swap chords apply to
   every section with the same label and chords. Repeats are per section.
 - **Suggestions stay in the song's key.** In a minor key, a minor loop is built on

@@ -4630,11 +4630,22 @@
       }
       commitSongSection(label, pulled);
     }
+    // The key these chords were written in: the one on the Chords screen when it
+    // holds them as well as any other does. F G Am in A minor is not F major.
+    function keyOfChords(seq) {
+      function held(k) { return seq.filter(function (c) { return chordInKey(c, k.root, k.mode); }).length; }
+      var best = inferKey(seq), picked = songKey.root && !songKey.defaulted ? songKey : null;
+      var k = picked && (!best || held(picked) >= held(best)) ? picked : best;
+      return k ? { root: k.root, mode: String(k.mode).toLowerCase() } : null;
+    }
     // The actual section commit - shared by the direct path and the
     // transpose-on-pull ask (which may hand over a transposed copy).
     function commitSongSection(label, seq) {
       // The first chords brought in set the song's key, unless the player chose one.
-      if (!songSections.length && !songRecipe.keyed) { songRecipe.root = songRecipe.mode = null; saveRecipe(); }
+      if (!songSections.length && !songRecipe.keyed) {
+        var k = keyOfChords(seq);
+        songRecipe.root = k ? k.root : null; songRecipe.mode = k ? k.mode : null; saveRecipe();
+      }
       songSections.push({ label: label, seq: seq });
       disarmRm(); // a fresh add clears any armed chip remover
       saveSongSections();
@@ -6984,13 +6995,17 @@
       if (!repForm) return;
       var cs = customById(id);
       if (!cs) return;
+      // A song with sections plays from its sheet: chords, key and mode edited here
+      // would never be heard. Continue building changes all of it together.
+      var built = !cs.forkOf && sectionsFromSheet(cs.sheet).length > 0;
       repForm.open({
         // A fork edits in FORK mode too (chords hidden, its sheet preserved) -
         // the generic form would expose Chords, but rebuildAll keeps the fork's
         // sheet, so a chord edit would be silently ignored. Chord/lyric editing
         // is slice 2. Its destructive action is "Revert to original".
-        mode: 'edit', item: cs, fork: !!cs.forkOf,
+        mode: 'edit', item: cs, fork: !!cs.forkOf, built: built,
         onSave: function (f) {
+          if (built) { f.key = cs.key; f.mode = cs.mode; delete f.seq; }
           var updated = updateCustomItem(id, f);
           // Reopening the Studio here is the actual regression test for the
           // video-persistence bug (Task 2 success criteria): the video now lives

@@ -25,8 +25,8 @@
   'use strict';
 
   // Both lines move together with sw.js's CACHE bump - see the header.
-  var VERSION = 'music-v402-9';
-  var UPDATED_ISO = '2027-01-01T17:34:23Z';
+  var VERSION = 'music-v402-10';
+  var UPDATED_ISO = '2027-01-01T17:47:30Z';
 
   // ISO -> the reader's locale, e.g. "Jul 5, 2026, 10:07 AM" (en-US, EDT).
   // toLocaleString renders in the DEVICE's locale + timezone - the stamp is

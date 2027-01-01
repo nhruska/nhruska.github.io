@@ -104,6 +104,7 @@ in the node suite. Real mic input, real audio and phone feel stay manual.
 | compose-edit-suggestions | Intermediate: bars, Swap chords in both verses, key, style, Undo, at 360px |
 | compose-key-holds | The first suggestion tapped never moves the song's key, tempo has Undo, a new style keeps the picked verse, and dorian songs are offered only dorian chords |
 | compose-own-chords-mode | Advanced: major to minor moves plain chords of a hand-written verse, keeps sus4 and add9, undoes in one tap. Damaged saved songs or setlist do not stop the app |
+| compose-own-verse-key | A player picks A minor and writes F G Am Am: the finished song is in A minor, not the key of its first chord |
 | compose-own-chords | Advanced: own extended chords, bars, repeats and tempo play, save, and come back on Continue building |
 | studio-trail-to-compose | S-AUDITION-CAPTURE: chords tapped under the circle are remembered in order, the pattern is named with the one chord that finishes it, the seven chips never move, Keep lands the sketch in Compose, and Undo brings back what was there |
 | studio-trail-video-jam | S-AUDITION-CAPTURE over a playing video at 360x740: the trail buttons scroll clear of the docked video, a circle key change forgets the old taps, names read in the key (Eb, not D#), and Keep leaves the jam in the mini bar instead of re-opening the Studio |
