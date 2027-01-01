@@ -732,7 +732,7 @@
 
     /* ---------- custom (composed) progressions ---------- */
     var CUSTOM_KEY = prefix + ".custom.v1";
-    function loadCustom() { try { var r = localStorage.getItem(CUSTOM_KEY); r = r ? JSON.parse(r) : []; return Array.isArray(r) ? r : []; } catch (e) { return []; } }
+    function loadCustom() { try { var r = localStorage.getItem(CUSTOM_KEY); r = r ? JSON.parse(r) : []; return Array.isArray(r) ? r.filter(function (s) { return s && typeof s === 'object'; }) : []; } catch (e) { return []; } }
     function saveCustom(opts) { return persistData([CUSTOM_KEY], opts); }
     var customSongs = loadCustom();
     // Fork-to-custom SHADOW + composed-custom append: the pure fold lives in the
@@ -747,7 +747,7 @@
 
     /* ---------- state + persistence ---------- */
     var STORE_KEY = prefix + ".setlist.v1";
-    function loadSet() { try { var r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : []; } catch (e) { return []; } }
+    function loadSet() { try { var r = localStorage.getItem(STORE_KEY); r = r ? JSON.parse(r) : []; return Array.isArray(r) ? r : []; } catch (e) { return []; } }
     function saveSet(opts) { return persistData([STORE_KEY], opts); }
     // last-opened song, so the app can greet you already holding a song to play.
     var LAST_KEY = prefix + ".last.v1";
@@ -3907,14 +3907,20 @@
       changeSong('Now in ' + tonicName(root, mode) + ' ' + mode + '.', function () {
         songRecipe.root = root; songRecipe.mode = mode; songRecipe.keyed = true;
         songSections = songSections.map(function (s) {
-          var seq = s.seq.map(function (c) { return tpose(c, up); });
+          if (s.from) return Object.assign({}, s, { seq: s.seq.map(function (c) { return tpose(c, up); }) });
+          // Always worked out from the chords as the player wrote them (`was`), so
+          // major to minor and back is the same song.
+          var src = s.was && Array.isArray(s.was.seq) ? s.was : { seq: s.seq, root: was.root, mode: was.mode };
+          var by = (ROOTS.indexOf(root) - ROOTS.indexOf(src.root) + 12) % 12, seq = src.seq.map(function (c) { return tpose(c, by); });
+          var out = Object.assign({}, s, { seq: seq });
+          delete out.was;
+          if (mode === src.mode) return out;
           // Major to minor moves the plain chords to the same degree. A chord with
           // more to it (sus4, add9, 6) was a choice, so it only changes key.
-          if (mode !== was.mode && !s.from) {
-            var moved = convertProgressionQualities(seq, mode, root, was.mode);
-            seq = seq.map(function (c, i) { return /^[A-G]#?(m|7|m7|maj7)?$/.test(c) ? moved[i] : c; });
-          }
-          return Object.assign({}, s, { seq: seq });
+          var moved = convertProgressionQualities(seq, mode, root, src.mode);
+          out.seq = seq.map(function (c, i) { return /^[A-G]#?(m|7|m7|maj7)?$/.test(c) ? moved[i] : c; });
+          out.was = src;
+          return out;
         });
         if (mode !== was.mode) songSections = RECIPES.rewrite(songStyle(), { root: root, mode: mode }, songSections);
       });
@@ -3975,7 +3981,7 @@
       var at = list.map(function (o) { return o.tokens.join(' '); }).indexOf(sec.seq.join(' '));
       var next = list[(at + 1) % list.length], twins = twinsOf(i);
       changeSong('New chords for the ' + sec.label.toLowerCase() + '.', function () {
-        twins.forEach(function (s) { s.seq = next.tokens.slice(); delete s.from; });
+        twins.forEach(function (s) { s.seq = next.tokens.slice(); delete s.from; delete s.was; });
       });
       playSection(next.tokens);
     }
@@ -3993,7 +3999,7 @@
         twinsOf(i).forEach(function (s) { s.beats = +v; }); saveSongSections(); redrawSection(i, 'songSectBeatsSel');
       });
       fillSelect(beats, RECIPES.BEATS, function (v) { return v === 2 ? 'Half a bar each' : v === 4 ? '1 bar each' : '2 bars each'; }, RECIPES.beatsOf(sec));
-      var times = songSelect('songSectTimesSel', 'How many times it plays', function (v) { sec.times = +v; saveSongSections(); redrawSection(i, 'songSectTimesSel'); });
+      var times = songSelect('songSectTimesSel', 'How many times it plays', function (v) { sec.times = +v; sec.timesSet = true; saveSongSections(); redrawSection(i, 'songSectTimesSel'); });
       beats.className += ' songSectBeatsSel'; times.className += ' songSectTimesSel';
       fillSelect(times, RECIPES.TIMES, function (v) { return v === 1 ? 'Once' : v + ' times'; }, RECIPES.timesOf(sec));
       var swap = document.createElement('button'); swap.type = 'button'; swap.className = 'btn ghost songSwapBtn'; swap.textContent = 'Swap chords';
@@ -4041,10 +4047,8 @@
       // songs' minor loops in F minor. A major-homed family that borrows a flat
       // degree has no such home in a minor key, so it is not offered there.
       var minorKey = RECIPES.minorish(km.mode);
-      // Dorian shares its notes with the major key a whole step down, and its
-      // sixth is natural, so a loop on the flat sixth is not offered there.
-      var dorian = canonMode(km.mode) === 'Dorian';
-      var relative = ROOTS[(ROOTS.indexOf(km.root) + (dorian ? 10 : 3)) % 12];
+      // Dorian shares its notes with the major key a whole step down.
+      var relative = ROOTS[(ROOTS.indexOf(km.root) + (canonMode(km.mode) === 'Dorian' ? 10 : 3)) % 12];
       if (prevChord === undefined) {
         var lastSec = songSections[songSections.length - 1];
         prevChord = lastSec ? lastSec.seq[lastSec.seq.length - 1] : null;
@@ -4061,9 +4065,8 @@
       raw.forEach(function (s, i) {
         var majorHomed = s.roman.some(function (x) { return /^I(?![IV])/.test(x); }) || !s.roman.some(function (x) { return /^(i|iv|v)(?![iv])/.test(x); });
         if (minorKey && majorHomed && s.roman.some(function (x) { return x.charAt(0) === 'b'; })) return;
-        if (dorian && s.roman.some(function (x) { return /^bVI(?!I)/.test(x); })) return;
         var tokens = realizeSection(s.roman, minorKey && majorHomed ? relative : km.root);
-        if (!tokens) return; // unrealizable roman -> skip, never approximate
+        if (!tokens || !RECIPES.inMode(tokens, km)) return; // unrealizable roman -> skip, never approximate
         seen[tokens.join(' ')] = true;
         out.push({
           tokens: tokens,
@@ -4457,7 +4460,9 @@
       openSect = -1;
       disarmRm(); // reordering changes chip identity under any armed remove handle
       saveSongSections();
-      renderSongTray();
+      // Focus follows the section, onto the other arrow once it reaches an end.
+      var end = j === (dir < 0 ? 0 : songSections.length - 1);
+      redrawSection(j, 'songSectMove.' + ((dir < 0) !== end ? 'up' : 'dn'));
     }
     // M-13 g4 (operator directive 2026-07-11): DRAG-to-reorder the buffer chips,
     // reusing the S-PROG-REORDER interaction grammar (pointer-events, long-press
@@ -4590,6 +4595,7 @@
       if (editing != null && editing >= 0 && editing < songSections.length) {
         songSections[editing] = Object.assign({}, songSections[editing], { label: label, seq: progression.slice() });
         delete songSections[editing].from; // the player's own chords now
+        delete songSections[editing].was;
         disarmRm();
         saveSongSections();
         recordComp('comp-song-form');

@@ -78,15 +78,42 @@
     Intro: ['b67 57 1m7 57|1'], Verse: [TWELVE_MINOR], 'Pre-Chorus': ['4m7 57|1'], Chorus: [TWELVE_MINOR],
     Bridge: ['4m7 4m7 1m7 1m7 4m7 4m7 57 57|1'], Solo: [TWELVE_MINOR], Outro: ['b67 57 1m7 1m7|1']
   };
-  var FUNK_MINOR = {
+  var FUNK_DORIAN = {
     Intro: ['1m7 47|2'], Verse: ['1m7 1m7 47 47', '1m7 47 1m7 47', '1m7 1m7 1m7 1m7'], 'Pre-Chorus': ['5m7 47', '2m7 5m7'],
-    Chorus: ['b3maj7 2m7 5m7 47', 'b6maj7 b77 1m7 1m7'], Bridge: ['b6maj7 b77 5m7 57|1', 'b6maj7 b77 1m7 57|1'],
+    Chorus: ['b3maj7 2m7 5m7 47', '5m7 47 1m7 1m7'], Bridge: ['b3maj7 2m7 b3maj7 47|1', '5m7 2m7 5m7 47|1'],
     Solo: ['1m7 47 1m7 47', '1m7 1m7 47 47'], Outro: ['1m7 47 1m7 1m7|1']
   };
   var FUNK_MAJOR = {
     Intro: ['17 47|2'], Verse: ['17 17 47 17', '17 47 17 47'], 'Pre-Chorus': ['47 57'],
-    Chorus: ['47 47 17 17', '57 47 17 17'], Bridge: ['47 17 47 57|1', '2m7 57 2m7 57|1'],
+    Chorus: ['47 47 17 17', '57 47 17 17'], Bridge: ['47 17 47 57|1', '47 47 17 57|1'],
     Solo: ['17 47 17 47'], Outro: ['57 47 17 17|1']
+  };
+  var FUNK_MINOR = {
+    Intro: ['1m7 4m7|2'], Verse: ['1m7 1m7 4m7 4m7', '1m7 b77 1m7 b77'], 'Pre-Chorus': ['b6maj7 b77', '4m7 57'],
+    Chorus: ['b6maj7 b77 1m7 1m7', '4m7 b77 b3maj7 b6maj7'], Bridge: ['b6maj7 b77 5m7 57|1', '4m7 b77 1m7 57|1'],
+    Solo: ['1m7 4m7 1m7 4m7'], Outro: ['b6maj7 b77 1m7 1m7|1']
+  };
+  // Dorian keeps its natural sixth (a major 4, never a flat 6) and mixolydian its
+  // flat seventh (a minor 5), so neither can borrow the minor or major tables.
+  var DORIAN = {
+    Intro: ['1m 4 1m 4|1'], Verse: ['1m 4 1m 4', '1m b7 4 1m', '1m 2m b3 4'], 'Pre-Chorus': ['b3 4', 'b7 4'],
+    Chorus: ['b3 b7 4 1m', '1m b3 b7 4'], Bridge: ['b3 b7 5m 4|1', '5m 4 b3 b7|1'],
+    Solo: ['1m 4 1m 4'], Outro: ['b7 4 1m 1m|1']
+  };
+  var MIXOLYDIAN = {
+    Intro: ['1 b7 4 1|1'], Verse: ['1 b7 4 1', '1 4 b7 4', '1 5m 4 1'], 'Pre-Chorus': ['b7 4', '2m 4'],
+    Chorus: ['4 b7 1 1', '1 5m b7 4'], Bridge: ['6m b7 4 1|1', '2m 5m b7 4|1'],
+    Solo: ['1 b7 4 1'], Outro: ['b7 4 1 1|1']
+  };
+  var MIXOLYDIAN_7 = {
+    Intro: ['17 b7maj7|2'], Verse: ['17 17 b7maj7 4maj7', '17 5m7 17 5m7'], 'Pre-Chorus': ['b7maj7 4maj7', '2m7 4maj7'],
+    Chorus: ['4maj7 b7maj7 17 17', '6m7 2m7 5m7 17'], Bridge: ['2m7 5m7 b7maj7 4maj7|1', '6m7 b7maj7 2m7 5m7|1'],
+    Solo: ['17 5m7 17 5m7'], Outro: ['b7maj7 4maj7 17 17|1']
+  };
+  var TWELVE_DORIAN = '1m7 47 1m7 1m7 47 47 1m7 1m7 5m7 47 1m7 5m7|1';
+  var BLUES_DORIAN = {
+    Intro: ['5m7 47 1m7 5m7|1'], Verse: [TWELVE_DORIAN], 'Pre-Chorus': ['47 5m7|1'], Chorus: [TWELVE_DORIAN],
+    Bridge: ['47 47 1m7 1m7 47 47 5m7 5m7|1'], Solo: [TWELVE_DORIAN], Outro: ['5m7 47 1m7 1m7|1']
   };
   var JAZZ_MAJOR = {
     Intro: ['1maj7 6m7 2m7 57|1'], Verse: ['1maj7 6m7 2m7 57', '2m7 57 1maj7 1maj7', '1maj7 4maj7 2m7 57'], 'Pre-Chorus': ['2m7 57'],
@@ -145,8 +172,27 @@
     });
     return { seq: seq, roman: roman, times: parts[1] ? +parts[1] : seq.length <= 4 ? 2 : 1 };
   }
+  // The blues style is its own form: twelve bars of sevenths in any major mode.
+  function table(style, mode) {
+    var rich = style.major === JAZZ_MAJOR || style.major === FUNK_MAJOR, blues = style.major === BLUES_MAJOR;
+    if (/^dorian$/i.test(mode)) return blues ? BLUES_DORIAN : rich ? FUNK_DORIAN : DORIAN;
+    if (minorish(mode)) return style.minor;
+    if (blues) return style.major;
+    if (/^mixolydian$/i.test(mode)) return rich ? MIXOLYDIAN_7 : MIXOLYDIAN;
+    return /^blues$/i.test(mode) ? FUNK_MAJOR : style.major;
+  }
+  // Is every chord built from the mode's own notes? Asked only of the two modes
+  // that lose their sound when a chord is borrowed.
+  var OWN = { dorian: [0, 2, 3, 5, 7, 9, 10], mixolydian: [0, 2, 4, 5, 7, 9, 10] };
+  function inMode(seq, key) {
+    var scale = OWN[String(key.mode).toLowerCase()], home = pcOf(key.root);
+    return !scale || seq.every(function (c) {
+      var q = String(c).replace(/^[A-G][#b]?/, ''), r = rootOf(c) - home, dim = /^(dim|m7b5)/.test(q), small = /^m(?!aj)/.test(q);
+      return [0, small || dim ? 3 : 4, dim ? 6 : 7].every(function (n) { return scale.indexOf(mod12(r + n)) >= 0; });
+    });
+  }
   function options(style, key, label) {
-    var rows = style && key && style[minorish(key.mode) ? 'minor' : 'major'][label];
+    var rows = style && key && table(style, String(key.mode))[label];
     return (rows || []).map(function (row) { return realize(row, key.root); }).filter(Boolean);
   }
   // How the last chord of one section hands over to the first chord of the next.
@@ -202,6 +248,7 @@
         var o = known[s.label] = known[s.label] || (s.label === 'Outro' ? list[0] : follow(list, prev, key.root));
         out = section(s.label, o, style);
         if (s.beats) out.beats = s.beats;
+        if (s.timesSet) { out.times = s.times; out.timesSet = true; }
       }
       prev = out.seq[out.seq.length - 1];
       return out;
@@ -220,7 +267,7 @@
   function bars(s) { return Math.ceil(s.seq.length * beatsOf(s) / 4) * timesOf(s); }
 
   var API = {
-    STYLES: STYLES, BEATS: BEATS, TIMES: TIMES, byId: byId, forGenre: forGenre, home: home, options: options,
+    STYLES: STYLES, BEATS: BEATS, TIMES: TIMES, byId: byId, forGenre: forGenre, home: home, options: options, inMode: inMode,
     lead: lead, rest: rest, write: write, rewrite: rewrite, section: section, bars: bars, beatsOf: beatsOf, timesOf: timesOf, minorish: minorish
   };
   global.SongRecipes = API;

@@ -32,14 +32,18 @@
   carries `from: <style>`, and a new style or mode replaces only those. A tapped
   suggestion, a swap and an edit are all the player's choice, so none has the mark.
   A key change moves every chord. Major to minor also moves the player's plain
-  chords to the same degree, and leaves sus, add9, 6, dim and aug as they are.
+  chords to the same degree, and leaves sus, add9, 6, dim and aug as they are. The section keeps the original in
+  `was`, so going back to major brings the same chords back.
+- **Bars and repeats the player set survive a new style** (`beats`, `timesSet`).
 - **The first tap sets the key.** A suggestion stores the key it was offered in. The
   first chord is never used to guess it again (Am F C G in C stays in C).
 - **The same part changes together.** Bars per chord and Swap chords apply to
   every section with the same label and chords. Repeats are per section.
 - **Suggestions stay in the song's key.** In a minor key, a minor loop is built on
   the song's own home note and a major loop on the relative major (a
-  whole step down in dorian, which also skips loops on the flat sixth). A major loop
+  whole step down in dorian). Dorian and mixolydian have their own tables, and
+  `inMode(seq, key)` drops any library loop that borrows a chord there. The one
+  exception is the Blues style, which is twelve bars of sevenths in any major mode. A major loop
   with a borrowed flat chord is not offered in minor. Before 2027-01-01 both were
   built on the relative major, so a D minor song was offered Fm C# G# D#.
 - **Order by how the join sounds.** `SongRecipes.lead(prev, next, root)`: 4 for V to

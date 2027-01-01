@@ -23,10 +23,15 @@ function bandTrack(style, key, secs) {
 eq(R.STYLES.length, 11);
 R.STYLES.forEach(function (style) {
   ok(S.GENRES.indexOf(style.band) >= 0, style.id + ' names a band that exists');
-  ['major', 'minor', style.mode].forEach(function (mode) {
+  ['major', 'minor', 'dorian', 'mixolydian', 'blues'].forEach(function (mode) {
     KEYS.forEach(function (root) {
       var key = { root: root, mode: mode };
-      LABELS.forEach(function (l) { assert.ok(R.options(style, key, l).length, style.id + ' ' + mode + ' ' + l + ' has chords'); });
+      LABELS.forEach(function (l) {
+        var list = R.options(style, key, l);
+        assert.ok(list.length, style.id + ' ' + mode + ' ' + l + ' has chords');
+        // Twelve-bar blues is dominant sevenths by definition, whatever the major mode.
+        if (style.id !== 'blues' || mode !== 'mixolydian') list.forEach(function (o) { assert.ok(R.inMode(o.seq, key), style.id + ' ' + root + ' ' + mode + ' ' + l + ': ' + o.seq.join(' ')); });
+      });
       var song = R.write(style, key, []), t = bandTrack(style, key, song);
       assert.deepStrictEqual(song.map(function (s) { return s.label; }), style.form);
       assert.ok(t, style.id + ' ' + root + ' ' + mode + ' is a song the band can play');
@@ -83,7 +88,9 @@ ok(UI.own({ id: 'x', title: '', key: 'C', mode: 'major', bpm: 92, genre: 'Groove
 // The scale guide names the moved note of a sus chord for what it is.
 eq(['Csus4', 'Csus2', 'C6', 'Cadd9', 'C7'].map(function (c) { var l = G.landing('F#', c, 'C', 'major'); return l && l.to != null; }), [true, true, true, true, true]);
 
-// A new style keeps the bar length the player set.
+eq([R.inMode(['Dm', 'A#', 'F', 'C'], { root: 'D', mode: 'dorian' }), R.inMode(['Dm', 'G7', 'Bdim'], { root: 'D', mode: 'dorian' }), R.inMode(['G', 'D'], { root: 'G', mode: 'mixolydian' }), R.inMode(['G', 'Dm', 'Fmaj7'], { root: 'G', mode: 'mixolydian' }), R.inMode(['C', 'G#'], { root: 'C', mode: 'major' })], [false, true, false, true, true]);
+// A new style keeps the repeats and the bar length the player set.
+eq(R.rewrite(R.byId('jazz'), { root: 'C', mode: 'major' }, [Object.assign(R.write(R.STYLES[0], { root: 'C', mode: 'major' }, [])[1], { times: 4, timesSet: true })])[0].times, 4);
 eq(R.rewrite(R.byId('jazz'), { root: 'C', mode: 'major' }, [Object.assign(R.write(R.STYLES[0], { root: 'C', mode: 'major' }, [])[1], { beats: 2 })])[0].beats, 2);
 // The ending lands on the song's own home chord, not a borrowed or passing one.
 function lastChord(key, mode, parts) {

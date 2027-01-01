@@ -92,8 +92,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "dorian offers only dorian chords",
-      "js": "(function(){songKeySel.value='E|dorian';songKeySel.onchange();var bad=[],ok=/^(Em|F#m|G|A|Bm|D)(7|9|m7|maj7|6|sus4)?$|^C#(dim|m7b5)$|^E7$/;['Verse','Chorus'].forEach(function(l){document.querySelector('#songSuggest .chordSegBtn[data-label=\"'+l+'\"]').click();document.querySelectorAll('#songSuggest .ssChords').forEach(function(e){e.textContent.trim().split(/\\s+/).forEach(function(c){if(!ok.test(c))bad.push(l+':'+c)})})});if(bad.length)console.log('BAD '+bad.join(' '));return bad.length===0;})()"
+      "label": "dorian and mixolydian offer only their own chords",
+      "js": "(function(){var bad=[];[['pop','E','dorian'],['funk','E','dorian'],['jazz','D','dorian'],['folk','G','mixolydian']].forEach(function(k){songStyleSel.value=k[0];songStyleSel.onchange();songKeySel.value=k[1]+'|'+k[2];songKeySel.onchange();Array.from(document.querySelectorAll('#songSuggest .chordSegBtn[data-label]')).map(function(b){return b.dataset.label}).forEach(function(l){document.querySelector('#songSuggest .chordSegBtn[data-label=\"'+l+'\"]').click();document.querySelectorAll('#songSuggest .ssChords').forEach(function(e){var q=e.textContent.trim().split(/\\s+/);if(!SongRecipes.inMode(q,{root:k[1],mode:k[2]}))bad.push(k.join('-')+' '+l+': '+q.join(' '))})})});if(bad.length)console.log('BAD '+bad.join(' | '));return bad.length===0;})()"
     },
     {
       "action": "screenshot",

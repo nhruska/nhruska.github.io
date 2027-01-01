@@ -46,7 +46,8 @@
     if (!p) return ch;
     var i = ROOTS.indexOf(p.root);
     if (i < 0) return ch;
-    return ROOTS[((i + st) % 12 + 12) % 12] + p.qual;
+    // The bass note of a slash chord moves with it: C/E up two is D/F#.
+    return ROOTS[((i + st) % 12 + 12) % 12] + p.qual.replace(/\/([A-G][#b]?)$/, function (_, b) { return '/' + tpose(b, st); });
   }
   function tposeLine(raw, st) {
     return raw.replace(/\[([^\]]+)\]/g, function (_, c) { return "[" + tpose(c, st) + "]"; });
