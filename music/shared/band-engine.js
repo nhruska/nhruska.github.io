@@ -15,6 +15,16 @@
  *   setMute(lane, on)  a gain only: muting never changes what is played
  *   position()     { inst, tick, bar, beat, chord, next, elapsed, total, ... }
  *
+ *   setSound(o)    the recorded players' instruments and feel, from the next bar
+ *   direct(kind)   'Build' or 'Break' for the next section, '' takes it back
+ *
+ * Two kinds of sink. The simple one is handed single notes (BandScore.compile). The
+ * recorded one (band-recorder.js, sink.recorded) is handed bars of a rendered block,
+ * so a change waits for its new audio: the old block plays on until the new one is
+ * ready, then hands over at a bar line. If nothing is ready the clock waits, it never
+ * runs on in silence. When the recordings cannot be had the status is 'error': no other
+ * sound is put in their place, that is the player's choice (useSink).
+ *
  * onEvent(type, data): 'state' (preparing|playing|paused|ended|error), 'chord',
  * 'bar', 'section', 'end'. 'end' fires once, at the end of the song and never
  * between sections. Each play() gets a new generation: a late answer from an
@@ -48,19 +58,19 @@
     var at = { inst: S.planAt(score, mode, 0), tick: 0 }; // where play() starts
     var segs = [], endAt = null, seen = {};
     var cued = null, looping = false, finishing = false, loops = 0;
-    var muted = {};
+    var muted = {}, levels = {}, sound = Object.assign({}, opts.sound), soundId = 0, direction = '', parts = {}, asked = '';
 
     function setStatus(s, extra) { if (status === s) return; status = s; emit('state', Object.assign({ status: s }, extra || {})); }
     function tail() { return segs[segs.length - 1]; }
     function timeAt(seg, tick) { return seg.t0 + (tick - seg.tick0) * seg.spt; }
 
     // What follows `inst`: a finish beats a cue, a cue beats a loop, a loop beats the plan.
-    function following(inst) {
+    // settled: as it will be once inst has started, its own cue used up.
+    function following(inst, settled) {
       if (inst.role === 'ending') return null;
-      if (finishing) return S.endingFor(score, inst.index + 1);
-      if (cued) return cuedInstance(inst, cued);
-      if (looping) return Object.assign({}, inst, { occurrence: inst.occurrence + 1, looped: true });
-      return S.planAt(score, mode, inst.index + 1);
+      if (finishing) return S.endingFor(score, inst.index + 1, mode);
+      var n = cued && !settled ? cuedInstance(inst, cued) : looping ? S.again(inst) : S.planAt(score, mode, inst.index + 1);
+      return n && !settled ? S.directed(n, direction) : n;
     }
     function cuedInstance(inst, chartId) {
       var i, x, span = score.order.length * 2 + 3;
@@ -68,17 +78,72 @@
       for (i = inst.index; i >= 0; i--) { x = S.planAt(score, mode, i); if (x && x.role === 'form' && x.chart === chartId) return x; }
       return null;
     }
-    function nextChordOf(inst) { var f = following(inst); return f && f.chords.length ? f.chords[0].chord : null; }
+    // What would follow had nobody asked for anything just now.
+    function unasked(inst) { return looping ? S.again(inst) : S.planAt(score, mode, inst.index + 1); }
+    function nextChordOf(inst, settled) { var f = following(inst, settled); return f && f.chords.length ? f.chords[0].chord : null; }
 
-    function addSegment(inst, tick, t0, from) {
-      var next = nextChordOf(inst), evs = S.compile(score, inst, next), ei = 0;
+    /* ---- the recorded band: one event a bar ---- */
+    function signature(inst, settled) {
+      return [inst.index, inst.occurrence, inst.role, inst.chart, inst.scene.at, inst.scene.direction || '', nextChordOf(inst, settled), bpm, soundId].join(':');
+    }
+    function part(inst, settled) {
+      var sig = signature(inst, settled);
+      if (!parts[sig]) {
+        var evs = [], secs = S.BAR * S.secondsPerTick(bpm);
+        S.blocks(score, inst, nextChordOf(inst, settled), sound, bpm).forEach(function (b) {
+          var key = JSON.stringify(b.spec);
+          for (var i = 0; i < b.bars; i++) evs.push({ tick: (b.bar + i) * S.BAR, key: key, spec: b.spec, at: i * secs });
+        });
+        if (Object.keys(parts).length > 12) parts = {};
+        parts[sig] = { sig: sig, bpm: bpm, evs: evs };
+      }
+      return parts[sig];
+    }
+    // What to render, most urgent first: the rest of this section, then the next.
+    function upcoming(inst, tick) {
+      var list = [], n = following(inst), plan;
+      function add(p, from) { p.evs.forEach(function (e) { if (e.tick >= from && !list.some(function (x) { return x.key === e.key; })) list.push({ key: e.key, spec: e.spec }); }); }
+      add(part(inst), tick);
+      if (n) add(part(n, true), 0);
+      if (n && (cued || finishing || direction) && (plan = unasked(inst))) add(part(plan), 0);
+      return list;
+    }
+    function request() {
+      var seg = tail();
+      if (!sink.recorded || !seg) return;
+      var bar = Math.min(seg.ei, seg.evs.length - 1), id = signature(seg.inst) + '|' + bar;
+      if (id === asked) return;
+      asked = id;
+      sink.want(upcoming(seg.inst, bar * S.BAR));
+    }
+    // The bar about to be handed over: is there newer audio for it, or none yet?
+    // -> 'go', 'again' (the tempo changed here) or 'wait'.
+    function settleBar(seg, now) {
+      var tick = seg.evs[seg.ei].tick, when = timeAt(seg, tick), sig = signature(seg.inst);
+      if (sig !== seg.sig) {
+        var p = part(seg.inst);
+        if (sink.has(p.evs[seg.ei].key)) {
+          if (p.bpm !== seg.bpm) {
+            segs.push({ inst: seg.inst, tick0: tick, t0: when, spt: S.secondsPerTick(p.bpm), bpm: p.bpm, sig: p.sig, evs: p.evs, ei: seg.ei, done: tick, cue: seg.cue });
+            return 'again';
+          }
+          seg.evs = p.evs; seg.sig = p.sig;
+        }
+      }
+      if (sink.has(seg.evs[seg.ei].key)) return 'go';
+      if (when < now + LEAD_IN) seg.t0 += now + LEAD_IN - when; // the clock waits with us
+      return 'wait';
+    }
+
+    function addSegment(inst, tick, t0, from, settled) {
+      var next = nextChordOf(inst), p = sink.recorded ? part(inst, settled) : null, evs = p ? p.evs : S.compile(score, inst, next), ei = 0;
       while (ei < evs.length && evs[ei].tick < tick) ei++;
-      segs.push({ inst: inst, tick0: tick, t0: t0, spt: S.secondsPerTick(bpm), evs: evs, ei: ei, done: tick, next: next, cue: from || null });
+      segs.push({ inst: inst, tick0: tick, t0: t0, spt: S.secondsPerTick(bpm), bpm: bpm, sig: p && p.sig, evs: evs, ei: ei, done: tick, next: next, cue: from || null });
     }
     // A cue, loop or finish changed what comes next: rewrite only the unplayed notes.
     function replan() {
       var seg = tail();
-      if (!seg || status !== 'playing') return;
+      if (!seg || status !== 'playing' || sink.recorded) return; // recorded: settleBar sees it
       var next = nextChordOf(seg.inst);
       if (next === seg.next) return;
       seg.next = next;
@@ -90,31 +155,50 @@
       if (gen !== generation || status !== 'playing') return;
       var now = sink.time(), horizon = now + LOOKAHEAD, guard = 0;
       while (endAt == null && guard++ < 8) {
-        var seg = tail(), endT = timeAt(seg, seg.inst.ticks);
+        var seg = tail(), step = 'go';
         while (seg.ei < seg.evs.length) {
+          if (timeAt(seg, seg.evs[seg.ei].tick) >= horizon) break;
+          if (sink.recorded && (step = settleBar(seg, now)) !== 'go') break;
           var ev = seg.evs[seg.ei], when = timeAt(seg, ev.tick);
-          if (when >= horizon) break;
           if (when >= now - LATE) sink.play(ev, Math.max(when, now), ev.dur * seg.spt);
           seg.ei++;
         }
         seg.done = Math.max(seg.done, Math.min(seg.inst.ticks, Math.ceil(seg.tick0 + (horizon - seg.t0) / seg.spt)));
-        if (endT >= horizon) break;
-        var n = following(seg.inst);
+        if (step === 'again') continue;
+        if (step === 'wait' && sink.broken && sink.broken()) { stopped(seg); return; }
+        var endT = timeAt(seg, seg.inst.ticks);
+        if (step === 'wait' || endT >= horizon) break;
+        var n = following(seg.inst), plan = null;
         if (!n) { endAt = endT + TAIL; break; }
+        // Asked for too late to be ready: play what was planned, the ask still stands.
+        if (sink.recorded && (cued || finishing || direction) && !sink.has(part(n, true).evs[0].key)) {
+          plan = unasked(seg.inst);
+          if (plan && cued && plan.role === 'ending') plan = null; // the song would stop: wait for the cue
+          // The take made before the ask will do: settleBar swaps in the one that leads into it.
+          var old = plan && !sink.has(part(plan).evs[0].key);
+          if (plan && (!old || sink.has(part(plan, true).evs[0].key))) { addSegment(plan, 0, endT, null, old); continue; }
+        }
         var from = cued;
-        cued = null; // consumed by the section it chose
+        cued = null; direction = ''; // consumed by the section it chose
         addSegment(n, 0, endT, from);
       }
       while (segs.length > 1 && segs[1].t0 < now - 2) segs.shift(); // heard, and no longer on screen
       if (sink.warm && tail()) sink.warm(tail().evs, tail().ei);
+      request();
       report();
       if (endAt != null && now >= endAt) {
         halt();
         at = { inst: S.planAt(score, mode, 0), tick: 0 };
-        finishing = false; looping = false; cued = null;
+        finishing = false; looping = false; cued = null; direction = '';
         setStatus('ended');
         emit('end', {});
       }
+    }
+    // The recorded band cannot go on. Play tries again from this bar.
+    function stopped(seg) {
+      at = { inst: seg.inst, tick: seg.evs[seg.ei].tick };
+      halt();
+      setStatus('error', { message: 'The recorded band stopped' });
     }
     function report() {
       var p = position();
@@ -127,18 +211,22 @@
     function halt() {
       generation++;
       if (timer != null) { stopTimer(timer); timer = null; }
-      segs = []; endAt = null;
+      segs = []; endAt = null; asked = '';
       sink.flush();
     }
 
+    function gainOf(lane) { return muted[lane] ? 0 : levels[lane] == null ? 1 : levels[lane]; }
+    function open() {
+      if (!sink.recorded) return sink.ready(S.compile(score, at.inst, nextChordOf(at.inst)).filter(function (e) { return e.tick >= at.tick; }));
+      return sink.ready(upcoming(at.inst, at.tick));
+    }
     function play() {
       if (status === 'disposed' || status === 'playing' || status === 'preparing') return Promise.resolve();
       var gen = ++generation;
       setStatus('preparing');
-      var first = S.compile(score, at.inst, nextChordOf(at.inst));
-      return Promise.resolve(sink.ready(first.filter(function (e) { return e.tick >= at.tick; }))).then(function () {
+      return Promise.resolve(open()).then(function () {
         if (gen !== generation || status !== 'preparing') return;
-        Object.keys(muted).forEach(function (l) { sink.laneGain(l, muted[l] ? 0 : 1); });
+        Object.keys(Object.assign({}, muted, levels)).forEach(function (l) { sink.laneGain(l, gainOf(l)); });
         seen = {}; endAt = null; segs = [];
         addSegment(at.inst, at.tick, sink.time() + LEAD_IN);
         setStatus('playing');
@@ -146,7 +234,7 @@
         pump(gen);
       }, function (err) {
         if (gen !== generation) return;
-        setStatus('error', { message: String((err && err.message) || err || 'audio') });
+        setStatus('error', { message: String((err && err.message) || err || 'audio'), tap: !!(err && err.tap) });
       });
     }
     function pause() {
@@ -195,7 +283,7 @@
         status: status, inst: inst, tick: tick, bar: Math.floor(tick / S.BAR), beat: Math.floor((tick % S.BAR) / S.PPQ),
         chordIndex: c.index, chord: c.event, next: after, beatsLeft: Math.ceil((chordEnd - tick) / S.PPQ),
         elapsed: isFinite(total) ? (before + tick) * spt : null, total: isFinite(total) ? total * spt : null,
-        cued: cued, looping: looping, finishing: finishing
+        cued: cued, looping: looping, finishing: finishing, direction: direction
       };
     }
 
@@ -204,7 +292,12 @@
       toggle: function () { if (status === 'playing' || status === 'preparing') { pause(); return Promise.resolve(); } return play(); },
       status: function () { return status; }, mode: function () { return mode; }, bpm: function () { return bpm; },
       muted: function (lane) { return !!muted[lane]; },
-      setMute: function (lane, on) { muted[lane] = !!on; sink.laneGain(lane, on ? 0 : 1); },
+      setMute: function (lane, on) { muted[lane] = !!on; sink.laneGain(lane, gainOf(lane)); },
+      setLevel: function (lane, g) { levels[lane] = g; sink.laneGain(lane, gainOf(lane)); },
+      recorded: function () { return !!sink.recorded; },
+      sound: function () { return Object.assign({}, sound); },
+      setSound: function (o) { Object.assign(sound, o); soundId++; },
+      direct: function (kind) { direction = direction === kind ? '' : kind || ''; replan(); emit('chord', position()); },
       cue: function (chartId) {
         if (!score.charts[chartId]) return;
         if (status !== 'playing' && status !== 'preparing') {
@@ -229,6 +322,13 @@
         if (hit) restartFrom(hit, 0);
         return !!hit;
       },
+      // Another speaker takes over at the top of this bar.
+      useSink: function (next) {
+        var was = status === 'playing' || status === 'preparing';
+        if (was) pause();
+        sink = next;
+        return was ? play() : Promise.resolve();
+      },
       seek: function (fraction) {
         var total = S.totalTicks(score, mode);
         if (!isFinite(total)) return Promise.resolve();
@@ -245,7 +345,7 @@
       setBpm: function (n) {
         bpm = S.clampBpm(n);
         var seg = tail();
-        if (status === 'playing' && seg && endAt == null) {
+        if (status === 'playing' && seg && endAt == null && !sink.recorded) {
           var from = Math.min(seg.done, seg.inst.ticks);
           segs.push({ inst: seg.inst, tick0: from, t0: timeAt(seg, from), spt: S.secondsPerTick(bpm), evs: seg.evs, ei: seg.ei, done: from, next: seg.next, cue: seg.cue });
         }
@@ -263,7 +363,7 @@
 
   function sink(ctxFactory) {
     var V = dep('BandVoices', './band-voices.js');
-    var ctx = null, master = null, lanes = {}, voices = [], buffers = {}, order = [], warming = null, closed = false, sleepTimer = null;
+    var ctx = null, master = null, lanes = {}, voices = [], buffers = {}, order = [], warming = null, closed = false;
     var make = ctxFactory || function () {
       var AC = global.AudioContext || global.webkitAudioContext;
       if (!AC) throw new Error('This browser cannot play audio');
@@ -321,8 +421,8 @@
       // Resolves once the context really runs and the opening bars are rendered.
       ready: function (events) {
         if (closed) return Promise.reject(new Error('closed'));
-        if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
         try { if (!ctx) build(); } catch (e) { return Promise.reject(e); }
+        clearTimeout(ctx.bandSleep); // the recorded band may have put this same context to bed
         var running = ctx.state === 'running' ? Promise.resolve() : Promise.race([
           Promise.resolve(ctx.resume()),
           new Promise(function (_, no) { setTimeout(function () { no(new Error('Tap play to start the sound')); }, 2500); })
@@ -365,12 +465,12 @@
         if (!ctx) return;
         var t = ctx.currentTime;
         voices.splice(0).forEach(function (v) { silence(v, t, 0.04); });
-        if (sleepTimer) clearTimeout(sleepTimer);
-        sleepTimer = setTimeout(function () { sleepTimer = null; if (ctx && !voices.length && ctx.state === 'running') ctx.suspend(); }, 400);
+        clearTimeout(ctx.bandSleep);
+        ctx.bandSleep = setTimeout(function () { if (ctx && !voices.length && ctx.state === 'running') ctx.suspend(); }, 400);
       },
       close: function () {
         closed = true;
-        if (sleepTimer) { clearTimeout(sleepTimer); sleepTimer = null; }
+        if (ctx) clearTimeout(ctx.bandSleep);
         var c = ctx; ctx = null; lanes = {}; buffers = {}; order = [];
         if (c) setTimeout(function () { try { c.close(); } catch (e) {} }, 150);
       },

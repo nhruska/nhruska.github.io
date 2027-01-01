@@ -1,7 +1,7 @@
 /* =====================================================================
  * band-ui.js  -  the built-in band, as the rest of the app sees it
  * ---------------------------------------------------------------------
- * Joins the pure band modules (presets, score, guide, voices, engine) to the
+ * Joins the band modules (presets, score, guide, players, recorder, engine) to the
  * songbook and the Practice Studio. Three jobs:
  *
  *   the switch   on() / setOn(v)   music.band.v1 === '1' (Settings, default off).
@@ -26,6 +26,10 @@
  *                against fixed lists; occurrence counts from 1. A link that also
  *                carries ?jam= or ?yt= is a jam link and is left to jam-link.js.
  *
+ * Two sounds: the recorded players (band-recorder.js, the default) and the simple
+ * band (band-voices.js), made from nothing. Mix picks one, kept in music.bandsound.v1
+ * = 'simple'. When the recordings cannot be had, the simple band plays and says so.
+ *
  * All sounds share one audio context for the page, so moving to the next song
  * needs no new tap. Loads after the band-* modules and esc.js, before songbook.js and
  * tracks.js. music/sw.js CORE must precache this file. Styles: band.css.
@@ -43,7 +47,9 @@
   var Engine = function () { return dep('BandEngine', './band-engine.js'); };
   function esc(s) { return dep('Esc', './esc.js').esc(s); }
 
-  var FLAG = 'music.band.v1', ARTIST = 'Built-in band';
+  var Players = function () { return dep('BandPlayers', './band-players.js'); };
+  var Recorder = function () { return dep('BandRecorder', './band-recorder.js'); };
+  var FLAG = 'music.band.v1', SOUND_KEY = 'music.bandsound.v1', ARTIST = 'Nikolaus Hruska'; // every song that ships with the app
   var RECORD_MODE = { dorian: 'dorian', mixolydian: 'mixolydian', aeolian: 'minor', ionian: 'major' };
   var LENGTHS = [['groove', 'Short'], ['song', 'Song'], ['jam', 'Jam']];
   var LENGTH_HINT = {
@@ -53,6 +59,10 @@
   };
   var OWN_LENGTHS = [['groove', 'Once'], ['jam', 'Loop']]; // a written song has no extra passes to add
   var TEMPO_STEP = 4;
+  var SOUNDS = [['recorded', 'Recorded'], ['simple', 'Simple']];
+  var FEELS = [[0, 'Tight'], [1, 'Relaxed'], [1.6, 'Loose']];
+  var ENERGY = [[0.7, 'Easy'], [1, 'Normal'], [1.22, 'Big']];
+  var TAKES = { space: 'Roomy', reply: 'Call and reply', answer: 'Answers back', drive: 'Driving', drop: 'Drops out' };
 
   /* ---- the switch ---- */
   var visit = false;
@@ -65,8 +75,22 @@
     if (!v && !on()) return; // already off: nothing to announce
     visit = false;
     try { if (v) global.localStorage.setItem(FLAG, '1'); else global.localStorage.removeItem(FLAG); } catch (e) { visit = !!v; }
+    if (v && !simple()) fetchSounds();
     changed();
   }
+  function simple() { try { return global.localStorage.getItem(SOUND_KEY) === 'simple'; } catch (e) { return false; } }
+  // While there is a connection, so the band is there when it is gone.
+  function fetchSounds() { if (Recorder()) Recorder().prefetch().catch(function () {}); }
+  // Closed before the download finished: pick it up the next time the app opens.
+  function finishDownload() {
+    if (!global.caches || !on() || visit || simple()) return;
+    if (!global.BandPack) return;
+    // Only this version's recordings count, and index.json goes in last (band-pack.js).
+    global.caches.open(global.BandPack.CACHE).then(function (c) { return c.keys(); }).then(function (kept) {
+      if (!kept.some(function (r) { return /index\.json$/.test(r.url); })) fetchSounds();
+    }).catch(function () {});
+  }
+  if (typeof document !== 'undefined' && global.addEventListener) global.addEventListener('load', function () { setTimeout(finishDownload, 2000); });
   function startVisit() { if (!on()) { visit = true; changed(); } }
 
   /* ---- the songs ---- */
@@ -108,7 +132,7 @@
         for (var i = 0; i < (s.times || 1); i++) order.push(made[sig]);
       });
       var score = Score().fromSections({ id: 'my:' + spec.id, title: spec.title, genre: spec.genre, tonic: spec.key,
-        mode: BAND_MODE[spec.mode] || 'ionian', bpm: spec.bpm, written: true }, charts, order);
+        mode: BAND_MODE[spec.mode] || 'ionian', bpm: spec.bpm, seed: 1 + Score().hash(String(spec.id)) % 999999, written: true }, charts, order);
       // The id carries the notes, so an edited song is a new track and an unchanged one is not.
       var sig = Score().hash([score.tonic, score.mode, score.bpm, score.genre, JSON.stringify(charts), order.join()].join('|'));
       return { band: 'band:my:' + spec.id + ':' + sig, score: score, loop: (spec.sections || []).length === 1,
@@ -171,11 +195,11 @@
   function panelHtml() {
     return '<div class="bd" data-band>'
       + '<div class="bd-now">'
-      + '<div class="bd-cell"><span class="bd-lbl" data-bdwhere></span><b class="bd-chord" data-bdchord></b></div>'
+      + '<div class="bd-cell"><span class="bd-lbl"><span data-bdwhere></span> <span class="bd-rn" data-bdrn></span></span><b class="bd-chord" data-bdchord></b></div>'
       + '<div class="bd-beats" data-bdbeats aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
-      + '<div class="bd-cell bd-then"><span class="bd-lbl" data-bdin>Next</span><b class="bd-chord" data-bdnext></b></div>'
+      + '<div class="bd-cell bd-then"><span class="bd-lbl"><span data-bdin>Next</span> <span class="bd-rn" data-bdnextrn></span></span><b class="bd-chord" data-bdnext></b></div>'
       + '</div>'
-      + '<p class="bd-cue" data-bdcue></p>'
+      + '<p class="bd-cue" data-bdcue></p><span class="bd-heard" role="status" data-bdheard></span>'
       + '<div class="bd-row">'
       + '<div class="chipScrollWrap bd-secs"><div class="chips" data-bdsecs role="group" aria-label="Sections"></div></div>'
       + '<button class="chip" type="button" data-bdloop aria-pressed="false">Loop</button>'
@@ -189,30 +213,47 @@
       + '<span class="v" data-bdbpm aria-live="polite"></span>'
       + '<button type="button" data-bdfast aria-label="Faster">+</button></div></div>'
       + '<div class="bd-row"><p class="bd-hint" data-bdhint></p>'
+      + '<button class="chip" type="button" data-bdbuild="Build" aria-pressed="false">Build</button>'
+      + '<button class="chip" type="button" data-bdbuild="Break" aria-pressed="false">Break</button>'
       + '<button class="chip" type="button" data-bdend>End</button></div>'
+      + '<div class="bd-row"><div class="modeSwitch" data-bdsound role="radiogroup" aria-label="Sound"></div>'
+      + '<button class="chip" type="button" data-bdnew>New take</button></div>'
+      + '<div class="bd-picks" data-bdpicks>' + [['genre', 'Style'], ['take', 'Arrangement'], ['bass', 'Bass'], ['keys', 'Keys'], ['feel', 'Timing'], ['energy', 'Energy']].map(function (x) {
+        return '<label class="filterField"><span class="filterFieldLbl">' + x[1] + '</span><select class="filterSel" data-bdpick="' + x[0] + '"></select></label>';
+      }).join('') + '</div>'
       + '</div></div>';
   }
 
-  // What the line under the chords says: where to land, or nothing.
-  function cueText(p, score) {
-    if (!p.next) return '';
-    var g = Guide().landing(p.chord.chord, p.next.chord, score.tonic, score.mode);
-    if (!g) return '';
-    return 'Land on ' + g.toName + ', the ' + g.degree + ' of ' + p.next.name + '.' + (g.keepName ? ' ' + g.keepName + ' fits both.' : '');
+  // What the line under the chords says: a note this chord borrows, then the
+  // smallest move into the next chord. "C down to B, 3rd of G13. Hold F."
+  function cueText(p, score, g) {
+    var mode = Guide().sectionMode(p.inst.chords, score.tonic, score.mode);
+    var b = Guide().borrowed(p.chord.chord, score.tonic, mode)[0];
+    var out = b ? (b.not ? b.name + ' here, not ' + b.not + '.' : b.name + ' fits here.') : '';
+    if (g && g.to != null) out += ' ' + g.fromName + (g.semis > 0 ? ' up' : ' down') + ' to ' + g.toName + ', ' + g.degree + ' of ' + p.next.name + '.';
+    if (g && g.keepName && g.keep !== g.to && (!b || g.to == null)) out += ' ' + (g.to == null ? g.keepName + ' fits both chords.' : 'Hold ' + g.keepName + '.');
+    return out.trim();
   }
+  // The chord's number in the key, beside its name: the same move works in any key.
+  function roman(ev, score) { var C = global.Circle; return ev && C && C.romanFor ? C.romanFor(ev.chord, score.tonic) : ''; }
   function whereText(inst) {
     return inst.role === 'form' ? (/^[A-C]$/.test(inst.name) ? 'Section ' + inst.name : inst.name)
       : { intro: 'Intro', 'break': 'Break', ending: 'Ending' }[inst.role] || '';
   }
   function clock(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60; }
 
-  /* One speaker for the page. A finished song only hushes it. */
-  var speaker = null;
-  function sharedSink() {
-    if (!speaker) { speaker = Engine().sink(); }
-    return Object.assign({}, speaker, { close: speaker.flush });
+  /* One speaker of each kind for the page. A finished song only hushes it. */
+  var speakers = {}, onDownload = null, toldUnsaved = false;
+  function sharedSink(kind) {
+    var R = Recorder();
+    if (!speakers[kind]) {
+      speakers[kind] = kind === 'recorded'
+        ? R.sink({ onProgress: function (got, total) { if (onDownload) onDownload(got, total); } })
+        : Engine().sink(speakers.recorded ? speakers.recorded.context : null);
+    }
+    return Object.assign({}, speakers[kind], { close: speakers[kind].rest || speakers[kind].flush });
   }
-  var session = { mode: 'song', muted: {} }; // carried from song to song, not stored
+  var session = { mode: 'song', muted: {}, feel: 1, energy: 1 }; // carried from song to song, not stored
 
   function wire(root, track, hooks, o) {
     o = o || {};
@@ -223,25 +264,34 @@
     var $ = function (sel) { return root.querySelector(sel); };
     var gone = false, timer = null, wake = null, asleepSince = 0, cleanup = [];
     var ppBtn = $('[data-nppp]'), prog = $('[data-npprog]'), fill = $('[data-npfill]'), time = $('[data-nptime]');
-    var sink = o.sink || sharedSink();
-    var band = Engine().transport({ score: score, mode: mine ? (track.loop ? 'jam' : 'groove') : session.mode, sink: sink, onEvent: onEvent });
+    var sink = o.sink || sharedSink(simple() ? 'simple' : 'recorded'), saidNext = false;
+    var band = Engine().transport({
+      score: score, mode: mine ? (track.loop ? 'jam' : 'groove') : session.mode, sink: sink, onEvent: onEvent,
+      sound: { feel: session.feel, energy: session.energy }
+    });
+    onDownload = function (got, total) { if (band.status() === 'preparing') say('Getting the band\'s instruments, ' + Math.round(100 * got / total) + '%. Once only.'); };
     var names = Score().laneNames(score.genre);
 
-    function say(text) { var el = $('[data-bdsay]'); if (el && el.textContent !== text) el.textContent = text; }
+    // next: about the coming section, so it clears once that section starts.
+    function say(text, next) { saidNext = !!next; var el = $('[data-bdsay]'); if (el && el.textContent !== text) el.textContent = text; }
     function live() { var s = band.status(); return s === 'playing' || s === 'preparing'; }
     function onEvent(type, p) {
       if (gone) return;
       if (type === 'state') paintState(p);
-      else if (type === 'chord') { paintChord(p); paintSections(p); hooks.target(p.chord.shape); }
-      else if (type === 'section') { hooks.scale(Guide().sectionMode(p.inst.chords, score.tonic, score.mode)); paintSections(p); }
+      else if (type === 'chord') { paintChord(p); paintSections(p); }
+      else if (type === 'section') { if (saidNext && !p.cued) say(''); hooks.scale(Guide().sectionMode(p.inst.chords, score.tonic, score.mode)); paintSections(p); if (live()) $('[data-bdheard]').textContent = whereText(p.inst); }
       else if (type === 'bar') paintBar(p);
       else if (type === 'end') hooks.end();
     }
     function paintState(d) {
       var playing = live();
       if (ppBtn) { ppBtn.innerHTML = playing ? o.icons.pause : o.icons.play; ppBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
-      if (d.status === 'error') say('The sound did not start. Tap Play to try again.');
-      else if (d.status === 'playing') say('');
+      if (d.status === 'error') say(d.tap || !band.recorded() ? 'The sound did not start. Tap Play to try again.' : 'The instruments did not load. Check your connection and tap Play, or open Mix and pick Simple.');
+      else if (d.status === 'paused') say('');
+      else if (d.status === 'playing') {
+        say(band.recorded() && !toldUnsaved && Recorder().saved && !Recorder().saved() ? 'This phone could not keep the instruments, so the band needs a connection next time.' : '');
+        if (band.recorded() && Recorder().saved && !Recorder().saved()) toldUnsaved = true;
+      }
       if (playing && !timer) timer = setInterval(tick, 200);
       if (!playing && timer) { clearInterval(timer); timer = null; }
       if (d.status === 'playing') stayAwake(); else if (!playing) letSleep();
@@ -252,7 +302,13 @@
     function paintChord(p) {
       $('[data-bdchord]').textContent = p.chord.name;
       $('[data-bdnext]').textContent = p.next ? p.next.name : 'End';
-      $('[data-bdcue]').textContent = cueText(p, score);
+      $('[data-bdrn]').textContent = roman(p.chord, score);
+      $('[data-bdnextrn]').textContent = roman(p.next, score);
+      var g = p.next ? Guide().landing(p.chord.chord, p.next.chord, score.tonic, score.mode) : null;
+      $('[data-bdcue]').textContent = cueText(p, score, g);
+      var names = Guide().toneNames(p.chord.shape, score.tonic, score.mode);
+      if (g && g.to != null) names[g.to] = names[g.to] || g.toName;
+      hooks.target(p.chord.shape, g ? g.to : null, names);
       paintBar(p);
     }
     function paintBar(p) {
@@ -274,7 +330,7 @@
             var id = b.getAttribute('data-sec');
             band.cue(id);
             var q = band.position();
-            say(band.status() === 'playing' && q.cued ? whereText({ role: 'form', name: score.charts[id].name }) + ' plays next.' : '');
+            say(band.status() === 'playing' && q.cued ? whereText({ role: 'form', name: score.charts[id].name }) + ' plays next.' : '', true);
           };
         });
       }
@@ -287,6 +343,11 @@
       });
       var loop = $('[data-bdloop]');
       loop.classList.toggle('on', p.looping); loop.setAttribute('aria-pressed', String(!!p.looping));
+      Array.prototype.forEach.call(root.querySelectorAll('[data-bdbuild]'), function (b) {
+        var is = p.direction === b.getAttribute('data-bdbuild');
+        b.classList.toggle('on', is); b.setAttribute('aria-pressed', String(is));
+        b.hidden = !band.recorded(); b.disabled = p.finishing;
+      });
       $('[data-bdend]').disabled = !live() || p.finishing || p.inst.role === 'ending';
     }
     function paintControls() {
@@ -302,22 +363,62 @@
           b.classList.toggle('on', !m); b.setAttribute('aria-pressed', String(!m));
         };
       });
-      var len = $('[data-bdlen]');
-      len.innerHTML = lengths.map(function (x) {
-        var is = x[0] === band.mode();
-        return '<button' + (is ? ' class="on"' : '') + ' type="button" role="radio" data-len="' + x[0] + '" aria-checked="' + is + '">' + x[1] + '</button>';
-      }).join('');
-      Array.prototype.forEach.call(len.children, function (b) {
-        b.onclick = function () {
-          var m = b.getAttribute('data-len');
-          if (m === band.mode()) return;
-          if (!mine) session.mode = m;
-          band.setMode(m); paintAll();
-          var now = $('[data-len="' + m + '"]'); if (now) now.focus({ preventScroll: true });
-        };
+      segments('[data-bdlen]', lengths, band.mode(), function (m) {
+        if (!mine) session.mode = m;
+        band.setMode(m); paintAll();
       });
+      segments('[data-bdsound]', SOUNDS, band.recorded() ? 'recorded' : 'simple', function (m) {
+        try { if (m === 'simple') global.localStorage.setItem(SOUND_KEY, m); else global.localStorage.removeItem(SOUND_KEY); } catch (e) {}
+        sink = sharedSink(m);
+        names = Score().laneNames(m === 'simple' ? score.genre : band.sound().genre || score.genre);
+        band.useSink(sink); Object.keys(session.muted).forEach(function (l) { band.setMute(l, session.muted[l]); });
+        paintAll();
+      });
+      $('[data-bdpicks]').hidden = !band.recorded(); $('[data-bdnew]').hidden = !band.recorded();
       $('[data-bdhint]').textContent = mine && band.mode() === 'groove' ? 'Your song, top to bottom.' : LENGTH_HINT[band.mode()];
       $('[data-bdbpm]').textContent = band.bpm() + ' bpm';
+    }
+    function segments(sel, list, at, pick) {
+      var box = $(sel);
+      box.innerHTML = list.map(function (x) {
+        var is = x[0] === at;
+        return '<button' + (is ? ' class="on"' : '') + ' type="button" role="radio" data-len="' + x[0] + '" aria-checked="' + is + '">' + x[1] + '</button>';
+      }).join('');
+      Array.prototype.forEach.call(box.children, function (b) {
+        b.onclick = function () {
+          var m = b.getAttribute('data-len');
+          if (m === at) return;
+          pick(m);
+          var now = box.querySelector('[data-len="' + m + '"]'); if (now) now.focus({ preventScroll: true });
+        };
+      });
+    }
+    // The recorded players' choices. Each song starts with the sounds of its style.
+    function fillPicks() {
+      var P = Players(), now = Object.assign({ genre: score.genre, take: score.take }, band.sound()), own = P && P.soundsFor(now.genre);
+      if (!own) return;
+      names = Score().laneNames(now.genre);
+      function named(list) { return list.map(function (x) { return [x.id, x.name]; }); }
+      var picks = {
+        genre: [P.STYLES.map(function (s) { return [s, s]; }), now.genre],
+        take: [Presets().TAKES.map(function (t) { return [t, TAKES[t]]; }), now.take],
+        bass: [named(P.BASSES), now.bass == null ? own.bass : now.bass], keys: [named(P.KEYS), now.keys == null ? own.keys : now.keys],
+        feel: [FEELS, now.feel], energy: [ENERGY, now.energy]
+      };
+      Array.prototype.forEach.call(root.querySelectorAll('[data-bdpick]'), function (sel) {
+        var what = sel.getAttribute('data-bdpick'), list = picks[what][0];
+        sel.innerHTML = list.map(function (x) { return '<option value="' + esc(String(x[0])) + '">' + esc(x[1]) + '</option>'; }).join('');
+        sel.value = String(picks[what][1]);
+        if (what === 'keys') sel.parentNode.hidden = !own.picksKeys;
+        sel.onchange = function () {
+          var v = what === 'take' || what === 'genre' ? sel.value : +sel.value, change = {};
+          change[what] = v;
+          if (what === 'genre') change.bass = change.keys = undefined; // each style brings its own
+          band.setSound(change);
+          if (what === 'feel' || what === 'energy') session[what] = v;
+          if (what === 'genre') { fillPicks(); paintControls(); }
+        };
+      });
     }
     function paintTime(frac) {
       var p = band.position();
@@ -369,7 +470,19 @@
       var p = band.position(); band.loop(!p.looping); paintSections(band.position());
       say(!p.looping ? 'Looping ' + whereText(p.inst) + '.' : '');
     };
-    $('[data-bdend]').onclick = function () { band.finish(); paintSections(band.position()); say('Ending after this section.'); };
+    $('[data-bdend]').onclick = function () { band.finish(); paintSections(band.position()); say('Ending after this section.', true); };
+    Array.prototype.forEach.call(root.querySelectorAll('[data-bdbuild]'), function (b) {
+      b.onclick = function () {
+        var kind = b.getAttribute('data-bdbuild');
+        band.direct(kind);
+        var q = band.position(); paintSections(q);
+        say(q.direction ? (kind === 'Build' ? 'The next section gets bigger.' : 'The next section strips back.') : '', true);
+      };
+    });
+    $('[data-bdnew]').onclick = function () {
+      band.setSound({ seed: 1 + Math.floor(Math.random() * 999999) });
+      say(band.status() === 'playing' ? 'Same song, new take from the next bar.' : 'Same song, new take.');
+    };
     $('[data-bdmore]').onclick = function () {
       var box = $('[data-bdpanel]'), open = box.hidden;
       box.hidden = !open;
@@ -379,20 +492,20 @@
     $('[data-bdfast]').onclick = function () { band.setBpm(band.bpm() + TEMPO_STEP); paintControls(); paintTime(); };
 
     Object.keys(session.muted).forEach(function (l) { band.setMute(l, session.muted[l]); });
-    paintAll();
+    fillPicks(); paintAll();
     if (o.section) { band.goTo(o.section, o.occurrence || 0); if (o.practice) band.loop(true); paintAll(); }
     var first = band.position();
     hooks.scale(Guide().sectionMode(first.inst.chords, score.tonic, score.mode));
-    hooks.target(first.chord.shape);
+    paintChord(first);
     if (o.play) band.play(); else paintState({ status: band.status() }); // cued: the button says Play
 
     return {
       transport: band,
       // The Studio drew a different key or scale: say again what this section wants.
-      refresh: function () { var p = band.position(); hooks.scale(Guide().sectionMode(p.inst.chords, score.tonic, score.mode)); hooks.target(p.chord.shape); },
+      refresh: function () { var p = band.position(); hooks.scale(Guide().sectionMode(p.inst.chords, score.tonic, score.mode)); paintChord(p); },
       dispose: function () {
         if (gone) return;
-        gone = true;
+        gone = true; onDownload = null;
         if (timer) clearInterval(timer);
         cleanup.forEach(function (fn) { fn(); });
         letSleep();

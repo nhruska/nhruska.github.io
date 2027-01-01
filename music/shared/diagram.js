@@ -321,7 +321,7 @@
         plan.ghostsOn(sG, tones.ghostPcs).forEach(function (gnote) {
           var colG = (gnote.fret === 0 && showOpen) ? 0 : (trueFrets.indexOf(gnote.fret) + 1);
           var cxG = xOf(colG);
-          svg += '<circle cx="' + cxG + '" cy="' + yG + '" r="' + dotR + '" fill="none" stroke="#94a3b8" stroke-width="1.2" style="stroke:var(--kx-ghost)" class="kxDot kx-ghost"/>';
+          svg += '<circle cx="' + cxG + '" cy="' + yG + '" r="' + dotR + '" fill="none" stroke="#94a3b8" stroke-width="1.2" style="stroke:var(--kx-ghost)" data-pc="' + gnote.pc + '" class="kxDot kx-ghost"/>';
           var ghostName = (opts.names && opts.names[gnote.pc]) || NOTE_NAMES[gnote.pc];
           svg += '<text x="' + cxG + '" y="' + (yG + 3.5) + '" fill="#94a3b8" font-size="10" font-family="monospace" font-weight="700" text-anchor="middle" style="fill:var(--kx-ghost)">' + esc(ghostName) + '</text>';
         });

@@ -1,10 +1,14 @@
 /* =====================================================================
  * band-score.js  -  the built-in band's arranger
  * ---------------------------------------------------------------------
- * Two pure steps, no DOM, no audio, no clock:
- *   resolve(recipe, overrides) -> a frozen score: timed chord charts (A, B, C)
- *     plus the order they are played in.
- *   compile(score, instance, nextChord) -> the notes of one played section.
+ * Pure: no DOM, no audio, no clock.
+ *   resolve(recipe, overrides) -> a frozen score: timed chord charts (A, B, C),
+ *     the chords of the intro, break and ending, and the playing order. A preset's
+ *     chords come from band-players.js.
+ *   blocks(score, instance, nextChord, sound, bpm) -> what the recorded players
+ *     need for one played section, in stretches of 12 bars at most.
+ *   compile(score, instance, nextChord) -> the same section as single notes for
+ *     the simple sound.
  *
  * Time is integer ticks: 480 a quarter note, 1,920 a 4/4 bar. Chords carry
  * startTick + durationTicks, so two identical bars in a row stay two bars.
@@ -21,7 +25,7 @@
  * instrument packs can draw ('A#m7').
  *
  * Exposes window.BandScore and is require()-able in Node. Loads after
- * circle.js. music/sw.js CORE must precache this file.
+ * circle.js + band-players.js. music/sw.js CORE must precache this file.
  * ===================================================================== */
 (function (global) {
   'use strict';
@@ -37,6 +41,10 @@
     if (global.Circle) return global.Circle;
     if (typeof module !== 'undefined' && module.exports) { try { return require('./circle.js'); } catch (e) {} }
     return null;
+  }
+  function players() {
+    if (global.BandPlayers) return global.BandPlayers;
+    return typeof module !== 'undefined' && module.exports ? require('./band-players.js') : null;
   }
 
   /* ---- chords ---- */
@@ -83,45 +91,12 @@
     };
   }
 
-  /* ---- harmony: [semitones over the tonic, suffix, bars] ---- */
-  var HARMONY = {
-    'Dorian vamp': {
-      mode: 'dorian',
-      A: [[0, 'm9', 2], [5, '13', 2], [0, 'm9', 2], [5, '13', 2]],
-      B: [[3, 'maj7', 2], [2, 'm7', 2], [7, 'm7', 2], [5, '13', 2]],
-      C: [[8, 'maj7', 2], [10, '9', 2], [7, 'm7', 2], [7, '7', 2]]
-    },
-    'Minor pocket': {
-      mode: 'aeolian',
-      A: [[0, 'm9', 2], [8, 'maj7', 1], [7, '7', 1], [0, 'm9', 2], [8, 'maj7', 1], [7, '7', 1]],
-      B: [[5, 'm9', 2], [10, '9', 2], [3, 'maj7', 2], [7, '7', 2]],
-      C: [[8, 'maj7', 2], [10, '9', 2], [0, 'm9', 2], [7, '7', 2]]
-    },
-    'Major turnaround': {
-      mode: 'ionian',
-      A: [[0, 'maj7', 1], [9, 'm7', 1], [2, 'm7', 1], [7, '7', 1], [0, 'maj7', 1], [9, 'm7', 1], [2, 'm7', 1], [7, '7', 1]],
-      B: [[5, 'maj7', 2], [4, 'm7', 1], [9, '7', 1], [2, 'm7', 2], [7, '13', 2]],
-      C: [[9, 'm7', 2], [5, 'maj7', 2], [2, 'm7', 2], [7, '7', 2]]
-    },
-    'Three chords': {
-      mode: 'ionian',
-      A: [[0, '', 2], [5, '', 2], [0, '', 2], [7, '', 2]],
-      B: [[5, '', 2], [0, '', 2], [5, '', 2], [7, '', 2]],
-      C: [[7, '', 2], [5, '', 2], [0, '', 2], [7, '', 2]]
-    },
-    'One chord': {
-      mode: 'dorian',
-      A: [[0, 'm9', 8]],
-      B: [[5, '9', 4], [0, 'm9', 4]],
-      C: [[10, '', 2], [5, '', 2], [0, 'm9', 4]]
-    },
-    '12-bar blues': {
-      mode: 'mixolydian',
-      A: [[0, '7', 1], [5, '7', 1], [0, '7', 2], [5, '7', 2], [0, '7', 2], [7, '7', 1], [5, '7', 1], [0, '7', 1], [7, '7', 1]]
-    }
+  /* ---- the presets' harmony: the scale each progression sits in ---- */
+  var HOME_MODE = {
+    'Dorian vamp': 'dorian', 'Minor pocket': 'aeolian', 'Major turnaround': 'ionian',
+    'Three chords': 'ionian', 'One chord': 'dorian', '12-bar blues': 'mixolydian'
   };
-  HARMONY['12-bar blues'].B = HARMONY['12-bar blues'].C = HARMONY['12-bar blues'].A;
-  var SHAPE_ORDER = { AABA: ['A', 'A', 'B', 'A'], ABAB: ['A', 'B', 'A', 'B'], ABAC: ['A', 'B', 'A', 'C'], AABB: ['A', 'A', 'B', 'B'], Blues: ['A', 'B', 'C'] };
+  var SHAPE_ORDER = { AABA: ['A', 'A', 'B', 'A'], ABAB: ['A', 'B', 'A', 'B'], ABAC: ['A', 'B', 'A', 'C'], AABB: ['A', 'A', 'B', 'B'], Blues: ['A', 'A', 'B'] };
 
   function freeze(o) {
     Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object' && !Object.isFrozen(o[k])) freeze(o[k]); });
@@ -155,26 +130,32 @@
       schema: SCHEMA, engine: ENGINE, profile: PROFILE, ppq: PPQ, meter: [BEATS, 4],
       id: base.id, title: base.title, genre: base.genre, take: base.take, seed: base.seed >>> 0,
       tonic: base.tonic, tonicName: base.tonicName, mode: base.mode, bpm: base.bpm, written: !!base.written,
-      charts: byId, chartIds: charts.map(function (c) { return c.id; }), order: order
+      charts: byId, chartIds: charts.map(function (c) { return c.id; }), order: order, edges: base.edges || null
     });
   }
   function resolve(recipe, overrides) {
-    var o = overrides || {}, h = recipe && HARMONY[recipe.progression], order = recipe && SHAPE_ORDER[recipe.shape];
-    if (!h || !order) throw new Error('band-score: unknown recipe');
+    var o = overrides || {}, mode = recipe && HOME_MODE[recipe.progression], order = recipe && SHAPE_ORDER[recipe.shape];
+    if (!mode || !order || !GENRES[recipe.genre]) throw new Error('band-score: unknown recipe');
     var pc = notePc(o.tonic || recipe.tonic);
     if (pc < 0) throw new Error('band-score: unknown tonic');
     var tonic = ROOTS[pc], C = circle(), blues = recipe.shape === 'Blues';
     var used = ['A', 'B', 'C'].filter(function (l) { return order.indexOf(l) >= 0; });
-    var charts = used.map(function (l, i) {
-      var events = h[l].map(function (e) { return { chord: ROOTS[mod12(pc + e[0])] + e[1], ticks: e[2] * BAR }; });
-      return makeChart(l, blues ? 'Chorus ' + (i + 1) : l, events, tonic, h.mode);
-    });
+    // One chord a bar; a chord that stays is one longer event.
+    function chart(id, name, label) {
+      var events = [];
+      players().phrase(recipe.genre, recipe.progression, label).forEach(function (c) {
+        var token = ROOTS[mod12(pc + c[0])] + c[1], prev = events[events.length - 1];
+        if (prev && prev.chord === token) prev.ticks += BAR; else events.push({ chord: token, ticks: BAR });
+      });
+      return makeChart(id, name, events, tonic, mode);
+    }
     return assemble({
       id: recipe.id, title: recipe.title, genre: recipe.genre, take: recipe.take,
       seed: o.seed != null ? o.seed : recipe.seed, tonic: tonic,
-      tonicName: C && C.preferredTonicName ? C.preferredTonicName(tonic, h.mode) : tonic,
-      mode: h.mode, bpm: clampBpm(o.bpm != null ? o.bpm : recipe.bpm)
-    }, charts, order.slice());
+      tonicName: C && C.preferredTonicName ? C.preferredTonicName(tonic, mode) : tonic,
+      mode: mode, bpm: clampBpm(o.bpm != null ? o.bpm : recipe.bpm),
+      edges: { intro: chart('intro', 'Intro', 'In'), 'break': chart('break', 'Break', 'Drop'), ending: chart('ending', 'Ending', 'End') }
+    }, used.map(function (l, i) { return chart(l, blues ? 'Chorus ' + (i + 1) : l, l); }), order.slice());
   }
   // A score from explicit timed sections: [{ id, name, chords: [{ chord, beats }] }].
   // The seam for a song that is not a preset; the same rules apply.
@@ -198,7 +179,10 @@
    * An instance is one played section: { index, chart, role, occurrence, pass, bars,
    * chords }. `occurrence` counts how often this chart was played before in full.
    *   groove: one form + ending.  song: intro, form, form, breakdown, form, ending.
-   *   jam: form, form, breakdown, round and round (never null). */
+   *   jam: a preset comes in with its intro, then form, breakdown, form, round and
+   *   round; a written loop has no intro. Never null.
+   * `scene` is where the recorded players are in the song (band-players.js arrange):
+   * at and salt choose the variation, the flags choose how full it is. */
   function slice(chart, fromBar, bars) {
     var a = fromBar * BAR, b = a + bars * BAR, out = [];
     chart.chords.forEach(function (c) {
@@ -225,10 +209,11 @@
     var token = score.tonic + (minor ? 'm' : '');
     return { chord: token, name: spell(token, score.tonic, score.mode), shape: token };
   }
-  function instance(score, index, chartId, role, occurrence, pass) {
-    var chart = score.charts[chartId], n = edgeBars(score), chords = chart.chords, bars = chart.bars;
-    if (role === 'intro' || role === 'break') { bars = n; chords = slice(chart, 0, n); }
-    if (role === 'ending') {
+  function instance(score, index, chartId, role, occurrence, pass, scene) {
+    var chart = score.charts[chartId], n = edgeBars(score), chords = chart.chords, bars = chart.bars, edge = score.edges && score.edges[role];
+    if (edge) { bars = edge.bars; chords = edge.chords; }
+    else if (role === 'intro' || role === 'break') { bars = n; chords = slice(chart, 0, n); }
+    else if (role === 'ending') {
       // The last bars of the first section, then home.
       if (score.written) n = 1;
       bars = n;
@@ -236,28 +221,56 @@
       var home = score.written ? homeChord(score) : chart.chords[0];
       chords.push({ chord: home.chord, name: home.name, shape: home.shape, startTick: (n - 1) * BAR, durationTicks: BAR });
     }
-    return { index: index, chart: chartId, feel: chart.feel, name: chart.name, role: role, occurrence: occurrence, pass: pass, bars: bars, ticks: bars * BAR, chords: chords };
+    return { index: index, chart: chartId, feel: chart.feel, name: chart.name, role: role, occurrence: occurrence, pass: pass, bars: bars, ticks: bars * BAR, chords: chords, scene: scene };
+  }
+  // where: the place in the written-out song. round: times through a jam.
+  function sceneAt(role, feel, where, round, more) {
+    return Object.assign({
+      at: where + round, salt: 193 * where + 977 * round, intro: role === 'intro', closing: role === 'ending', drop: role === 'break',
+      lift: false, bridge: role === 'form' && feel !== 'A', middle: false
+    }, more);
+  }
+  // The same section once more: the players vary it.
+  function again(inst) {
+    var scene = inst.plain || inst.scene; // a Build or Break is for one time through
+    return Object.assign({}, inst, { occurrence: inst.occurrence + 1, looped: true, plain: null, scene: Object.assign({}, scene, { at: scene.at + 1, salt: scene.salt + 73 }) });
+  }
+  // kind: 'Build' lifts the section, 'Break' strips it down.
+  function directed(inst, kind) {
+    if (!kind || inst.role === 'ending') return inst;
+    return Object.assign({}, inst, { plain: inst.scene, scene: Object.assign({}, inst.scene, { direction: kind, drop: kind === 'Break', lift: kind === 'Build' }) });
   }
   function planAt(score, mode, index) {
     if (!(index >= 0)) return null;
     var L = score.order.length, first = score.order[0];
-    function form(pos, pass) {
+    function form(pos, pass, where, round, more) {
       var id = score.order[pos], per = score.order.filter(function (x) { return x === id; }).length;
       var before = score.order.slice(0, pos).filter(function (x) { return x === id; }).length;
-      return instance(score, index, id, 'form', pass * per + before, pass);
+      return instance(score, index, id, 'form', pass * per + before, pass, sceneAt('form', score.charts[id].feel, where, round, more));
     }
     if (mode === 'jam') {
-      var cyc = 2 * L + 1, round = Math.floor(index / cyc), p = index % cyc;
-      if (p === 2 * L) return instance(score, index, first, 'break', round, round * 2 + 1);
-      return form(p % L, round * 2 + (p >= L ? 1 : 0));
+      var lead = score.edges ? 1 : 0, cyc = 2 * L + 1;
+      if (index < lead) return instance(score, 0, first, 'intro', 0, 0, sceneAt('intro', 'A', 0, 0));
+      var round = Math.floor((index - lead) / cyc), p = (index - lead) % cyc, gap = score.edges ? L : 2 * L;
+      if (p === gap) return instance(score, index, first, 'break', round, round * 2 + 1, sceneAt('break', 'A', p + 1, round));
+      var late = p > gap ? 1 : 0;
+      return form((p - late) % L, round * 2 + (p - late >= L ? 1 : 0), p + 1, round, { lift: !!late });
     }
-    if (mode === 'groove') return index < L ? form(index, 0) : index === L ? ending(0) : null;
-    if (index === 0) return instance(score, 0, first, 'intro', 0, 0);
-    if (index <= 2 * L) return form((index - 1) % L, index > L ? 1 : 0);
-    if (index === 2 * L + 1) return instance(score, index, first, 'break', 0, 1);
-    if (index <= 3 * L + 1) return form(index - 2 * L - 2, 2);
-    return index === 3 * L + 2 ? ending(2) : null;
-    function ending(pass) { return instance(score, index, first, 'ending', 0, pass); }
+    if (mode === 'groove') {
+      if (index === L) return endingFor(score, index, mode);
+      return index < L ? form(index, 0, index, 0, score.written ? written(index) : null) : null;
+    }
+    if (index === 0) return instance(score, 0, first, 'intro', 0, 0, sceneAt('intro', 'A', 0, 0));
+    if (index <= 2 * L) return form((index - 1) % L, index > L ? 1 : 0, index, 0, { middle: index > L });
+    if (index === 2 * L + 1) return instance(score, index, first, 'break', 0, 1, sceneAt('break', 'A', index, 0));
+    if (index <= 3 * L + 1) return form(index - 2 * L - 2, 2, index, 0, { lift: true });
+    return index === 3 * L + 2 ? endingFor(score, index, mode) : null;
+    // A written song opens with its own intro, and its last chorus is the biggest.
+    function written(pos) {
+      var big = score.order.filter(function (id) { return score.charts[id].feel === 'B'; }).length > 1;
+      var later = score.order.slice(pos + 1).some(function (id) { return score.charts[id].feel === 'B'; });
+      return { intro: pos === 0 && /^Intro/.test(score.charts[score.order[0]].name), lift: big && !later && score.charts[score.order[pos]].feel === 'B' };
+    }
   }
   function plan(score, mode) {
     var out = [], i = 0, x;
@@ -265,7 +278,10 @@
     while ((x = planAt(score, mode, i++))) out.push(x);
     return out;
   }
-  function endingFor(score, index) { return instance(score, index, score.order[0], 'ending', 0, 0); }
+  function endingFor(score, index, mode) {
+    var L = score.order.length, where = mode === 'jam' ? 2 * L + 2 : mode === 'song' ? 3 * L + 2 : L;
+    return instance(score, index, score.order[0], 'ending', 0, mode === 'song' ? 2 : 0, sceneAt('ending', 'A', where, 0));
+  }
   function totalTicks(score, mode) {
     var p = plan(score, mode);
     return p ? p.reduce(function (n, x) { return n + x.ticks; }, 0) : Infinity;
@@ -274,6 +290,31 @@
   function chordAt(chords, tick) {
     for (var i = chords.length - 1; i >= 0; i--) if (tick >= chords[i].startTick) return { event: chords[i], index: i };
     return chords.length ? { event: chords[0], index: 0 } : null;
+  }
+
+  /* ---- for the recorded players ---- */
+  var BLOCK_BARS = 12; // a longer section is rendered in eights, so a phone holds less at once
+  // sound: { genre, bass, keys, feel, energy, take, seed }, each one optional.
+  // -> [{ bar, bars, spec }], spec as band-players.js reads it.
+  function blocks(score, inst, nextChord, sound, bpm) {
+    var o = sound || {}, out = [], from = 0, scene = inst.scene;
+    var target = parseChord(nextChord || score.charts[score.order[0]].chords[0].chord).pc;
+    function chordsOf(bar) {
+      return slice(inst, bar, 1).map(function (c) { var p = parseChord(c.chord); return { step: Math.round(c.startTick / STEP), pc: p.pc, q: p.suffix }; });
+    }
+    while (from < inst.bars) {
+      var left = inst.bars - from, n = left > BLOCK_BARS ? 8 : left, bars = [], k = out.length, end = from + n === inst.bars;
+      for (var b = from; b < from + n; b++) bars.push(chordsOf(b));
+      out.push({ bar: from, bars: n, spec: {
+        genre: o.genre || score.genre, bpm: bpm || score.bpm, take: o.take || score.take, feel: o.feel == null ? 1 : o.feel,
+        seed: o.seed == null ? score.seed : o.seed, bass: o.bass, keys: o.keys, energy: o.energy || 1,
+        bars: bars, target: end ? target : parseChord(slice(inst, from + n, 1)[0].chord).pc,
+        at: scene.at + k, salt: scene.salt + 389 * k, intro: scene.intro && !k, closing: scene.closing && end, drop: scene.drop,
+        lift: scene.lift, bridge: scene.bridge, middle: scene.middle, direction: scene.direction || ''
+      } });
+      from += n;
+    }
+    return out;
   }
 
   /* ---- seeded randomness ---- */
@@ -468,6 +509,7 @@
 
     function add(lane, patch, midi, vel, tick, dur, art, phrase, lag) {
       var t = Math.max(0, Math.min(inst.ticks - 1, Math.round(tick + (lag || 0))));
+      if (lane === 'bass' && midi < 26) midi += 12; // below a bass's own range
       out.push({
         lane: lane, patch: patch, art: art || 'open', midi: midi, vel: Math.max(0.05, Math.min(1, vel * level)),
         tick: t, dur: Math.max(20, Math.min(Math.round(dur), inst.ticks - t)), phraseId: inst.index + '.' + phrase
@@ -675,7 +717,7 @@
   var API = {
     SCHEMA: SCHEMA, ENGINE: ENGINE, PPQ: PPQ, BAR: BAR, LANES: LANES, MODES: MODES, GENRES: Object.keys(GENRES),
     notePc: notePc, parseChord: parseChord, resolve: resolve, fromSections: fromSections,
-    planAt: planAt, plan: plan, endingFor: endingFor, totalTicks: totalTicks, secondsPerTick: secondsPerTick,
+    planAt: planAt, plan: plan, endingFor: endingFor, again: again, directed: directed, blocks: blocks, totalTicks: totalTicks, secondsPerTick: secondsPerTick,
     chordAt: chordAt, compile: compile, sheet: sheet, seq: seq, laneNames: laneNames, clampBpm: clampBpm, bag: bag, hash: hash, rng: rng
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

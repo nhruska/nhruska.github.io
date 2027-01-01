@@ -87,10 +87,10 @@ ok([1, 3].indexOf(lead(toD)) >= 0, 'a half step from D');
 /* ---- spelling and transposition ---- */
 var mid = S.resolve(preset('midnight-exchange'));
 eq([mid.tonic, mid.tonicName, mid.bpm, mid.mode], ['A#', 'Bb', 86, 'dorian']);
-eq(mid.charts.A.chords.map(function (c) { return c.name; }), ['Bbm9', 'Eb13', 'Bbm9', 'Eb13']);
+eq(mid.charts.A.chords.map(function (c) { return c.name; }), ['Bbm9', 'Eb13', 'Bbm9', 'Eb13', 'Bbm9', 'Eb13', 'Bbm9', 'Eb13'], 'a bar each, as the library wrote it');
 eq(mid.charts.A.chords[0].chord, 'A#m9', 'tokens stay canonical-sharp');
 eq(S.resolve(preset('signal-alley'), { tonic: 'Bb' }).charts.A.chords.map(function (c) { return c.chord; }), mid.charts.A.chords.map(function (c) { return c.chord; }), 'a transposed vamp is the same vamp');
-eq(S.sheet(alley)[0], ['A', '[Dm7] [Dm7] [G7] [G7]']);
+eq(S.sheet(alley)[0], ['A', '[Dm7] [G7] [Dm7] [G7]']);
 eq(S.sheet(S.resolve(preset('third-cup')))[0][0], 'Chorus 1');
 
 /* ---- takes give something up ---- */
@@ -112,6 +112,18 @@ eq(G.scalePcs('D', 'dorian'), [2, 4, 5, 7, 9, 11, 0], 'D E F G A B C');
 var go = G.landing('Dm9', 'G13', 'D', 'dorian'), back = G.landing('G13', 'Dm9', 'D', 'dorian');
 eq([go.fromName, go.toName, go.degree, go.keepName], ['C', 'B', '3rd', 'F']);
 eq([back.fromName, back.toName, back.degree, back.keepName], ['B', 'C', '7th', 'F']);
+// Every landing in all 50 songs is spelled by its place in the chord it belongs to.
+var STEP = { root: 0, '2nd': 1, '9th': 1, '3rd': 2, '4th': 3, '5th': 4, '6th': 5, '7th': 6 }, LET = 'CDEFGAB', spelled = 0, plain = [];
+P.PRESETS.forEach(function (p) {
+  var s = S.resolve(p);
+  s.chartIds.forEach(function (id) { var c = s.charts[id].chords; c.forEach(function (x, i) {
+    var y = c[(i + 1) % c.length], g = G.landing(x.chord, y.chord, s.tonic, s.mode);
+    if (!g || g.to == null) return;
+    spelled++;
+    if ((LET.indexOf(g.toName.charAt(0)) - LET.indexOf(y.name.charAt(0)) + 7) % 7 !== STEP[g.degree]) plain.push(g.toName + ' ' + g.degree + ' of ' + y.name);
+  }); });
+});
+ok(spelled > 700 && plain.every(function (x) { return x === 'D 3rd of A#7'; }), 'misspelled: ' + plain); // C## would help nobody
 ok(G.landing('Dm9', 'Dm9', 'D', 'dorian') === null && G.landing('Dm9', null, 'D', 'dorian') === null, 'nothing to say');
 eq(G.sectionMode(sec([['Am9', 2], ['E7', 2]]), 'A', 'aeolian'), 'aeolian', 'one borrowed chord does not move the scale');
 eq(G.missing('E7', G.scalePcs('A', 'aeolian')), [8], 'its G sharp is shown on its own');
@@ -192,11 +204,11 @@ async function start(r) { r.t.play(); await flush(); assert.strictEqual(r.t.stat
   r = rig(preset('signal-alley'), { mode: 'jam' }); await start(r);
   r.run(3); r.t.cue('B');
   eq(r.t.position().next.chord, 'G13', 'mid-section the next chord is still the chart');
-  r.run(18.5); // last two bars of A
+  r.run(7.5); // the last bar of the 12 s intro
   eq([r.t.position().chord.chord, r.t.position().next.chord, r.t.position().cued], ['G13', 'Fmaj7', 'B']);
   r.run(3.5);
   eq([r.t.position().inst.chart, r.t.position().chord.chord, r.t.position().cued], ['B', 'Fmaj7', null]);
-  var bass = r.played.filter(function (p) { return p.ev.lane === 'bass' && p.when < 34; }).pop();
+  var bass = r.played.filter(function (p) { return p.ev.lane === 'bass' && p.when < 22; }).pop();
   ok([4, 6].indexOf(bass.ev.midi % 12) >= 0, 'the bass walked to F, not back to D: ' + bass.ev.midi);
   var keys = r.played.map(function (p) { return p.ev.phraseId + '|' + p.ev.lane + '|' + p.ev.patch + '|' + p.ev.midi + '|' + p.ev.tick; });
   eq(new Set(keys).size, keys.length, 'a cue never doubles a note');
@@ -232,8 +244,8 @@ async function start(r) { r.t.play(); await flush(); assert.strictEqual(r.t.stat
 
   // Paused after the cued section is lined up but before it is heard: the cue stands.
   r = rig(preset('signal-alley'), { mode: 'jam' }); await start(r);
-  r.t.cue('B'); r.run(24 - 0.2); // A is 24 s and starts after the 0.08 s lead-in
-  eq([r.t.position().inst.chart, r.t.position().cued], ['A', null], 'B is lined up, A is still heard');
+  r.t.cue('B'); r.run(12 - 0.2); // the intro is 12 s and starts after the 0.08 s lead-in
+  eq([r.t.position().inst.chart, r.t.position().cued], ['A', null], 'B is lined up, the intro is still heard');
   r.t.pause(); eq(r.t.position().cued, 'B');
   await start(r); r.run(4); eq(r.t.position().inst.chart, 'B', 'and B still comes next');
 

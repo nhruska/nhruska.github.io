@@ -831,6 +831,8 @@ body:has(.bt-player.mini.vidopen) .tabbar{position:relative;z-index:55;}
   .kx-sounding{fill:var(--sound-bg) !important;stroke:var(--sound-line) !important;stroke-width:2.6 !important;
     transform:scale(1.35);transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 2px var(--sound-line));}
   .kx-sounding + text{fill:var(--sound-line) !important;}
+  /* Where to land on the band's next chord: a heavy ring, whatever the dot is. */
+  .kx-next{stroke:var(--accent-ink) !important;stroke-width:3.4 !important;}
 
 /* =====================================================================
  * The Legend primitive (shared/legend.js): dot-swatch + label rows. One

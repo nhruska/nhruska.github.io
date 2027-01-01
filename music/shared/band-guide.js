@@ -10,7 +10,11 @@
  *   landing(from, to, scalePcs) the smallest move from a 3rd / 7th of this chord
  *     to a 3rd / 7th of the next one, plus the note both chords share.
  *
- * Names follow the key's spelling (circle.js). Returns null where there is
+ *   borrowed(chord, tonic, mode) the chord's own notes that the scale lacks, and
+ *     the scale note each one stands in for: in D Dorian, Bbmaj7 wants Bb, not B.
+ *
+ * A note is named from its chord: the 3rd of D7 is F#, never Gb. The chord's root
+ * follows the key's spelling (circle.js). Returns null where there is
  * nothing honest to say: a repeated chord, no next chord, an unknown symbol.
  *
  * Exposes window.BandGuide and is require()-able in Node. Loads after
@@ -62,25 +66,55 @@
     var C = circle(), token = SHARPS[mod12(pc)];
     return C && C.noteInKey ? C.noteInKey(tonic, mode, token) : token;
   }
+  var LETTERS = 'CDEFGAB', NATURAL = [0, 2, 4, 5, 7, 9, 11];
+  // How many letters above the root a note of this chord sits: a 3rd is two up.
+  function steps(p, pc) {
+    var semis = mod12(pc - p.pc);
+    if (pc === p.pc) return 0;
+    if (pc === p.third) return semis === 2 ? 1 : semis === 5 ? 3 : 2;
+    if (pc === p.fifth) return 4;
+    return semis < 9 ? 1 : semis === 9 && p.suffix !== 'dim7' ? 5 : 6;
+  }
+  // The note's name inside its chord. A double accidental falls back to the key's name.
+  function toneName(p, pc, tonic, mode) {
+    var root = noteName(p.pc, tonic, mode), i = (LETTERS.indexOf(root.charAt(0)) + steps(p, pc)) % 7;
+    var d = mod12(pc - NATURAL[i]);
+    return d === 0 ? LETTERS.charAt(i) : d === 1 ? LETTERS.charAt(i) + '#' : d === 11 ? LETTERS.charAt(i) + 'b' : noteName(pc, tonic, mode);
+  }
+  // Every core note of a chord by pitch class, for the neck: { 10: 'Bb', 2: 'D' }.
+  function toneNames(chord, tonic, mode) {
+    var p = score().parseChord(chord), out = {};
+    if (p) [p.pc, p.third, p.fifth, p.seventh].forEach(function (pc) { if (pc != null) out[pc] = toneName(p, pc, tonic, mode); });
+    return out;
+  }
+  // -> [{ pc, name, not }]: not is the scale note it replaces, or ''.
+  function borrowed(chord, tonic, mode) {
+    var p = score().parseChord(chord), pcs = scalePcs(tonic, mode);
+    return missing(chord, pcs).map(function (pc) {
+      var name = toneName(p, pc, tonic, mode);
+      var same = pcs.map(function (s) { return noteName(s, tonic, mode); }).filter(function (n) { return n.charAt(0) === name.charAt(0); })[0];
+      return { pc: pc, name: name, not: same || '' };
+    });
+  }
   function degree(p, pc) {
     var semis = mod12(pc - p.pc);
     if (pc === p.third && (semis === 2 || semis === 5)) return semis === 2 ? '2nd' : '4th'; // a sus chord
     if (pc === p.seventh && semis < 10 && p.suffix !== 'dim7') return semis === 9 ? '6th' : '9th';
     return pc === p.pc ? 'root' : pc === p.third ? '3rd' : pc === p.seventh ? '7th' : pc === p.fifth ? '5th' : 'color';
   }
-  // The closest new note of the next chord: a half step beats a whole step, then a
-  // 3rd or 7th beats the root and 5th, which are offered only when they are closer.
+  // The smallest step from a note that names this chord to a note that names the next:
+  // a half step beats a whole step, then a note that moves beats one both chords share,
+  // then a 3rd or 7th beats the root. The Band Library's own rule, step for step.
   // -> { from, to, semis, degree, keep } with pcs + names, or null.
   function landing(fromChord, toChord, tonic, mode) {
     var S = score(), a = S.parseChord(fromChord), b = S.parseChord(toChord);
     if (!a || !b || a.token === b.token) return null;
-    var src = coreTones(a), dst = coreTones(b), had = a.pcs, best = null;
-    dst.forEach(function (to, i) {
-      if (had.indexOf(to) >= 0) return; // already under the fingers: that one stays
-      src.forEach(function (from) {
+    var src = coreTones(a), dst = coreTones(b), best = null;
+    src.forEach(function (from) {
+      dst.forEach(function (to, i) {
         var d = mod12(to - from); if (d > 6) d -= 12;
         if (!d || Math.abs(d) > 2) return;
-        var rank = Math.abs(d) * 10 + (i === 0 ? 5 : 0) + (from === a.pc ? 2 : 0) + (i === 2 ? 1 : 0);
+        var rank = Math.abs(d) * 8 + (src.indexOf(to) >= 0 ? 4 : 0) + (i === 0 ? 1 : 0);
         if (!best || rank < best.rank) best = { rank: rank, from: from, to: to, semis: d };
       });
     });
@@ -88,13 +122,13 @@
     if (!best && keep == null) return null;
     return {
       from: best ? best.from : null, to: best ? best.to : null, semis: best ? best.semis : 0,
-      fromName: best ? noteName(best.from, tonic, mode) : '', toName: best ? noteName(best.to, tonic, mode) : '',
+      fromName: best ? toneName(a, best.from, tonic, mode) : '', toName: best ? toneName(b, best.to, tonic, mode) : '',
       degree: best ? degree(b, best.to) : '',
-      keep: keep == null ? null : keep, keepName: keep == null ? '' : noteName(keep, tonic, mode)
+      keep: keep == null ? null : keep, keepName: keep == null ? '' : toneName(b, keep, tonic, mode)
     };
   }
 
-  var API = { CANDIDATES: CANDIDATES, scalePcs: scalePcs, missing: missing, sectionMode: sectionMode, bestMode: bestMode, landing: landing, noteName: noteName };
+  var API = { CANDIDATES: CANDIDATES, scalePcs: scalePcs, missing: missing, sectionMode: sectionMode, bestMode: bestMode, landing: landing, borrowed: borrowed, toneNames: toneNames, noteName: noteName };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof window !== 'undefined') window.BandGuide = API;
 })(typeof window !== 'undefined' ? window : this);

@@ -58,7 +58,7 @@ test('render(): one row per known class, in the FIXED LEGEND_ORDER regardless of
   assert.ok(el, 'expected a rendered element');
   var rowOrder = el.innerHTML.split('legendRow').length - 1;
   assert.strictEqual(rowOrder, 3, 'expected exactly 3 legendRow divs, got: ' + el.innerHTML);
-  // LEGEND_ORDER is root, chord, blue, ghost, rub, sounding - so root's row
+  // LEGEND_ORDER is root, chord, blue, ghost, rub, next, sounding - so root's row
   // must appear before ghost's, which must appear before sounding's,
   // regardless of the caller passing sounding first.
   var rootIdx = el.innerHTML.indexOf('kx-root');

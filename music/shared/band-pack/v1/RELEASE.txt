@@ -1,0 +1,7 @@
+Sharing or releasing a recording?
+
+If your recording includes the sampled Salamander grand piano, include the following credit with your track (for example in liner notes, video description or linked release credits). Keep the links. Add any edits you made. If you can't tell which keys were audible, include it.
+
+Piano samples from Salamander Grand Piano V2 by Alexander Holm (https://github.com/Tonejs/audio/tree/master/salamander), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Trimmed, converted to mono, resampled, normalized, packed and performed in this mix.
+
+This credit applies to the piano samples. You choose your song's license. When distributing samples, stems containing isolated samples, sound packs or substantial portions of the FluidR3 material, include CREDITS.txt with its full MIT notice. Avoid implying endorsement.

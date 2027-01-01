@@ -103,9 +103,14 @@ test('links: a jam or video link stays a jam or video link', () => {
 
 test('the cue names the note to land on, and is silent when there is nothing to land', () => {
   const score = Score.resolve(Presets.byId('band:signal-alley'));
-  assert.strictEqual(BandUI.cueText({ chord: { chord: 'Dm7' }, next: { chord: 'G7', name: 'G13' } }, score), 'Land on B, the 3rd of G13. F fits both.');
-  assert.strictEqual(BandUI.cueText({ chord: { chord: 'Dm7' }, next: null }, score), '');
-  assert.strictEqual(BandUI.cueText({ chord: { chord: 'Dm7' }, next: { chord: 'Dm7', name: 'Dm9' } }, score), '');
+  const G = require(shared('band-guide.js')), inst = { chords: [{ chord: 'Dm7', durationTicks: 1920 }, { chord: 'G7', durationTicks: 1920 }] };
+  const cue = (a, b, name) => BandUI.cueText({ inst, chord: { chord: a }, next: b ? { chord: b, name: name || b } : null }, score, b ? G.landing(a, b, 'D', 'dorian') : null);
+  assert.strictEqual(cue('Dm7', 'G7', 'G13'), 'C down to B, 3rd of G13. Hold F.', 'the move the vamp is built on');
+  assert.strictEqual(cue('G7', 'Dm7', 'Dm9'), 'B up to C, 7th of Dm9. Hold F.');
+  assert.strictEqual(cue('Dm7', null), '');
+  assert.strictEqual(cue('Dm7', 'Dm7'), '');
+  assert.strictEqual(cue('A#maj7', null), 'Bb here, not B.', 'a borrowed chord says which note changes');
+  assert.ok(!/A#|Gb/.test(cue('A#maj7', 'D7') + cue('Dm7', 'D7')), 'named from the chord');
 });
 
 /* ---- the seams in the player and the songbook, pinned at their call sites ---- */

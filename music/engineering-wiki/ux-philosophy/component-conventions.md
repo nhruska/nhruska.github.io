@@ -63,11 +63,11 @@ Gated by [test/settings-action-row-lint.test.js](../../../test/settings-action-r
 
 | Convention | Detail |
 |---|---|
-| Fixed vocabulary | `LEGEND_ORDER = ['root','chord','blue','ghost','rub','sounding']` - a caller passes WHICH of these are currently visible on-screen (never a caller-invented class); unknown keys are silently dropped |
+| Fixed vocabulary | `LEGEND_ORDER = ['root','chord','blue','ghost','rub','next','sounding']` - a caller passes WHICH of these are currently visible on-screen (never a caller-invented class); unknown keys are silently dropped |
 | Swatch = real tokens, never approximated hex | Each swatch is a tiny inline SVG circle using the SAME `kx-*` class + `var(--kx-*/--accent*/--dg-dot*/--sound-*)` styling `diagram.js`'s actual fretboard dots use - a theme/accent change propagates to the legend for free. `test/legend.test.js`'s Tier 2 static lint enforces ZERO literal hex anywhere in `legend.js`'s source |
 | Container surface | `.legend` (tracks.css EOF) is a CARD surface - `--surface-2`/`--line`/`var(--r-card)` (same radius-by-role token every other card consumer uses, per the Spacing/radius section below), NOT a new surface token |
 | Row shape | `.legendRow` (flex, gap 8px) > `.legendSwatch` (the SVG) + `.legendLbl` (`.72rem`, `var(--txt-soft)` - the SAME ink family `.bt-st-guide-txt` already uses for a plain description row, no new text-color token) |
-| Order | Always renders in the FIXED `LEGEND_ORDER`, regardless of the caller's array order - root leads (the one class every scale render always has), then the D-TARGET precedence order (chord > blue > ghost), then the two MODIFIER classes (rub, sounding) last |
+| Order | Always renders in the FIXED `LEGEND_ORDER`, regardless of the caller's array order - root leads (the one class every scale render always has), then the D-TARGET precedence order (chord > blue > ghost), then the three MODIFIER classes (rub, next, sounding) last. `next` is the band's landing note, a ring on any dot |
 | Null-when-empty | `render()` returns `null` (no DOM, no empty card) when the classes array is empty/falsy - same convention as `KeyExplorer.renderScale`/`Diagram.scale` |
 | Reuse, don't reinvent | Any future dot-class legend (a new theory surface, a Compose-side equivalent) MUST call `Legend.render()`, not hand-roll a second caption/legend component - extend `LEGEND_ORDER`/`DEFS` in `legend.js` if a genuinely new class is needed |
 

@@ -1,0 +1,39 @@
+Band Library • Instrument samples
+
+Salamander Grand Piano V2 by Alexander Holm
+https://github.com/Tonejs/audio/tree/master/salamander
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Changes for this bank include trimming, mono conversion, resampling to 24 kHz, normalization and 12-bit packing. No endorsement implied.
+
+Karoryfer Samples • Shinyguitar, Big Rusty Drums, Black And Blue Basses
+D. Smolken • 1958 Otto Rubner double bass pizzicato (double-bass / Meatbass)
+CC0 1.0 Universal • https://creativecommons.org/publicdomain/zero/1.0/
+Selected, trimmed, tuned and converted for offline playback.
+
+FluidR3 GM • rendered, trimmed, EQ and level adjusted, mono 24 kHz, 12-bit packed
+https://metadata.ftp-master.debian.org/changelogs/main/f/fluid-soundfont/fluid-soundfont_3.1-6_copyright
+MIT license
+Copyright: 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
+          2008 Toby Smithe
+License: MIT
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.

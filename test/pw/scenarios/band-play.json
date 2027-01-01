@@ -76,6 +76,11 @@
       "name": "band-list-412"
     },
     {
+      "action": "evalAssert",
+      "label": "the download the reload cut off finishes by itself",
+      "js": "(async function(){for(var i=0;i<60;i++){for(var n of (await caches.keys()).filter(function(x){return /^band-pack-/.test(x)})){var k=await (await caches.open(n)).keys();if(k.some(function(r){return /index\\.json$/.test(r.url)}))return true}await new Promise(function(y){setTimeout(y,200)})}return false})()"
+    },
+    {
       "action": "setOffline",
       "on": true
     },

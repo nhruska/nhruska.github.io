@@ -18,6 +18,9 @@
 .bd-cue{margin:0;min-height:1.4em;font-size:.82rem;line-height:1.4;color:var(--txt-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .bd-say{margin:0;font-size:.78rem;line-height:1.4;color:var(--txt-soft);}
 .bd-say:empty{position:absolute;width:1px;height:1px;overflow:hidden;}
+/* The section name for a screen reader: once a section, not every chord. */
+.bd-heard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.bd-rn{font-family:'Space Mono',monospace;color:var(--accent-ink);}
 .bd-row{display:flex;align-items:center;gap:6px;min-width:0;}
 .bd-secs{flex:1 1 auto;min-width:0;margin-bottom:0;--csh-bg:var(--surface);}
 .bd-secs .chips{padding-bottom:0;}
@@ -31,6 +34,10 @@
 .bd-lanes .chip{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;}
 .bd-hint{flex:1 1 150px;min-width:0;margin:0;font-size:.78rem;line-height:1.4;color:var(--txt-soft);}
 .bd-more .chip:disabled{opacity:.45;cursor:default;}
+/* Two pickers a row on a phone. An empty cell closes up. */
+.bd-picks{display:flex;flex-wrap:wrap;gap:8px;}
+.bd-picks[hidden],.bd-more [hidden]{display:none;}
+.bd-picks .filterField{flex:1 1 130px;}
 /* .modeSwitch button sets display, which would beat the hidden attribute. */
 .songsSeg #segBand[hidden]{display:none;}
 /* The station strip: chips scroll, Shuffle stays put. */

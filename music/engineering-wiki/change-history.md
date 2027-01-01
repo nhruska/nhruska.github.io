@@ -814,3 +814,12 @@ the song view and the Studio. Sections gain bars per chord, repeats and Swap
 chords. Fixed: suggestions for a minor-key song landed a minor third off (D minor
 was offered F minor). New module song-recipes, in CORE. Additive fields only
 (D-SONG-RECIPES). [#402]
+M-BAND-RECORDED (2027-01-01, PR #402): v402-12->v402-13 - the band is now the
+Band Library v4 engine with real recordings. Every note of the 50 songs matches
+the original. Songs written in Compose and jam loops use the same players. Mix
+gains New take, Build, Break, Style, Arrangement, Bass, Keys, Timing, Energy and
+Recorded or Simple. 253 free recordings (12 MB) download once into their own
+cache. If they cannot load the band says so, it never swaps in the simple sound. The bundled songs are credited to Nikolaus Hruska. The landing note now
+follows the original's rule, names each note from its chord, says which note a
+borrowed chord changes, and is ringed on the neck. Chords carry Roman numerals. New modules band-players, band-pack, band-worker,
+band-recorder. One additive key, music.bandsound.v1 (D-BAND-RECORDED). [#402]
