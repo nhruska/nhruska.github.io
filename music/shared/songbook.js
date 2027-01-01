@@ -1035,7 +1035,7 @@
     // under the Jams list keeps the band's queue: it never turns into a video.
     // Search/genre/key filters apply exactly as rendered.
     function nowKey() { var np = getNowPlayingCb ? getNowPlayingCb() : null; return np ? np.key : null; }
-    function bandQueue() { return songsSeg === 'band' || (songsSeg === 'jams' && /^band:/.test(nowKey() || '')); }
+    function bandQueue() { return songsSeg === 'band' || (songsSeg === 'jams' && bandOn() && !!global.BandUI.song(nowKey())); }
     function playablePool() {
       var recs;
       if (songsSeg === 'set') {
@@ -1163,7 +1163,11 @@
     }
     function setBandStation(slug) { bandStation = slug; renderBandBar(); renderSongs(); }
     document.addEventListener('music:band', function () {
-      rebuildAll(); renderFilterChips();
+      rebuildAll(); buildRepertoire();
+      // A genre or key only the band had must not keep filtering once it is gone.
+      if (!bandOn() && global.Repertoire.genres(REPERTOIRE).indexOf(STATE.genre) < 0) STATE.genre = 'all';
+      if (!bandOn() && global.Repertoire.keys(REPERTOIRE).indexOf(STATE.key) < 0) STATE.key = 'all';
+      renderFilterChips();
       if (!bandOn() && songsSeg === 'band') songsSeg = 'jams';
       applySongsSeg();
       if (songsSeg === 'set') renderSetlist(); else renderSongs();

@@ -108,17 +108,21 @@
   /* ---- the station strip over the Band list ---- */
   function renderStations(host, current, onPick, onShuffle, icon) {
     var P = Presets();
-    host.innerHTML = '<div class="chipScrollWrap"><div class="chips bd-stations" role="group" aria-label="Stations">'
-      + [{ slug: '', name: 'All' }].concat(P.STATIONS).map(function (s) {
+    var strip = host.querySelector('.bd-stations');
+    if (!strip) { // once: the chevrons stay wired to this strip and re-measure when its chips change
+      host.innerHTML = '<div class="chipScrollWrap"><div class="chips bd-stations" role="group" aria-label="Stations"></div></div>'
+        + '<button class="iconBtn" type="button" data-bdshuffle aria-label="Shuffle the band" title="Shuffle the band">' + (icon || 'Shuffle') + '</button>';
+      if (global.ScrollHint) global.ScrollHint.autowire(host);
+      strip = host.querySelector('.bd-stations');
+    }
+    strip.innerHTML = [{ slug: '', name: 'All' }].concat(P.STATIONS).map(function (s) {
         var is = (current || '') === s.slug;
         return '<button class="chip' + (is ? ' on' : '') + '" type="button" data-station="' + esc(s.slug) + '" aria-pressed="' + is + '">' + esc(s.name) + '</button>';
-      }).join('') + '</div></div>'
-      + '<button class="iconBtn" type="button" data-bdshuffle aria-label="Shuffle the band" title="Shuffle the band">' + (icon || 'Shuffle') + '</button>';
-    if (global.ScrollHint) global.ScrollHint.autowire(host);
+      }).join('');
     Array.prototype.forEach.call(host.querySelectorAll('[data-station]'), function (b) {
       b.onclick = function () { onPick(b.getAttribute('data-station') || null); };
     });
-    var at = host.querySelector('.chip.on'), strip = host.querySelector('.bd-stations');
+    var at = strip.querySelector('.chip.on');
     if (at && at.offsetLeft + at.offsetWidth > strip.clientWidth) strip.scrollLeft = at.offsetLeft - 16;
     host.querySelector('[data-bdshuffle]').onclick = onShuffle;
   }
@@ -228,7 +232,7 @@
             var id = b.getAttribute('data-sec');
             band.cue(id);
             var q = band.position();
-            if (band.status() === 'playing') say(q.cued ? whereText({ role: 'form', name: score.charts[id].name }) + ' plays next.' : '');
+            say(band.status() === 'playing' && q.cued ? whereText({ role: 'form', name: score.charts[id].name }) + ' plays next.' : '');
           };
         });
       }
@@ -294,7 +298,7 @@
       if (!wl || wake || document.visibilityState !== 'visible') return;
       wake = 'asking';
       wl.request('screen').then(function (w) {
-        if (gone || band.status() !== 'playing') { wake = null; w.release(); return; }
+        if (gone || band.status() !== 'playing') { wake = null; w.release().catch(function () {}); return; }
         wake = w; w.addEventListener('release', function () { if (wake === w) wake = null; });
       }, function () { wake = null; });
     }

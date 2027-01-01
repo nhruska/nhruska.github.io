@@ -129,6 +129,12 @@ test('a band song is never copied, and lives in Band and All, not in Jams', () =
   assert.ok(/else if \(act && !s\.custom && !s\.band\) \{/.test(book));
   assert.ok(/songsSeg === 'jams'\) \{\s*filtered = filtered\.filter\(function \(rec\) \{ return npKeyFor\(rec\) != null && !rec\.band; \}\)/.test(book));
 });
+test('only a real band song keeps the band queue under Jams, and only when switched on', () => {
+  const own = require(shared('tracks-model.js')).trackKey({ title: 'Band: Little Wing', artist: 'me', key: 'E', mode: 'minor' });
+  assert.ok(/^band:/.test(own), 'a jam named like this shares the prefix');
+  assert.strictEqual(BandUI.song(own), null);
+  assert.ok(/function bandQueue\(\) \{ return songsSeg === 'band' \|\| \(songsSeg === 'jams' && bandOn\(\) && !!global\.BandUI\.song\(nowKey\(\)\)\); \}/.test(book));
+});
 test('a band link waits out the first-run welcome instead of being dropped', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'music', 'play', 'index.html'), 'utf8');
   assert.strictEqual((page.match(/openBandLink\(bandLinked\)/g) || []).length, 1);

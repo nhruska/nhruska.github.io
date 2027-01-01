@@ -287,8 +287,23 @@
     },
     {
       "action": "evalAssert",
+      "label": "a station tap refills the same strip, so nothing is wired twice",
+      "js": "(function(){var s=document.querySelector('#bandBar .bd-stations'),c;document.querySelector('#segBand').click();s.querySelector('[data-station=\"late-night\"]').click();c=s.querySelector('.chip.on');return s===document.querySelector('#bandBar .bd-stations')&&document.querySelectorAll('#bandBar .csh').length>0&&document.querySelectorAll('#bandBar .csh').length<=2&&c.dataset.station==='late-night';})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "filter All by a genre only the band has",
+      "js": "(function(){document.querySelector('#segAll').click();var g=document.querySelector('#genreSel');g.value='Bossa nova';g.dispatchEvent(new Event('change',{bubbles:true}));var r=document.querySelectorAll('#songsList .listItem');return r.length>0&&[].every.call(r,function(e){return /^band:/.test(e.dataset.sid);});})()"
+    },
+    {
+      "action": "evalAssert",
       "label": "Off in Settings closes the player",
       "js": "(function(){document.querySelector('#bandSeg [data-m=\"off\"]').click();return !document.querySelector('[data-band]')&&!document.querySelector('.bt-player').classList.contains('on')&&!document.body.classList.contains('miniplayer');})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and lets go of a genre only the band had",
+      "js": "document.querySelectorAll('#songsList .listItem').length>100&&document.querySelector('#genreSel').value==='all'"
     },
     {
       "action": "evalAssert",

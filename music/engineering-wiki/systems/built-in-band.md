@@ -51,7 +51,7 @@ song opens and `stopBand()` before anything else may sound.
 |---|---|
 | Section (A, B, C) | Playing: a cue, so that section comes next. Paused: jumps there |
 | Loop | Stays in this section |
-| Mix | Lanes on or off, length (Short, Song, Jam), End, tempo |
+| Mix | Lanes on or off, length (Short, Song, Jam: starts the song over), End, tempo |
 | Bar: next, shuffle, x | The same transport the YouTube tracks use |
 
 The solo scale follows the section until the person picks one. It changes only
@@ -83,8 +83,8 @@ The sounds and recipes came from outside this repo. Nothing on screen did: every
   with the switch off too, so a setlist never loses a song.
 - Band songs never merge with a catalog track in `Repertoire.build`.
 - They list in Band and at the end of All. Jams stays the video list, and its
-  Next never leads to a band song. A band song still playing while Jams is open
-  is followed by another band song.
+  Next never leads to a band song. With the switch on, a band song still playing
+  while Jams is open is followed by another band song.
 - There is no Edit on a band song: a copy would lose its band.
 - Turning the switch off while the band plays closes the player.
 
