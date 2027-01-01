@@ -1155,7 +1155,7 @@
       if (!el.bandBar.hidden) global.BandUI.renderStations(el.bandBar, bandStation, setBandStation, function () {
         if (setShuffleCb) setShuffleCb(true);
         playNeighbor('next', true, null);
-      });
+      }, global.Tracks && global.Tracks.ICON_SHUFFLE);
     }
     function setBandStation(slug) { bandStation = slug; renderBandBar(); renderSongs(); }
     document.addEventListener('music:band', function () {

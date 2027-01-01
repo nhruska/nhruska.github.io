@@ -58,6 +58,21 @@ tonic fixes at least two notes (`BandGuide.sectionMode`).
 
 A hidden page pauses the band, and it resumes from the top of that bar.
 
+## Which primitive draws what [STABLE]
+
+The sounds and recipes came from outside this repo. Nothing on screen did: every control is an existing class from [component-conventions.md](../ux-philosophy/component-conventions.md), and `band.css` only lays them out. `test/band-css-lint.test.js` fails on a colour or radius literal, a button that is not a shared primitive, or a rule that repaints one.
+
+| On screen | Primitive |
+|---|---|
+| Band segment | `.modeSwitch.songsSeg` |
+| Stations | `.chips` in `.chipScrollWrap` (the scroll chevrons come with it) |
+| Shuffle | `.iconBtn` with the player's own shuffle glyph (`Tracks.ICON_SHUFFLE`) |
+| Chord now and next | Space Mono, as every chord name |
+| Sections, Loop, Mix, End | `.chip` |
+| Players | `.chips` (outline when on) |
+| Length, tempo | `.modeSwitch` beside `.transposeChip`, the song view's own row |
+| Settings switch | `.themeSeg` / `.thSeg` |
+
 ## Switch, records and storage
 
 - `music.band.v1` is `'1'` or absent. Key row: [data-model.md](data-model.md).

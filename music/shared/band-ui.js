@@ -105,14 +105,15 @@
   }
 
   /* ---- the station strip over the Band list ---- */
-  function renderStations(host, current, onPick, onShuffle) {
+  function renderStations(host, current, onPick, onShuffle, icon) {
     var P = Presets();
-    host.innerHTML = '<div class="chips bd-stations" role="group" aria-label="Stations">'
+    host.innerHTML = '<div class="chipScrollWrap"><div class="chips bd-stations" role="group" aria-label="Stations">'
       + [{ slug: '', name: 'All' }].concat(P.STATIONS).map(function (s) {
         var is = (current || '') === s.slug;
         return '<button class="chip' + (is ? ' on' : '') + '" type="button" data-station="' + esc(s.slug) + '" aria-pressed="' + is + '">' + esc(s.name) + '</button>';
-      }).join('') + '</div>'
-      + '<button class="btn bd-shuffle" type="button" data-bdshuffle>Shuffle</button>';
+      }).join('') + '</div></div>'
+      + '<button class="iconBtn" type="button" data-bdshuffle aria-label="Shuffle the band" title="Shuffle the band">' + (icon || 'Shuffle') + '</button>';
+    if (global.ScrollHint) global.ScrollHint.autowire(host);
     Array.prototype.forEach.call(host.querySelectorAll('[data-station]'), function (b) {
       b.onclick = function () { onPick(b.getAttribute('data-station') || null); };
     });
@@ -137,13 +138,13 @@
       + '</div>'
       + '<p class="bd-say" role="status" data-bdsay></p>'
       + '<div class="bd-more" data-bdpanel hidden>'
-      + '<div class="bd-row" data-bdlanes role="group" aria-label="Players"></div>'
-      + '<div class="bd-row"><div class="themeSeg bd-len" data-bdlen role="radiogroup" aria-label="Length"></div>'
+      + '<div class="chips bd-lanes" data-bdlanes role="group" aria-label="Players"></div>'
+      + '<div class="bd-row"><div class="modeSwitch" data-bdlen role="radiogroup" aria-label="Length"></div>'
+      + '<div class="transposeChip"><button type="button" data-bdslow aria-label="Slower">\u2212</button>'
+      + '<span class="v" data-bdbpm aria-live="polite"></span>'
+      + '<button type="button" data-bdfast aria-label="Faster">+</button></div></div>'
+      + '<div class="bd-row"><p class="bd-hint" data-bdhint></p>'
       + '<button class="chip" type="button" data-bdend>End</button></div>'
-      + '<p class="setHint bd-hint" data-bdhint></p>'
-      + '<div class="bd-row bd-tempo"><button class="iconBtn" type="button" data-bdslow aria-label="Slower">-</button>'
-      + '<span class="bd-bpm" data-bdbpm aria-live="polite"></span>'
-      + '<button class="iconBtn" type="button" data-bdfast aria-label="Faster">+</button></div>'
       + '</div></div>';
   }
 
@@ -255,7 +256,7 @@
       var len = $('[data-bdlen]');
       len.innerHTML = LENGTHS.map(function (x) {
         var is = x[0] === band.mode();
-        return '<button class="thSeg' + (is ? ' on' : '') + '" type="button" role="radio" data-len="' + x[0] + '" aria-checked="' + is + '">' + x[1] + '</button>';
+        return '<button' + (is ? ' class="on"' : '') + ' type="button" role="radio" data-len="' + x[0] + '" aria-checked="' + is + '">' + x[1] + '</button>';
       }).join('');
       Array.prototype.forEach.call(len.children, function (b) {
         b.onclick = function () {

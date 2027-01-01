@@ -587,12 +587,13 @@
         "music/shared/band.css",
         "test/band-engine.test.js",
         "test/band-ui.test.js",
+        "test/band-css-lint.test.js",
         "test/pw/scenarios/band-play.json"
       ],
       "checks": [
         {
           "id": "unit",
-          "cmd": "node test/band-engine.test.js && node test/band-ui.test.js",
+          "cmd": "node test/band-engine.test.js && node test/band-ui.test.js && node test/band-css-lint.test.js",
           "timeout_s": 120
         },
         {
