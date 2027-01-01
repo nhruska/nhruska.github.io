@@ -204,8 +204,10 @@
     };
   }
 
-  // False once this browser refused to keep the recordings (a full phone).
-  var API = { sink: sink, prefetch: prefetch, saved: function () { return saved; }, stop: function () { lost('The band was switched off'); } };
+  // Single recordings by name, for the fretboard: { name: Float32Array }.
+  function samples(names) { return Promise.resolve().then(function () { return ask({ samples: names }); }).then(function (m) { return m.samples; }); }
+  // saved: false once this browser refused to keep the recordings (a full phone).
+  var API = { sink: sink, prefetch: prefetch, samples: samples, saved: function () { return saved; }, stop: function () { lost('The band was switched off'); } };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof window !== 'undefined') window.BandRecorder = API;
 })(typeof window !== 'undefined' ? window : this);

@@ -14,8 +14,9 @@ const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 
 const css = strip(read('music/shared/band.css'));
+const tracks = strip(read('music/shared/tracks.css'));
 const songbook = strip(read('music/shared/songbook.css'));
-const js = read('music/shared/band-ui.js');
+const js = read('music/shared/band-ui.js') + read('music/shared/band-neck.js');
 const html = read('music/play/index.html');
 
 let passed = 0, failed = 0;
@@ -27,10 +28,10 @@ test('the stylesheet has real rules and its comments strip clean', () => {
 test('no colour literal: every colour comes from a shared token', () => {
   assert.deepStrictEqual(css.match(/#[0-9a-fA-F]{3,8}\b(?![^{}]*\{)|\b(?:rgb|hsl)a?\s*\(/g) || [], []);
 });
-test('every token it uses is defined in songbook.css', () => {
+test('every token it uses is defined by the app: songbook.css, or the fretboard dot colors in tracks.css', () => {
   const names = [...new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))];
   assert.ok(names.length >= 6);
-  assert.deepStrictEqual(names.filter((n) => n !== '--k-gap' && !new RegExp(n + '\\s*:').test(songbook)), []);
+  assert.deepStrictEqual(names.filter((n) => n !== '--k-gap' && !new RegExp(n + '\\s*:').test(/^--kx-/.test(n) ? tracks : songbook)), []);
   assert.ok(/--k-gap\s*:/.test(strip(read('music/shared/desk.css'))));
 });
 test('every corner radius is a radius token (the beat dots are circles)', () => {
@@ -41,7 +42,7 @@ test('every button the band draws is an existing primitive, never one of its own
   assert.ok(tags.length >= 9, 'found only ' + tags.length);
   // Bare buttons are the segments of .modeSwitch and .transposeChip, which style their own children.
   const bare = tags.filter((t) => !/class="(chip|iconBtn)\b/.test(t));
-  assert.ok(bare.every((t) => /data-bdslow|data-bdfast/.test(t) || t === "<button' + (is ? ' class=\"on\"' : '') + ' type=\"button\" role=\"radio\" data-len=\"' + x[0] + '\" aria-checked=\"' + is + '\">"), bare.join('\n'));
+  assert.ok(bare.every((t) => /data-bdslow|data-bdfast|data-nk="(?:up|down)"/.test(t) || /^<button class="nk-pad"/.test(t) /* one fret of the playing neck, the only control of its own */ || t === "<button' + (is ? ' class=\"on\"' : '') + ' type=\"button\" role=\"radio\" data-len=\"' + x[0] + '\" aria-checked=\"' + is + '\">"), bare.join('\n'));
   ['modeSwitch', 'transposeChip', 'chipScrollWrap', 'chips'].forEach((c) => {
     assert.ok(new RegExp('class="' + c + '\\b').test(js), 'the band no longer uses .' + c);
     assert.ok(songbook.includes('.' + c + '{'), '.' + c + ' is gone from songbook.css');

@@ -59,7 +59,7 @@
   var DEFS = {
     // Matches diagram.js's isRoot fill/stroke.
     root: {
-      label: 'Root - the scale\'s home note',
+      label: 'Root - home of the scale, or of the chord',
       swatch: function () { return dotSvg('kxDot kx-root', 'fill:var(--accent);stroke:var(--accent-dim)'); }
     },
     // Matches diagram.js's 'chord' class fill/stroke.

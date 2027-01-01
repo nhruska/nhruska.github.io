@@ -1384,7 +1384,8 @@
         // Fast segmented control). Sits at the TOP of the solo
         // section, ahead of the notes line, so it reads as the section's
         // primary controls rather than one more inline label decoration.
-        + '<div class="bt-st-sec"><div class="bt-st-ctrlrow" data-ctrlrow>'
+        + '<div class="bt-st-sec"><div class="bt-st-ctrlrow' + (t.band ? ' band' : '') + '" data-ctrlrow>'
+        + (t.band ? '<button class="chip" data-bandneck type="button">Play along</button>' : '')
         // Beside the band this is the second thing to play, so it says which one it is.
         + '<button class="' + (t.band ? 'chip' : 'iconBtn soundToggle bt-st-soundtoggle') + '" data-soundtoggle type="button" aria-label="Hear this scale" aria-pressed="false">' + (t.band ? 'Scale' : PLAY_SVG) + '</button>'
         + '<button class="bt-st-speedbtn" data-speedtoggle type="button">' + esc(TEMPO_LABEL[tempo] || TEMPO_LABEL[TEMPO_DEFAULT]) + '</button>'
@@ -2600,11 +2601,14 @@
       } else if (o.startMini && nowPlaying) {
         minimizeStudio(true); // round 19: a new song keeps its theater (scrimmed) so Skip is reachable
       } else {
-        if (window.NavHistory) window.NavHistory.open('studio', dismissStudio);
+        // Under the fretboard the Studio keeps the back step it already has.
+        if (window.NavHistory && !(global.BandNeck && global.BandNeck.isOpen())) window.NavHistory.open('studio', dismissStudio);
         dispatchNowPlaying();
       }
       // o.cue (a link, so no tap yet) opens the band ready but silent.
       if (t.band) {
+        var neckBtn = elPlayer.querySelector('[data-bandneck]');
+        if (neckBtn) neckBtn.onclick = function () { global.BandNeck.open({ now: global.BandUI.now, icons: { play: ICON_PLAY, pause: ICON_PAUSE }, profile: pack && pack.id }); };
         bandCtl = global.BandUI.wire(elPlayer, t, {
           state: function (playing) { if (userPaused === !playing) return; userPaused = !playing; dispatchNowPlaying(); },
           scale: bandScale,

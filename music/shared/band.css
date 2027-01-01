@@ -40,6 +40,46 @@
 .bd-picks .filterField{flex:1 1 130px;}
 /* .modeSwitch button sets display, which would beat the hidden attribute. */
 .songsSeg #segBand[hidden]{display:none;}
+/* Beside the band the scale plays at one speed, and that space opens the fretboard. */
+.bt-st-ctrlrow.band .bt-st-speedbtn{display:none;}
+/* The fretboard (band-neck.js): the neck gets every pixel the header leaves. */
+.nk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:4px;background:var(--bg);color:var(--txt);
+  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 10px);}
+.nk [hidden]{display:none;}
+.nk-top{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.nk-now{flex:1 1 150px;min-width:0;}
+.nk-chords{margin:0;display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;}
+.nk-chords .bd-chord{font-size:1.3rem;}
+.nk-then{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;color:var(--txt-soft);}
+.nk-then b{font-family:'Space Mono',monospace;}
+.nk-tools{flex:1 1 100%;display:flex;align-items:center;gap:6px;min-width:0;}
+.nk-scale{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.82rem;color:var(--txt);}
+.nk-frets{flex:0 0 auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));text-align:center;font-size:.72rem;color:var(--txt-dim);font-variant-numeric:tabular-nums;}
+.nk-frets .on{color:var(--txt);font-weight:700;}
+.nk-board{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(0,96px);align-content:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+/* One fret of one string: the whole box is the target, the dot is only the sign. */
+.nk-pad{position:relative;margin:0;padding:0;border:0;border-right:1px solid var(--dg-grid);display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(var(--dg-grid),var(--dg-grid)) center/100% 2px no-repeat;font-family:inherit;cursor:pointer;touch-action:none;}
+.nk-pad i{position:relative;display:flex;align-items:center;justify-content:center;height:min(38px,calc(100% - 8px));aspect-ratio:1;box-sizing:border-box;border-radius:50%;
+  border:2px solid var(--dg-dot-line);background:var(--dg-dot);color:var(--dg-note);font-style:normal;font-weight:700;font-size:.9rem;line-height:1;}
+.nk-root i{background:var(--accent);border-color:var(--accent-dim);color:var(--on-accent);}
+.nk-chord i{background:var(--kx-chord);border-color:var(--kx-chord);color:var(--kx-chord-ink);}
+.nk-ghost i{background:var(--surface);border-color:var(--kx-ghost);color:var(--txt-soft);}
+.nk-off i{background:var(--surface);border-color:transparent;color:var(--txt-dim);}
+.nk-off:disabled i{opacity:0;}
+.nk-next i{outline:3px solid var(--accent-ink);outline-offset:1px;}
+.nk-color i::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:currentColor;}
+.nk-pad.ringing i{background:var(--sound-bg);border-color:var(--sound-line);color:var(--sound-line);}
+.nk-pad:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px;}
+.nk-opts{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 0;}
+.nk-opts > *{flex:0 0 auto;}
+.nk-chips{display:flex;flex-wrap:wrap;gap:6px;}
+@media (orientation:landscape) and (max-height:520px){
+  .nk{gap:2px;padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px);}
+  .nk-top{flex-wrap:nowrap;}
+  .nk-tools{flex:0 1 auto;}
+}
 /* The station strip: chips scroll, Shuffle stays put. */
 .bandBar{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
 .bandBar[hidden]{display:none;}

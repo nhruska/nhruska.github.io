@@ -8,7 +8,8 @@
  *     same tonic fixes at least two missing notes (counted once a bar). So
  *     D Dorian stays D Dorian over Dm9 - G13 in both directions.
  *   landing(from, to, scalePcs) the smallest move from a 3rd / 7th of this chord
- *     to a 3rd / 7th of the next one, plus the note both chords share.
+ *     to a 3rd / 7th of the next one, plus the note both chords share. With a list of
+ *     pitch classes, only moves that stay inside it (a five-note shape).
  *
  *   borrowed(chord, tonic, mode) the chord's own notes that the scale lacks, and
  *     the scale note each one stands in for: in D Dorian, Bbmaj7 wants Bb, not B.
@@ -106,7 +107,7 @@
   // a half step beats a whole step, then a note that moves beats one both chords share,
   // then a 3rd or 7th beats the root. The Band Library's own rule, step for step.
   // -> { from, to, semis, degree, keep } with pcs + names, or null.
-  function landing(fromChord, toChord, tonic, mode) {
+  function landing(fromChord, toChord, tonic, mode, within) {
     var S = score(), a = S.parseChord(fromChord), b = S.parseChord(toChord);
     if (!a || !b || a.token === b.token) return null;
     var src = coreTones(a), dst = coreTones(b), best = null;
@@ -114,6 +115,7 @@
       dst.forEach(function (to, i) {
         var d = mod12(to - from); if (d > 6) d -= 12;
         if (!d || Math.abs(d) > 2) return;
+        if (within && (within.indexOf(from) < 0 || within.indexOf(to) < 0)) return;
         var rank = Math.abs(d) * 8 + (src.indexOf(to) >= 0 ? 4 : 0) + (i === 0 ? 1 : 0);
         if (!best || rank < best.rank) best = { rank: rank, from: from, to: to, semis: d };
       });
@@ -128,7 +130,10 @@
     };
   }
 
-  var API = { CANDIDATES: CANDIDATES, scalePcs: scalePcs, missing: missing, sectionMode: sectionMode, bestMode: bestMode, landing: landing, borrowed: borrowed, toneNames: toneNames, noteName: noteName };
+  // "C down to B, 3rd of G13."
+  function moveText(g, next) { return g.fromName + (g.semis > 0 ? ' up' : ' down') + ' to ' + g.toName + ', ' + g.degree + ' of ' + next + '.'; }
+
+  var API = { CANDIDATES: CANDIDATES, scalePcs: scalePcs, missing: missing, sectionMode: sectionMode, bestMode: bestMode, landing: landing, moveText: moveText, borrowed: borrowed, toneNames: toneNames, noteName: noteName };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof window !== 'undefined') window.BandGuide = API;
 })(typeof window !== 'undefined' ? window : this);

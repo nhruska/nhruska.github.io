@@ -823,3 +823,8 @@ cache. If they cannot load the band says so, it never swaps in the simple sound.
 follows the original's rule, names each note from its chord, says which note a
 borrowed chord changes, and is ringed on the neck. Chords carry Roman numerals. New modules band-players, band-pack, band-worker,
 band-recorder. One additive key, music.bandsound.v1 (D-BAND-RECORDED). [#402]
+M-BAND-NECK (2027-01-01, PR #402): v402-13->v402-14 - Play along opens a
+full-screen fretboard you play by touch over a band song: ukulele, guitar or
+bass strings, six recorded sounds, slides, bends, vibrato, hammer-ons, snap to
+the beat and a landing drill. New module band-neck, in CORE. One additive key,
+music.neck.v1. The speed button is hidden on band songs, whose tempo is in Mix. [#402]

@@ -1,0 +1,248 @@
+{
+  "name": "band-neck",
+  "viewport": {
+    "width": 412,
+    "height": 923
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&preset=band:signal-alley"
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen for the neck's own notes, and for practice events",
+      "js": "(function(){window.__n=[];window.__ev=[];document.addEventListener('band:practice',function(e){window.__ev.push(e.detail)});var P=AudioBufferSourceNode.prototype,o=P.start;P.start=function(t){if(document.querySelector('.nk')&&this.detune.value===0&&this.buffer)window.__n.push({wait:t-this.context.currentTime,peak:this.buffer.getChannelData(0).reduce(function(m,v){return Math.max(m,Math.abs(v))},0),rate:this.playbackRate.value,latency:this.context.baseLatency});return o.apply(this,arguments)};return true})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bandneck]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".nk-pad"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "evalAssert",
+      "label": "Signal Alley opens in D Dorian, C down to B, hold F",
+      "js": "document.querySelector('.nk-scale').textContent==='D Dorian'&&/C down to B, 3rd of G13\\. Hold F\\./.test(document.querySelector('[data-nkcue]').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "B is ringed on every string that has it, and nothing else is",
+      "js": "(function(){var r=document.querySelectorAll('.nk-next');return r.length>=3&&Array.from(r).every(function(b){return b.textContent.trim()==='B'})})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "everything fits at 412, 44px controls",
+      "js": "document.documentElement.scrollWidth<=document.documentElement.clientWidth&&Array.from(document.querySelectorAll('.nk button:not(.nk-pad),.nk select')).filter(function(e){return e.getClientRects().length}).every(function(e){var r=e.getBoundingClientRect();return e.offsetHeight>=44&&e.offsetWidth>=44&&r.left>=0&&r.right<=innerWidth+0.5})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "four strings, eight frets, all on screen",
+      "js": "(function(){var b=document.querySelector('.nk-board').getBoundingClientRect(),p=Array.from(document.querySelectorAll('.nk-pad')).map(function(e){return e.getBoundingClientRect()});return b.bottom<=innerHeight+0.5&&p.length===32&&p.every(function(r){return r.width>=36&&r.height>=32&&r.top>=b.top-1&&r.bottom<=b.bottom+1})})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "nothing plays until it is touched",
+      "js": "window.__n.length===0"
+    },
+    {
+      "action": "tap",
+      "selector": ".nk-pad[data-row=\"0\"]:not(:disabled)"
+    },
+    {
+      "action": "wait",
+      "ms": 150
+    },
+    {
+      "action": "evalAssert",
+      "label": "a touch plays a real recording at once",
+      "js": "window.__n.length===1&&window.__n[0].peak>0.02&&window.__n[0].wait<=0.001"
+    },
+    {
+      "action": "evalAssert",
+      "label": "no event while the song is stopped",
+      "js": "window.__ev.length===0"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nk=\"play\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 1800
+    },
+    {
+      "action": "tap",
+      "selector": ".nk-pad[data-row=\"1\"]:not(:disabled)"
+    },
+    {
+      "action": "wait",
+      "ms": 150
+    },
+    {
+      "action": "evalAssert",
+      "label": "while it plays, a touch says where in the song it was",
+      "js": "(function(){var e=window.__ev[0];return window.__ev.length===1&&e.song==='Signal Alley'&&e.scale==='D Dorian'&&e.bar>=1&&typeof e.note==='number'})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "neck-412"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nk=\"options\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "options fit",
+      "js": "document.documentElement.scrollWidth<=document.documentElement.clientWidth&&Array.from(document.querySelectorAll('.nk button:not(.nk-pad),.nk select')).filter(function(e){return e.getClientRects().length}).every(function(e){var r=e.getBoundingClientRect();return e.offsetHeight>=44&&e.offsetWidth>=44&&r.left>=0&&r.right<=innerWidth+0.5})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "seven modes of the same notes and three shapes",
+      "js": "(function(){var g=document.querySelectorAll('[data-nksel=\"scale\"] optgroup');return g.length===3&&g[1].children.length===7&&g[2].children.length===3})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "six strings and an electric sound",
+      "js": "(function(){[['layout','guitar'],['sound','electric']].forEach(function(x){var s=document.querySelector('[data-nksel=\"'+x[0]+'\"]');s.value=x[1];if(s.value!==x[1])throw 0;s.dispatchEvent(new Event('change',{bubbles:true}))});return true})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nk=\"options\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "six strings, all on screen",
+      "js": "(function(){var b=document.querySelector('.nk-board').getBoundingClientRect(),p=Array.from(document.querySelectorAll('.nk-pad')).map(function(e){return e.getBoundingClientRect()});return b.bottom<=innerHeight+0.5&&p.length===48&&p.every(function(r){return r.width>=36&&r.height>=32&&r.top>=b.top-1&&r.bottom<=b.bottom+1})})()"
+    },
+    {
+      "action": "resize",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "fits at 360",
+      "js": "document.documentElement.scrollWidth<=document.documentElement.clientWidth&&Array.from(document.querySelectorAll('.nk button:not(.nk-pad),.nk select')).filter(function(e){return e.getClientRects().length}).every(function(e){var r=e.getBoundingClientRect();return e.offsetHeight>=44&&e.offsetWidth>=44&&r.left>=0&&r.right<=innerWidth+0.5})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "neck fits at 360",
+      "js": "(function(){var b=document.querySelector('.nk-board').getBoundingClientRect(),p=Array.from(document.querySelectorAll('.nk-pad')).map(function(e){return e.getBoundingClientRect()});return b.bottom<=innerHeight+0.5&&p.length===48&&p.every(function(r){return r.width>=36&&r.height>=32&&r.top>=b.top-1&&r.bottom<=b.bottom+1})})()"
+    },
+    {
+      "action": "resize",
+      "width": 915,
+      "height": 412
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "fits in landscape",
+      "js": "document.documentElement.scrollWidth<=document.documentElement.clientWidth&&Array.from(document.querySelectorAll('.nk button:not(.nk-pad),.nk select')).filter(function(e){return e.getClientRects().length}).every(function(e){var r=e.getBoundingClientRect();return e.offsetHeight>=44&&e.offsetWidth>=44&&r.left>=0&&r.right<=innerWidth+0.5})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "neck fits in landscape",
+      "js": "(function(){var b=document.querySelector('.nk-board').getBoundingClientRect(),p=Array.from(document.querySelectorAll('.nk-pad')).map(function(e){return e.getBoundingClientRect()});return b.bottom<=innerHeight+0.5&&p.length===48&&p.every(function(r){return r.width>=36&&r.height>=32&&r.top>=b.top-1&&r.bottom<=b.bottom+1})})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "neck-915"
+    },
+    {
+      "action": "resize",
+      "width": 616,
+      "height": 300
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "fits in a short landscape",
+      "js": "document.documentElement.scrollWidth<=document.documentElement.clientWidth&&Array.from(document.querySelectorAll('.nk button:not(.nk-pad),.nk select')).filter(function(e){return e.getClientRects().length}).every(function(e){var r=e.getBoundingClientRect();return e.offsetHeight>=44&&e.offsetWidth>=44&&r.left>=0&&r.right<=innerWidth+0.5})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "neck fits a short landscape",
+      "js": "(function(){var b=document.querySelector('.nk-board').getBoundingClientRect(),p=Array.from(document.querySelectorAll('.nk-pad')).map(function(e){return e.getBoundingClientRect()});return b.bottom<=innerHeight+0.5&&p.length===48&&p.every(function(r){return r.width>=36&&r.height>=32&&r.top>=b.top-1&&r.bottom<=b.bottom+1})})()"
+    },
+    {
+      "action": "resize",
+      "width": 412,
+      "height": 923
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "press",
+      "key": "Escape"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "closing it leaves the song playing in the Studio",
+      "js": "!document.querySelector('.nk')&&!document.querySelector('.bt-player').classList.contains('npPaused')&&document.querySelector('.bt-studio').offsetWidth>0"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bandneck]"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the choice of strings is remembered",
+      "js": "document.querySelectorAll('.nk-pad').length===48"
+    },
+    {
+      "action": "evalAssert",
+      "label": "back closes the neck only",
+      "js": "(function(){history.back();return true})()"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the Studio is still there",
+      "js": "!document.querySelector('.nk')&&document.querySelector('.bt-studio').offsetWidth>0"
+    }
+  ]
+}

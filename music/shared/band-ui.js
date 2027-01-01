@@ -230,7 +230,7 @@
     var mode = Guide().sectionMode(p.inst.chords, score.tonic, score.mode);
     var b = Guide().borrowed(p.chord.chord, score.tonic, mode)[0];
     var out = b ? (b.not ? b.name + ' here, not ' + b.not + '.' : b.name + ' fits here.') : '';
-    if (g && g.to != null) out += ' ' + g.fromName + (g.semis > 0 ? ' up' : ' down') + ' to ' + g.toName + ', ' + g.degree + ' of ' + p.next.name + '.';
+    if (g && g.to != null) out += ' ' + Guide().moveText(g, p.next.name);
     if (g && g.keepName && g.keep !== g.to && (!b || g.to == null)) out += ' ' + (g.to == null ? g.keepName + ' fits both chords.' : 'Hold ' + g.keepName + '.');
     return out.trim();
   }
@@ -255,6 +255,8 @@
   }
   var session = { mode: 'song', muted: {}, feel: 1, energy: 1 }; // carried from song to song, not stored
 
+  // The band song in the player bar, for the fretboard (band-neck.js). null: none.
+  var current = null;
   function wire(root, track, hooks, o) {
     o = o || {};
     var mine = track.score, preset = mine ? null : Presets().byId(track.band);
@@ -499,6 +501,7 @@
     paintChord(first);
     if (o.play) band.play(); else paintState({ status: band.status() }); // cued: the button says Play
 
+    var mineNow = current = { transport: band, score: score, title: track.title || '' };
     return {
       transport: band,
       // The Studio drew a different key or scale: say again what this section wants.
@@ -506,6 +509,7 @@
       dispose: function () {
         if (gone) return;
         gone = true; onDownload = null;
+        if (current === mineNow) current = null;
         if (timer) clearInterval(timer);
         cleanup.forEach(function (fn) { fn(); });
         letSleep();
@@ -517,6 +521,7 @@
   var API = {
     FLAG: FLAG, on: on, setOn: setOn, startVisit: startVisit, songs: songs, song: song, own: own, inStation: inStation,
     link: link, renderStations: renderStations, panelHtml: panelHtml, cueText: cueText, wire: wire,
+    now: function () { return current; },
     bag: function (r) { return Score().bag(r); }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

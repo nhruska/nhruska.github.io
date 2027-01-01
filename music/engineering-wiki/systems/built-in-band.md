@@ -25,7 +25,8 @@
 | `music/shared/band-voices.js` (`BandVoices`) | The simple band: each instrument as math, one note to samples | no |
 | `music/shared/band-engine.js` (`BandEngine`) | `transport` (the clock, cue, loop, finish, sound) and the simple `sink` | no |
 | `music/shared/band-ui.js` (`BandUI`) | The switch, the song records, the links, the Studio panel | yes |
-| `music/shared/band.css` | The panel (`.bd*`) and station strip (`.bandBar`) | - |
+| `music/shared/band-neck.js` (`BandNeck`) | The full-screen fretboard you play along on | yes |
+| `music/shared/band.css` | The panel (`.bd*`), station strip (`.bandBar`) and fretboard (`.nk*`) | - |
 
 tracks.js stays the one playback owner. It calls `BandUI.wire()` when a band
 song opens and `stopBand()` before anything else may sound.
@@ -130,6 +131,28 @@ tonic fixes at least two notes (`BandGuide.sectionMode`).
 - Nothing to say (a repeated chord, the end) leaves the line empty. It never moves the page.
 - A screen reader hears the section name once a section, not every chord.
 
+## The playable fretboard
+
+**Play along** in a band song's Studio opens `BandNeck` over the whole screen: eight frets,
+every string, played by touch with the band's own recordings. Strings (ukulele, guitar,
+bass) and sound are picked apart, so a ukulele can sound like a banjo.
+
+- **It owns no song.** It reads `BandUI.now()` and follows into the next song. Back closes
+  the neck only, and the band plays on.
+- **Its own audio context**, set for the shortest delay. A touch sounds at once unless Snap
+  to the beat is on. No recording, no sound: nothing is made up.
+- **Strings behave.** One note per string. Slide along it (7 frets at most), hold then pull
+  to bend (2 frets), rock for vibrato, touch a second fret to hammer on, lift it to pull off.
+  Piano takes none of these.
+- **Dots mean what the Studio's mean** ([legend.js](../../shared/legend.js)), plus a small mark on
+  the note that gives the mode its sound. Only notes that fit is a guide, and off it plays every fret.
+- **Scale:** home (default), each chord's own, home five notes, the seven modes of the same
+  notes, or three five-note shapes. A landing outside a five-note shape is not asked for.
+- **Practice changes** scores a landing: play the note that moves, then the ringed one, from
+  60 ms before the change to one beat after. Save practice notes writes the last 512 as a file.
+- Every touch while the song plays fires `band:practice` on `document` (song, section, bar,
+  beat, note, chord, scale).
+
 A hidden page pauses the band. The next tap on Play starts from the top of that bar.
 
 ## Which primitive draws what [STABLE]
@@ -148,6 +171,8 @@ The sounds and recipes came from outside this repo. Nothing on screen did: every
 | Style, bass, keys and the rest | `.filterField` + `.filterSel` |
 | Recorded or Simple | `.modeSwitch` |
 | Settings switch | `.themeSeg` / `.thSeg` |
+| Fretboard header and options | `.backBtn`, `.iconBtn`, `.transposeChip`, `.chip`, `.filterSel` |
+| One fret of one string | `.nk-pad`, its own: no other control is played |
 
 ## Switch, records and storage
 
@@ -178,7 +203,8 @@ A link that also carries `jam` or `yt` is a jam link, and the band ignores it.
 
 ## Not built
 
-Transposing inside the panel, saving a take, and single-instrument volume sliders.
+Transposing inside the panel, saving a take, single-instrument volume sliders, and the
+playable fretboard for YouTube tracks (it needs the band's chords and clock).
 Your own songs: [song-recipes.md](song-recipes.md).
 
 ## Verification
@@ -190,6 +216,8 @@ Your own songs: [song-recipes.md](song-recipes.md).
 | Licenses, checksums, and that every song, style, bass and keys renders | `test/band-pack.test.js` |
 | Download once, recorded with the network off, restyle, your own song on the same players | `test/pw/scenarios/band-recorded.json` |
 | Switch, records, links, one-player wiring | `test/band-ui.test.js` |
+| Which recording each fret plays, what each dot means, landings, bends and slides | `test/band-neck.test.js` |
+| Open, touch, play along, options, five screen sizes, back | `test/pw/scenarios/band-neck.json` |
 | Off by default, play with the network off, cue, mix, YouTube takes over, links | `test/pw/scenarios/band-play.json` |
 
 How it sounds on a real phone is a listening check. No test covers it.
