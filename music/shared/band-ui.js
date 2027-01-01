@@ -123,7 +123,8 @@
       b.onclick = function () { onPick(b.getAttribute('data-station') || null); };
     });
     var at = strip.querySelector('.chip.on');
-    if (at && at.offsetLeft + at.offsetWidth > strip.clientWidth) strip.scrollLeft = at.offsetLeft - 16;
+    // The strip keeps its scroll, so the picked station can be out of view on either side.
+    if (at && (at.offsetLeft < strip.scrollLeft || at.offsetLeft + at.offsetWidth > strip.scrollLeft + strip.clientWidth)) strip.scrollLeft = at.offsetLeft - 16;
     host.querySelector('[data-bdshuffle]').onclick = onShuffle;
   }
 

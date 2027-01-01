@@ -1032,7 +1032,7 @@
     // view's playable pool, re-derived from STATE at advance time (not a
     // snapshot) - All holds every playable row, Jams all but the band's, and the
     // Setlist segment walks the set in its hand order. A band song still playing
-    // under the Jams list keeps the band's queue: it never turns into a video.
+    // under the Jams list keeps the band's queue while the switch is on.
     // Search/genre/key filters apply exactly as rendered.
     function nowKey() { var np = getNowPlayingCb ? getNowPlayingCb() : null; return np ? np.key : null; }
     function bandQueue() { return songsSeg === 'band' || (songsSeg === 'jams' && bandOn() && !!global.BandUI.song(nowKey())); }

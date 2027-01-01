@@ -292,6 +292,11 @@
     },
     {
       "action": "evalAssert",
+      "label": "coming back to Band shows the picked station, whichever way the strip was swiped",
+      "js": "(function(){var s=document.querySelector('#bandBar .bd-stations');function seen(){var a=s.querySelector('.chip.on').getBoundingClientRect(),r=s.getBoundingClientRect();return a.left>=r.left-1&&a.right<=r.right+1;}function back(x){s.scrollLeft=x;var moved=!seen();document.querySelector('#segJams').click();document.querySelector('#segBand').click();return moved&&seen();}s.querySelector('[data-station=\"\"]').click();var left=back(9999);var c=s.querySelectorAll('.chip');c[c.length-1].click();var right=back(0);s.querySelector('[data-station=\"late-night\"]').click();return left&&right;})()"
+    },
+    {
+      "action": "evalAssert",
       "label": "filter All by a genre only the band has",
       "js": "(function(){document.querySelector('#segAll').click();var g=document.querySelector('#genreSel');g.value='Bossa nova';g.dispatchEvent(new Event('change',{bubbles:true}));var r=document.querySelectorAll('#songsList .listItem');return r.length>0&&[].every.call(r,function(e){return /^band:/.test(e.dataset.sid);});})()"
     },
