@@ -44,6 +44,8 @@
 - **Edit renames a song, Continue building changes it.** The Edit form of a song with
   sections has no Chords box and its key is locked (`built` in `repertoire-form.js`):
   the song plays from its sections, so chords typed there would never be heard.
+  A song whose chords were once cleared in that form keeps the box, and chords typed
+  into it replace its old sections.
 - **The same part changes together.** Bars per chord and Swap chords apply to
   every section with the same label and chords. Repeats are per section.
 - **Suggestions stay in the song's key.** In a minor key, a minor loop is built on

@@ -997,7 +997,7 @@
       // detail: the key/scale HUD is their content.
       if (rec.id != null && songById(rec.id)) {
         var s = songById(rec.id);
-        if (s.custom && (!s.seq || !s.seq.length) && !sectionsFromSheet(s.sheet).length) { openEditForm(rec.id); return; }
+        if (s.custom && (!s.seq || !s.seq.length)) { openEditForm(rec.id); return; }
         openPractice(rec.id);
         return;
       }
@@ -6989,7 +6989,10 @@
       if (!cs) return;
       // A song with sections plays from its sheet: chords, key and mode edited here
       // would never be heard. Continue building changes all of it together.
-      var built = !cs.forkOf && sectionsFromSheet(cs.sheet).length > 0;
+      var sections = !cs.forkOf && sectionsFromSheet(cs.sheet).length > 0;
+      // Chords once cleared here leave the old sections behind: that song keeps its
+      // Chords box, and chords typed into it replace those sections.
+      var built = sections && !!(cs.seq && cs.seq.length);
       repForm.open({
         // A fork edits in FORK mode too (chords hidden, its sheet preserved) -
         // the generic form would expose Chords, but rebuildAll keeps the fork's
@@ -6998,6 +7001,7 @@
         mode: 'edit', item: cs, fork: !!cs.forkOf, built: built,
         onSave: function (f) {
           if (built) { f.key = cs.key; f.mode = cs.mode; delete f.seq; }
+          else if (sections && f.seq && f.seq.length) { f.sheet = buildSheetFromSeq(f.seq); f.parts = []; }
           var updated = updateCustomItem(id, f);
           // Reopening the Studio here is the actual regression test for the
           // video-persistence bug (Task 2 success criteria): the video now lives

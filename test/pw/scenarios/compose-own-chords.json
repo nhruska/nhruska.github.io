@@ -166,6 +166,61 @@
     {
       "action": "screenshot",
       "name": "3-back-on-canvas"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a song whose chords the old Edit form cleared",
+      "js": "(function(){var k='roadcase-ukulele-gcea.custom.v1',a=JSON.parse(localStorage.getItem(k));a.forEach(function(x){if(x.t==='Maestro tune 2')delete x.seq;});localStorage.setItem(k,JSON.stringify(a));setTimeout(function(){location.reload();},50);return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "evalAssert",
+      "label": "go to Songs",
+      "js": "(document.querySelector('[data-tab=\"library\"]').click(),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the All list",
+      "js": "(Array.from(document.querySelectorAll('button')).filter(function(b){return b.textContent.trim()==='All'&&b.offsetParent})[0].click(),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 800
+    },
+    {
+      "action": "evalAssert",
+      "label": "open its details",
+      "js": "(function(){var r=Array.from(document.querySelectorAll('#songsList .listItem')).filter(function(x){return /Maestro tune 2/.test(x.textContent)})[0];r.querySelector('button').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "its Edit form still has a Chords box",
+      "js": "!!document.querySelector('.rf-box [data-seq]')&&!document.querySelector('.rf-box [data-key]').disabled"
+    },
+    {
+      "action": "evalAssert",
+      "label": "type new chords",
+      "js": "(function(){document.querySelector('.rf-box [data-seq]').value='Dm G';document.querySelector('.rf-box [data-save]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "they replace the old sections",
+      "js": "(function(){var r=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')).filter(function(x){return x.t==='Maestro tune 2'})[0];return /\\[Dm\\]/.test(JSON.stringify(r.sheet))&&!/Cmaj7/.test(JSON.stringify(r.sheet))&&r.seq.join(' ')==='Dm G';})()"
     }
   ]
 }

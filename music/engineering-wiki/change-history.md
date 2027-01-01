@@ -807,7 +807,7 @@ and a note to land on, and has section cues, Loop and Mix. ?band=1 links open
 a station or a song. New modules band-presets, band-score, band-guide,
 band-voices, band-engine, band-ui and band.css, all in CORE. One additive key,
 music.band.v1 (D-BAND-BUILT-IN, D-BAND-RECIPES-FROZEN). [#402]
-M-SONG-RECIPES (2027-01-01, PR #402): v402-6->v402-11 - Compose writes a whole
+M-SONG-RECIPES (2027-01-01, PR #402): v402-6->v402-12 - Compose writes a whole
 song from a style with its key, tempo and form already chosen, adds a suggested
 section in one tap, and plays your song on the built-in band, from the canvas,
 the song view and the Studio. Sections gain bars per chord, repeats and Swap
