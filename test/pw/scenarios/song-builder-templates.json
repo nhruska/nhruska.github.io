@@ -1,6 +1,6 @@
 {
   "name": "song-builder-templates",
-  "note": "M-13 g1 TEMPLATE-SUGGESTED SECTIONS (the M-12 -> M-13 payoff). Persona at 412x915: build a Verse (C-F-G), Add as Verse, then Clear the canvas. The buffer is non-empty + the progression is empty, so the SONG tray now offers proven-progression chips (SongTemplates.forSection) realized in the song's key. Switch the suggestion label to Chorus, tap the first chip -> the progression fills through the chord-add path (slots > 0, A3 clear-undo invalidated) and the add-row label is pre-set to Chorus. Add as Chorus, Assemble -> the song view shows BOTH Verse + Chorus headers. Red-first: #songSuggest does not exist on unmodified main, so step 12 (assertVisible #songSuggest) fails there. GREEN requires song-templates.js wired into play/index.html + sw.js CORE (a coupled parent merge step) so the chips populate. S-COMPOSE-CALM (2026-07-19): first capture enters via the Save sheet (grow/add); later captures ride the Build-the-chords hop; every capture clears the strip and lands on the canvas.",
+  "note": "M-13 g1 TEMPLATE-SUGGESTED SECTIONS (the M-12 -> M-13 payoff). Persona at 412x915: build a Verse (C-F-G), Add as Verse, then Clear the canvas. The buffer is non-empty + the progression is empty, so the SONG tray now offers proven-progression chips (SongTemplates.forSection) realized in the song's key. Switch the suggestion label to Chorus, tap the first chip -> the section is ON the song in that one tap (operator ask 2027-01-01: no barrier between a suggestion and a song), and the chips move on to the next section. Assemble -> the song view shows BOTH Verse + Chorus headers. Red-first: #songSuggest does not exist on unmodified main, so step 12 (assertVisible #songSuggest) fails there. GREEN requires song-templates.js wired into play/index.html + sw.js CORE (a coupled parent merge step) so the chips populate. S-COMPOSE-CALM (2026-07-19): first capture enters via the Save sheet (grow/add); later captures ride the Build-the-chords hop; every capture clears the strip and lands on the canvas.",
   "viewport": {
     "width": 412,
     "height": 915
@@ -136,8 +136,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "chip fills the progression (slots > 0) via the chord-add path",
-      "js": "document.querySelectorAll('#prog .slot').length > 0"
+      "label": "one tap adds the section to the song, labelled Chorus, strip untouched",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]');return b.length===2 && b[1].label==='Chorus' && b[1].seq.length>0 && document.querySelectorAll('#prog .slot').length===0;})()"
     },
     {
       "action": "evalAssert",
@@ -146,16 +146,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "the seeded section carries forward - add-row label pre-set to Chorus",
-      "js": "document.getElementById('songSectSel').value === 'Chorus'"
-    },
-    {
-      "action": "tap",
-      "selector": "#songAddBtn"
-    },
-    {
-      "action": "wait",
-      "ms": 450
+      "label": "the chips move on to the section the song needs next (Verse)",
+      "js": "!!document.querySelector('#songSuggest .chordSegBtn[data-label=\"Verse\"].on')"
     },
     {
       "action": "wait",

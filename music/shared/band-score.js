@@ -29,7 +29,7 @@
   var PPQ = 480, BEATS = 4, BAR = PPQ * BEATS, STEP = PPQ / 4;
   var LANES = ['drums', 'bass', 'keys', 'guitar'];
   var MODES = ['groove', 'song', 'jam'];
-  var MAX_SECTIONS = 12, MAX_SECTION_BARS = 64;
+  var MAX_SECTIONS = 48, MAX_SECTION_BARS = 64;
   var ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   var PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -51,7 +51,18 @@
     '9':    { tones: [0, 4, 7, 10, 14], comp: [4, 7, 10, 14], shape: '7' },
     'm9':   { tones: [0, 3, 7, 10, 14], comp: [3, 7, 10, 14], shape: 'm7' },
     'maj9': { tones: [0, 4, 7, 11, 14], comp: [4, 7, 11, 14], shape: 'maj7' },
-    '13':   { tones: [0, 4, 7, 10, 14, 21], comp: [4, 10, 14, 21], shape: '7' }
+    '13':   { tones: [0, 4, 7, 10, 14, 21], comp: [4, 10, 14, 21], shape: '7' },
+    // Chords a player can bring that no preset uses. A sus chord's 4th or 2nd sits
+    // where the third would.
+    'dim':  { tones: [0, 3, 6], comp: [0, 3, 6], shape: 'dim' },
+    'dim7': { tones: [0, 3, 6, 9], comp: [3, 6, 9], shape: 'dim7' },
+    'm7b5': { tones: [0, 3, 6, 10], comp: [3, 6, 10], shape: 'm7b5' },
+    'aug':  { tones: [0, 4, 8], comp: [0, 4, 8], shape: 'aug' },
+    'sus2': { tones: [0, 2, 7], comp: [0, 2, 7], shape: 'sus2' },
+    'sus4': { tones: [0, 5, 7], comp: [0, 5, 7], shape: 'sus4' },
+    '6':    { tones: [0, 4, 7, 9], comp: [4, 7, 9], shape: '6' },
+    'm6':   { tones: [0, 3, 7, 9], comp: [3, 7, 9], shape: 'm6' },
+    'add9': { tones: [0, 4, 7, 14], comp: [4, 7, 14], shape: 'add9' }
   };
   function mod12(n) { return ((n % 12) + 12) % 12; }
   function notePc(name) {
@@ -120,7 +131,8 @@
     var C = circle(), m = /^([A-G]#?)(.*)$/.exec(token);
     return (C && C.noteInKey && m) ? C.noteInKey(tonic, mode, m[1]) + m[2] : token;
   }
-  function makeChart(id, name, events, tonic, mode) {
+  // feel: which of the groove's parts (A, B, C) this chart plays; its own id if absent.
+  function makeChart(id, name, events, tonic, mode, feel) {
     var at = 0;
     var chords = events.map(function (e) {
       var p = parseChord(e.chord);
@@ -133,7 +145,7 @@
     });
     if (!at || at % BAR) throw new Error('band-score: section ' + id + ' does not fill whole bars');
     if (at / BAR > MAX_SECTION_BARS) throw new Error('band-score: section ' + id + ' is too long');
-    return { id: id, name: name, bars: at / BAR, ticks: at, chords: chords };
+    return { id: id, name: name, feel: feel || id, bars: at / BAR, ticks: at, chords: chords };
   }
   function clampBpm(bpm) { var n = Math.round(Number(bpm)); return isFinite(n) && n > 0 ? Math.max(40, Math.min(220, n)) : 100; }
   function assemble(base, charts, order) {
@@ -142,7 +154,7 @@
     return freeze({
       schema: SCHEMA, engine: ENGINE, profile: PROFILE, ppq: PPQ, meter: [BEATS, 4],
       id: base.id, title: base.title, genre: base.genre, take: base.take, seed: base.seed >>> 0,
-      tonic: base.tonic, tonicName: base.tonicName, mode: base.mode, bpm: base.bpm,
+      tonic: base.tonic, tonicName: base.tonicName, mode: base.mode, bpm: base.bpm, written: !!base.written,
       charts: byId, chartIds: charts.map(function (c) { return c.id; }), order: order
     });
   }
@@ -166,18 +178,19 @@
   }
   // A score from explicit timed sections: [{ id, name, chords: [{ chord, beats }] }].
   // The seam for a song that is not a preset; the same rules apply.
+  // meta.written: the order is the whole arrangement, so the ending is one bar of home.
   function fromSections(meta, sections, order) {
     if (!Array.isArray(sections) || !sections.length || sections.length > MAX_SECTIONS) throw new Error('band-score: needs 1 to ' + MAX_SECTIONS + ' sections');
     var pc = notePc(meta.tonic), tonic = ROOTS[pc], C = circle();
     if (pc < 0) throw new Error('band-score: unknown tonic');
     var mode = meta.mode || 'ionian';
     var charts = sections.map(function (s) {
-      return makeChart(String(s.id), String(s.name || s.id), s.chords.map(function (c) { return { chord: c.chord, ticks: c.beats * PPQ }; }), tonic, mode);
+      return makeChart(String(s.id), String(s.name || s.id), s.chords.map(function (c) { return { chord: c.chord, ticks: c.beats * PPQ }; }), tonic, mode, s.feel);
     });
     return assemble({
       id: meta.id || 'band:custom', title: meta.title || '', genre: GENRES[meta.genre] ? meta.genre : 'Groove', take: meta.take || 'space',
       seed: meta.seed || 1, tonic: tonic, tonicName: C && C.preferredTonicName ? C.preferredTonicName(tonic, mode) : tonic,
-      mode: mode, bpm: clampBpm(meta.bpm)
+      mode: mode, bpm: clampBpm(meta.bpm), written: meta.written
     }, charts, (order || charts.map(function (c) { return c.id; })).slice());
   }
 
@@ -195,17 +208,26 @@
     return out;
   }
   function edgeBars(score) { return Math.min(4, score.charts[score.order[0]].bars); }
+  // The song's own chord on the tonic, or the plain one when it never plays it.
+  function homeChord(score) {
+    var pc = notePc(score.tonic), hit = null;
+    score.chartIds.forEach(function (id) { score.charts[id].chords.forEach(function (c) { if (parseChord(c.chord).pc === pc) hit = c; }); });
+    if (hit) return hit;
+    var token = score.tonic + (score.mode === 'dorian' || score.mode === 'aeolian' ? 'm' : '');
+    return { chord: token, name: spell(token, score.tonic, score.mode), shape: token };
+  }
   function instance(score, index, chartId, role, occurrence, pass) {
     var chart = score.charts[chartId], n = edgeBars(score), chords = chart.chords, bars = chart.bars;
     if (role === 'intro' || role === 'break') { bars = n; chords = slice(chart, 0, n); }
     if (role === 'ending') {
       // The last bars of the first section, then home.
+      if (score.written) n = 1;
       bars = n;
       chords = n > 1 ? slice(chart, chart.bars - n + 1, n - 1) : [];
-      var home = chart.chords[0];
+      var home = score.written ? homeChord(score) : chart.chords[0];
       chords.push({ chord: home.chord, name: home.name, shape: home.shape, startTick: (n - 1) * BAR, durationTicks: BAR });
     }
-    return { index: index, chart: chartId, name: chart.name, role: role, occurrence: occurrence, pass: pass, bars: bars, ticks: bars * BAR, chords: chords };
+    return { index: index, chart: chartId, feel: chart.feel, name: chart.name, role: role, occurrence: occurrence, pass: pass, bars: bars, ticks: bars * BAR, chords: chords };
   }
   function planAt(score, mode, index) {
     if (!(index >= 0)) return null;
@@ -430,7 +452,7 @@
     // A cymbal and a bass note on the same step push or drag together.
     var pairRng = seeded('pair', 'time'), pair = [];
     for (var i = 0; i < inst.bars * 16; i++) pair.push(Math.round((pairRng() - 0.5) * 9));
-    var level = ROLE_LEVEL[inst.role] + (inst.pass >= 2 ? 0.05 : 0) + (inst.chart === 'B' ? 0.03 : 0);
+    var level = ROLE_LEVEL[inst.role] + (inst.pass >= 2 ? 0.05 : 0) + (inst.feel === 'B' ? 0.03 : 0);
     var last = inst.bars - 1, ends = inst.role === 'ending';
     var next = nextChord ? parseChord(nextChord) : null;
     var tonicPc = notePc(score.tonic);
@@ -459,7 +481,7 @@
     /* drums */
     (function () {
       var r = seeded('drums', 'feel'), f = seeded('drums', 'fill');
-      var part = g.drums[inst.chart] || g.drums.B;
+      var part = g.drums[inst.feel] || g.drums.B;
       if (inst.role === 'intro' || inst.role === 'break') part = g.drums.A;
       var fills = g.swing8 ? DRUM_FILLS_TRIPLET : DRUM_FILLS;
       for (var bar = 0; bar < inst.bars; bar++) {
@@ -490,7 +512,7 @@
     (function () {
       var r = seeded('bass', 'feel'), patch = g.patch.bass, lag = (g.lag && g.lag.bass) || 0;
       for (var bar = 0; bar < inst.bars; bar++) {
-        var pat = pick(g.bass, inst.role === 'form' ? inst.chart : 'A', bar), notes = [];
+        var pat = pick(g.bass, inst.role === 'form' ? inst.feel : 'A', bar), notes = [];
         for (var s = 0; s < 16; s++) {
           var jv = r();
           if (bar === silentBar || pat[s] === '.') continue;
@@ -531,7 +553,7 @@
       var other = lane === 'keys' ? 'guitar' : 'keys', movable = lane !== g.pulse;
       var center = lane === 'keys' ? (patch === 'banjo' ? 65 : patch === 'organ' ? 62 : 61) : (patch === 'steel' || patch === 'nylon' ? 58 : 63);
       for (var bar = 0; bar < inst.bars; bar++) {
-        var pat = pick(g[lane], inst.role === 'form' ? inst.chart : 'A', bar);
+        var pat = pick(g[lane], inst.role === 'form' ? inst.feel : 'A', bar);
         var answering = answerLane === lane && inst.role === 'form' && bar % 8 === 3 && score.take !== 'space';
         var shift = 0, cut = null;
         // Takes: what one lane gives up so the soloist, or the other lane, is heard.

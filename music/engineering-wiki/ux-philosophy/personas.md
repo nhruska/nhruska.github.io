@@ -99,7 +99,7 @@ journey position, and `seed` (added slice 3) seeds arbitrary localStorage state
 | P7 | Multi-Instrument Maestro | advanced + uke draft, 2 profiles | `persona-maestro-profiles` - level + charts pref cross the profile switch, per-profile voicings (4 vs 6 strings), drafts separate, zero tips |
 
 Fixture recipes that bite: catalog song ids are `k<index>` (setlist seeds);
-the draft buffer is `<prefix>.builderBuffer.v1` = `[{label, seq}]`; the
+the draft buffer is `<prefix>.builderBuffer.v1` = `[{label, seq, beats?, times?, from?}]`; the
 library row's tap surface is `.li-body` (the row's first `button` is the
 setlist +). The backup nudge CORRECTLY fires for any seeded un-backed-up
 library - dismiss `backup` in the fixture unless the nudge IS the test.

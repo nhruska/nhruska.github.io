@@ -351,7 +351,7 @@
     function stopBand() { if (bandCtl) { bandCtl.dispose(); bandCtl = null; } }
     // Switched off in Settings while it plays: same as the bar's own close.
     document.addEventListener('music:band', function (e) {
-      if (e.detail.on || !bandCtl) return;
+      if (e.detail.on || !bandCtl || (nowPlaying && nowPlaying.score)) return; // a player's own song is not the library
       var x = elPlayer.querySelector('[data-minix]');
       if (x) x.click(); else closePlayer();
     });
@@ -1157,7 +1157,9 @@
       // would promise a specificity the resolution doesn't perform.
       var playsHere = !!(t.yt || t.band); // has something for the now-playing bar to drive
       var jamStarterCandidate = playsHere ? null : ownVideo ? { track: ownVideo, own: true } : resolveJamStarter(th);
-      var jamStarterHtml = jamStarterCandidate ? jamStarterRowHtml(jamStarterCandidate) : '';
+      // The player's own chords, played by the built-in band (BandUI.own).
+      var ownBandHtml = !playsHere && t.ownBand ? '<div class="bt-st-addvidrow"><button class="bt-jam-starter" data-ownband type="button">Play with the band</button></div>' : '';
+      var jamStarterHtml = ownBandHtml + (jamStarterCandidate ? jamStarterRowHtml(jamStarterCandidate) : '');
       // Add/edit-video-URL affordance. A custom user song owns its yt id directly.
       // State-aware (operator UAT): the wording must never say "add a video" once one
       // exists. HAS a video -> a single plain "Edit" button (the Add/Edit form changes
@@ -2440,6 +2442,8 @@
       // resolve, else the bare player) - no duplicate loader. jamStarterCandidate
       // is only non-null when jamStarterHtml actually rendered the button above,
       // so this ref is null exactly when there's nothing to wire.
+      var ownBandBtn = elPlayer.querySelector('[data-ownband]');
+      if (ownBandBtn) ownBandBtn.onclick = function () { openStudio(t.ownBand); };
       var jamStarterBtn = elPlayer.querySelector('[data-jamstarter]');
       if (jamStarterBtn && jamStarterCandidate) jamStarterBtn.onclick = function () { activate(jamStarterCandidate.track); };
       // F21: same disclosure toggle behavior the old solo-section "Find a
@@ -2586,7 +2590,7 @@
           state: function (playing) { if (userPaused === !playing) return; userPaused = !playing; dispatchNowPlaying(); },
           scale: bandScale,
           target: bandTarget,
-          end: function () { if (advanceCb) advanceCb('next', shuffleOn, trackKey(t)); }
+          end: function () { if (advanceCb && !t.score) advanceCb('next', shuffleOn, trackKey(t)); }
         }, { play: !o.cue, section: o.section, occurrence: o.occurrence, practice: o.practice, icons: { play: ICON_PLAY, pause: ICON_PAUSE } });
       }
     }

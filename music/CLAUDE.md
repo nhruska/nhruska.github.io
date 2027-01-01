@@ -18,6 +18,7 @@ A self-contained **static** slice of the GitHub Pages site, served from `main`. 
   - `practice.js` + `practice-engine.js` / `practice-theory.js` / `note-listener.js` / `practice.css` — the Practice tab's five drills (in code the tab is `drill`; `practice` is the song view). Read [engineering-wiki/systems/practice-drills.md](engineering-wiki/systems/practice-drills.md) first.
   - `context-hints.js` — the one-line hint on the song view, the Studio and Compose (copy per guidance level + the `.ctxHint` button).
   - `band-ui.js` + `band-presets.js` / `band-score.js` / `band-guide.js` / `band-voices.js` / `band-engine.js` / `band.css` — the built-in band (generated backing tracks, Settings switch, off by default). Never edit a shipped recipe row. Read [engineering-wiki/systems/built-in-band.md](engineering-wiki/systems/built-in-band.md).
+  - `song-recipes.js` — styles, default key/tempo, song form and section chords behind Compose's Write a song. Pure. Read [engineering-wiki/systems/song-recipes.md](engineering-wiki/systems/song-recipes.md).
   - `desk.js` + `desk.css` — the laptop and tablet layout (everything on one screen). Phones never get its `.desk` class. Read [engineering-wiki/systems/desktop-layout.md](engineering-wiki/systems/desktop-layout.md) first.
   - `diagram.js`, `audio.js`, `key-explorer.js` — chord diagrams, strum/tone audio, scale/key theory.
   - `songbook.css` / `tracks.css` / `repertoire-form.css` — the theme + every component.

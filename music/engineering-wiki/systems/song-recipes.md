@@ -1,0 +1,87 @@
+# Song recipes - a whole song from one tap, every part of it yours to change
+
+> A new song in Compose starts from a style that already has a key, a tempo, an
+> order of sections and chords for each. One tap writes the song, one tap plays
+> it on the built-in band, and every value stays editable.
+
+[Index](../index.md) > systems > song-recipes
+
+`[ACTIVE since 2027-01-01]` - PR #402. Canvas shape: [compose-jam-first.md](compose-jam-first.md).
+
+## Who it serves
+
+| Player | What they do | What they never have to do |
+|---|---|---|
+| New | Write a song, Write a whole song, Play song. Or tap the top suggestion until the song is done | Pick a key, a tempo or a chord name |
+| Intermediate | Change style, key or tempo for the whole song, or open a section: bars per chord, repeats, Swap chords | Start over. Every whole-song change has Undo |
+| Advanced | Bring their own chords, including sus, dim, 6 and add9. The band plays exactly those | See starter cards, or have the app change chords they wrote |
+
+## Modules
+
+| File | Owns | DOM? |
+|---|---|---|
+| `music/shared/song-recipes.js` (`SongRecipes`) | The 11 styles, section chords, song form, how well one chord leads into another | no |
+| `music/shared/songbook.js` | The setup row, the song canvas, section tools, save and reopen | yes |
+| `BandUI.own(spec)` in `music/shared/band-ui.js` | A player's sections as a track the band can play, or null | no |
+
+## Rules [STABLE]
+
+- **Every value is a default, none is a question.** Pop, C major, 92 bpm is there
+  before the first tap.
+- **What the player wrote is never rewritten.** A section the app wrote carries
+  `from: <style>`. A new style or mode replaces only those. Editing or swapping a
+  section drops the mark. A key change moves every chord, theirs included.
+- **The same part changes together.** Bars per chord and Swap chords apply to
+  every section with the same label and chords. Repeats are per section.
+- **Suggestions stay in the song's key.** In a minor key, a minor loop is built on
+  the song's own home note and a major loop on the relative major. A major loop
+  with a borrowed flat chord is not offered in minor. Before 2027-01-01 both were
+  built on the relative major, so a D minor song was offered Fm C# G# D#.
+- **Order by how the join sounds.** `SongRecipes.lead(prev, next, root)`: 4 for V to
+  home, 3 for IV to home or any other fall of a fifth, down to 0 for a tritone. The player's own profile
+  breaks ties. In a Bridge, chords that start on home come last: a bridge leaves home.
+- **One tap adds the section.** A suggestion goes straight onto the song, sounds, and
+  the chips move on to the next section the form needs, held in the same place on
+  screen. It no longer fills the chord strip first.
+- **The band plays only what it can play right.** An unknown chord makes `own()` return
+  null, and Play song strums the chords instead, with a message.
+
+## Playing your own song
+
+| Where | What |
+|---|---|
+| Song canvas | Play song / Pause, in the row that stays at the bottom with Save song |
+| Song view | Play, for a song you made that has sections |
+| Studio, no video | Play with the band, above the jam suggestion |
+
+It works with the Built-in band switch off: the switch lists the fifty songs, and
+this is the player's own. The song plays top to bottom once and ends on one bar of
+the home chord. A single section loops. The track id carries a hash of the chords,
+bars, key and tempo, so an edit is a new track and a rename is not.
+
+## Saved data (additive)
+
+| Where | Field | Absent means |
+|---|---|---|
+| A draft section in `builderBuffer.v1` | `beats` (2, 4 or 8 per chord), `times` (1, 2 or 4), `from` | 4, 1, the player wrote it |
+| A saved song in `custom.v1` | `genre`, `bpm`, `parts: [{beats, times}]`, one per sheet section | The style's tempo, 4 and 1 |
+| `<prefix>.builderRecipe.v1` | `{style, root, mode, bpm, keyed}` for the draft | Pop, in the key the chords imply |
+
+If the lyric sheet is edited so its section count no longer matches `parts`, every
+section takes the defaults.
+
+## Verification
+
+| What | Where |
+|---|---|
+| Every style in every key and mode plays, ends at home and runs 90 to 180 s. Own-song timing, endings, ids | `test/song-recipes.test.js` |
+| New player: write, play, undo. Pick suggestions only | `compose-write-song.json`, `compose-pick-suggestions.json` |
+| The D minor report | `compose-minor-key-suggestions.json` |
+| Intermediate: bars, swap, key, style, undo | `compose-edit-suggestions.json` |
+| Advanced: own chords, own tempo, save, reopen | `compose-own-chords.json` |
+
+## Related
+
+- [built-in-band.md](built-in-band.md) - the band itself
+- [compose-key-system.md](compose-key-system.md) - the key chip on the chord surface
+- [data-model.md](data-model.md) - storage registry

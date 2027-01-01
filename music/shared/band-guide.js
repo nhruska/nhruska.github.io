@@ -63,6 +63,9 @@
     return C && C.noteInKey ? C.noteInKey(tonic, mode, token) : token;
   }
   function degree(p, pc) {
+    var semis = mod12(pc - p.pc);
+    if (pc === p.third && (semis === 2 || semis === 5)) return semis === 2 ? '2nd' : '4th'; // a sus chord
+    if (pc === p.seventh && semis < 10 && p.suffix !== 'dim7') return semis === 9 ? '6th' : '9th';
     return pc === p.pc ? 'root' : pc === p.third ? '3rd' : pc === p.seventh ? '7th' : pc === p.fifth ? '5th' : 'color';
   }
   // The closest new note of the next chord: a half step beats a whole step, then a

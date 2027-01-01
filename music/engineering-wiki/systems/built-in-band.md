@@ -104,8 +104,8 @@ A link that also carries `jam` or `yt` is a jam link, and the band ignores it.
 
 ## Not built
 
-Compose and your own songs played by the band, transposing inside the panel,
-new takes of a song, and recorded instruments.
+Transposing inside the panel, new takes of a song, and recorded instruments.
+Your own songs: [song-recipes.md](song-recipes.md).
 
 ## Verification
 

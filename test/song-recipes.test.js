@@ -1,0 +1,86 @@
+/* Compose's recipes (song-recipes.js) and the built-in band playing the
+   player's own song (BandUI.own). Runs the shipped modules. */
+'use strict';
+var assert = require('assert');
+var R = require('../music/shared/song-recipes.js');
+var S = require('../music/shared/band-score.js');
+var G = require('../music/shared/band-guide.js');
+global.window = global.window || global;
+global.BandScore = S; global.BandPresets = require('../music/shared/band-presets.js');
+var UI = require('../music/shared/band-ui.js') || {};
+if (!UI.own) UI = global.BandUI;
+var n = 0;
+function ok(c, m) { assert.ok(c, m); n++; }
+function eq(a, b, m) { assert.deepStrictEqual(a, b, m); n++; }
+var KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+var LABELS = ['Intro', 'Verse', 'Pre-Chorus', 'Chorus', 'Bridge', 'Solo', 'Outro'];
+function bandTrack(style, key, secs) {
+  return UI.own({ id: 't', title: 'T', key: key.root, mode: key.mode, bpm: style.bpm, genre: style.band,
+    sections: secs.map(function (s) { return { label: s.label, seq: s.seq, beats: R.beatsOf(s), times: R.timesOf(s) }; }) });
+}
+
+/* ---- every recipe, every key ---- */
+eq(R.STYLES.length, 11);
+R.STYLES.forEach(function (style) {
+  ok(S.GENRES.indexOf(style.band) >= 0, style.id + ' names a band that exists');
+  ['major', 'minor', style.mode].forEach(function (mode) {
+    KEYS.forEach(function (root) {
+      var key = { root: root, mode: mode };
+      LABELS.forEach(function (l) { assert.ok(R.options(style, key, l).length, style.id + ' ' + mode + ' ' + l + ' has chords'); });
+      var song = R.write(style, key, []), t = bandTrack(style, key, song);
+      assert.deepStrictEqual(song.map(function (s) { return s.label; }), style.form);
+      assert.ok(t, style.id + ' ' + root + ' ' + mode + ' is a song the band can play');
+      // It ends at home: the last chord's root is the key.
+      assert.strictEqual(S.parseChord(song[song.length - 1].seq.slice(-1)[0]).pc, S.notePc(root), style.id + ' ' + mode + ' ends on home');
+      // Every same-named section is the same part.
+      var by = {};
+      song.forEach(function (s) { var k = s.seq.join(' '); assert.strictEqual(by[s.label] || k, k); by[s.label] = k; });
+    });
+  });
+  var h = R.home(style), bars = R.write(style, h, []).reduce(function (a, s) { return a + R.bars(s); }, 0), secs = bars * 240 / h.bpm;
+  ok(secs >= 90 && secs <= 180, style.id + ' runs like a song: ' + Math.round(secs) + 's');
+});
+
+/* ---- finishing what the player started ---- */
+var mine = { label: 'Verse', seq: ['Dm', 'Am', 'A#', 'F7'], beats: 8 };
+var dm = { root: 'D', mode: 'minor' }, rest = R.write(R.byId('pop'), dm, [mine]);
+eq(rest.map(function (s) { return s.label; }), ['Chorus', 'Verse', 'Chorus', 'Bridge', 'Chorus', 'Outro'], 'only the missing sections, nothing before the verse');
+eq([rest[1].seq, rest[1].beats, rest[1].from], [mine.seq, 8, undefined], 'the second verse is the player\'s own, bar lengths too');
+rest[1].seq.push('C'); eq(mine.seq.length, 4, 'and a copy, not the same chords');
+ok(rest[0].from === 'pop' && R.rest(R.byId('pop'), ['Verse'].concat(['Chorus', 'Verse', 'Chorus', 'Bridge', 'Chorus', 'Outro'])).length === 0, 'then there is nothing left to add');
+// A style change replaces what the app wrote and never what the player wrote.
+var again = R.rewrite(R.byId('jazz'), dm, [mine].concat(R.write(R.byId('pop'), dm, [mine])));
+eq(again[0], mine); eq(again[2].seq, mine.seq);
+ok(again[1].from === 'jazz' && /7$/.test(again[1].seq[0]), 'the chorus is a jazz one now');
+
+/* ---- joins: the strongest arrival leads ---- */
+eq([['G', 'C'], ['F', 'C'], ['A', 'D'], ['Am', 'F'], ['C', 'C'], ['F#', 'C']].map(function (p) { return R.lead(p[0], p[1], 'C'); }), [4, 3, 3, 2, 1, 0]);
+eq([R.lead('G', 'Cm', 'C'), R.lead(null, 'C', 'C'), R.lead('A#', 'F', 'C')], [4, 0, 2], 'quality does not matter; no previous section is neutral');
+
+/* ---- the band plays the player's song ---- */
+var t = UI.own({ id: 'x', title: 'Mine', key: 'D', mode: 'minor', bpm: 92, genre: 'Groove', sections: [
+  { label: 'Verse', seq: ['Dm', 'Am', 'A#', 'F7'], beats: 4, times: 2 }, { label: 'Chorus', seq: ['A#', 'C', 'Dm'], beats: 2, times: 1 },
+  { label: 'Verse', seq: ['Dm', 'Am', 'A#', 'F7'], beats: 4, times: 1 }, { label: 'Verse', seq: ['Gm'], beats: 4, times: 1 }] });
+eq(t.score.chartIds, ['Verse', 'Chorus', 'Verse 2'], 'the same verse is one chart, a different one is another');
+var plan = [], i = 0, at;
+while ((at = S.planAt(t.score, 'groove', i++))) { plan.push([at.chart, at.role, at.bars]); if (at.role === 'ending' || i > 40) break; }
+eq(plan, [['Verse', 'form', 4], ['Verse', 'form', 4], ['Chorus', 'form', 2], ['Verse', 'form', 4], ['Verse 2', 'form', 1], ['Verse', 'ending', 1]], 'in the written order, repeats and all, then one bar of home');
+eq(S.planAt(t.score, 'groove', 5).chords.map(function (c) { return c.chord; }), ['Dm']);
+eq(t.score.charts.Chorus.chords.map(function (c) { return c.durationTicks / S.PPQ; }), [2, 2, 4], 'half-bar chords, the last one held to the bar line');
+eq([t.score.charts.Verse.feel, t.score.charts.Chorus.feel, t.loop], ['A', 'B', false]);
+// A new chord, bar length, order, key or tempo is a new track; nothing else is.
+function band(f) { return UI.own(Object.assign({ id: 'x', title: 'Mine', key: 'D', mode: 'minor', bpm: 92, genre: 'Groove', sections: [{ label: 'Verse', seq: ['Dm', 'C'], beats: 4, times: 1 }] }, f)).band; }
+eq(band({}), band({ title: 'Renamed' }));
+[{ key: 'E' }, { bpm: 96 }, { genre: 'Funk' }, { sections: [{ label: 'Verse', seq: ['Dm', 'C'], beats: 8, times: 1 }] }, { sections: [{ label: 'Verse', seq: ['Dm', 'F'], beats: 4, times: 1 }] }]
+  .forEach(function (f) { ok(band(f) !== band({}), JSON.stringify(f)); });
+eq(UI.own({ id: 'x', title: 'L', key: 'C', mode: 'major', bpm: 92, genre: 'Groove', sections: [{ label: 'Verse', seq: ['C'], beats: 4, times: 1 }] }).loop, true, 'one section is a loop');
+// Every mode Compose offers, and every chord its palette can build.
+['major', 'minor', 'dorian', 'mixolydian', 'blues'].forEach(function (m) { ok(bandTrack(R.STYLES[0], { root: 'D', mode: m }, [{ label: 'Verse', seq: ['D'] }]), m); });
+['', 'm', '7', 'maj7', 'm7', 'dim', 'dim7', 'm7b5', 'aug', 'sus2', 'sus4', '6', 'm6', 'add9'].forEach(function (q) {
+  ok(bandTrack(R.STYLES[0], { root: 'C', mode: 'major' }, [{ label: 'Verse', seq: ['F#' + q, 'C'] }]), 'F#' + q);
+});
+ok(UI.own({ id: 'x', title: '', key: 'C', mode: 'major', bpm: 92, genre: 'Groove', sections: [] }) === null && UI.own({ sections: [{ label: 'Verse', seq: ['H'] }] }) === null, 'what it cannot play is null, never a crash');
+// The scale guide names the moved note of a sus chord for what it is.
+eq(['Csus4', 'Csus2', 'C6', 'Cadd9', 'C7'].map(function (c) { var l = G.landing('F#', c, 'C', 'major'); return l && l.to != null; }), [true, true, true, true, true]);
+
+console.log('song-recipes.test.js: ' + n + ' checks passed');

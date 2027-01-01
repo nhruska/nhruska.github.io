@@ -245,8 +245,8 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    without a taller visual; the chevron stays centred on the row. */
 .csh{position:absolute;top:-6px;bottom:-6px;width:44px;z-index:2;pointer-events:none;display:flex;align-items:center;opacity:0;transition:opacity .15s;-webkit-tap-highlight-color:transparent;}
 .csh::after{content:"";width:14px;height:22px;background:center/14px 22px no-repeat;}
-.csh-l{left:0;justify-content:flex-start;padding-left:1px;background:linear-gradient(to right,var(--bg) 22%,transparent 68%);}
-.csh-r{right:0;justify-content:flex-end;padding-right:1px;background:linear-gradient(to left,var(--bg) 22%,transparent 68%);}
+.csh-l{left:0;justify-content:flex-start;padding-left:1px;background:linear-gradient(to right,var(--csh-bg,var(--bg)) 22%,transparent 68%);}
+.csh-r{right:0;justify-content:flex-end;padding-right:1px;background:linear-gradient(to left,var(--csh-bg,var(--bg)) 22%,transparent 68%);}
 .csh-l::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22' viewBox='0 0 14 22'%3E%3Cpath d='M11 3l-5 8 5 8M7 3l-5 8 5 8' fill='none' stroke='%23808a96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .csh-r::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22' viewBox='0 0 14 22'%3E%3Cpath d='M3 3l5 8-5 8M7 3l5 8-5 8' fill='none' stroke='%23808a96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");}
 .chipScrollWrap.can-l .csh-l,.chipScrollWrap.can-r .csh-r{opacity:1;pointer-events:auto;cursor:pointer;}
@@ -1116,7 +1116,8 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    36px visual halos stay 2px apart. Frees ~40px per card so the longest built-in
    label (Pre-Chorus) renders whole at phone width. */
 .songSect.card .songSectPlay,.songSect.card .songSectEdit,.songSect.card .songSectDup,.songSect.card .songSectMove,.songSect.card .rm{margin:0 -3px;}
-.songSect.card .songSectChords{flex-basis:100%;margin-top:4px;font-family:'Space Mono',monospace;font-size:.82rem;color:var(--txt);white-space:normal;word-spacing:2px;}
+/* The chords ARE the handle for a section's length, repeats and swap. */
+.songSect.card .songSectChords{flex-basis:100%;min-height:44px;padding:4px 0;background:none;border:0;text-align:left;cursor:pointer;font-family:'Space Mono',monospace;font-size:.82rem;color:var(--txt);white-space:normal;word-spacing:2px;}
 /* In a flex-wrap container, LINE BREAKING is computed on items' hypothetical
    sizes BEFORE any shrinking - so a long label ("Pre-Chorus · N", or any label
    under a large device font scale) pushes the last control onto a second line
@@ -1125,6 +1126,22 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    into whatever's left and ellipsizes at the floor. The controls (all
    flex:0 0 auto) stay on one line by construction. */
 .songSect.card .songSectName{margin-right:auto;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+/* A down chevron, drawn, so the row reads as something that opens. */
+.songSectChords::after{content:'';display:inline-block;width:7px;height:7px;margin-left:10px;border:solid var(--txt-dim);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);}
+.songSectChords[aria-expanded="true"]::after{transform:rotate(225deg);}
+.songSectTimes{color:var(--accent-ink);font-weight:700;}
+.songSectTools{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.songSectTools .songSectSel{flex:1 1 120px;min-width:0;}
+.songSwapBtn{flex:1 1 120px;padding:6px 10px;white-space:nowrap;}
+/* Style, key and tempo: always set, one tap to change. */
+.songSetup{display:flex;gap:8px;}
+.songSetup .songSectSel{flex:1 1 0;min-width:0;text-overflow:ellipsis;}
+.songWriteBtn{flex:0 0 auto;}
+.songWriteBtn[hidden]{display:none;}
+/* Play and Save stay in reach however long the song gets. */
+.songDock{position:sticky;bottom:-12px;z-index:2;display:flex;gap:8px;margin-top:auto;padding:8px 0 12px;background:var(--bg);border-top:1px solid var(--line);}
+.songDock[hidden]{display:none;}
+.composeWrite{margin-top:10px;}
 .songSectPlay{position:relative;z-index:0;flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:none;color:var(--accent-ink);font-size:1rem;line-height:1;cursor:pointer;}
 .songSectPlay::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;z-index:-1;border-radius:50%;border:1px solid var(--accent-dim);background:var(--bg-2);}
 .songSectPlay:active{color:var(--on-accent);}
@@ -1950,6 +1967,8 @@ footer{display:none;}
    share one look (Element Consistency Law): amber is never a failure, red is
    never a mere caution. Text always carries the full meaning too, so the
    colour is reinforcement, not the sole signal (a11y: not colour-alone). */
+/* On the song canvas the toast rides above the Play / Save row, never on it. */
+body:has(#s-compose.on .songMode .songDock:not([hidden])) .toast{margin-bottom:104px;width:max-content;}
 .toast.warn{color:var(--warn);border-color:var(--warn);}
 .toast.err{color:var(--bad);border-color:var(--bad);}
 

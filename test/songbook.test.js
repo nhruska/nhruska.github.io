@@ -870,8 +870,8 @@ test('song-view Full-screen + Solo stay VISIBLE in the .songActRow, not the over
   assert.ok(/soloRowBtn = canSolo \? '<button[^']*id="soloOverBtn"/.test(src), '#soloOverBtn definition (in soloRowBtn) missing');
   assert.ok(/var stageBtnHtml = '<button[^']*id="stageBtn"/.test(src), 'stageBtnHtml (Full screen) definition missing');
   // Stage + Solo live in a VISIBLE .songActRow (not the overflow).
-  assert.ok(/'<div class="songActRow">' \+ stageBtnHtml \+ soloRowBtn \+ '<\/div>'/.test(src),
-    'stageBtnHtml + soloRowBtn must compose the visible .songActRow');
+  assert.ok(/'<div class="songActRow">' \+ bandBtnHtml \+ stageBtnHtml \+ soloRowBtn \+ '<\/div>'/.test(src),
+    'Play + Full screen + Solo must compose the visible .songActRow');
   // The overflow menu holds the rarely-used items (YouTube / lyrics / delete),
   // NOT Stage/Solo.
   assert.ok(/'<div class="moreMenu" id="moreMenu" hidden>' \+ overflowItems/.test(src),
@@ -2423,17 +2423,6 @@ test('M-13 g1: SongTemplates.forSection integration - a real chorus family reali
   assert.deepStrictEqual(Songbook.realizeSection(axis.roman, 'G'), ['G', 'D', 'Em', 'C'], 'Axis realizes to G D Em C in G');
 });
 
-test('M-13 g1 (UAT): sectionConnectScore ranks adjacent-section arrival - V->I strongest, degree-only', function () {
-  // The verse ends on V; a chorus that STARTS on I arrives strongest (authentic cadence).
-  assert.strictEqual(Songbook.sectionConnectScore('V', 'I'), 4, 'V->I authentic = strongest');
-  assert.strictEqual(Songbook.sectionConnectScore('IV', 'I'), 3, 'IV->I plagal');
-  assert.strictEqual(Songbook.sectionConnectScore('vi', 'IV'), 2, 'vi->IV common step (case-insensitive)');
-  assert.strictEqual(Songbook.sectionConnectScore('I', 'I'), 1, 'shared chord across the seam = smooth overlap');
-  assert.strictEqual(Songbook.sectionConnectScore('bVII', 'IV'), 0, 'no recognized connection -> 0');
-  assert.strictEqual(Songbook.sectionConnectScore(null, 'I'), 0, 'no previous section -> neutral 0');
-  assert.strictEqual(Songbook.sectionConnectScore('V', 'i'), 4, 'quality is ignored - the arrival is degree motion (V->i still resolves)');
-});
-
 // --- M-13 g3: competency-profile-driven suggestion re-rank + why-cue ---
 test('M-13 g3: suggestionComplexity - distinct romans + altered/borrowed degrees, higher = more varied', function () {
   assert.strictEqual(Songbook.suggestionComplexity(['I', 'IV', 'V']), 3, 'folk cadence: 3 distinct, none altered');
@@ -2518,9 +2507,9 @@ function songTrayNodes(m) {
       var cls = (c.className || '').split(' ');
       if (cls.indexOf('songTray') >= 0) out.tray = c;
       if (cls.indexOf('songSections') >= 0) out.sections = c;
-      if (cls.indexOf('songSectSel') >= 0) out.sel = c;
-      if (cls.indexOf('songAddBtn') >= 0) out.addBtn = c;
-      if (cls.indexOf('songAssembleBtn') >= 0) out.assemble = c;
+      if (c.id === 'songSectSel') out.sel = c; // the add-row label; the canvas has more selects
+      if (c.id === 'songAddBtn') out.addBtn = c;
+      if (c.id === 'songAssembleBtn') out.assemble = c;
       walk(c);
     });
   })(m.wrapper);

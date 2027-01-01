@@ -135,6 +135,7 @@ Source: [docs/plans/ux-sprint-1-20260703.md](../../docs/plans/ux-sprint-1-202607
 | D-DESK-ALL-AT-ONCE | On a laptop or a tablet the Songs tab shows the list, the song, the video, the scale and chords, and the tuner together. The video sits beside the chords and covers or dims nothing. Upright tablets put the list under the song. Phones never change: every wide rule hangs off `.desk`, which a phone never gets | operator interview picks, 2026-12-24 (`1 3 1 1 3`) | desktop-layout |
 | D-BAND-BUILT-IN | The app carries its own band: 50 generated songs that play in the Studio with no video and no network, behind a Settings switch that is OFF by default. Every sound is computed on the phone, no recordings. One player: starting a YouTube track stops the band and the reverse | operator mission 2027-01-01 (handoff packet, PR #402) | built-in-band |
 | D-BAND-RECIPES-FROZEN | A shipped band recipe (slug, key, tempo, seed) never changes, because people keep them in setlists and the same seed must play the same notes. New songs are new rows | PR #402 | built-in-band |
+| D-SONG-RECIPES | A new song never starts from a question. Style, key, tempo and song form are chosen already, a tap writes the whole song and a tap plays it on the built-in band. The app rewrites only the sections it wrote. A suggestion is added in one tap instead of filling the chord strip first | operator ask 2027-01-01 with a screenshot of F minor suggestions in a D minor song (PR #402) | song-recipes |
 
 ## Related
 

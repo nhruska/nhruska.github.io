@@ -16,6 +16,12 @@
  *                else may sound. hooks: state(playing), target(chordShape),
  *                scale(modeId), end().
  *
+ *   own(spec)    a player's own song as a track the Studio can open, or null when a
+ *                chord is one the band cannot play. It works with the switch off:
+ *                the switch adds the library, this is the song on screen.
+ *                spec: { id, title, key, mode, bpm, genre, sections: [{ label,
+ *                seq, beats, times }] }. One section loops; a song plays once.
+ *
  *   link(search) parses ?band=1[&station=][&preset=&section=&occurrence=&action=]
  *                against fixed lists; occurrence counts from 1. A link that also
  *                carries ?jam= or ?yt= is a jam link and is left to jam-link.js.
@@ -45,6 +51,7 @@
     song: 'Intro, two passes, a break, one more pass and an ending.',
     jam: 'Keeps going until you tap End.'
   };
+  var OWN_LENGTHS = [['groove', 'Once'], ['jam', 'Loop']]; // a written song has no extra passes to add
   var TEMPO_STEP = 4;
 
   /* ---- the switch ---- */
@@ -78,6 +85,35 @@
   function song(id) {
     if (!Presets() || !Presets().isBandId(id)) return null;
     return songs().filter(function (r) { return r.id === id; })[0] || null;
+  }
+  var BAND_MODE = { major: 'ionian', minor: 'aeolian', dorian: 'dorian', mixolydian: 'mixolydian', blues: 'mixolydian' };
+  var FEEL = { Chorus: 'B', Solo: 'B', Bridge: 'C' };
+  function own(spec) {
+    try {
+      var charts = [], order = [], made = {}, count = {};
+      (spec.sections || []).forEach(function (s) {
+        var beats = s.beats || 4, sig = s.label + '|' + beats + '|' + s.seq.join(' ');
+        if (!made[sig]) {
+          var chords = [], total = 0;
+          s.seq.forEach(function (c) {
+            var prev = chords[chords.length - 1];
+            if (prev && prev.chord === c) prev.beats += beats; else chords.push({ chord: c, beats: beats });
+            total += beats;
+          });
+          chords[chords.length - 1].beats += (4 - total % 4) % 4; // hold the last chord to the bar line
+          count[s.label] = (count[s.label] || 0) + 1;
+          made[sig] = s.label + (count[s.label] > 1 ? ' ' + count[s.label] : '');
+          charts.push({ id: made[sig], name: made[sig], feel: FEEL[s.label] || 'A', chords: chords });
+        }
+        for (var i = 0; i < (s.times || 1); i++) order.push(made[sig]);
+      });
+      var score = Score().fromSections({ id: 'my:' + spec.id, title: spec.title, genre: spec.genre, tonic: spec.key,
+        mode: BAND_MODE[spec.mode] || 'ionian', bpm: spec.bpm, written: true }, charts, order);
+      // The id carries the notes, so an edited song is a new track and an unchanged one is not.
+      var sig = Score().hash([score.tonic, score.mode, score.bpm, score.genre, JSON.stringify(charts), order.join()].join('|'));
+      return { band: 'band:my:' + spec.id + ':' + sig, score: score, loop: order.length === 1,
+        title: spec.title, artist: '', genre: score.genre, key: score.tonic, mode: spec.mode || 'major', bpm: score.bpm, seq: Score().seq(score) };
+    } catch (e) { return null; }
   }
   function inStation(rec, slug) {
     var P = Presets(), s = P.station(slug);
@@ -122,10 +158,13 @@
     Array.prototype.forEach.call(host.querySelectorAll('[data-station]'), function (b) {
       b.onclick = function () { onPick(b.getAttribute('data-station') || null); };
     });
-    var at = strip.querySelector('.chip.on');
-    // The strip keeps its scroll, so the picked station can be out of view on either side.
-    if (at && (at.offsetLeft < strip.scrollLeft || at.offsetLeft + at.offsetWidth > strip.scrollLeft + strip.clientWidth)) strip.scrollLeft = at.offsetLeft - 16;
+    reveal(strip, strip.querySelector('.chip.on')); // the strip keeps its scroll
     host.querySelector('[data-bdshuffle]').onclick = onShuffle;
+  }
+
+  // Scroll a chip strip only when the chip is out of view on either side.
+  function reveal(strip, at) {
+    if (at && (at.offsetLeft < strip.scrollLeft || at.offsetLeft + at.offsetWidth > strip.scrollLeft + strip.clientWidth)) strip.scrollLeft = at.offsetLeft - 16;
   }
 
   /* ---- the Studio panel ---- */
@@ -138,7 +177,7 @@
       + '</div>'
       + '<p class="bd-cue" data-bdcue></p>'
       + '<div class="bd-row">'
-      + '<div class="bd-secs" data-bdsecs role="group" aria-label="Sections"></div>'
+      + '<div class="chipScrollWrap bd-secs"><div class="chips" data-bdsecs role="group" aria-label="Sections"></div></div>'
       + '<button class="chip" type="button" data-bdloop aria-pressed="false">Loop</button>'
       + '<button class="chip" type="button" data-bdmore aria-expanded="false">Mix</button>'
       + '</div>'
@@ -177,14 +216,15 @@
 
   function wire(root, track, hooks, o) {
     o = o || {};
-    var preset = Presets().byId(track.band);
-    if (!preset) return null;
-    var score = Score().resolve(preset, { tonic: track.key || preset.tonic });
+    var mine = track.score, preset = mine ? null : Presets().byId(track.band);
+    if (!mine && !preset) return null;
+    var score = mine || Score().resolve(preset, { tonic: track.key || preset.tonic });
+    var lengths = mine ? OWN_LENGTHS : LENGTHS;
     var $ = function (sel) { return root.querySelector(sel); };
     var gone = false, timer = null, wake = null, asleepSince = 0, cleanup = [];
     var ppBtn = $('[data-nppp]'), prog = $('[data-npprog]'), fill = $('[data-npfill]'), time = $('[data-nptime]');
     var sink = o.sink || sharedSink();
-    var band = Engine().transport({ score: score, mode: session.mode, sink: sink, onEvent: onEvent });
+    var band = Engine().transport({ score: score, mode: mine ? (track.loop ? 'jam' : 'groove') : session.mode, sink: sink, onEvent: onEvent });
     var names = Score().laneNames(score.genre);
 
     function say(text) { var el = $('[data-bdsay]'); if (el && el.textContent !== text) el.textContent = text; }
@@ -226,8 +266,9 @@
       if (!box.children.length) {
         box.innerHTML = score.chartIds.map(function (id) {
           var name = score.charts[id].name;
-          return '<button class="chip" type="button" data-sec="' + esc(id) + '">' + esc(name.replace(/^Chorus /, '')) + '</button>';
+          return '<button class="chip" type="button" data-sec="' + esc(id) + '">' + esc(mine ? name : name.replace(/^Chorus /, '')) + '</button>';
         }).join('');
+        if (global.ScrollHint) global.ScrollHint.autowire(root);
         Array.prototype.forEach.call(box.children, function (b) {
           b.onclick = function () {
             var id = b.getAttribute('data-sec');
@@ -239,6 +280,8 @@
       }
       Array.prototype.forEach.call(box.children, function (b) {
         var id = b.getAttribute('data-sec'), here = p.inst.chart === id && p.inst.role === 'form', next = p.cued === id;
+        // A longer song has more sections than fit: follow the one that just started.
+        if (here && !b.classList.contains('on')) reveal(box, b);
         b.classList.toggle('on', here); b.classList.toggle('bd-cued', next);
         b.setAttribute('aria-label', whereText({ role: 'form', name: score.charts[id].name }) + (here ? ', playing now' : '') + (next ? ', up next' : ''));
       });
@@ -260,7 +303,7 @@
         };
       });
       var len = $('[data-bdlen]');
-      len.innerHTML = LENGTHS.map(function (x) {
+      len.innerHTML = lengths.map(function (x) {
         var is = x[0] === band.mode();
         return '<button' + (is ? ' class="on"' : '') + ' type="button" role="radio" data-len="' + x[0] + '" aria-checked="' + is + '">' + x[1] + '</button>';
       }).join('');
@@ -268,11 +311,12 @@
         b.onclick = function () {
           var m = b.getAttribute('data-len');
           if (m === band.mode()) return;
-          session.mode = m; band.setMode(m); paintAll();
+          if (!mine) session.mode = m;
+          band.setMode(m); paintAll();
           var now = $('[data-len="' + m + '"]'); if (now) now.focus({ preventScroll: true });
         };
       });
-      $('[data-bdhint]').textContent = LENGTH_HINT[band.mode()];
+      $('[data-bdhint]').textContent = mine && band.mode() === 'groove' ? 'Your song, top to bottom.' : LENGTH_HINT[band.mode()];
       $('[data-bdbpm]').textContent = band.bpm() + ' bpm';
     }
     function paintTime(frac) {
@@ -358,7 +402,7 @@
   }
 
   var API = {
-    FLAG: FLAG, on: on, setOn: setOn, startVisit: startVisit, songs: songs, song: song, inStation: inStation,
+    FLAG: FLAG, on: on, setOn: setOn, startVisit: startVisit, songs: songs, song: song, own: own, inStation: inStation,
     link: link, renderStations: renderStations, panelHtml: panelHtml, cueText: cueText, wire: wire,
     bag: function (r) { return Score().bag(r); }
   };

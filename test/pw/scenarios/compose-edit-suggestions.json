@@ -1,0 +1,132 @@
+{
+  "name": "compose-edit-suggestions",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "note": "Operator ask 2027-01-01 (intermediate): anything suggested can be changed along the way. Bar lengths, repeats and other chords per part, where both verses change together, then style and key for the whole song, each one tap to undo.",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songSections .songSect:nth-child(2) .songSectChords"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "the verse opens its tools",
+      "js": "!!document.querySelector('.songSectTools')&&document.querySelector('#songSections .songSect:nth-child(2) .songSectChords').getAttribute('aria-expanded')==='true'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "keyboard focus stays on the verse's chords",
+      "js": "document.activeElement.className==='songSectChords'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "half-bar chords for the verse",
+      "js": "(function(){var s=document.querySelector('.songSectBeatsSel');s.value='2';s.onchange();var v=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').filter(function(x){return x.label==='Verse'});return v.length>=2&&v.every(function(x){return x.beats===2});})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "remember the verse",
+      "js": "(window.__v=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[1].seq.join(' '),true)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "44px targets",
+      "js": "Array.from(document.querySelectorAll('.songSetup select,.songDock button,#songWriteBtn,.songSectChords,.songSectTools select,.songSectTools button')).filter(function(e){return e.offsetWidth}).every(function(e){return e.offsetHeight>=44&&e.offsetWidth>=44})"
+    },
+    {
+      "action": "screenshot",
+      "name": "1-tools"
+    },
+    {
+      "action": "tap",
+      "selector": ".songSwapBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "evalAssert",
+      "label": "other chords, in both verses",
+      "js": "(function(){var v=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').filter(function(x){return x.label==='Verse'});return v[0].seq.join(' ')!==window.__v&&v.every(function(x){return x.seq.join(' ')===v[0].seq.join(' ')&&x.beats===2});})()"
+    },
+    {
+      "action": "tapText",
+      "text": "Undo"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo brings the old verse back",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[1].seq.join(' ')===window.__v"
+    },
+    {
+      "action": "evalAssert",
+      "label": "up a whole step: every chord moves",
+      "js": "(function(){songKeySel.value='D|major';songKeySel.onchange();var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]');window.__d=b[1].seq.join(' ');return b[b.length-1].seq.slice(-1)[0]==='D';})()"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "swap one part, then change the style: my verse stays, the rest follows",
+      "js": "(function(){document.querySelector('.songSwapBtn').click();var mine=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[1].seq.join(' ');songStyleSel.value='jazz';songStyleSel.onchange();var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]');return b[1].seq.join(' ')===mine&&b.some(function(s){return /7$/.test(s.seq[0])})&&songKeySel.value==='D|major';})()"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "screenshot",
+      "name": "2-jazz"
+    },
+    {
+      "action": "tapText",
+      "text": "Undo"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "and back",
+      "js": "songStyleSel.value==='pop'"
+    }
+  ]
+}

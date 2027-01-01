@@ -1,0 +1,116 @@
+{
+  "name": "compose-pick-suggestions",
+  "note": "Operator ask 2027-01-01 (new user): picking suggested chords, one tap each, writes an entire song. Each tap adds a section and moves on to the one the song needs next, so a player who only ever taps the first suggestion ends with a finished form.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "tap",
+      "selector": "#songSuggest .songSuggestChip"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "tap",
+      "selector": "#songSuggest .songSuggestChip"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "evalAssert",
+      "label": "remember where the first suggestion sits",
+      "js": "(window.__y=document.querySelector('#songSuggest .songSuggestChip').getBoundingClientRect().top,true)"
+    },
+    {
+      "action": "tap",
+      "selector": "#songSuggest .songSuggestChip"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "evalAssert",
+      "label": "the next suggestion is under the same thumb, in view",
+      "js": "(function(){var y=document.querySelector('#songSuggest .songSuggestChip').getBoundingClientRect().top;return Math.abs(y-window.__y)<=8&&y<document.querySelector('.songDock').getBoundingClientRect().top-40;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#songSuggest .songSuggestChip"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "tap",
+      "selector": "#songSuggest .songSuggestChip"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "tap",
+      "selector": "#songSuggest .songSuggestChip"
+    },
+    {
+      "action": "wait",
+      "ms": 350
+    },
+    {
+      "action": "evalAssert",
+      "label": "six taps, six sections, in a song's order",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').map(function(s){return s.label}).join(' ')==='Verse Chorus Verse Chorus Bridge Chorus'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the bridge leaves home and is not the verse or chorus again",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')),br=b[4].seq;return br[0]!=='C'&&[0,1].every(function(i){return b[i].seq.join(' ')!==br.join(' ')});})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a repeated section can be the same part again",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]');return b.every(function(s){return s.seq.length>=2});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "picked"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "and it plays",
+      "js": "document.querySelector('#songPlayBtn').textContent==='Pause'"
+    }
+  ]
+}
