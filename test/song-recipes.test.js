@@ -83,4 +83,13 @@ ok(UI.own({ id: 'x', title: '', key: 'C', mode: 'major', bpm: 92, genre: 'Groove
 // The scale guide names the moved note of a sus chord for what it is.
 eq(['Csus4', 'Csus2', 'C6', 'Cadd9', 'C7'].map(function (c) { var l = G.landing('F#', c, 'C', 'major'); return l && l.to != null; }), [true, true, true, true, true]);
 
+// A new style keeps the bar length the player set.
+eq(R.rewrite(R.byId('jazz'), { root: 'C', mode: 'major' }, [Object.assign(R.write(R.STYLES[0], { root: 'C', mode: 'major' }, [])[1], { beats: 2 })])[0].beats, 2);
+// The ending lands on the song's own home chord, not a borrowed or passing one.
+function lastChord(key, mode, parts) {
+  var tr = UI.own({ id: 'x', title: 'E', key: key, mode: mode, bpm: 92, genre: 'Groove', sections: parts.map(function (q, j) { return { label: j ? 'Bridge' : 'Verse', seq: q, beats: 4, times: 1 }; }) });
+  for (var j = 0, a; (a = S.planAt(tr.score, 'groove', j)); j++) if (a.role === 'ending') return a.chords[a.chords.length - 1].chord;
+}
+eq([lastChord('A', 'minor', [['Am', 'F'], ['A', 'E']]), lastChord('C', 'major', [['Cmaj7', 'F'], ['C7', 'F']]), lastChord('A', 'blues', [['Am7', 'D7'], ['E7']])], ['Am', 'Cmaj7', 'Am7']);
+
 console.log('song-recipes.test.js: ' + n + ' checks passed');

@@ -28,13 +28,18 @@
 
 - **Every value is a default, none is a question.** Pop, C major, 92 bpm is there
   before the first tap.
-- **What the player wrote is never rewritten.** A section the app wrote carries
-  `from: <style>`. A new style or mode replaces only those. Editing or swapping a
-  section drops the mark. A key change moves every chord, theirs included.
+- **A new style never touches chords the player chose.** A section the app wrote
+  carries `from: <style>`, and a new style or mode replaces only those. A tapped
+  suggestion, a swap and an edit are all the player's choice, so none has the mark.
+  A key change moves every chord. Major to minor also moves the player's plain
+  chords to the same degree, and leaves sus, add9, 6, dim and aug as they are.
+- **The first tap sets the key.** A suggestion stores the key it was offered in. The
+  first chord is never used to guess it again (Am F C G in C stays in C).
 - **The same part changes together.** Bars per chord and Swap chords apply to
   every section with the same label and chords. Repeats are per section.
 - **Suggestions stay in the song's key.** In a minor key, a minor loop is built on
-  the song's own home note and a major loop on the relative major. A major loop
+  the song's own home note and a major loop on the relative major (a
+  whole step down in dorian, which also skips loops on the flat sixth). A major loop
   with a borrowed flat chord is not offered in minor. Before 2027-01-01 both were
   built on the relative major, so a D minor song was offered Fm C# G# D#.
 - **Order by how the join sounds.** `SongRecipes.lead(prev, next, root)`: 4 for V to

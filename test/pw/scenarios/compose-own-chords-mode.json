@@ -1,0 +1,53 @@
+{
+  "name": "compose-own-chords-mode",
+  "persona": "advanced",
+  "seed": {
+    "roadcase-ukulele-gcea.builderBuffer.v1": "[{\"label\": \"Verse\", \"seq\": [\"C\", \"Gsus4\", \"Fadd9\", \"Am\"]}]",
+    "roadcase-ukulele-gcea.custom.v1": "{}"
+  },
+  "viewport": {
+    "width": 412,
+    "height": 800
+  },
+  "note": "Advanced: major to minor moves the plain chords of a hand-written verse and leaves its sus4 and add9 alone, one tap to undo. A damaged saved-songs list does not stop Compose.",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#draftChip"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "plain chords move, rich ones stay",
+      "js": "(function(){songKeySel.value='C|minor';songKeySel.onchange();return JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[0].seq.join(' ')==='Cm Gsus4 Fadd9 G#';})()"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "tapText",
+      "text": "Undo"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo",
+      "js": "songKeySel.value==='C|major'&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[0].seq.join(' ')==='C Gsus4 Fadd9 Am'"
+    }
+  ]
+}

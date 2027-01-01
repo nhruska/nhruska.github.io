@@ -732,7 +732,7 @@
 
     /* ---------- custom (composed) progressions ---------- */
     var CUSTOM_KEY = prefix + ".custom.v1";
-    function loadCustom() { try { var r = localStorage.getItem(CUSTOM_KEY); return r ? JSON.parse(r) : []; } catch (e) { return []; } }
+    function loadCustom() { try { var r = localStorage.getItem(CUSTOM_KEY); r = r ? JSON.parse(r) : []; return Array.isArray(r) ? r : []; } catch (e) { return []; } }
     function saveCustom(opts) { return persistData([CUSTOM_KEY], opts); }
     var customSongs = loadCustom();
     // Fork-to-custom SHADOW + composed-custom append: the pure fold lives in the
@@ -3798,7 +3798,7 @@
         });
         songKeySelEl.appendChild(g);
       });
-      songTempoSelEl = songSelect('songTempoSel', 'Tempo', function (v) { songRecipe.bpm = +v; saveRecipe(); renderSongTray(); });
+      songTempoSelEl = songSelect('songTempoSel', 'Tempo', function (v) { changeSong('Now at ' + v + ' bpm.', function () { songRecipe.bpm = +v; }); });
       songSetupEl.appendChild(songStyleSelEl); songSetupEl.appendChild(songKeySelEl); songSetupEl.appendChild(songTempoSelEl);
       songWriteBtnEl = document.createElement('button');
       songWriteBtnEl.type = 'button'; songWriteBtnEl.id = 'songWriteBtn';
@@ -3891,11 +3891,12 @@
     function setSongStyle(id) {
       var style = RECIPES.byId(id);
       if (!style) return;
-      changeSong('Now in a ' + style.name + ' style.', function () {
+      var kept = songSections.some(function (s) { return !s.from; });
+      changeSong('Now in a ' + style.name + ' style.' + (kept ? ' The chords you picked stay.' : ''), function () {
         songRecipe.style = id;
         // A song the app wrote moves to the new style's home key. One the player
         // wrote any of, or chose the key for, stays put.
-        if (songSections.length && !songRecipe.keyed && songSections.every(function (s) { return s.from; })) {
+        if (songRecipe.root && !songRecipe.keyed && songSections.every(function (s) { return s.from; })) {
           var h = RECIPES.home(style); songRecipe.root = h.root; songRecipe.mode = h.mode;
         }
         songSections = RECIPES.rewrite(style, suggestKey(), songSections);
@@ -3907,7 +3908,13 @@
         songRecipe.root = root; songRecipe.mode = mode; songRecipe.keyed = true;
         songSections = songSections.map(function (s) {
           var seq = s.seq.map(function (c) { return tpose(c, up); });
-          return Object.assign({}, s, { seq: mode === was.mode || s.from ? seq : convertProgressionQualities(seq, mode, root, was.mode) });
+          // Major to minor moves the plain chords to the same degree. A chord with
+          // more to it (sus4, add9, 6) was a choice, so it only changes key.
+          if (mode !== was.mode && !s.from) {
+            var moved = convertProgressionQualities(seq, mode, root, was.mode);
+            seq = seq.map(function (c, i) { return /^[A-G]#?(m|7|m7|maj7)?$/.test(c) ? moved[i] : c; });
+          }
+          return Object.assign({}, s, { seq: seq });
         });
         if (mode !== was.mode) songSections = RECIPES.rewrite(songStyle(), { root: root, mode: mode }, songSections);
       });
@@ -4034,7 +4041,10 @@
       // songs' minor loops in F minor. A major-homed family that borrows a flat
       // degree has no such home in a minor key, so it is not offered there.
       var minorKey = RECIPES.minorish(km.mode);
-      var relative = ROOTS[(ROOTS.indexOf(km.root) + 3) % 12];
+      // Dorian shares its notes with the major key a whole step down, and its
+      // sixth is natural, so a loop on the flat sixth is not offered there.
+      var dorian = canonMode(km.mode) === 'Dorian';
+      var relative = ROOTS[(ROOTS.indexOf(km.root) + (dorian ? 10 : 3)) % 12];
       if (prevChord === undefined) {
         var lastSec = songSections[songSections.length - 1];
         prevChord = lastSec ? lastSec.seq[lastSec.seq.length - 1] : null;
@@ -4051,6 +4061,7 @@
       raw.forEach(function (s, i) {
         var majorHomed = s.roman.some(function (x) { return /^I(?![IV])/.test(x); }) || !s.roman.some(function (x) { return /^(i|iv|v)(?![iv])/.test(x); });
         if (minorKey && majorHomed && s.roman.some(function (x) { return x.charAt(0) === 'b'; })) return;
+        if (dorian && s.roman.some(function (x) { return /^bVI(?!I)/.test(x); })) return;
         var tokens = realizeSection(s.roman, minorKey && majorHomed ? relative : km.root);
         if (!tokens) return; // unrealizable roman -> skip, never approximate
         seen[tokens.join(' ')] = true;
@@ -4135,8 +4146,11 @@
     // label moves on to the next part of the song form. Every chord stays editable
     // from the card's pencil.
     function addSuggested(s, label) {
-      var sec = { label: label, seq: s.tokens.slice() };
+      var sec = { label: label, seq: s.tokens.slice() }, key = suggestKey();
       if (s.times > 1) sec.times = s.times;
+      // The song stays in the key this was offered in. Guessing it again from the
+      // first chord would send Am F C G, tapped in C, off to A minor.
+      songRecipe.root = key.root; songRecipe.mode = key.mode; saveRecipe();
       songSections.push(sec);
       disarmRm(); saveSongSections();
       var next = RECIPES.rest(songStyle(), songSections.map(function (x) { return x.label; }))[0];

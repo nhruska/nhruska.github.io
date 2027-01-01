@@ -208,12 +208,21 @@
     return out;
   }
   function edgeBars(score) { return Math.min(4, score.charts[score.order[0]].bars); }
-  // The song's own chord on the tonic, or the plain one when it never plays it.
+  // The song's own chord on the tonic, earliest part first, or the plain one when
+  // it never plays it. A borrowed one (A major in an A minor song) is not home
+  // while there is a better one.
   function homeChord(score) {
-    var pc = notePc(score.tonic), hit = null;
-    score.chartIds.forEach(function (id) { score.charts[id].chords.forEach(function (c) { if (parseChord(c.chord).pc === pc) hit = c; }); });
-    if (hit) return hit;
-    var token = score.tonic + (score.mode === 'dorian' || score.mode === 'aeolian' ? 'm' : '');
+    var pc = notePc(score.tonic), minor = score.mode === 'dorian' || score.mode === 'aeolian', hit = null, other = null;
+    score.order.some(function (id) {
+      score.charts[id].chords.forEach(function (c) {
+        var p = parseChord(c.chord);
+        if (p.pc !== pc) return;
+        if (p.third !== mod12(pc + (minor ? 4 : 3))) hit = c; else other = c;
+      });
+      return !!hit;
+    });
+    if (hit || other) return hit || other;
+    var token = score.tonic + (minor ? 'm' : '');
     return { chord: token, name: spell(token, score.tonic, score.mode), shape: token };
   }
   function instance(score, index, chartId, role, occurrence, pass) {

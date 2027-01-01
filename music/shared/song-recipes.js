@@ -201,6 +201,7 @@
       if (list.length) {
         var o = known[s.label] = known[s.label] || (s.label === 'Outro' ? list[0] : follow(list, prev, key.root));
         out = section(s.label, o, style);
+        if (s.beats) out.beats = s.beats;
       }
       prev = out.seq[out.seq.length - 1];
       return out;
