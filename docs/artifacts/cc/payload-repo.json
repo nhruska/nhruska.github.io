@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T17:21:59Z",
+  "generatedAt": "2027-01-01T17:36:21Z",
   "generator": "command-center-gen.py@0.4.1 (panelkit 0.1.0)",
   "source_repo": "nhruska/nhruska.github.io",
   "freshness_seconds_at_render": null,
@@ -13,12 +13,18 @@
     "defaultBranch": "main"
   },
   "head": {
-    "date": "2026-12-30T20:39:33Z",
-    "sha": "ffae878f46f77204e89b6af1ffcdd0584669c4b0",
+    "date": "2026-12-31T17:22:37Z",
+    "sha": "4909131b1425ac2ba6a6163e80527551587d50c3",
     "subject": "cc: nightly snapshot refresh",
-    "url": "https://github.com/nhruska/nhruska.github.io/commit/ffae878f46f77204e89b6af1ffcdd0584669c4b0"
+    "url": "https://github.com/nhruska/nhruska.github.io/commit/4909131b1425ac2ba6a6163e80527551587d50c3"
   },
   "commits": [
+    {
+      "date": "2026-12-31T17:22:37Z",
+      "sha": "4909131b1425ac2ba6a6163e80527551587d50c3",
+      "subject": "cc: nightly snapshot refresh",
+      "url": "https://github.com/nhruska/nhruska.github.io/commit/4909131b1425ac2ba6a6163e80527551587d50c3"
+    },
     {
       "date": "2026-12-30T20:39:33Z",
       "sha": "ffae878f46f77204e89b6af1ffcdd0584669c4b0",
@@ -84,15 +90,40 @@
       "sha": "3e159f4d0b568c7af9d0c8bed0bf7a7b0ce2b13e",
       "subject": "feat(math): back up and restore every player in one Math file (#395)",
       "url": "https://github.com/nhruska/nhruska.github.io/commit/3e159f4d0b568c7af9d0c8bed0bf7a7b0ce2b13e"
-    },
-    {
-      "date": "2026-12-24T18:20:10Z",
-      "sha": "6f2b2d76d4dd0e78ab5c0f1613838a595043d205",
-      "subject": "test(math): stop the repeat-streak check failing on a random draw (#398)",
-      "url": "https://github.com/nhruska/nhruska.github.io/commit/6f2b2d76d4dd0e78ab5c0f1613838a595043d205"
     }
   ],
   "openPRs": [
+    {
+      "number": 402,
+      "title": "Write a song in Compose, and a built-in band that plays offline",
+      "branch": "claude/project-thread-pcvaon",
+      "url": "https://github.com/nhruska/nhruska.github.io/pull/402",
+      "draft": false,
+      "ciState": "pending",
+      "checks": [
+        {
+          "name": "unit",
+          "workflow": "tests",
+          "status": "IN_PROGRESS",
+          "conclusion": "",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/53174235386/job/164663043261"
+        },
+        {
+          "name": "preview",
+          "workflow": "PR preview link",
+          "status": "COMPLETED",
+          "conclusion": "SUCCESS",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/53174235456/job/164663043557"
+        },
+        {
+          "name": "journeys",
+          "workflow": "tests",
+          "status": "IN_PROGRESS",
+          "conclusion": "",
+          "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/53174235386/job/164663042996"
+        }
+      ]
+    },
     {
       "number": 401,
       "title": "feat(music): Strum in time, a rhythm drill in Practice",
@@ -298,14 +329,14 @@
     "workflowName": "cc-nightly",
     "status": "in_progress",
     "conclusion": null,
-    "runStartedAt": "2026-12-31T17:21:53Z",
-    "durationSeconds": 3,
-    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/53007534101",
+    "runStartedAt": "2027-01-01T17:36:15Z",
+    "durationSeconds": 2,
+    "url": "https://github.com/nhruska/nhruska.github.io/actions/runs/53174286236",
     "headBranch": "main"
   },
   "velocity": {
     "window_days": 7,
-    "merged_count": 10,
+    "merged_count": 0,
     "loc": null,
     "loc_note": "checkout history is too shallow to cover the 7-day window - LOC omitted, never guessed",
     "typical_merge_hours": 0.65,
