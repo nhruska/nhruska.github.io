@@ -10,7 +10,7 @@
  * lives HERE, maintained once for every instrument. The only thing a pack
  * supplies is its open-string set (note name, label, frequency in Hz).
  *
- * Renders into #micBox (the live needle) and #tStrings (reference tones).
+ * Renders into #micBox (the live needle) and #tStrings (the string letters).
  * Call Tuner.stop() when leaving the Tune tab to silence mic + drones.
  * ===================================================================== */
 (function (global) {
@@ -107,11 +107,6 @@
     if (den) T0 = T0 + 0.5 * (y1 - y3) / den;
     return { freq: sr / T0, clarity: Math.max(0, Math.min(1, chosen.val)) };
   }
-  function median(arr) {
-    var s = arr.slice().sort(function (a, b) { return a - b; }), m = s.length >> 1;
-    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-  }
-
   /* ---------- guided-mode detection: cents from a KNOWN string ----------
    * detectPitchNear(buf, sr, fTarget) -> { freq, clarity }
    * The guided flow already knows which string is being tuned, so there is
@@ -238,12 +233,6 @@
 
   /* ---------- mic plumbing shared by both modes (secure-context only) ---------- */
   var STRINGS = [], micOn = false, micStream = null, micAC = null, micAnalyser = null, micBuf = null, micRAF = null;
-  function nearestString(freq, strings) {
-    var best = strings[0], bd = 1e9;
-    for (var i = 0; i < strings.length; i++) { var d = Math.abs(1200 * Math.log2(freq / strings[i].f)); if (d < bd) { bd = d; best = strings[i]; } }
-    return best;
-  }
-  function nearest(freq) { return nearestString(freq, STRINGS); }
   // Search band from the instrument's own strings.
   //  fmin ×0.6  ≈ 9 semitones of FLAT headroom — a tuner's job is to catch a
   //    badly-flat string and say "very flat", not pin to the edge and read a
@@ -256,148 +245,26 @@
     strings.forEach(function (s) { if (s.f < lo) lo = s.f; if (s.f > hi) hi = s.f; });
     return { fmin: lo * 0.6, fmax: Math.max(hi * 1.8, 1400) };
   }
-  // Needle position (0..100%) from cents error, ZOOMED near centre: a linear
-  // ±50¢ needle moves ~1px for a few cents (invisible — why you end up reading
-  // the number). Here ±10¢ spans 80% of the meter (4%/cent) so each cent is a
-  // big visible move, and the outer ±10..50¢ compresses into the last 10%.
-  // 0¢ -> 50 (dead centre); ±3¢ (in-tune zone) -> 50±12.
-  function needlePos(cents) {
-    var c = Math.max(-50, Math.min(50, cents)), a = Math.abs(c), sgn = c < 0 ? -1 : 1;
-    var off = a <= 10 ? (a / 10) * 40 : 40 + ((a - 10) / 40) * 10;
-    return 50 + sgn * off;
-  }
-  // Is this frame a glitch? True when `freq` deviates more than `maxCents` from the
-  // running estimate `ref` - a pluck transient or a momentary octave/harmonic blip
-  // that must not yank the needle. (ref<=0 means "no estimate yet" -> never a glitch.)
-  function isOutlier(freq, ref, maxCents) {
-    return ref > 0 && freq > 0 && Math.abs(1200 * Math.log2(freq / ref)) > (maxCents || 70);
-  }
-  // Tuning advice for "always tune UP from flat" (approach pitch from below so the
-  // string seats under tension). Asymmetric — biased to the way you actually land:
-  //   'flat'  (≤ -4¢)      keep coming up — the good direction
-  //   'near'  (-3..+2¢)    you're on it — lock (the GREEN zone, aligned to the
-  //                        needlePos ±3 in-tune band)
-  //   'sharp' (≥ +3¢)      overshot — drop below and re-approach (tight on sharp)
-  function tuneHint(cents) {
-    if (cents >= 3) return 'sharp';
-    if (cents <= -4) return 'flat';
-    return 'near';
-  }
-  /* ---------- GUIDED TUNE (default mode, S-TUNER-GOAL-FLOW 2026-09-12) ----------
+  /* ---------- GUIDED TUNE (S-TUNER-GOAL-FLOW 2026-09-12) ----------
    * The operator's own workflow made deterministic: Start -> lowest string ->
    * approach from flat along the runway -> sustained arrival -> landed ->
-   * auto-advance -> ... -> done. The decision "where are we in the loop"
+   * the next string is heard -> ... -> done. The decision "where are we in the loop"
    * lives in TuneFlow (tune-flow.js, pure + Node-tested); THIS block owns the
    * audio (detectPitchNear on the KNOWN target, the drone and its
-   * cancellation) and the pixels. No note identification anywhere on this
-   * path - the read is cents-from-THIS-string, nothing else. */
+   * cancellation) and the pixels. Each frame is read against the string being
+   * tuned and, once that one is in tune, against the next string too. */
   var TONE_KEY = 'music.tuner.tone.v1';           // '0' = tone off; absent/anything else = on (default ON)
-  var PARAMS_KEY = 'music.tuner.lab.v2';         // the tuning lab's four macro sliders (0..100 each), absent = defaults
-  // Mic-side knobs (the flow's own knobs live in TuneFlow.DEFAULTS).
-  var MIC_DEFAULTS = { clarityAcquire: 0.9, clarityHold: 0.72 };
-  var mic = { clarityAcquire: 0.9, clarityHold: 0.72 };
-  // The tuning lab (?tunerlab=1): FOUR plain sliders, each from "too cold" to
-  // "too hot" with today's defaults at the middle, so the operator finds his
-  // Goldilocks by feel and reports four numbers. Each macro drives several
-  // real parameters through a cold/default/hot triple (piecewise-linear, so
-  // 50 = exactly the shipped default).
-  var MACROS = [
-    { key: 'land', label: 'Landing', cold: 'lands easily', hot: 'lands strictly',
-      params: { holdMs: [120, 450, 1200], inTuneCents: [4, 2.5, 1.5], wobbleCents: [3, 2, 0.5] } },
-    { key: 'needle', label: 'Needle', cold: 'twitchy', hot: 'calm',
-      params: { medianFrames: [1, 5, 9], honeK: [0.5, 0.07, 0.015], midK: [0.7, 0.16, 0.04], farK: [1, 0.35, 0.1] } },
-    { key: 'ratchet', label: 'Ratchet', cold: 'follows every dip', hot: 'only climbs',
-      params: { dropFrames: [0, 6, 20], dropCents: [0, 1.5, 4] } },
-    { key: 'ear', label: 'Ear', cold: 'picky', hot: 'forgiving',
-      params: { clarityAcquire: [0.95, 0.9, 0.6], clarityHold: [0.85, 0.72, 0.4], gapMs: [300, 700, 1500] } }
-  ];
-  function lerp3(tri, t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? tri[0] + (tri[1] - tri[0]) * (t * 2) : tri[1] + (tri[2] - tri[1]) * ((t - 0.5) * 2); }
-  function loadMacros() { try { var j = JSON.parse(localStorage.getItem(PARAMS_KEY) || 'null'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } }
-  function saveMacros(m) { try { localStorage.setItem(PARAMS_KEY, JSON.stringify(m)); } catch (e) { } }
-  function macroValue(m, key) { var v = m[key]; return (v == null || !isFinite(v)) ? 50 : Math.max(0, Math.min(100, +v)); }
-  function deriveParams(m) {
-    var out = {};
-    MACROS.forEach(function (mac) {
-      var t = macroValue(m, mac.key) / 100;
-      for (var k in mac.params) { var v = lerp3(mac.params[k], t); out[k] = (k === 'medianFrames' || k === 'dropFrames') ? Math.round(v) : Math.round(v * 1000) / 1000; }
-    });
-    return out;
-  }
-  function applyMacros(m) {
-    var p = deriveParams(m);
-    // in the lab the loop STAYS on the string unless the box is ticked (the
-    // experiment mode the operator asked for); outside the lab it always advances
-    if (labRequested()) p.autoAdvance = !!m.advance;
-    if (flow) flow.set(p);
-    for (var k in MIC_DEFAULTS) if (p[k] != null) mic[k] = p[k];
-    return p;
-  }
-  function labRequested() { try { return /[?&]tunerlab=1/.test(location.search) || localStorage.getItem('music.tuner.lab.v1') === '1'; } catch (e) { return false; } }
-  function paramsLine() {
-    var m = loadMacros(), parts = [];
-    MACROS.forEach(function (mac) { parts.push(mac.key + '=' + macroValue(m, mac.key)); });
-    parts.push('advance=' + (m.advance ? 1 : 0));
-    var p = deriveParams(m), dp = [];
-    for (var k in p) dp.push(k + '=' + p[k]);
-    return parts.join(' ') + '\n' + dp.join(' ');
-  }
-  function renderLabReadout() { var o = el('labLine'); if (o) o.textContent = paramsLine(); }
-  function fmtS(ms) { return (Math.max(0, ms) / 1000).toFixed(2) + 's'; }
-  function buildLab(box) {
-    var lab = document.createElement('div'); lab.className = 'tunerLab'; lab.id = 'tunerLab';
-    var html = '<div class="labLive" id="labLive">-</div><div class="labTry" id="labTry">last pluck: -</div>';
-    MACROS.forEach(function (mac) {
-      html += '<div class="labRow"><div class="labHead"><span class="labLbl">' + mac.label + '</span><span class="labVal" id="labVal-' + mac.key + '"></span></div>'
-        + '<input type="range" data-key="' + mac.key + '" min="0" max="100" step="1" aria-label="' + mac.label + '">'
-        + '<div class="labEnds"><span>' + mac.cold + '</span><span>' + mac.hot + '</span></div></div>';
-    });
-    html += '<label class="labStay"><input type="checkbox" id="labAdvance"> Auto-advance to the next string (off = stay on this string and try again)</label>';
-    html += '<div class="labLine" id="labLine"></div><div class="actions micActions"><button class="btn ghost" id="labReset">Back to defaults</button></div>';
-    lab.innerHTML = html;
-    box.appendChild(lab);
-    var m = loadMacros();
-    lab.querySelectorAll('input[type=range]').forEach(function (inp) {
-      var k = inp.getAttribute('data-key');
-      inp.value = macroValue(m, k); var vv = el('labVal-' + k); if (vv) vv.textContent = inp.value;
-      inp.oninput = function () {
-        var m2 = loadMacros(); m2[k] = +inp.value; saveMacros(m2); applyMacros(m2);
-        var vv2 = el('labVal-' + k); if (vv2) vv2.textContent = inp.value;
-        renderLabReadout();
-      };
-    });
-    var adv = el('labAdvance');
-    adv.checked = !!m.advance;
-    adv.onchange = function () { var m3 = loadMacros(); m3.advance = adv.checked ? 1 : 0; saveMacros(m3); applyMacros(m3); renderLabReadout(); };
-    el('labReset').onclick = function () {
-      try { localStorage.removeItem(PARAMS_KEY); } catch (e) { }
-      applyMacros({});
-      lab.querySelectorAll('input[type=range]').forEach(function (inp) { inp.value = 50; var vv = el('labVal-' + inp.getAttribute('data-key')); if (vv) vv.textContent = '50'; });
-      renderLabReadout();
-    };
-    renderLabReadout();
-  }
-  function renderLabLive(st, res) {
-    var o = el('labLive'), tr = el('labTry'); if (!o) return;
-    var need = flow ? flow.params().holdMs : 450;
-    o.textContent = 'now: ' + (st.cents == null ? 'nothing heard' : (st.cents > 0 ? '+' : '') + st.cents.toFixed(1) + '\u00a2')
-      + (res ? '  clear ' + Math.round(res.clarity * 100) + '%' : '')
-      + (res && droneFloor > 0 && isFinite(droneFloor) ? '  loud ' + (lastRms / droneFloor).toFixed(1) + 'x tone' : '')
-      + '  in zone ' + fmtS((st.holdProgress || 0) * need) + ' of ' + fmtS(need);
-    if (tr) {
-      if (st.phase === 'landed' || st.phase === 'done') tr.textContent = 'last pluck: landed';
-      else if (st.lastReset) tr.textContent = 'last pluck: held ' + fmtS(st.bestHoldMs || 0) + ' of ' + fmtS(need) + ', then ' + st.lastReset + (st.resets > 1 ? ' (' + st.resets + ' tries)' : '');
-      else if ((st.bestHoldMs || 0) > 0) tr.textContent = 'this pluck: held ' + fmtS(st.bestHoldMs) + ' of ' + fmtS(need) + ' so far';
-      else tr.textContent = 'last pluck: -';
-    }
-  }
-  var mode = 'guided', flow = null, simActive = false, quietFrames = 0, reading = false;
-  var droneFloor = Infinity, lastRms = 0;   // see voiceGate
+  // Clarity needed to start reading a string, and to keep reading it through a
+  // dip. The next string may ring over the last one, so it needs less.
+  var CLARITY_ACQUIRE = 0.9, CLARITY_HOLD = 0.72, CLARITY_NEXT = 0.8;
+  var flow = null, simActive = false, quietFrames = 0, reading = false;
+  var droneFloor = Infinity;   // see voiceGate
   var lastCentsTxt = '', lastNoteTxt = '', prevPhase = '';
   function toneOn() { try { return localStorage.getItem(TONE_KEY) !== '0'; } catch (e) { return true; } }
   function setToneOn(on) { try { localStorage.setItem(TONE_KEY, on ? '1' : '0'); } catch (e) { } }
   // Runway position (0..100%) from cents: the POST sits at 60%. The long flat
   // stretch (0..60%) is the designed approach path; the short right stretch
-  // is overshoot. Same zoom as needlePos near the target (+/-10c fills most of
+  // is overshoot. Zoomed near the target (+/-10c fills most of
   // each side) so the last cents are visible moves.
   var POST_PCT = 60;
   function runwayPos(cents) {
@@ -407,24 +274,30 @@
     return Math.max(3, Math.min(97, pos));
   }
   function el(id) { return document.getElementById(id); }
-  function guidedActive() { return !!flow && (micOn || simActive) && mode === 'guided'; }
+  function guidedActive() { return !!flow && (micOn || simActive); }
+  function targetTone(ev) {
+    droneFloor = Infinity;
+    stopDrone();   // also ends a tone left playing from before Start
+    if (toneOn() && micOn) startDrone(ev.target.f, ev.index);
+  }
   function ensureFlow() {
     if (flow) return flow;
     if (!global.TuneFlow) return null;
     flow = global.TuneFlow.create({ strings: STRINGS });
-    applyMacros(loadMacros());
     flow.on('retarget', function (ev) {
       // the target's own tone drones while you tune it (cancelled out of the
       // mic path by cancelDrone) - swap it with the target
-      if (toneOn() && (micOn || simActive) && !simActive) { stopDrone(); startDrone(ev.target.f, ev.index); }
-      reading = false; quietFrames = 0; droneFloor = Infinity;
+      targetTone(ev);
+      reading = false; quietFrames = 0;
     });
     flow.on('landed', function () {
+      // this string is done: silence its tone so the next pluck is heard cleanly
+      stopDrone(); droneFloor = Infinity;
       // the ONE haptic: a single pulse when a string lands (operator: the
       // off-note buzz was a liability with the phone lying on the guitar)
       if (typeof navigator !== 'undefined' && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { } }
     });
-    flow.on('stay', function () { reading = false; quietFrames = 0; });
+    flow.on('reopen', targetTone);
     flow.on('done', function () { finishGuided(); });
     return flow;
   }
@@ -433,32 +306,22 @@
    * .idle on #micBox + #micNote, and the portrait CSS then collapses the card to
    * its content, hides the runway (no target yet) and dims the big-note slot.
    * The slot names what Start will ask for - the first string, with a small
-   * "next" cue (guided) or the whole string sequence (free) - never a bare dot.
+   * "next" cue - never a bare dot.
    * Live phases never carry .idle, so their geometry is untouched. */
   function idleNote() {
     if (!STRINGS.length) return 'Tune';
-    if (mode === 'free') return STRINGS.map(function (s) { return s.n; }).join(' ');
     return STRINGS[0].n;
   }
   function idleHint() {
-    if (mode === 'free') return 'tap Start mic, then play any string';
     // Name the string the way the live hint does (t.l: "6th string (low E)") - a
     // guitar has two E strings, so the bare note name was ambiguous (review fix).
     var s0 = STRINGS[0];
-    return s0 ? 'tap Start, then play the ' + (s0.l || (s0.n + ' string')) + ' - the tuner walks the rest in order' : 'tap Start, then play a string';
-  }
-  // One idle render for every path that lands in idle (buildMic, setMode,
-  // stopFree) so the placeholder, hint and .idle class can never drift apart.
-  function renderIdle() {
-    var nn = el('micNote'); if (nn) { nn.textContent = idleNote(); nn.classList.remove('intune'); }
-    var cc = el('micCents'); if (cc) cc.textContent = idleHint();
-    lastCentsTxt = ''; lastNoteTxt = '';
-    setIdle(true);
+    return s0 ? 'tap Start, then play the ' + (s0.l || (s0.n + ' string')) : 'tap Start, then play a string';
   }
   function setIdle(on) {
     var n = el('micNote'), b = n && n.parentNode;
     if (b) b.classList.toggle('idle', on);
-    if (n) { n.classList.toggle('idle', on); n.classList.toggle('seq', on && mode === 'free'); }
+    if (n) { n.classList.toggle('idle', on); }
   }
   function renderGuided(st) {
     var noteEl = el('micNote'), centsEl = el('micCents'), rw = el('micRunway'), puck = el('micPuck'), hold = el('micHold');
@@ -466,7 +329,7 @@
     var t = st.target, phase = st.phase, txt, note;
     if (phase === 'idle') { note = idleNote(); txt = idleHint(); }
     else if (phase === 'done') { note = '✓'; txt = 'all ' + STRINGS.length + ' strings in tune'; }
-    else if (phase === 'landed') { note = t.n; txt = '✓ ' + t.n + ' in tune' + (flow && flow.params().autoAdvance === false ? ' - staying here: tune down, try again' : (st.progress.every(function (d) { return d; }) ? '' : ' - next string coming up')); }
+    else if (phase === 'landed') { note = t.n; txt = '✓ ' + t.n + ' in tune' + (st.next ? ' - now play ' + st.next.target.n : ''); }
     else if (st.cents == null) { note = t.n; txt = 'play the ' + t.l; }
     else {
       note = t.n;
@@ -482,9 +345,10 @@
     setIdle(phase === 'idle');
     rw.classList.toggle('waiting', phase !== 'landed' && phase !== 'done' && st.cents == null);
     rw.classList.toggle('arriving', phase === 'arriving');
-    rw.classList.toggle('landed', phase === 'landed' || phase === 'done');
+    // the needle is live on a landed string too: green only while it is still on it
+    rw.classList.toggle('landed', phase === 'done' || (phase === 'landed' && st.hint === 'near'));
     rw.classList.toggle('sharp', phase !== 'landed' && phase !== 'done' && st.hint === 'sharp');
-    if (phase === 'landed' || phase === 'done') puck.style.left = POST_PCT + '%';
+    if (phase === 'done') puck.style.left = POST_PCT + '%';
     else if (st.cents != null) puck.style.left = runwayPos(st.cents).toFixed(1) + '%';
     else if (phase === 'idle' || prevPhase !== phase) puck.style.left = '6%';
     if (hold) hold.style.width = (Math.max(0, Math.min(1, st.holdProgress || 0)) * 14).toFixed(1) + '%';
@@ -492,18 +356,23 @@
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle('done', !!st.progress[i]);
       btns[i].classList.toggle('cur', i === st.index && phase !== 'idle' && phase !== 'done');
+      btns[i].classList.toggle('nxt', phase === 'landed' && !!st.next && st.next.index === i);
     }
     prevPhase = phase;
   }
-  function applyFrame(cents, nowMs, res) {
+  function applyFrame(cents, nowMs, nextCents) {
     if (!flow) return null;
-    var st = flow.feed(cents, nowMs);
+    var st = flow.feed(cents, nowMs, nextCents);
     renderGuided(st);
-    renderLabLive(st, res);
     return st;
   }
+  // Cents from the next string, or null while it is not the one sounding.
+  function readNext(src, sr, next, rms, floor) {
+    var res = detectPitchNear(src, sr, next.f);
+    return voiceGate(res, rms, false, floor, CLARITY_NEXT, CLARITY_NEXT, DRONE_FLOOR_MULT) ? 1200 * Math.log2(res.freq / next.f) : null;
+  }
   function guidedLoop() {
-    if (!micOn || mode !== 'guided' || !flow) return;
+    if (!micOn || !flow) return;
     micAnalyser.getFloatTimeDomainData(micBuf);
     var st = flow.state(), f = st.target ? st.target.f : 0;
     if (f > 0 && st.phase !== 'done') {
@@ -517,13 +386,13 @@
       // the tone's leftover floor: the quietest cancelled frame heard since the
       // last retarget / tone change, forgetting slowly (see voiceGate)
       if (toneOnNow) droneFloor = Math.min(droneFloor * DRONE_FLOOR_FORGET, rms); else droneFloor = 0;
-      lastRms = rms;
       // clarity hysteresis: acquire at 0.9, hold through dips to 0.72; ~0.3s of
       // nothing releases (a brief dropout is not "the string stopped")
-      var voiced = voiceGate(res, rms, reading, droneFloor, mic.clarityAcquire, mic.clarityHold, DRONE_FLOOR_MULT);
+      var voiced = voiceGate(res, rms, reading, droneFloor, CLARITY_ACQUIRE, CLARITY_HOLD, DRONE_FLOOR_MULT);
       if (voiced) { reading = true; quietFrames = 0; }
       else if (++quietFrames > 18) reading = false;
-      applyFrame(voiced ? 1200 * Math.log2(res.freq / f) : null, performance.now(), res);
+      applyFrame(voiced ? 1200 * Math.log2(res.freq / f) : null, performance.now(),
+        st.next && (st.phase === 'landed' || st.settled) ? readNext(src, micAC.sampleRate, st.next.target, rms, droneFloor) : null);
     }
     micRAF = requestAnimationFrame(guidedLoop);
   }
@@ -564,99 +433,10 @@
     var t = el('micToggle'); if (t) t.textContent = 'Start';
   }
 
-  /* ---------- FREE mode ("Any string" chip - the legacy auto-recognition) ----------
-   * Identify whichever string is sounding, then show cents against it. Kept
-   * reachable, not default (operator: never used it). Smoothing chain:
-   * clarity gate -> median -> note-name hysteresis -> eased needle, holding
-   * the last good value through brief dropouts. No haptics on this path. */
-  var needleEMA = 50, freqHist = [], lockedString = null, switchFrames = 0, micBand = { fmin: 60, fmax: 1320 };
-  var inTuneHold = 0, glitchFrames = 0, prevShown = null, freeTxt = '';
-  function startFree() {
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-      .then(function (stream) {
-        micStream = stream;
-        micAC = new (window.AudioContext || window.webkitAudioContext)();
-        var src = micAC.createMediaStreamSource(micStream);
-        micAnalyser = micAC.createAnalyser();
-        micAnalyser.fftSize = 4096;
-        micBuf = new Float32Array(micAnalyser.fftSize);
-        micBand = bandLimits(STRINGS);
-        src.connect(micAnalyser);
-        micOn = true;
-        setIdle(false);
-        var t = el('micToggle'); if (t) t.textContent = 'Stop mic';
-        freeLoop();
-      })
-      .catch(function () { var c = el('micCents'); if (c) c.textContent = 'Mic permission denied.'; });
-  }
-  function stopFree() {
-    releaseMic();
-    var t = el('micToggle'); if (t) t.textContent = 'Start mic';
-    renderIdle();
-    needleEMA = 50; freqHist = []; lockedString = null; switchFrames = 0; quietFrames = 0;
-    inTuneHold = 0; reading = false; freeTxt = ''; glitchFrames = 0; prevShown = null;
-    var nd = el('micNeedle');
-    if (nd) { nd.style.left = '50%'; nd.style.background = 'var(--bad)'; if (nd.parentNode) { nd.parentNode.classList.remove('locked'); nd.parentNode.classList.remove('sharp'); } }
-  }
-  function freeLoop() {
-    if (!micOn || mode !== 'free') return;
-    micAnalyser.getFloatTimeDomainData(micBuf);
-    var res = detectPitch(micBuf, micAC.sampleRate, micBand.fmin, micBand.fmax);
-    var noteEl = el('micNote'), centsEl = el('micCents'), needle = el('micNeedle');
-    if (!noteEl || !centsEl || !needle) { micRAF = requestAnimationFrame(freeLoop); return; }
-    var meter = needle.parentNode;
-    if (res.freq > 0 && res.clarity > (reading ? 0.72 : 0.9)) {
-      reading = true; quietFrames = 0;
-      var refFreq = freqHist.length ? median(freqHist) : 0;
-      if (isOutlier(res.freq, refFreq, 40)) {
-        if (++glitchFrames >= 4) { freqHist = [res.freq]; glitchFrames = 0; }
-      } else {
-        glitchFrames = 0;
-        freqHist.push(res.freq); if (freqHist.length > 8) freqHist.shift();
-      }
-      var freq = median(freqHist);
-      var tgt = nearest(freq);
-      var SWITCH_FRAMES = 5, SWITCH_MARGIN = 20;
-      if (lockedString === null) { lockedString = tgt; switchFrames = 0; }
-      else if (tgt !== lockedString) {
-        var dNew = Math.abs(1200 * Math.log2(freq / tgt.f));
-        var dOld = Math.abs(1200 * Math.log2(freq / lockedString.f));
-        if (dOld - dNew > SWITCH_MARGIN) { if (++switchFrames >= SWITCH_FRAMES) { lockedString = tgt; switchFrames = 0; } }
-        else { switchFrames = 0; }
-      }
-      else { switchFrames = 0; }
-      var shown = lockedString;
-      var cents = Math.round(1200 * Math.log2(freq / shown.f)), hint = tuneHint(cents);
-      if (hint === 'near') inTuneHold = 8; else if (hint === 'sharp') inTuneHold = 0; else if (inTuneHold > 0) inTuneHold--;
-      var locked = inTuneHold > 0;
-      var target = needlePos(cents), acents = Math.abs(cents), k;
-      if (shown !== prevShown) k = 0.5;
-      else if (acents > 15) k = 0.35;
-      else if (acents > 5) k = 0.16;
-      else k = 0.07;
-      prevShown = shown;
-      needleEMA += (target - needleEMA) * k; needle.style.left = needleEMA.toFixed(1) + '%';
-      needle.style.background = locked ? 'var(--good)' : (hint === 'sharp' ? 'var(--bad)' : 'var(--warn)');
-      noteEl.textContent = shown.n;
-      noteEl.classList.toggle('intune', locked);
-      if (meter) { meter.classList.toggle('locked', locked); meter.classList.toggle('sharp', !locked && hint === 'sharp'); }
-      var txt = locked ? '✓ in tune'
-        : (hint === 'sharp' ? '+' + cents + '¢  ▼ sharp - drop & come up' : cents + '¢  ▲ keep tuning up');
-      if (txt !== freeTxt) { centsEl.textContent = txt; freeTxt = txt; }
-    } else if (++quietFrames > 18) {
-      reading = false; freqHist = []; lockedString = null; switchFrames = 0; inTuneHold = 0; glitchFrames = 0; prevShown = null;
-      needleEMA += (50 - needleEMA) * 0.05; needle.style.left = needleEMA.toFixed(1) + '%';
-      needle.style.background = 'var(--bad)';
-      noteEl.classList.remove('intune'); if (meter) { meter.classList.remove('locked'); meter.classList.remove('sharp'); }
-      if (freeTxt !== '…') { centsEl.textContent = 'listening… play a string'; freeTxt = '…'; }
-    }
-    micRAF = requestAnimationFrame(freeLoop);
-  }
-
   /* ---------- demo mode (?tunerdemo=1): feel the loop with no mic ----------
    * A scripted approach-from-flat per string, fed through Tuner._sim, so a
    * githack branch preview shows the whole guided loop animating on any
-   * phone before the mic is even granted. This is how runway/feel VARIANTS
+   * phone before the mic is even granted. This is how feel VARIANTS
    * get compared on the device (see engineering-wiki/workflows/
    * branch-prototypes.md) - the demo drives the production flow + render
    * path, only the cents frames are synthetic. */
@@ -668,14 +448,17 @@
     var now = performance.now(), el0 = (now - demoT0) / 1000;   // seconds since this string's retarget
     // 0-0.6s: silence (you reach for the peg); 0.6-3.0s: climb -38c -> 0 with a
     // peg-turn wobble; then settle inside the zone with a little hand tremor
-    var cents = null;
-    if (el0 > 0.6) {
+    var cents = null, next = null;
+    if (st.phase === 'landed') {
+      // ring for a moment, then reach over and pluck the next string, flat
+      if (now - st.landedAt < 900) cents = 0; else if (now - st.landedAt > 1500) next = -38;
+    } else if (el0 > 0.6) {
       var k = Math.min(1, (el0 - 0.6) / 2.4);
       var climb = -38 * (1 - k) * (1 - k);                       // ease-out: fast at first, honing at the end
       var wobble = Math.sin(el0 * 7 + demoSeed) * 1.6 * (1 - k) + Math.sin(el0 * 13) * 0.6;
       cents = climb + wobble;
     }
-    applyFrame(cents, now);
+    applyFrame(cents, now, next);
     demoRAF = requestAnimationFrame(demoFrame);
   }
   function startDemo() {
@@ -688,35 +471,12 @@
   function demoRequested() { try { return /[?&]tunerdemo=1/.test(location.search); } catch (e) { return false; } }
 
   /* ---------- shared controls ---------- */
-  function micToggle() {
-    if (mode === 'guided') {
-      if (micOn) { stopGuided(); return; }
-      if (flow && flow.state().phase === 'done') { /* Start again: flow.start() resets progress */ }
-      startGuided();
-    } else {
-      if (micOn) { stopFree(); return; }
-      startFree();
-    }
-  }
-  function micStop() { if (mode === 'guided') stopGuided(); else stopFree(); }
-  function setMode(next) {
-    if (next === mode) return;
-    micStop();
-    mode = next;
-    var g = el('micRunway'), m = el('micMeter'), tone = el('toneToggle'), t = el('micToggle');
-    if (g) g.style.display = mode === 'guided' ? '' : 'none';
-    if (m) m.style.display = mode === 'free' ? '' : 'none';
-    if (tone) tone.style.display = mode === 'guided' ? '' : 'none';
-    if (t) t.textContent = mode === 'guided' ? 'Start' : 'Start mic';
-    renderIdle();
-    document.querySelectorAll('.micModes .chip').forEach(function (b) { var on = b.getAttribute('data-mode') === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    document.querySelectorAll('#tStrings .tStr').forEach(function (b) { b.classList.remove('cur'); b.classList.remove('done'); });
-  }
+  function micToggle() { if (micOn) stopGuided(); else startGuided(); }
   function renderToneBtn() { var b = el('toneToggle'); if (b) { b.textContent = toneOn() ? 'Tone: on' : 'Tone: off'; b.classList.toggle('on', toneOn()); b.setAttribute('aria-pressed', toneOn() ? 'true' : 'false'); } }
   function toggleTone() {
     var on = !toneOn(); setToneOn(on); renderToneBtn();
     droneFloor = Infinity;
-    if (guidedActive() && flow.state().target) { if (on) { stopDrone(); startDrone(flow.state().target.f, flow.state().index); } else stopDrone(); }
+    if (guidedActive() && flow.state().target) { if (on && flow.state().phase !== 'landed') { stopDrone(); startDrone(flow.state().target.f, flow.state().index); } else stopDrone(); }
   }
   function buildMic(box) {
     if (!box) return;
@@ -725,37 +485,16 @@
       box.innerHTML = '<div class="micMsg"><b>The tuner needs a microphone</b>, which the browser only allows over <b>https</b>. Opened as a local file the mic is blocked - use the reference tones below to tune by ear, or open this page over https (it is live on GitHub Pages) to unlock it.</div>';
       return;
     }
-    box.innerHTML = '<div class="chips micModes"><button class="chip on" data-mode="guided">Guided</button><button class="chip" data-mode="free">Any string</button></div>'
-      + '<div class="micNote idle" id="micNote">' + idleNote() + '</div><div class="micCents" id="micCents">' + idleHint() + '</div>'
+    box.innerHTML = '<div class="micNote idle" id="micNote">' + idleNote() + '</div><div class="micCents" id="micCents">' + idleHint() + '</div>'
       // the runway: approach from the flat side toward the post at 60%
       + '<div class="runway waiting" id="micRunway"><div class="rwTrack"></div><div class="rwPost" id="micPost"></div><div class="rwHold" id="micHold"></div><div class="rwPuck" id="micPuck" style="left:6%"></div><div class="fl">♭ flat</div><div class="sh">sharp ♯</div></div>'
-      // the legacy needle meter (free mode only)
-      + '<div class="micMeter" id="micMeter" style="display:none"><div class="scale"></div><div class="tgt"></div><div class="center"></div><div class="needle" id="micNeedle" style="left:50%;transition:background 120ms linear"></div><div class="fl">♭ flat</div><div class="sh">sharp ♯</div></div>'
       // Primary CTA: .btn.red (the app's canonical accent-fill primary); the
       // tone toggle rides beside it as a ghost
       + '<div class="actions micActions"><button class="btn red" id="micToggle">Start</button><button class="btn ghost" id="toneToggle">Tone: on</button></div>';
     box.classList.add('idle');
     el('micToggle').onclick = micToggle;
     el('toneToggle').onclick = toggleTone;
-    // Guided walks the strings; Any string is the free meter. Without this wiring the
-    // chips were inert and free mode was unreachable (S-TUNER-MODE-CHIPS).
-    box.querySelectorAll('.micModes .chip[data-mode]').forEach(function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false');
-      b.onclick = function () { setMode(b.getAttribute('data-mode')); };
-    });
     renderToneBtn();
-    // the lab sits right under the runway (the sliders and the puck on one
-    // screen - you pluck and drag at the same time); the Tune tab scrolls while
-    // it is present. A power tool, not the everyday layout.
-    if (labRequested() && global.TuneFlow) {
-      try { localStorage.setItem('music.tuner.lab.v1', '1'); } catch (e) { }
-      var screen = document.getElementById('s-tune');
-      if (screen) screen.classList.add('labOn');
-      var rw = el('micRunway'), acts = box.querySelector('.micActions');
-      var holder = document.createElement('div'); holder.id = 'labSlot';
-      if (rw && acts) box.insertBefore(holder, acts); else box.appendChild(holder);
-      buildLab(holder);
-    }
   }
 
   /* ---------- string buttons: the progress row (guided) / reference tones (idle) ---------- */
@@ -764,7 +503,8 @@
     elx.innerHTML = '';
     STRINGS.forEach(function (s, i) {
       var b = document.createElement('button'); b.className = 'tStr';
-      b.innerHTML = '<span class="n">' + s.n + '</span><span class="l">' + s.l + '</span><span class="hz">' + s.f.toFixed(0) + ' Hz</span>';
+      b.innerHTML = '<span class="n">' + s.n + '</span>';
+      b.setAttribute('aria-label', s.n + ', ' + s.l);
       b.onclick = function () {
         // while guided tuning runs a tap RETARGETS the loop (the buttons still
         // accept your input); otherwise it is the reference tone it always was
@@ -783,7 +523,7 @@
     mount: function (opts) {
       opts = opts || {};
       STRINGS = opts.strings || [];
-      flow = null; mode = 'guided'; simActive = false;
+      flow = null; simActive = false;
       buildMic(opts.micBoxEl || document.getElementById('micBox'));
       buildStrings(opts.stringsEl || document.getElementById('tStrings'));
       // ?tunerdemo=1: run the scripted loop once the Tune tab is on screen
@@ -794,7 +534,7 @@
       }
     },
     // silence mic + reference drones (call when leaving the Tune tab)
-    stop: function () { stopDrone(); micStop(); },
+    stop: function () { stopGuided(); },
     // The pure detectors, for another surface that needs to hear a note (the
     // Practice tab's Find the note drill, via note-listener.js). ADDITIVE:
     // nothing on the Tune tab reads this. One implementation of pitch
@@ -806,8 +546,8 @@
     // render path without a microphone - the mic only ever supplies cents
     // frames, so everything from cents to pixels under test is production code.
     _sim: {
-      start: function () { if (mode !== 'guided') setMode('guided'); releaseMic(); if (!ensureFlow()) return null; simActive = true; flow.start(0); renderGuided(flow.state()); var t = el('micToggle'); if (t) t.textContent = 'Stop'; return flow.state(); },
-      feed: function (cents, nowMs) { return applyFrame(cents, nowMs); },
+      start: function () { releaseMic(); if (!ensureFlow()) return null; simActive = true; flow.start(0); renderGuided(flow.state()); var t = el('micToggle'); if (t) t.textContent = 'Stop'; return flow.state(); },
+      feed: function (cents, nowMs, nextCents) { return applyFrame(cents, nowMs, nextCents); },
       state: function () { return flow ? flow.state() : null; }
     }
   };
@@ -819,13 +559,9 @@
     module.exports.cancelDrone = cancelDrone;
     module.exports.voiceGate = voiceGate;
     module.exports.rmsOf = rmsOf;
-    module.exports.nearestString = nearestString;
     module.exports.bandLimits = bandLimits;
-    module.exports.needlePos = needlePos;
+    module.exports.readNext = readNext;
     module.exports.runwayPos = runwayPos;
-    module.exports.isOutlier = isOutlier;
-    module.exports.tuneHint = tuneHint;
-    module.exports.median = median;
   }
 
 })(typeof window !== 'undefined' ? window : this);

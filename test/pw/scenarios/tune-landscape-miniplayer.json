@@ -101,8 +101,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "375x812 portrait (no regression): one screen - no view scroll, the tuner card fills the leftover height, and every string sits above the bar and hit-tests to itself",
-      "js": "(function(){var v=document.getElementById('view');v.scrollTo({top:0,behavior:'instant'});if(v.scrollHeight>v.clientHeight+1)return false;var bar=document.querySelector('.bt-player.mini .bt-st-head').getBoundingClientRect();var c=document.querySelector('.tCard').getBoundingClientRect();if(c.height<200)return false;return [].slice.call(document.querySelectorAll('#tStrings .tStr')).every(function(e){var b=e.getBoundingClientRect();if(b.bottom>bar.top+0.5)return false;var h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !!h&&e.contains(h);});})()"
+      "label": "375x812 portrait (no regression): one screen - no view scroll, the tuner card shows all of its content, and every string sits above the bar and hit-tests to itself",
+      "js": "(function(){var v=document.getElementById('view');v.scrollTo({top:0,behavior:'instant'});if(v.scrollHeight>v.clientHeight+1)return false;var bar=document.querySelector('.bt-player.mini .bt-st-head').getBoundingClientRect();var c=document.querySelector('.tCard');if(c.scrollHeight>c.clientHeight+1)return false;return [].slice.call(document.querySelectorAll('#tStrings .tStr')).every(function(e){var b=e.getBoundingClientRect();if(b.bottom>bar.top+0.5)return false;var h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !!h&&e.contains(h);});})()"
     },
     {
       "action": "screenshot",

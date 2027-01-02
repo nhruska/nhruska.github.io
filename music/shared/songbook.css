@@ -22,6 +22,8 @@
   /* translucent (frosted) surfaces - flip per theme */
   --appbar-bg:rgba(20,23,28,.85);--label-scrim:rgba(13,15,18,.72);
   --warn:#fbbf24;--bad:#f87171;--good:#5eead4;
+  /* the same green as TEXT: the light theme needs a darker one to be readable */
+  --good-ink:var(--good);
   --shadow:rgba(0,0,0,.5);
   /* legacy aliases used by markup + inline JS */
   --paper:var(--bg);--paper-2:var(--surface);--paper-3:var(--surface-2);--paper-edge:var(--surface-2);
@@ -112,7 +114,7 @@
   --line:#d6dce3;--line-strong:#bcc5cf;
   --txt:#161b22;--txt-soft:#3f4854;--txt-dim:#5f6875;
   --shadow:rgba(20,30,45,.14);--glow:rgba(13,148,136,.05);
-  --accent-dim:#bfe6df;--accent-deep:#e7f6f2;--accent-ink:#0f766e;
+  --accent-dim:#bfe6df;--accent-deep:#e7f6f2;--accent-ink:#0f766e;--good-ink:#0f766e;
   /* Light-theme override of the --sound-* pair declared in the bare :root
      block above (same reasoning; see that comment). */
   --sound-bg:#efe7fb;--sound-line:#6a4bc4;
@@ -762,18 +764,16 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .tCanvasWrap{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-card);padding:10px;margin-bottom:6px;position:relative;overflow:hidden;}
 #tCanvas{display:block;width:100%;height:70px;}
 .tCanvasLbl{position:absolute;top:9px;left:13px;font-family:'Space Mono',monospace;font-size:.62rem;color:var(--txt-dim);letter-spacing:.14em;}
-/* Reference tones: 4-string profiles fill one row (basis = 1/4 width); 5+
-   string profiles (guitar's 6, banjo's 5) wrap to a 3-per-row grid instead of
-   squeezing every button down to a sliver. :has() feature-detects a 5th
-   button so no per-instrument JS/markup hook is needed. */
+/* String letters: one row, lowest string on the left, so the row reads like the
+   headstock and the next string is always the next letter along. Six fit a
+   360px phone at >=44px each; 7 or more wrap to rows of 4. :has() detects the
+   count so no per-instrument hook is needed. */
 .tStrings{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px;}
-.tStr{flex:1 1 calc((100% - 18px) / 4);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 3px;border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;cursor:pointer;transition:transform .08s,background .15s,border-color .15s,box-shadow .2s;}
-.tStrings:has(.tStr:nth-child(5)) .tStr{flex-basis:calc((100% - 12px) / 3);}
+.tStr{position:relative;flex:1 1 0;min-width:44px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 3px;border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;cursor:pointer;transition:transform .08s,background .15s,border-color .15s,box-shadow .2s;}
+.tStrings:has(.tStr:nth-child(7)) .tStr{flex-basis:calc((100% - 18px) / 4);}
 .tStr:active{transform:scale(.95);}
 .tStr.droning{background:var(--accent-deep);border-color:var(--accent-ink);box-shadow:0 0 24px rgba(94,234,212,.22);}
-.tStr .n{font-family:'Space Mono',monospace;font-weight:700;font-size:1.45rem;line-height:1;color:var(--accent-ink);}
-.tStr .l{display:none;}
-.tStr .hz{font-family:'Space Mono',monospace;font-size:.6875rem;color:var(--txt-dim);white-space:nowrap;}
+.tStr .n{font-family:'Space Mono',monospace;font-weight:700;font-size:1.75rem;line-height:1;color:var(--accent-ink);}
 /* Auto-tuner card is the Tune tab's hero: flex:1 lets it absorb whatever
    vertical space #tuneTuneRow / #tStrings / the accent picker don't need, so
    the whole tab fills the viewport with no scroll. It GROWS from a 180px
@@ -801,8 +801,8 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    - The card title and the strings caption hide here (the rail names the tab;
      the idle hint lives in the cents line); copy is unchanged in
      portrait/desktop.
-   - Tuner pane, four rows, primary action at the bottom in thumb reach on a
-     propped phone: mode chips / cents line / note beside the 72px runway /
+   - Tuner pane, three rows, primary action at the bottom in thumb reach on a
+     propped phone: cents line / note beside the needle /
      Start + Tone. Every control keeps its >=44px box.
    - The strings are a grid that fills the pane (the landscape audit's grid):
      4 strings/courses 2x2 (ukulele, mandolin, mandola), 5 as 3+2 (banjo), 6
@@ -812,9 +812,6 @@ body.studioopen .tabbar{position:relative;z-index:55;}
      so #367's one-row fallback is retired.
    - The docked video PIP rides INSIDE the bar in the rail shell, so the split
      holds with it docked too (#367 had to fall back to the scrolling column).
-   - The tuning lab (?tunerlab=1, a power tool) goes BELOW Start in the tuner
-     pane, which scrolls on its own: the everyday screen (runway + Start +
-     strings) is untouched and the strings pane never moves.
    Same gate as the rail (min-height:280px included), so the split and the
    rail always come together. */
 @media (orientation:landscape) and (max-height:560px) and (min-height:280px){
@@ -825,7 +822,6 @@ body.studioopen .tabbar{position:relative;z-index:55;}
     grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
     grid-template-areas:"card tune" "card str";column-gap:12px;align-items:start;}
   body:has(#s-tune.on) .tCard{grid-area:card;align-self:stretch;margin:0;padding:6px 10px;}
-  body:has(#s-tune.on) .tCard h3,
   body:has(#s-tune.on) .tuneTuneRow .sub{display:none;}
   body:has(#s-tune.on) .tuneTuneRow{grid-area:tune;}
   body:has(#s-tune.on) .tuneTuneRow .chipScrollWrap{margin-bottom:6px;}
@@ -836,14 +832,12 @@ body.studioopen .tabbar{position:relative;z-index:55;}
   body:has(#s-tune.on) .tStr{min-height:44px;}
   body:has(#s-tune.on) .micBox{display:grid;margin:0;column-gap:10px;row-gap:6px;
     grid-template-columns:auto minmax(0,1fr);align-content:safe center;
-    grid-template-areas:"modes modes" "cents cents" "note rw" "acts acts" "lab lab";}
+    grid-template-areas:"cents cents" "note rw" "acts acts";}
   body:has(#s-tune.on) .micBox > .micCents{grid-area:cents;font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   body:has(#s-tune.on) .micBox > .micNote{grid-area:note;align-self:center;min-width:64px;margin:0;}
-  body:has(#s-tune.on) .micBox > .runway,
-  body:has(#s-tune.on) .micBox > .micMeter{grid-area:rw;margin:0 2px;}
+  body:has(#s-tune.on) .micBox > .runway{grid-area:rw;margin:0 2px;--gh:60px;height:72px;}
+  body:has(#s-tune.on) .runway .fl,body:has(#s-tune.on) .runway .sh{top:58px;}
   body:has(#s-tune.on) .micBox > .micActions{grid-area:acts;margin:0;}
-  body:has(#s-tune.on) .micBox > .micModes{grid-area:modes;margin:0;}
-  body:has(#s-tune.on) .micBox > #labSlot{grid-area:lab;}
   body:has(#s-tune.on) .micBox > .micMsg{grid-column:1 / -1;}
   body:has(#s-tune.on) #micToggle{flex:1 1 0;}
   body:has(#s-tune.on) #toneToggle{flex:0 1 auto;}
@@ -866,102 +860,64 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    the existing .actions/.btn flex:1) for holding an instrument in the other
    hand while tapping to start/stop the needle. */
 #micToggle{min-height:56px;font-size:1rem;}
-.micMeter{position:relative;height:54px;margin:8px 2px 2px;}
-.micMeter .scale{position:absolute;top:28px;left:0;right:0;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--bad) 0%,var(--warn) 32%,var(--good) 50%,var(--warn) 68%,var(--bad) 100%);opacity:.55;}
-/* in-tune target zone (±3¢ in the zoomed needle map) - a band to park the needle
-   in; lights up + glows green when the reading LOCKS, so "in tune" reads at a
-   glance without watching the number. */
-.micMeter .tgt{position:absolute;top:8px;left:46%;width:8%;height:38px;border-radius:6px;background:var(--good);opacity:.12;transition:opacity .2s,box-shadow .2s;pointer-events:none;}
-.micMeter.locked .tgt{opacity:.28;box-shadow:0 0 18px 3px rgba(94,234,212,.6);}
-.micMeter .center{position:absolute;top:16px;left:50%;width:1px;height:26px;background:var(--accent);transform:translateX(-50%);transition:background .2s,box-shadow .2s;}
-.micMeter.locked .center{background:var(--good);box-shadow:0 0 8px var(--good);}
-/* sharp = overshot the pitch: the centre line goes red as "you've gone too far,
-   drop below and come back up" (the always-tune-up-from-flat workflow). */
-.micMeter.sharp .center{background:var(--bad);box-shadow:0 0 8px var(--bad);}
-.micMeter.locked{animation:lockPulse .34s ease;}
-.micMeter.sharp{box-shadow:0 0 0 2px var(--bad) inset;border-radius:8px;}
-@keyframes lockPulse{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
-/* Guided Tune runway (S-TUNER-GOAL-FLOW, 2026-09-12): the approach-from-flat
+@keyframes lockPulse{0%{transform:translateX(-50%) scale(1)}45%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1)}}
+/* Guided Tune gauge (S-TUNER-GOAL-FLOW, 2026-09-12): the approach-from-flat
    instrument. Flat is the long left stretch, the goal POST sits at 60%, the
-   short right stretch is overshoot (sharp). The puck travels toward the post
+   short right stretch is overshoot (sharp). The needle travels toward the post
    as the peg tightens; a sustained arrival fills the hold bar under the post,
-   then the post lights and the puck snaps in. Status colours FIXED (tuner
+   then the post lights. The needle stays live while the string rings. Status colours FIXED (tuner
    trust rule): amber = coming up, green = there, red = overshot. */
-.runway{position:relative;height:72px;margin:10px 2px 6px;}
-.runway .rwTrack{position:absolute;top:30px;left:0;right:0;height:4px;border-radius:2px;opacity:.5;
+/* --gh is the needle's height; everything else in the gauge hangs off it. */
+.runway{--gh:clamp(92px,19dvh,176px);position:relative;height:calc(var(--gh) + 22px);margin:14px 2px 12px;}
+.runway .rwTrack{position:absolute;top:calc(var(--gh) / 2 - 2px);left:0;right:0;height:4px;border-radius:2px;opacity:.5;
   background:linear-gradient(90deg,var(--warn) 0%,var(--warn) 50%,var(--good) 58%,var(--good) 62%,var(--bad) 72%,var(--bad) 100%);}
-.runway .rwPost{position:absolute;top:6px;left:60%;width:12px;height:50px;transform:translateX(-50%);border-radius:6px;background:var(--good);opacity:.22;transition:opacity .2s,box-shadow .2s;pointer-events:none;}
+.runway .rwPost{position:absolute;top:8px;left:60%;width:22px;height:calc(var(--gh) - 16px);transform:translateX(-50%);border-radius:8px;background:var(--good);opacity:.22;transition:opacity .2s,box-shadow .2s;pointer-events:none;}
 .runway.arriving .rwPost{opacity:.55;}
-.runway.landed .rwPost{opacity:1;box-shadow:0 0 22px 4px rgba(94,234,212,.6);animation:lockPulse .34s ease;}
+.runway.landed .rwPost{opacity:.45;box-shadow:0 0 22px 4px rgba(94,234,212,.6);animation:lockPulse .34s ease;}
 .runway .rwHold{position:absolute;bottom:0;left:60%;height:3px;width:0;transform:translateX(-50%);border-radius:2px;background:var(--good);transition:width .1s linear;}
 /* motion is eased in JS (tune-flow.js smoothing) - keep CSS off `left` so the two don't fight + trail */
-.runway .rwPuck{position:absolute;top:12px;left:0;width:16px;height:40px;border-radius:8px;background:var(--warn);transform:translateX(-50%);will-change:left;transition:background .15s,box-shadow .15s;box-shadow:0 2px 8px rgba(0,0,0,.35);}
+.runway .rwPuck{position:absolute;top:0;left:0;width:6px;height:var(--gh);border-radius:3px;background:var(--warn);transform:translateX(-50%);will-change:left;transition:background .15s,box-shadow .15s;box-shadow:0 2px 8px rgba(0,0,0,.35);}
 .runway.sharp .rwPuck{background:var(--bad);}
 .runway.landed .rwPuck{background:var(--good);box-shadow:0 0 14px rgba(94,234,212,.7);}
-.runway .fl,.runway .sh{position:absolute;top:52px;font-size:.66rem;line-height:1.2;color:var(--txt-dim);font-weight:600;}
+.runway .fl,.runway .sh{position:absolute;top:calc(var(--gh) + 2px);font-size:.6875rem;line-height:1.2;color:var(--txt-dim);font-weight:600;}
 .runway .fl{left:0;}.runway .sh{right:0;}
 .runway.waiting .rwPuck{opacity:.35;}
 /* Guided-mode string row = the progress row: the current target is lit (same
    look as a droning reference tone - it IS droning), a landed string wears a
    green check. Still tappable: a tap retargets the flow. */
 .tStr.cur{background:var(--accent-deep);border-color:var(--accent-ink);box-shadow:0 0 24px rgba(94,234,212,.22);}
-.tStr.done .n{color:var(--good);}
-.tStr.done .hz::before{content:"\2713 ";color:var(--good);}
-/* Tuning lab (?tunerlab=1): four plain sliders right under the runway, cold
-   to hot with the shipped default at 50, so the puck and the knobs share one
-   screen. The Tune tab scrolls while the lab is present (a power tool, not
-   the everyday layout). The live + last-pluck lines are the report-back
-   handles (screenshot them). */
-#s-tune.labOn{height:auto;overflow-y:auto;}
-#s-tune.labOn .tunerWrap{height:auto;}
-#s-tune.labOn .tCard{flex:0 0 auto;overflow:visible;}
-#s-tune.labOn .micModes{display:none;}
-.tunerLab{margin:2px 0 10px;padding:6px 8px 4px;border:1px dashed var(--line-strong);border-radius:12px;font-size:.78rem;}
-.labLive,.labTry{font-family:'Space Mono',monospace;font-size:.64rem;color:var(--txt);line-height:1.5;}
-.labTry{color:var(--txt-soft);margin-bottom:4px;}
-.labLine{font-family:'Space Mono',monospace;font-size:.56rem;color:var(--txt-dim);margin:6px 0 2px;white-space:pre-wrap;word-break:break-word;line-height:1.4;user-select:all;-webkit-user-select:all;}
-.labRow{padding:3px 0 1px;}
-.labHead{display:flex;justify-content:space-between;align-items:baseline;}
-.labLbl{color:var(--txt);font-weight:600;font-size:.8rem;}
-.labVal{font-family:'Space Mono',monospace;color:var(--txt-soft);font-size:.7rem;}
-.labRow input[type=range]{display:block;width:100%;min-height:30px;margin:0;accent-color:var(--accent);}
-.labEnds{display:flex;justify-content:space-between;font-size:.6rem;color:var(--txt-dim);margin-top:-2px;}
+/* landed, and this is the one to play now */
+.tStr.nxt{border:2px dashed var(--accent-ink);}
+.tStr.done .n{color:var(--good-ink);}
+.tStr.done::after{content:"\2713";position:absolute;top:4px;right:6px;font-size:.75rem;line-height:1;font-weight:700;color:var(--good-ink);}
 /* The Tone toggle is a STATE, not an action: accent ink + border when on so
    'Tone: on' can never be read as 'tap to turn the tone on'. */
 .micActions .btn.ghost.on{border-color:var(--accent);color:var(--accent-ink);background:var(--accent-deep);}
-.labStay{display:flex;gap:8px;align-items:flex-start;font-size:.72rem;color:var(--txt-soft);margin:6px 0 2px;line-height:1.35;}
-.labStay input{margin-top:2px;width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto;}
-.micModes{display:flex;gap:6px;margin:0 0 6px;}
 .micActions{display:flex;gap:8px;}
 .micActions .btn{flex:1 1 auto;}
-/* motion is eased in JS (tuner.js) - keep CSS off `left` so the two don't fight + trail */
-.micMeter .needle{position:absolute;top:6px;left:50%;width:3px;height:42px;border-radius:2px;background:var(--bad);transform:translateX(-50%);transition:background .2s;will-change:left;}
-.micMeter .fl,.micMeter .sh{position:absolute;top:46px;font-size:.66rem;color:var(--txt-dim);font-weight:600;}
-.micMeter .fl{left:0;}.micMeter .sh{right:0;}
 .micNote{font-family:'Space Mono',monospace;text-align:center;font-weight:700;font-size:1.95rem;line-height:1;margin:2px 0;color:var(--txt);transition:color .15s,text-shadow .15s;}
-.micNote.intune{color:var(--good);text-shadow:0 0 22px rgba(94,234,212,.4);}
+.micNote.intune{color:var(--good-ink);text-shadow:0 0 22px rgba(94,234,212,.4);}
 .micCents{font-family:'Space Mono',monospace;text-align:center;font-size:.76rem;color:var(--txt-dim);min-height:18px;}
 /* IDLE tuner card (G2, 2026-10-08): before Start / after Stop nothing is live, so
    the card hugs its content instead of reserving the live readout's room (it was
    ~540px with ~110px of blank above the chips and ~115px below Start). JS toggles
    .idle on #micBox + #micNote (tuner.js setIdle); live phases never carry it, so
    their geometry is untouched. The runway/needle need a target, so they wait for
-   Start. The big-note slot holds the first string, dimmed, with a "next" cue (free
-   mode: the whole string sequence). The strings follow the card directly (a pinned-to-bottom variant left a ~450px void between two islands, worse than the card it replaced). Portrait/desktop only - the short-landscape
-   two-pane keeps its own grid - and not under the tuning lab (it scrolls). */
+   Start. The big-note slot holds the first string, dimmed, with a "next" cue. The strings follow the card directly (a pinned-to-bottom variant left a ~450px void between two islands, worse than the card it replaced). Portrait/desktop only - the short-landscape
+   two-pane keeps its own grid. */
 /* Level-3 negation (`not all and ...`) so browsers without nested-condition
    support still parse the block - the MQ4 `not ((a) and (b))` form was dropped
    wholesale by older WebKit/Blink, leaving a half-applied idle card. */
 @media not all and (orientation:landscape) and (max-height:560px){
-  #s-tune:not(.labOn) .tCard:has(.micBox.idle){flex:0 0 auto;}
-  #s-tune:not(.labOn) .micBox.idle{flex:0 0 auto;justify-content:flex-start;}
-  #s-tune:not(.labOn) .micBox.idle > .runway,
-  #s-tune:not(.labOn) .micBox.idle > .micMeter{display:none;}
-  #s-tune:not(.labOn) .micBox.idle > .micModes{margin-bottom:10px;}
+  .tCard:has(.micBox.idle){flex:0 0 auto;}
+  .micBox.idle{flex:0 0 auto;justify-content:flex-start;}
+  .micBox.idle > .runway{display:none;}
+  /* live, read from arm's length: the note is as big as the screen allows */
+  #s-tune .micBox:not(.idle) > .micNote{font-size:clamp(2.6rem,10dvh,5.5rem);}
+  #s-tune .micBox:not(.idle) > .micCents{font-size:.875rem;}
 }
 .micNote.idle{color:var(--txt-dim);}
-.micNote.idle:not(.seq)::before{content:"next";font-family:inherit;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-right:10px;vertical-align:middle;}
-.micNote.idle.seq{letter-spacing:.12em;}
+.micNote.idle::before{content:"next";font-family:inherit;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-right:10px;vertical-align:middle;}
 .micMsg{background:var(--bg-2);border:1px solid var(--line-strong);border-radius:11px;padding:12px;font-size:.76rem;line-height:1.55;color:var(--txt-soft);margin-top:8px;}
 .micMsg b{color:var(--txt);}
 .progHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}

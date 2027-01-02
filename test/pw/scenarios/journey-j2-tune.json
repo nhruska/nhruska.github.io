@@ -27,7 +27,7 @@
     {
       "action": "evalAssert",
       "label": "guided run lands every string in order",
-      "js": "(function(){var S=window.Tuner._sim,t=0;S.start();for(var i=0;i<6;i++){if(S.state().index!==i)return false;var n=0;while(S.state().phase!=='landed'&&S.state().phase!=='done'&&n<400){S.feed(0,t);t+=16;n++;}if(!S.state().progress[i])return false;n=0;while(i<5&&S.state().index===i&&n<400){S.feed(null,t);t+=16;n++;}}return S.state().progress.filter(Boolean).length===6;})()"
+      "js": "(function(){var S=window.Tuner._sim,t=0;S.start();for(var i=0;i<6;i++){if(S.state().index!==i)return false;var n=0;while(S.state().phase!=='landed'&&S.state().phase!=='done'&&n<400){S.feed(0,t);t+=16;n++;}if(!S.state().progress[i])return false;n=0;while(i<5&&S.state().index===i&&n<400){S.feed(null,t,-20);t+=16;n++;}}return S.state().progress.filter(Boolean).length===6;})()"
     },
     {
       "action": "wait",

@@ -37,10 +37,16 @@ function feedFor(flow, cents, ms, t) { return frames(flow, cents, Math.round(ms 
 // Record every event in order as 'name:index'.
 function recorder(flow) {
   var log = [];
-  ['retarget', 'landed', 'advance', 'done'].forEach(function (ev) {
+  ['retarget', 'landed', 'advance', 'reopen', 'done'].forEach(function (ev) {
     flow.on(ev, function (p) { log.push(ev + (p.index == null ? '' : ':' + p.index)); });
   });
   return log;
+}
+// Feed the NEXT string's pitch: `nextCents` off it, while the current string's
+// own detector hears nothing (cur, default null).
+function playNext(flow, nextCents, ms, t, cur) {
+  for (var i = 0, n = Math.round(ms / FRAME); i < n; i++) { flow.feed(cur == null ? null : cur, t, nextCents); t += FRAME; }
+  return t;
 }
 function count(log, ev) { return log.filter(function (e) { return e.indexOf(ev) === 0; }).length; }
 // Drive a fresh flow to 'landed' on string 0 at clock 0; returns the clock after landing.
@@ -157,37 +163,115 @@ test('flat approach: sweeping -30 -> 0 lands only after holdMs inside the zone',
     if (c < -4) assert.strictEqual(st.hint, 'flat', 'flat hint at ' + c);
   }
   assert.strictEqual(count(log, 'landed'), 0, 'not landed right after the sweep');
-  // hold at 0: the EMA settles into the zone, the hold accrues, it lands,
-  // celebrates, advances - stop feeding there so string 1 is not tuned too
-  for (var i = 0; i < 3000 / FRAME && count(log, 'advance') === 0; i++) {
+  // hold at 0: the EMA settles into the zone, the hold accrues, it lands
+  for (var i = 0; i < 3000 / FRAME && landedAtEv === null; i++) {
     flow.feed(0, t); t += FRAME;
     if (flow.state().phase === 'arriving' && arrivedAt === null) arrivedAt = t - FRAME;
   }
   assert.notStrictEqual(arrivedAt, null, 'never entered arriving');
   assert.strictEqual(count(log, 'landed'), 1);
   assert.ok(landedAtEv - arrivedAt >= 600, 'landed ' + (landedAtEv - arrivedAt) + 'ms after arriving');
-  assert.deepStrictEqual(log, ['retarget:0', 'landed:0', 'advance:1', 'retarget:1']);
+  assert.deepStrictEqual(log, ['retarget:0', 'landed:0']);
 });
 
-// 6. celebration
-test('celebration: landed holds with cents frozen, then advances to index 1', function () {
+// 6. the next string's note is what moves the loop on
+test('landed waits for the player: the same string ringing, or silence, never advances', function () {
   var flow = make(), log = recorder(flow);
   var t = landFirst(flow);
-  var frozen = flow.state().cents, landedAt = flow.state().landedAt;
-  t = feedFor(flow, -20, 500, t);              // wild frames during the celebration
+  t = feedFor(flow, 0, 3000, t);               // still ringing
+  t = feedFor(flow, null, 5000, t);            // and then silence
   var st = flow.state();
   assert.strictEqual(st.phase, 'landed');
-  assert.strictEqual(st.cents, frozen, 'cents frozen on the landing value');
-  assert.strictEqual(st.landedAt, landedAt);
-  assert.strictEqual(count(log, 'advance'), 0);
-  t = feedFor(flow, null, 300, t);             // past celebrateMs (unvoiced frames count too)
-  st = flow.state();
-  assert.strictEqual(st.phase, 'approach');
+  assert.strictEqual(st.index, 0);
+  assert.strictEqual(st.next.index, 1, 'it names the string to play');
+  assert.deepStrictEqual(log, ['retarget:0', 'landed:0']);
+});
+test('the next string heard for nextMs advances, with a fresh read on it', function () {
+  var flow = make(), log = recorder(flow);
+  var t = landFirst(flow);
+  t = playNext(flow, -20, 96, t);
+  assert.strictEqual(flow.state().index, 0, 'a brush shorter than nextMs is not a pluck');
+  t = playNext(flow, -20, 64, t);
+  var st = flow.state();
   assert.strictEqual(st.index, 1);
   assert.strictEqual(st.target, GUITAR[1]);
+  assert.strictEqual(st.phase, 'approach');
+  assert.strictEqual(st.cents, null);
   assert.strictEqual(st.landedAt, null);
-  assert.strictEqual(st.cents, null, 'fresh read on the new target');
   assert.deepStrictEqual(log, ['retarget:0', 'landed:0', 'advance:1', 'retarget:1']);
+});
+test('the next string counts up to one step sharp and however flat it is, not two steps sharp', function () {
+  [[200, 1], [100, 1], [-100, 1], [-250, 1], [230, 0]].forEach(function (c) {
+    var flow = make(), t = landFirst(flow);
+    playNext(flow, c[0], 300, t);
+    assert.strictEqual(flow.state().index, c[1], c[0] + 'c on the next string');
+  });
+});
+test('a pitch that is really the landed string (E heard as a very flat A) does not advance', function () {
+  var flow = make(), t = landFirst(flow);
+  playNext(flow, -500, 1000, t);
+  assert.strictEqual(flow.state().index, 0);
+  playNext(flow, -400, 1000, t + 1000);
+  assert.strictEqual(flow.state().index, 0, 'a landed E pulled 100c sharp is still the E');
+});
+test('next is by order, not by pitch: ukulele G moves DOWN to C; a whole step apart works too', function () {
+  var uke = [{ n: 'G', f: 392 }, { n: 'C', f: 261.63 }, { n: 'E', f: 329.63 }, { n: 'A', f: 440 }];
+  var flow = make(uke), t = landFirst(flow);
+  playNext(flow, -15, 300, t);
+  assert.strictEqual(flow.state().target.n, 'C');
+  var close = make([{ n: 'G', f: 196 }, { n: 'A', f: 220 }]);
+  t = landFirst(close);
+  t = playNext(close, -200, 500, t);
+  assert.strictEqual(close.state().index, 0, 'the G itself');
+  playNext(close, -60, 300, t);
+  assert.strictEqual(close.state().index, 1);
+});
+test('SETTLED: playing the next string before the hold completes lands this one and moves on', function () {
+  var flow = make(GUITAR, { holdMs: 600 }), log = recorder(flow);
+  flow.start();
+  var t = feedFor(flow, 0, 60, 0);
+  t = playNext(flow, -20, 300, t);
+  assert.strictEqual(flow.state().index, 0, 'touching the zone for a moment is not in tune');
+  t = feedFor(flow, 0, 250, t);
+  assert.strictEqual(flow.state().settled, true);
+  t = feedFor(flow, null, 1000, t);                // the pluck died short of the hold
+  // the new pluck also reads on the old string's detector; it must not undo it
+  playNext(flow, -20, 300, t, 45);
+  var st = flow.state();
+  assert.strictEqual(st.index, 1);
+  assert.strictEqual(st.progress[0], true);
+  assert.deepStrictEqual(log, ['retarget:0', 'landed:0', 'advance:1', 'retarget:1']);
+});
+test('a string left sharp or flat is never skipped by playing the next one', function () {
+  [6, -12].forEach(function (c) {
+    var flow = make(), log = recorder(flow);
+    flow.start();
+    var t = feedFor(flow, 0, 300, 0);
+    t = feedFor(flow, c, 400, t);
+    playNext(flow, -20, 1000, t);
+    assert.strictEqual(flow.state().index, 0, 'left at ' + c + 'c');
+    assert.strictEqual(count(log, 'advance'), 0);
+  });
+});
+test('the needle stays live on a landed string; a steady pull out of tune reopens it', function () {
+  var flow = make(), log = recorder(flow);
+  var t = landFirst(flow);
+  t = feedFor(flow, -5, 400, t);
+  assert.ok(flow.state().cents < -3, 'needle follows the string, cents=' + flow.state().cents);
+  assert.strictEqual(flow.state().phase, 'landed', 'a small drift keeps the check');
+  t = feedFor(flow, -20, 300, t);
+  assert.strictEqual(flow.state().phase, 'landed', 'a moment out is not enough');
+  t = feedFor(flow, -20, 900, t);
+  assert.strictEqual(flow.state().phase, 'approach');
+  assert.strictEqual(flow.state().progress[0], false);
+  assert.strictEqual(flow.state().index, 0);
+  assert.deepStrictEqual(log, ['retarget:0', 'landed:0', 'reopen:0']);
+});
+test('a next string tuned to the same note advances on the timer', function () {
+  var flow = make([{ n: 'D', f: 146.83 }, { n: 'D', f: 146.83 }]), t = landFirst(flow);
+  assert.strictEqual(flow.state().index, 0);
+  feedFor(flow, null, 800, t);
+  assert.strictEqual(flow.state().index, 1);
 });
 
 // 7. done
@@ -196,7 +280,8 @@ test('last string landing -> done after the celebration; feed is a no-op; start(
   var doneAt = null;
   flow.on('done', function (p) { doneAt = p.nowMs; });
   flow.start();
-  var t = feedFor(flow, 0, 1500, 0);           // land 0, celebrate, advance to 1
+  var t = feedFor(flow, 0, 1000, 0);           // land 0
+  t = playNext(flow, -10, 200, t);             // play string 1
   assert.strictEqual(flow.state().index, 1);
   t = feedFor(flow, 0, 1500, t);               // land 1, celebrate, done
   var st = flow.state();
@@ -269,12 +354,12 @@ test('retarget during landed: no advance for the cancelled string, progress stay
 test('advance skips done strings and wraps: land 0, retarget(2), land it -> advance to 1', function () {
   var flow = make(GUITAR.slice(0, 3)), log = recorder(flow);
   var t = landFirst(flow);
-  t = feedFor(flow, null, 800, t);             // celebrate -> advance to 1
+  t = playNext(flow, -10, 200, t);             // play string 1
   assert.strictEqual(flow.state().index, 1);
   flow.retarget(2);
   t = feedFor(flow, 0, 700, t);                // land 2
   assert.strictEqual(flow.state().phase, 'landed');
-  t = feedFor(flow, null, 800, t);             // celebrate, advance (silence on the new target)
+  t = playNext(flow, -10, 200, t);             // the next undone string is string 1
   var st = flow.state();
   assert.strictEqual(st.phase, 'approach');
   assert.strictEqual(st.index, 1, 'wrapped past done string 0 to the undone 1');
@@ -394,49 +479,14 @@ test('RATCHET is off on the sharp side: coming back down from overshoot shows at
   t = frames(flow, 3.5, 1, t);
   assert.strictEqual(flow.state().cents, 3.5, 'from sharp, a drop toward the post is the way home');
 });
-test('set() updates parameters live and params() reads them back; unknown keys are ignored', function () {
-  var flow = make(GUITAR, { holdMs: 600 });
-  flow.set({ holdMs: 200, bogus: 1, strings: null });
-  assert.strictEqual(flow.params().holdMs, 200);
-  assert.strictEqual(flow.params().bogus, undefined);
+test('shipped defaults: a quarter second in the zone lands, 3c is in the zone', function () {
+  assert.strictEqual(TuneFlow.DEFAULTS.holdMs, 250);
+  assert.strictEqual(TuneFlow.DEFAULTS.inTuneCents, 3);
+  assert.ok(!('autoAdvance' in TuneFlow.DEFAULTS), 'there is no switch that can turn the advance off');
+  var flow = TuneFlow.create({ strings: GUITAR });
   flow.start();
-  feedFor(flow, 0, 260, 0);
-  assert.strictEqual(flow.state().phase, 'landed', 'the new holdMs applied to the running flow');
-});
-test('diagnostics: bestHoldMs, resets and lastReset explain a failed landing', function () {
-  var flow = make(GUITAR, { holdMs: 400, gapMs: 300, medianFrames: 1, honeK: 1, midK: 1, farK: 1 });
-  flow.start();
-  var t = feedFor(flow, 0, 250, 0);
-  t = feedFor(flow, null, 400, t);                // longer than gapMs: the pluck died
-  var st = flow.state();
-  assert.strictEqual(st.phase, 'approach');
-  assert.strictEqual(st.lastReset, 'sound died');
-  assert.strictEqual(st.resets, 1);
-  assert.ok(st.bestHoldMs >= 200 && st.bestHoldMs < 400, 'best hold ' + st.bestHoldMs);
-  t = feedFor(flow, 0, 100, t);
-  t = feedFor(flow, 8, 50, t);
-  assert.strictEqual(flow.state().lastReset, 'went sharp');
-  assert.strictEqual(flow.state().resets, 2);
-  flow.retarget(1);
-  assert.strictEqual(flow.state().resets, 0, 'retarget clears the attempt diagnostics');
-  assert.strictEqual(flow.state().lastReset, null);
-});
-test('autoAdvance false: a landed string stays the target - celebrate, then approach it again (the lab experiment mode)', function () {
-  var flow = make(GUITAR, { holdMs: 200, celebrateMs: 300, autoAdvance: false });
-  var log = recorder(flow); flow.on('stay', function (p) { log.push('stay:' + p.index); });
-  flow.start();
-  var t = feedFor(flow, 0, 260, 0);
+  feedFor(flow, -2, 400, 0);
   assert.strictEqual(flow.state().phase, 'landed');
-  t = feedFor(flow, null, 400, t);
-  var st = flow.state();
-  assert.strictEqual(st.phase, 'approach');
-  assert.strictEqual(st.index, 0, 'still on string 0');
-  assert.strictEqual(st.progress[0], true, 'it still counts as landed once');
-  assert.strictEqual(count(log, 'advance'), 0);
-  assert.strictEqual(count(log, 'stay'), 1);
-  flow.set({ autoAdvance: true });
-  t = feedFor(flow, 0, 260, t); t = feedFor(flow, null, 400, t);
-  assert.strictEqual(flow.state().index, 1, 'set() flips it live: the next landing advances');
 });
 test('create() applies the documented defaults and requires strings', function () {
   assert.throws(function () { TuneFlow.create({}); });

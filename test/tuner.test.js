@@ -65,12 +65,6 @@ test('detuned A (+30 cents) reads ~ +30 cents off the A string', function () {
   assert.ok(Math.abs(cents(r.freq, 110) - 30) < 6, 'read ' + cents(r.freq, 110).toFixed(1) + ' cents');
 });
 
-test('nearestString maps a detected freq to the right open string', function () {
-  assert.strictEqual(T.nearestString(245, GUITAR).n, 'B');
-  assert.strictEqual(T.nearestString(85, GUITAR).l, '6th');     // low E, not octave-confused
-  assert.strictEqual(T.nearestString(200, GUITAR).n, 'G');
-});
-
 test('silence / room tone returns no pitch (clarity gate)', function () {
   var quiet = synth(110, { amp: 0.002, noise: 0.004 });   // below RMS floor
   assert.strictEqual(T.detectPitch(quiet, SR, FMIN, FMAX).freq, -1);
@@ -104,54 +98,6 @@ test('high tone (500Hz) reads 500, not an octave low (high-edge first-peak fix)'
 test('out-of-band rumble (40Hz, below the band) fails safe — gated, not a confident wrong note', function () {
   var r = T.detectPitch(synth(40, { harmonics: [1] }), SR, FMIN, FMAX);
   assert.ok(r.clarity < 0.9, 'clarity ' + r.clarity.toFixed(3) + ' would pass the gate and mislead');
-});
-
-// ---- zoomed needle mapping (the "blind near zero" fix) ----
-test('needlePos: 0¢ dead centre, full-scale at ±50¢, clamped beyond', function () {
-  assert.strictEqual(T.needlePos(0), 50);
-  assert.strictEqual(T.needlePos(50), 100);
-  assert.strictEqual(T.needlePos(-50), 0);
-  assert.strictEqual(T.needlePos(120), 100);
-  assert.strictEqual(T.needlePos(-120), 0);
-});
-test('needlePos: the in-tune zone (±3¢) maps to centre ±12%', function () {
-  assert.ok(Math.abs(T.needlePos(3) - 62) < 0.01, 'got ' + T.needlePos(3));
-  assert.ok(Math.abs(T.needlePos(-3) - 38) < 0.01, 'got ' + T.needlePos(-3));
-});
-test('needlePos: a few cents is a BIG visible move (not a pixel)', function () {
-  // the whole point: ±5¢ should swing the needle clearly off centre (>15%),
-  // where the old linear ±50¢ map moved it only ~5%
-  assert.ok(Math.abs(T.needlePos(5) - 50) >= 15, '5¢ only moved to ' + T.needlePos(5));
-  // monotonic + symmetric near centre
-  assert.ok(T.needlePos(2) > T.needlePos(1) && T.needlePos(1) > T.needlePos(0));
-  assert.ok(Math.abs((T.needlePos(7) - 50) + (T.needlePos(-7) - 50)) < 1e-9);
-});
-
-// ---- outlier rejection (the "needle jumps away while honing in" fix) ----
-test('isOutlier: an octave/harmonic blip is rejected, a few-cents wobble is kept', function () {
-  assert.strictEqual(T.isOutlier(220, 110, 70), true);   // octave up — glitch
-  assert.strictEqual(T.isOutlier(55, 110, 70), true);    // octave down — glitch
-  assert.strictEqual(T.isOutlier(111, 110, 70), false);  // ~16¢ wobble — real, keep
-  assert.strictEqual(T.isOutlier(110.3, 110, 70), false);// dead on — keep
-});
-test('isOutlier: no running estimate yet means nothing is a glitch', function () {
-  assert.strictEqual(T.isOutlier(440, 0, 70), false);
-  assert.strictEqual(T.isOutlier(440, -1, 70), false);
-});
-
-// ---- asymmetric tuning advice (tune UP from flat; sharp = overshoot) ----
-test('tuneHint: lock zone -3..+2¢ is landable coming up from flat (T4: widened green zone)', function () {
-  assert.strictEqual(T.tuneHint(0), 'near');
-  assert.strictEqual(T.tuneHint(2), 'near');    // a hair sharp still lands (was overshoot at +2)
-  assert.strictEqual(T.tuneHint(-1), 'near');
-  assert.strictEqual(T.tuneHint(-3), 'near');   // a hair flat still counts as in tune
-  assert.strictEqual(T.tuneHint(-4), 'flat');   // clearly flat -> keep coming up
-  assert.strictEqual(T.tuneHint(-30), 'flat');
-});
-test('tuneHint: still tight on the SHARP side — +3¢ is overshoot', function () {
-  assert.strictEqual(T.tuneHint(3), 'sharp');
-  assert.strictEqual(T.tuneHint(25), 'sharp');
-  assert.notStrictEqual(T.tuneHint(3), 'near'); // clearly sharp must never read as in-tune
 });
 
 run();
