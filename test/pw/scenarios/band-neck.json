@@ -173,6 +173,21 @@
       "js": "(function(){var b=document.querySelector('.nk-board').getBoundingClientRect(),p=Array.from(document.querySelectorAll('.nk-board .nk-pad')).map(function(e){return e.getBoundingClientRect()});return b.bottom<=innerHeight+0.5&&p.length===48&&p.every(function(r){return r.width>=36&&r.height>=32&&r.top>=b.top-1&&r.bottom<=b.bottom+1})})()"
     },
     {
+      "action": "evalAssert",
+      "label": "sideways the neck lies as it is held: last string on top, nut on the right, higher frets to the left",
+      "js": "(function(){var p=Array.from(document.querySelectorAll('.nk-board .nk-pad')),at=function(i){return p[i].getAttribute('data-row')+':'+p[i].getAttribute('data-fret')},n=Array.from(document.querySelectorAll('[data-nkfrets] span')).map(function(e){return e.textContent});return at(0)==='5:7'&&at(7)==='5:0'&&at(40)==='0:7'&&at(47)==='0:0'&&n[0]==='7'&&n[7]==='0'&&p[7].getBoundingClientRect().left>p[0].getBoundingClientRect().left&&parseFloat(getComputedStyle(p[7]).borderLeftWidth)===3&&parseFloat(getComputedStyle(p[7]).borderRightWidth)===0})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a held finger never picks text, on the neck or its controls",
+      "js": "Array.from(document.querySelectorAll('.nk,.nk-pad,.nk-bar .chip,.nk-frets span')).every(function(e){return getComputedStyle(e).userSelect==='none'})&&!document.querySelector('.nk-bar .chip').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the nut can sit on the left",
+      "js": "(function(){document.querySelector('[data-nk=options]').click();var c=document.querySelector('[data-nk=nutLeft]');if(c.hidden||!c.getClientRects().length)return false;c.click();document.querySelector('[data-nk=options]').click();var p=document.querySelectorAll('.nk-board .nk-pad'),ok=p[0].getAttribute('data-row')==='5'&&p[0].getAttribute('data-fret')==='0'&&JSON.parse(localStorage.getItem('music.neck.v1')).nutLeft===true;c.click();return ok&&document.querySelector('.nk-board .nk-pad').getAttribute('data-fret')==='7'})()"
+    },
+    {
       "action": "screenshot",
       "name": "neck-915"
     },
@@ -203,6 +218,11 @@
     {
       "action": "wait",
       "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "upright again, the first string is on top and the nut on the left",
+      "js": "(function(){var p=Array.from(document.querySelectorAll('.nk-board .nk-pad')),at=function(i){return p[i].getAttribute('data-row')+':'+p[i].getAttribute('data-fret')},n=Array.from(document.querySelectorAll('[data-nkfrets] span')).map(function(e){return e.textContent});return at(0)==='0:0'&&at(47)==='5:7'&&n[0]==='0'&&document.querySelector('[data-nk=nutLeft]').hidden})()"
     },
     {
       "action": "press",

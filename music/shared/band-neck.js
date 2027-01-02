@@ -232,7 +232,7 @@
 
   /* ---- what the person chose ---- */
   var KEY = 'music.neck.v1';
-  var FRESH = { layout: '', sound: 'nylon', scale: 'auto', guided: true, target: true, express: true, snap: false };
+  var FRESH = { layout: '', sound: 'nylon', scale: 'auto', guided: true, target: true, express: true, snap: false, nutLeft: false };
   function load(profile) {
     var out = Object.assign({}, FRESH), raw = null;
     try { raw = JSON.parse(global.localStorage.getItem(KEY)); } catch (e) {}
@@ -259,7 +259,7 @@
       + '<p class="bd-say" role="status" data-nksay></p>'
       + '<div class="nk-opts" data-nkopts hidden><div class="bd-picks">' + field('layout', 'Strings') + field('scale', 'Scale') + '</div>'
       + '<p class="bd-hint" data-nkhint></p>'
-      + '<div class="nk-chips">' + chip('hear', 'Hear the scale') + chip('target', 'Show the next note') + chip('express', 'Slides and bends') + chip('drill', 'Practice changes') + '</div>'
+      + '<div class="nk-chips">' + chip('hear', 'Hear the scale') + chip('target', 'Show the next note') + chip('express', 'Slides and bends') + chip('drill', 'Practice changes') + chip('nutLeft', 'Nut on the left') + '</div>'
       + '<div class="bd-row"><p class="bd-hint" data-nktally></p><button class="chip" type="button" data-nk="export" hidden>Save practice notes</button></div>'
       + '<div class="nk-chips">' + key('nk-tone', 'In the chord') + key('nk-scale', 'In the scale') + key('nk-home nk-scale', 'Home note') + key('nk-tone nk-next', 'Land here next') + key('nk-scale nk-color', 'Colors the scale') + key('nk-ghost', 'In the chord, not the scale') + '</div>'
       + '<p class="bd-hint">Slide along a string. Hold, then pull up or down to bend, or rock for vibrato. Touch a second fret on the same string to hammer on. Lift it to pull off.</p></div>';
@@ -368,14 +368,23 @@
     var drill = false, goal = null, landed = 0, tries = 0, open = false;
     function say(t) { var el = $('[data-nksay]'); if (el.textContent !== t) el.textContent = t; }
 
-    /* the neck */
+    /* The neck. On a phone held sideways, and full screen sideways anywhere, it lies as the instrument
+       does when it is held: the string nearest the ceiling on top (G, C, E, A), the nut on the right,
+       so higher frets run left. */
+    var turned = global.matchMedia ? global.matchMedia('(orientation: landscape)' + (o.leave ? '' : ' and (max-height: 520px)')) : null;
+    function inHand() { return !!(turned && turned.matches); }
     function build() {
       var l = pick(LAYOUTS, choice.layout), out = '', nums = '';
       liftAll();
       board.classList.toggle('many', l.strings.length > 4);
-      for (var f = first; f < first + SPAN; f++) nums += '<span' + ([3, 5, 7, 9, 12, 15, 17, 19].indexOf(f) >= 0 ? ' class="on"' : '') + '>' + f + '</span>';
-      l.strings.forEach(function (open, row) {
-        for (var i = first; i < first + SPAN; i++) out += '<button class="nk-pad" type="button" tabindex="-1" data-note="' + (open + i) + '" data-row="' + row + '" data-fret="' + i + '"></button>';
+      var flat = inHand(), frets = [], rows = l.strings.map(function (open, row) { return row; });
+      for (var i = first; i < first + SPAN; i++) frets.push(i);
+      if (flat) { rows.reverse(); if (!choice.nutLeft) frets.reverse(); }
+      board.classList.toggle('nutRight', flat && !choice.nutLeft);
+      act('nutLeft').hidden = !flat;
+      frets.forEach(function (f) { nums += '<span' + ([3, 5, 7, 9, 12, 15, 17, 19].indexOf(f) >= 0 ? ' class="on"' : '') + '>' + f + '</span>'; });
+      rows.forEach(function (row) {
+        frets.forEach(function (f) { out += '<button class="nk-pad" type="button" tabindex="-1" data-note="' + (l.strings[row] + f) + '" data-row="' + row + '" data-fret="' + f + '"></button>'; });
       });
       $('[data-nkfrets]').innerHTML = nums;
       board.innerHTML = out;
@@ -385,6 +394,13 @@
       act('range').setAttribute('aria-label', 'Frets ' + first + ' to ' + (first + SPAN - 1) + (first === LAST ? ', back to the nut' : ', move up'));
       drawn = ''; if (v) paintPads();
     }
+    // The phone turned: the same neck, lying the other way, with the keyboard still on its note.
+    function turn() {
+      var at = document.activeElement, was = board.contains(at) ? '[data-row="' + at.getAttribute('data-row') + '"][data-fret="' + at.getAttribute('data-fret') + '"]' : '';
+      build();
+      if (was) { at = board.querySelector(was); board.querySelector('[tabindex="0"]').tabIndex = -1; at.tabIndex = 0; at.focus({ preventScroll: true }); }
+    }
+    if (turned && turned.addEventListener) turned.addEventListener('change', turn);
     function paintPads() {
       var key = [v.scale.name, v.tones, v.next, choice.guided, choice.target].join();
       if (key === drawn) return;
@@ -504,7 +520,7 @@
     });
     board.addEventListener('pointermove', function (e) { if (Object.prototype.hasOwnProperty.call(held, String(e.pointerId))) move(e); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { board.addEventListener(t, lift); });
-    board.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    root.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     // A keyboard or a screen reader: a click with no pointer behind it.
     board.addEventListener('click', function (e) {
       var b = e.target.closest('.nk-pad');
@@ -545,7 +561,7 @@
         + '<optgroup label="Five-note shapes">' + opts(w.shapes.map(function (s, i) { return ['shape' + i, s.name]; }), choice.scale) + '</optgroup>';
     }
     function paintOptions() {
-      ['guided', 'target', 'express', 'snap', 'drill'].forEach(function (k) {
+      ['guided', 'target', 'express', 'snap', 'drill', 'nutLeft'].forEach(function (k) {
         var is = k === 'drill' ? drill : choice[k], b = act(k);
         b.classList.toggle('on', is); b.setAttribute('aria-pressed', String(is));
       });
@@ -605,7 +621,7 @@
       else {
         if (k === 'drill') { drill = !drill; goal = null; if (drill) { landed = tries = 0; choice.target = true; } else say(''); }
         else choice[k] = !choice[k];
-        save(choice); seen = ''; look(); paintOptions(); if (o.changed) o.changed();
+        save(choice); seen = ''; if (k === 'nutLeft') build(); look(); paintOptions(); if (o.changed) o.changed();
       }
     });
     function onHide() { if (document.visibilityState !== 'visible') liftAll(); }
@@ -630,6 +646,7 @@
         show(false);
         document.removeEventListener('visibilitychange', onHide);
         window.removeEventListener('blur', liftAll);
+        if (turned && turned.removeEventListener) turned.removeEventListener('change', turn);
         if (inline === me) inline = null;
       }
     };

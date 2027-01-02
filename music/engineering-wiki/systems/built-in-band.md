@@ -171,6 +171,12 @@ apart, so a ukulele can sound like a banjo.
   the full screen only, and the band plays on.
 - **Its own audio context**, one for both places, set for the shortest delay. A touch sounds at once on Free time.
   On the beat holds it to the next sixteenth. No recording, no sound: nothing is made up.
+- **Sideways, it lies as the instrument does in your hands.** On a phone held sideways, and full screen in landscape anywhere, the strings run
+  the long way with G on top (G, C, E, A), the nut on the right, and higher frets to the left.
+  Turning the phone redraws it. Options has Nut on the left for anyone who sees it the other way.
+  Upright, and on a laptop's card, it stays as a chord sheet reads: first string on top, nut on the left.
+- **A held finger is playing.** Nothing on the neck or its controls can be selected, so a phone never
+  puts Copy or Share over it.
 - **Strings behave.** One note per string. Slide along it (7 frets at most), hold then pull
   to bend (2 frets), rock for vibrato, touch a second fret to hammer on, lift it to pull off.
   Piano takes none of these.
