@@ -851,3 +851,7 @@ Timeline on laptops and tablets (D-SONG-BOARD). Chord shapes, numerals, the
 players bar by bar, drag and drop, and the band follows an edit while it plays.
 A saved song saves itself, words and all. New module song-board, in CORE.
 One additive field, lens. [#405]
+M-SONGS-HOME (2027-01-02, PR #406): v405-3->v406 - Songs opens on Home while the
+band is on: play an original, write your own, your newest songs, then a YouTube
+playlist (D-TRACKS-FIRST). The tour ends in an original. A device new to the app
+starts with the band on, in its own commit (D-BAND-ON-NEW, not confirmed yet). [#406]
