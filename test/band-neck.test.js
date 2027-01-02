@@ -105,16 +105,48 @@ test('never more than twelve notes at once', () => {
   for (let i = 0; i < 40; i++) p.pluck(note({ string: String(i), sound: 'piano' }));
   assert.ok(p.count() <= 12, p.count());
 });
-test('a pad or a chord asks for the same recording whatever is playing: no sound is ever computed', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '../music/shared/band-neck.js'), 'utf8');
-  assert.ok(!/createOscillator|createPeriodicWave|ChordAudio|new AudioBuffer\b/.test(src));
-});
 test('notes struck together stay under full scale, whatever the chord', () => {
   // Each nylon string peaks near 1 before its gain of 0.37.
   for (let n = 1; n <= 6; n++) assert.ok(n * 0.37 * N.chordLevel(n) < 1, n);
   const c = ctx(); let gain = null; const make = c.createGain; c.createGain = () => (gain = make());
   N.player(c, () => ({})).pluck(note({ level: 0.5 })); assert.strictEqual(gain.gain.log[0][1], 0.185);
 });
+/* strum(), with a browser's worth of stand-ins: what sounds, when, and what the page is told */
+function stage(samples) {
+  const made = [], told = [], c = ctx();
+  c.state = 'running'; c.resume = c.suspend = () => Promise.resolve();
+  c.createBuffer = (n, len) => ({ len, getChannelData: () => ({ set() {} }) });
+  const src = c.createBufferSource; c.createBufferSource = () => { const s = src(); made.push(s); return s; };
+  Object.assign(global, { AudioContext: function () { return c; }, BandPlayers: { RATE: 24000 }, BandRecorder: { samples },
+    CustomEvent: function (t, o) { this.type = t; this.detail = o.detail; }, document: { dispatchEvent: (e) => told.push(e.detail) } });
+  delete require.cache[require.resolve('../music/shared/band-neck.js')];
+  return { neck: require('../music/shared/band-neck.js'), made, told };
+}
+const all = (keys) => Object.fromEntries(keys.map((k) => [k, new Float32Array(4)]));
+const settle = () => new Promise((r) => setImmediate(r));
+async function strums() {
+  const go = async (name, fn) => { try { await fn(); passed++; console.log('  ✓ ' + name); } catch (e) { failed++; console.log('  ✗ ' + name + '\n      ' + e.message); } };
+  await go('a tap that waits for its recordings plays when they come, and the newest tap wins', async () => {
+    let yes; const s = stage((k) => new Promise((r) => { yes = yes || (() => r(all(k))); if (k) setImmediate(() => r(all(k))); }));
+    s.neck.strum([60, 64, 67]); s.neck.strum([62, 65, 69, 72]); assert.strictEqual(s.made.length, 0);
+    await settle(); await settle(); await settle();
+    assert.strictEqual(s.made.length, 4); assert.ok(!s.told.some((t) => t.failed));
+    s.neck.strum([60]); assert.strictEqual(s.made.length, 5, 'at once from now on');
+  });
+  await go('a run waits for the recordings, so its first chord is not lost', async () => {
+    const s = stage((k) => Promise.resolve(all(k))); let ran = 0;
+    s.neck.whenReady(() => { ran++; s.neck.strum([60]); }); assert.strictEqual(ran, 0);
+    await settle(); await settle(); assert.deepStrictEqual([ran, s.made.length], [1, 1]);
+  });
+  await go('no recordings, or one missing: silence, and the page is told', async () => {
+    for (const samples of [() => Promise.reject(new Error('offline')), (k) => Promise.resolve(all(k.slice(1)))]) {
+      const s = stage(samples); let gave = 0;
+      s.neck.strum([60, 64]); s.neck.whenReady(() => assert.fail('ran'), () => gave++);
+      await settle(); await settle(); await settle();
+      assert.strictEqual(s.made.length, 0); assert.ok(s.told.some((t) => t.failed)); assert.strictEqual(gave, 1);
+    }
+  });
+}
 test('stored choices are checked, and a guitar player starts on a guitar', () => {
   let raw = null; global.localStorage = { getItem: () => raw, setItem() {} };
   assert.strictEqual(N.load('guitar-standard').layout, 'guitar'); assert.strictEqual(N.load('ukulele-gcea').layout, 'ukulele');
@@ -123,5 +155,7 @@ test('stored choices are checked, and a guitar player starts on a guitar', () =>
   raw = 'junk'; assert.strictEqual(N.load('').scale, 'auto');
 });
 
-console.log('\n' + passed + ' passed, ' + failed + ' failed');
-process.exit(failed ? 1 : 0);
+strums().then(() => {
+  console.log('\n' + passed + ' passed, ' + failed + ' failed');
+  process.exit(failed ? 1 : 0);
+});

@@ -15,7 +15,9 @@
  *       scaleBtn opens the options and carries the scale's name
  *   open({ now, icons, profile, closed })   isOpen()   close()
  *   strum(midi notes)   every other tap that plays a chord or a note while the band is
- *       on (chord-pack-adapter.js), with the recordings of the neck's own sound
+ *       on (chord-pack-adapter.js, sound.js), with the recordings of the neck's own sound
+ *   whenReady(go, fail)   before a run of strums, so its first notes are not lost
+ *   hush(release)         stops what strum() left ringing
  *
  * Pure, for the tests and for the DOM half below:
  *   LAYOUTS, SOUNDS, source(note, sound, layout) -> [recording, speed]
@@ -259,7 +261,8 @@
   function useSound(on) {
     if (on && !touch.ctx) {
       touch.ctx = new (global.AudioContext || global.webkitAudioContext)({ latencyHint: 'interactive' });
-      touch.strings = player(touch.ctx, function (k) { return touch.buffers[k] || chord.buffers[k]; });
+      touch.strings = player(touch.ctx, function (k) { return touch.buffers[k]; });
+      chord.strings = player(touch.ctx, function (k) { return chord.buffers[k]; }); // its own voices: a tapped chord never cuts a held fret
     }
     touch.users += on ? 1 : -1;
     clearTimeout(touch.rest);
@@ -271,38 +274,49 @@
     if (b.copyToChannel) b.copyToChannel(data, 0); else b.getChannelData(0).set(data);
     return b;
   }
-  /* Notes struck together, low string first as a pick meets them. The newest tap wins, and
-     with no recordings nothing sounds: the page is told why instead. */
+  /* Notes struck together, low string first as a pick meets them. With no recordings
+     nothing sounds: the page is told why instead. */
   var STAGGER = 0.016;
-  function strum(midis) {
-    var sound = load().sound, turn = ++chord.turn, all = {};
+  function tell(text, failed) { try { document.dispatchEvent(new CustomEvent('band:trouble', { detail: { text: text, failed: !!failed } })); } catch (e) {} }
+  // go() once every recording a tapped chord can need is here: at once when it is. fail() when it will not come.
+  function whenReady(go, fail) {
+    var sound = load().sound, all = {};
     if (sound === 'palm') sound = 'nylon'; // a palm-muted bass has no chords
-    LAYOUTS.forEach(function (l) { keysFor(l.id, sound).forEach(function (k) { all[k] = true; }); });
-    midis.forEach(function (n) { all[source(n, sound)[0]] = true; });
-    useSound(true);
-    function done(ms) { setTimeout(function () { useSound(false); }, ms); }
-    function tell(text, failed) { try { document.dispatchEvent(new CustomEvent('band:trouble', { detail: { text: text, failed: !!failed } })); } catch (e) {} }
-    function play() {
-      if (turn !== chord.turn) { done(0); return; }
-      chord.voices.forEach(function (v) { v.damp(); });
-      chord.voices = midis.map(function (n, i) {
-        return touch.strings.pluck({ note: n, sound: sound, string: 'chord' + i, pressure: 0.5, delay: i * STAGGER, level: chordLevel(midis.length) });
-      }).filter(Boolean);
-      done(4000);
-    }
     if (chord.sound !== sound) { chord.sound = sound; chord.buffers = {}; }
+    LAYOUTS.forEach(function (l) { keysFor(l.id, sound).forEach(function (k) { all[k] = true; }); });
     var need = Object.keys(all).filter(function (k) { return !chord.buffers[k]; });
-    if (!need.length) { play(); return; }
-    var slow = setTimeout(function () { if (turn === chord.turn) tell('Getting the recordings ready.'); }, 600);
+    if (!need.length) { go(); return; }
+    useSound(true); // inside the tap, where a browser lets sound start
+    var slow = setTimeout(function () { tell('Getting the recordings ready.'); }, 600);
     global.BandRecorder.samples(need).then(function (got) {
-      clearTimeout(slow);
+      if (need.some(function (k) { return !got[k]; })) throw new Error('a recording is missing'); // half a chord is a wrong chord
       if (chord.sound === sound) Object.keys(got).forEach(function (k) { chord.buffers[k] = toBuffer(got[k]); });
-      play();
+      return true;
     }).catch(function () {
-      clearTimeout(slow); done(0);
-      if (turn === chord.turn) tell('The recordings did not load. Check your connection, then tap again.', true);
+      tell('The recordings did not load. Check your connection, then tap again.', true);
+      return false;
+    }).then(function (ok) { clearTimeout(slow); try { if (ok) go(); else if (fail) fail(); } finally { useSound(false); } });
+  }
+  function strum(midis) {
+    var turn = ++chord.turn;
+    whenReady(function () {
+      if (turn !== chord.turn) return; // a newer tap took over while this one waited
+      useSound(true); hush();
+      chord.voices = midis.map(function (n, i) {
+        return chord.strings.pluck({ note: n, sound: chord.sound, string: 'chord' + i, pressure: 0.5, delay: i * STAGGER, level: chordLevel(midis.length) });
+      }).filter(Boolean);
+      setTimeout(function () { useSound(false); }, 4000);
     });
   }
+  // Ends what strum() left ringing, and forgets a strum still waiting for its recordings.
+  function hush(release) { if (release) chord.turn++; chord.voices.forEach(function (v) { v.damp(release); }); chord.voices = []; }
+  // A press may come before the browser counts it as a tap (iOS): the lift always does.
+  if (global.document && global.addEventListener) ['pointerup', 'touchend'].forEach(function (t) { global.addEventListener(t, function () { if (touch.users > 0) wakeSound(); }, true); });
+  // Out of sight, the phone's sound goes back to whoever wants it.
+  if (global.document && global.document.addEventListener) document.addEventListener('visibilitychange', function () {
+    if (!touch.ctx || !touch.users) return;
+    if (document.hidden) touch.ctx.suspend().catch(function () {}); else wakeSound();
+  });
   function fetchSound(choice, say) {
     var all = keysFor(choice.layout, choice.sound), need = all.filter(function (k) { return !touch.buffers[k]; }), turn = ++touch.turn;
     touch.failed = false;
@@ -625,7 +639,7 @@
   }
 
   var API = {
-    LAYOUTS: LAYOUTS, SOUNDS: SOUNDS, KEY: KEY, source: source, keysFor: keysFor, views: views, view: view, judge: judge, player: player, chordLevel: chordLevel, strum: strum, bendCents: bendCents, load: load,
+    LAYOUTS: LAYOUTS, SOUNDS: SOUNDS, KEY: KEY, source: source, keysFor: keysFor, views: views, view: view, judge: judge, player: player, chordLevel: chordLevel, strum: strum, whenReady: whenReady, hush: hush, bendCents: bendCents, load: load,
     mount: mount, open: open, isOpen: function () { return !!shown; }, close: function () { if (shown) shown.leave(); }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

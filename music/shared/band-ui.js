@@ -30,7 +30,8 @@
  *
  * Two sounds: the recorded players (band-recorder.js, the default) and the simple
  * band (band-voices.js), made from nothing. Mix picks one, kept in music.bandsound.v1
- * = 'simple'. When the recordings cannot be had, the simple band plays and says so.
+ * = 'simple'. When the recordings cannot be had, the band says so and waits. It never
+ * swaps one for the other.
  *
  * All sounds share one audio context for the page, so moving to the next song
  * needs no new tap. Loads after the band-* modules it draws from and esc.js, before

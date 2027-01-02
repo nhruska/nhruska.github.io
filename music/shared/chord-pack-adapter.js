@@ -285,8 +285,9 @@
     }
     // While the band is on, a tapped chord or note is one of its recordings, never a
     // generated tone. hz: what to sound, in the order a pick meets the strings.
+    function bandOn() { return !!(window.BandUI && window.BandNeck && window.BandUI.recorded && window.BandUI.recorded()); }
     function recorded(hz) {
-      if (!(window.BandUI && window.BandNeck && window.BandUI.recorded && window.BandUI.recorded())) return false;
+      if (!bandOn()) return false;
       window.BandNeck.strum(hz.map(function (f) { return Math.round(69 + 12 * Math.log2(f / 440)); }));
       return true;
     }
@@ -339,6 +340,8 @@
         return window.Diagram.scale({ openPcs: openPcs, scalePcs: scalePcs, rootPc: rootPc, frets: frets || 7, startFret: startFret || 0, names: names, tones: tones });
       },
       playChord: function (name) { var fr = voicingFor(name); if (fr) strumFrets(fr); else ring(rootFreq(name)); },
+      // Before several chords in a row: go() once they can all sound, fail() if they cannot.
+      whenReady: function (go, fail) { if (bandOn()) window.BandNeck.whenReady(go, fail); else go(); },
       playNote: function (name) { ring(rootFreq(name), 1.1); },
       playFreq: function (freq, dur) { ring(freq, dur || 1.1); },
       onLeaveTuner: function () { if (window.Tuner) window.Tuner.stop(); },

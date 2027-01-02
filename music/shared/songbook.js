@@ -3647,12 +3647,18 @@
     // comfortable gap beats silence; the tempo-aware full-song play-through is
     // Phase B (SONG-MODE-DESIGN.md).
     var sectPlayTimers = [];
-    function stopSectPlay() { sectPlayTimers.forEach(clearTimeout); sectPlayTimers = []; }
+    var sectTurn = 0;
+    function stopSectPlay() { sectTurn++; sectPlayTimers.forEach(clearTimeout); sectPlayTimers = []; }
     function playSection(seq) {
       stopSectPlay();
-      (seq || []).forEach(function (c, i) {
-        sectPlayTimers.push(setTimeout(function () { packPlayChord(c); }, i * 650));
-      });
+      var turn = sectTurn;
+      function run() {
+        if (turn !== sectTurn) return; // stopped, or another section took over
+        (seq || []).forEach(function (c, i) {
+          sectPlayTimers.push(setTimeout(function () { packPlayChord(c); }, i * 650));
+        });
+      }
+      if (pack && pack.whenReady) pack.whenReady(run); else run();
     }
     // The tray is SELF-INJECTED into the progression box (like composeToast /
     // composeRow / the clear-undo banner) - not authored in play/index.html - so

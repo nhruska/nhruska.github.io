@@ -174,8 +174,9 @@ apart, so a ukulele can sound like a banjo.
 - **Every tap is a recording.** While the band is on, each chord and note tapped anywhere (the key's
   chords, a chord sheet, Compose, Practice) goes through `chord-pack-adapter.js` to `BandNeck.strum`,
   in the fretboard's own sound. If the recordings cannot load it stays silent and a message says why.
-  Only the Simple sound keeps the app's generated tones. Hear this scale, in Compose and on a YouTube
-  track, is still the app's synth.
+  Hear this scale and the Practice phrases take the same way (`sound.js`), and a run of chords waits for
+  the recordings first, so none is lost. Three things still generate: the Simple sound, the Tune tab's
+  reference note (it has to hold a steady pitch) and the separate triad inversions page.
 - **What a pad says:** chord color, in the chord now. Quiet, in the scale. Accent with an edge, the home
   note, in the chord or not. Accent outline, land here next. Blue dot, the note that gives the mode its
   sound. Gray outline, in the chord but not the scale. A struck pad gives and springs back. Guided plays only the notes that fit, All notes plays every fret.

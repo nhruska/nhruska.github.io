@@ -90,6 +90,34 @@
     },
     {
       "action": "evalAssert",
+      "label": "Hear this scale: the same recordings",
+      "js": "(function(){window.__rec=[];window.__h=Sound.playScale([2,4,5,7],{bpm:240});return true})()"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "a note at a time, no tone generated, and it stops",
+      "js": "(function(){window.__h.stop();var n=window.__rec.length;window.__rec=[];return window.__gen===0&&n>=3&&n<=5})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a Practice phrase, chords included",
+      "js": "(function(){window.__ends=0;Sound.playPhrase([{midi:[60],dur:0.2},{midi:[60,64,67],dur:0.2}],{onStop:function(done){if(done)window.__ends++}});return true})()"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "one note, then three, then done",
+      "js": "window.__gen===0&&window.__rec.length===4&&window.__ends===1"
+    },
+    {
+      "action": "evalAssert",
       "label": "control: with the band off a tap makes its tone again, so the watch works",
       "js": "(function(){localStorage.removeItem('music.band.v1');BandUI.recorded=function(){return false};var b=document.querySelector('[data-chords] .bt-st-chordchip');b.click();return window.__gen>0})()"
     }

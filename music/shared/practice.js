@@ -151,11 +151,15 @@
       if (onDone) onDone();
     }
     play = mine;
-    tokens.forEach(function (tk, i) {
-      function hit() { strum(tk); if (onChord) onChord(i); }
-      if (i === 0) hit(); else ts.push(root.setTimeout(hit, i * gap));
-    });
-    ts.push(root.setTimeout(finish, tokens.length * gap));
+    function run() {
+      if (ended) return;
+      tokens.forEach(function (tk, i) {
+        function hit() { strum(tk); if (onChord) onChord(i); }
+        if (i === 0) hit(); else ts.push(root.setTimeout(hit, i * gap));
+      });
+      ts.push(root.setTimeout(finish, tokens.length * gap));
+    }
+    if (pack && pack.whenReady) pack.whenReady(run, finish); else run();
   }
   // a scale phrase, then its home chord (a token) if there is one
   function playScale(events, homeToken, onDone) {
