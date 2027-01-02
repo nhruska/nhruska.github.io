@@ -104,7 +104,9 @@ in the node suite. Real mic input, real audio and phone feel stay manual.
 | compose-edit-suggestions | Intermediate: bars, Swap chords in both verses, key, style, Undo, at 360px |
 | compose-key-holds | The first suggestion tapped never moves the song's key, tempo has Undo, a new style keeps the picked verse, and dorian songs are offered only dorian chords |
 | song-board-play-edit | Phone: write a song, hear it, change a chord while the band plays, take it back, solo, and leave with the player bar back |
-| song-board-saves-itself | A saved song updates itself on a change, and one with words waits for Save so no words are lost |
+| song-board-saves-itself | A saved song updates itself on a change, and every word stays with the new chord beside them |
+| song-board-add-while-playing | Chords brought in from the chord builder while the song plays: the band follows, the saved song and its words keep up, Undo takes them back |
+| song-board-two-songs | Two saved songs one after the other: the second shows at once with no Undo from the first, and a song emptied while it plays falls silent |
 | song-board-timeline | Laptop: every section side by side, drag a chord and a section, mute a player, the line moves with the band |
 | compose-own-chords-mode | Advanced: major to minor moves plain chords of a hand-written verse, keeps sus4 and add9, undoes in one tap. Damaged saved songs or setlist do not stop the app |
 | compose-own-verse-key | A player picks A minor and writes F G Am Am: the finished song is in A minor, not the key of its first chord |

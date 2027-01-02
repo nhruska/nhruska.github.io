@@ -3566,8 +3566,10 @@
       songSections = []; disarmRm(); saveSongSections();
       builderSourceId = null; saveBuilderSource();
       songRecipe = blankRecipe(); saveRecipe();
-      songPast = []; songTurn = null;
+      forgetPast();
     }
+    // Undo, a waiting chord change and the band's place all belong to one song.
+    function forgetPast() { songPast = []; songTurn = null; clearTimeout(songRetune); }
     // S-SECTION-EDIT (operator UAT 2026-07-17): which buffered section is being
     // refined in the builder right now (index into songSections), or null. Set
     // by editSection() when its ✎ is tapped; consumed by addSongSection() to
@@ -3947,19 +3949,28 @@
     function settleSong() {
       stopSectPlay(); disarmRm(); saveSongSections(); saveRecipe();
       editingSectionIdx = null;
+      // With no sections left there are no controls for the band here, so it pauses.
+      var np = songSections.length ? null : nowTrack();
+      if (np && !np.paused && togglePlayCb) togglePlayCb();
       // A song emptied of its sections lets go of the one it came from.
       if (!songSections.length && builderSourceId) { builderSourceId = null; saveBuilderSource(); }
       keepSaved(); pinKeyToDraft(); renderSongTray(); renderSuggest();
       clearTimeout(songRetune); songRetune = setTimeout(retune, 350);
     }
-    // A saved song saves itself as it changes. Only one whose sheet is nothing but
-    // its sections and chords: one with words keeps them until someone taps Save.
+    // A saved song saves itself as it changes, its words with it. One whose sheet
+    // does not come back exactly as it was waits until someone taps Save.
     function savesItself() {
       var s = builderSourceId != null ? customById(builderSourceId) : null;
       return !!s && JSON.stringify(buildSongFromSections(songParts(s)).sheet) === JSON.stringify(s.sheet);
     }
     function keepSaved() {
       if (songSections.length && savesItself() && updateCustomItem(builderSourceId, songRecord(), { quiet: true }) === false) showToast(SAVE_FAIL_MSG, 'warn');
+    }
+    // A section brought in from the chord strip: saved, and the band follows.
+    function sectionsChanged() {
+      if (songPast.length > 40) songPast.shift();
+      saveSongSections(); keepSaved();
+      clearTimeout(songRetune); songRetune = setTimeout(retune, 350);
     }
     function setSongStyle(id) {
       var style = RECIPES.byId(id);
@@ -4139,7 +4150,7 @@
     }
     // While the song on screen is the one playing, this screen is its player.
     function paintOwnPlayer(tab) {
-      if (document.body && document.body.classList) document.body.classList.toggle('songview', composeMode === 'song' && (tab || currentTab) === 'compose' && !!nowTrack());
+      if (document.body && document.body.classList) document.body.classList.toggle('songview', composeMode === 'song' && songSections.length > 0 && (tab || currentTab) === 'compose' && !!nowTrack());
     }
     function paintPlayBtn() {
       paintOwnPlayer();
@@ -4567,13 +4578,13 @@
       var editing = editingSectionIdx;
       if (editing != null && editing >= 0 && editing < songSections.length) {
         var same = songSections[editing].seq.join(' ') === progression.join(' ');
-        songPast.push(songShot());
+        rememberPlace(); songPast.push(songShot());
         songSections[editing] = Object.assign({}, songSections[editing], { label: label, seq: progression.slice() });
         if (!same) delete songSections[editing].lens;
         delete songSections[editing].from; // the player's own chords now
         delete songSections[editing].was;
         disarmRm();
-        saveSongSections(); keepSaved();
+        sectionsChanged();
         recordComp('comp-song-form');
         clearProgression('Updated ' + label + ' in your song. Strip cleared - Undo to keep editing.');
         renderSongTray();
@@ -4609,6 +4620,7 @@
     // The actual section commit - shared by the direct path and the
     // transpose-on-pull ask (which may hand over a transposed copy).
     function commitSongSection(label, seq) {
+      rememberPlace(); songPast.push(songShot());
       // The first chords brought in set the song's key, unless the player chose one.
       if (!songSections.length && !songRecipe.keyed) {
         var k = S.keyOfChords(seq, songKey.root && songKey.explicit && !songKey.defaulted ? songKey : null);
@@ -4616,7 +4628,7 @@
       }
       songSections.push({ label: label, seq: seq });
       disarmRm(); // a fresh add clears any armed chip remover
-      saveSongSections();
+      sectionsChanged();
       recordComp('comp-song-form'); // M-COMPETENCY: shaping a section = song-form practice (small)
       // S-SONG-MODE guided loop: a capture that started from the Song canvas (a
       // template fill or "Build the chords") returns there; a plain Chords-mode
@@ -4827,7 +4839,7 @@
         if (p.times > 1) x.times = p.times;
         if (Array.isArray(p.lens) && p.lens.length === x.seq.length) x.lens = p.lens.slice();
       });
-      return secs;
+      return M.keepWords(s.sheet, secs);
     }
     function continueBuilding(s) {
       if (!s) return;
@@ -4843,6 +4855,7 @@
         return;
       }
       if (!songSections.length) { // fresh load; a same-song re-entry keeps the live draft
+        forgetPast();
         songSections = secs;
         saveSongSections();
         builderSourceId = s.id;
@@ -4856,7 +4869,8 @@
       }
       pinKeyToDraft(); // F2: the builder follows the song being continued
       switchTab('compose');
-      setComposeMode('song'); // nav-aware: hardware Back leaves the canvas, then the tab
+      if (composeMode === 'song') renderSongTray(); // already there, showing the last song
+      else setComposeMode('song'); // nav-aware: hardware Back leaves the canvas, then the tab
     }
     function addChord(c) {
       if (progression.length >= COMPOSE_MAX) return; // D-CAP12
@@ -6897,6 +6911,16 @@
       return true;
     }
     function customById(id) { for (var i = 0; i < customSongs.length; i++) if (customSongs[i].id === id) return customSongs[i]; return null; }
+    // A draft begun before sections carried their words gets them from its song.
+    (function () {
+      var src = builderSourceId ? customById(builderSourceId) : null, from = src ? songParts(src).filter(function (x) { return x.words; }) : [];
+      if (!from.length || songSections.some(function (x) { return x.words; })) return;
+      songSections.forEach(function (x) {
+        var i = from.map(function (y) { return y.label; }).indexOf(x.label);
+        if (i >= 0) x.words = from.splice(i, 1)[0].words;
+      });
+      saveSongSections();
+    })();
     // ---- M2 Add/Edit form entry points ----
     function openAddForm() {
       if (!repForm) return;
@@ -6985,7 +7009,13 @@
         onSave: function (f) {
           if (built) { f.key = cs.key; f.mode = cs.mode; delete f.seq; }
           else if (sections && f.seq && f.seq.length) { f.sheet = buildSheetFromSeq(f.seq); f.parts = []; }
-          var updated = updateCustomItem(id, f);
+          var was = cs.genre, updated = updateCustomItem(id, f);
+          // Open in the song view too: a new genre is its style there, or the next change puts the old one back.
+          if (updated && id === builderSourceId && updated.genre !== was) {
+            var st = RECIPES.forGenre(updated.genre);
+            if (st) songRecipe.style = st.id; else songRecipe.style = null;
+            saveRecipe(); if (composeMode === 'song') renderSongTray();
+          }
           // Reopening the Studio here is the actual regression test for the
           // video-persistence bug (Task 2 success criteria): the video now lives
           // on the SAVED item (cs.yt), so a fresh openStudioCb call for the same

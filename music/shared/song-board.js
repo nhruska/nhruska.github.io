@@ -437,8 +437,8 @@
       function shift(d) { sheet.c = c + d; each(s, function (t) { var x = take(t, c); put(t, c + d, x.chord, x.beats); }); }
       act(a, 'Move left', function () { shift(-1); }, 'sbLeft', !c); act(a, 'Move right', function () { shift(1); }, 'sbRight', c >= s.seq.length - 1);
       act(a, 'Remove', function () {
-        if (s.seq.length === 1) { leaveFor(function () { edit('Removed the ' + s.label.toLowerCase() + '.', function () { secs().splice(secs().indexOf(s), 1); }); }); return; }
-        leaveFor(function () { each(s, function (t) { take(t, c); }); });
+        if (s.seq.length === 1) { leaveFor(function () { edit('Removed the ' + s.label.toLowerCase() + '.', function () { secs().splice(secs().indexOf(s), 1); }); refocus('tile' + open + '.0'); }); return; }
+        leaveFor(function () { each(s, function (t) { take(t, c); }); refocus('tile' + secs().indexOf(s) + '.' + Math.min(c, s.seq.length - 1)); });
       }, 'sbGone');
     }
     function sectionSheet(s, i) {
@@ -454,7 +454,7 @@
       act(c, 'Copy', function () { edit('Copied the ' + s.label.toLowerCase() + '.', function () { secs().splice(i + 1, 0, Object.assign({}, s, { seq: s.seq.slice() })); }); }, 'songSectDup');
       var rm = act(c, 'Delete', function () {
         if (!o.arm(rm)) { rm.textContent = 'Tap again to delete'; return; }
-        leaveFor(function () { edit('Deleted the ' + s.label.toLowerCase() + '.', function () { secs().splice(secs().indexOf(s), 1); }); });
+        leaveFor(function () { edit('Deleted the ' + s.label.toLowerCase() + '.', function () { secs().splice(secs().indexOf(s), 1); }); refocus('tile' + open + '.0'); });
       }, 'rm', false, 'Remove ' + s.label + ' section');
     }
 

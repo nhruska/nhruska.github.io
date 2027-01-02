@@ -36,10 +36,14 @@ A phone on its side puts chords and players next to each other.
 - **The band follows an edit.** 350 ms after the last change it reopens on the new
   song, in the section it was playing. Paused, it remembers the section. An edit is
   a new track id, so the plan the band got is kept with it (`songPlan`).
-- **A song saves itself only when nothing can be lost.** A saved song whose sheet is
-  exactly its sections and chords is updated on every change, and the button says
-  Done. One with words waits for Save, because the builder only knows chords. A new
-  song waits for Save too: that is where it gets a name.
+- **A saved song saves itself, and no word is ever lost.** Each section carries the line it
+  was read from (`words`), and a chord change goes into that line (`chordsIntoWords`).
+  The button says Done. Only a sheet that would not come back exactly as it was waits for
+  Save. A new song waits for Save too: that is where it gets a name.
+- **Undo, a waiting change and the band's place belong to one song** (`forgetPast`). Opening
+  another song starts them fresh. A song emptied of its sections pauses the band.
+- **Chords brought in from the chord builder count as an edit** (`sectionsChanged`): saved,
+  undoable, and the band follows.
 - **While this song plays, this screen is its player.** `body.songview` hides the bar
   for it here only. On any other tab the bar is back.
 - **The same part changes together**, with a checkbox in the chord sheet to change one.
@@ -53,6 +57,7 @@ A phone on its side puts chords and players next to each other.
 A section may carry `lens`, beats for each chord, when they differ. It is used only if
 it has one entry a chord and each is 2, 4 or 8. All alike again goes back to `beats`.
 A saved song carries it in `parts[].lens`.
+A draft section may also carry `words`. A saved song does not: its sheet has them.
 
 ## Verification
 
@@ -60,7 +65,9 @@ A saved song carries it in `parts[].lens`.
 |---|---|
 | Place in the song against the band's own plan, lengths, every move, chord ranking, ukulele shapes by their notes | `test/song-board.test.js` |
 | Play, edit while playing, undo, solo, leave | `song-board-play-edit.json` |
-| Saves itself, and words are never lost | `song-board-saves-itself.json` |
+| Saves itself, and words are never lost | `song-board-saves-itself.json`, `test/song-board.test.js` |
+| Chords added from the chord builder while it plays | `song-board-add-while-playing.json` |
+| One song after another, and a song emptied while it plays | `song-board-two-songs.json` |
 | Laptop: drag chords and sections, mute, the moving line | `song-board-timeline.json` |
 
 ## Related

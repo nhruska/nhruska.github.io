@@ -249,6 +249,7 @@
         var o = known[s.label] = known[s.label] || (s.label === 'Outro' ? list[0] : follow(list, prev, key.root));
         out = section(s.label, o, style);
         if (s.beats) out.beats = s.beats;
+        if (s.lens && s.lens.length === out.seq.length) out.lens = s.lens.slice();
         if (s.timesSet) { out.times = s.times; out.timesSet = true; }
       }
       prev = out.seq[out.seq.length - 1];

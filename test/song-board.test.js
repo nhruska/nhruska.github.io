@@ -82,4 +82,27 @@ Object.keys(TONES).forEach(function (q) {
     eq(got.filter(function (x, i) { return got.indexOf(x) === i; }).sort(function (a, b) { return a - b; }), TONES[q], r + q + ' is spelled by its frets');
   });
 });
+/* ---- words: nobody's line is ever lost to a chord change ---- */
+(function () {
+  const M = require('../music/shared/song-model.js'), L = '[G]Leave the [C]light on [D]late', bare = function (x) { return x.replace(/\[[^\]]+\]/g, '').replace(/\s+/g, ' ').trim(); };
+  [[['G', 'C', 'D'], L], [['G', 'Am', 'D'], '[G]Leave the [Am]light on [D]late'], [['G', 'C', 'D', 'Em'], L + ' [Em]'], [['A', 'D', 'E'], '[A]Leave the [D]light on [E]late']].forEach(function (x) {
+    assert.strictEqual(M.chordsIntoWords(L, x[0]), x[1]); n++;
+  });
+  const pool = ['G', 'C', 'D', 'Em', 'Am'];
+  for (let i = 0; i < 400; i++) {
+    const seq = []; for (let k = 0; k < i % 8; k++) seq.push(pool[(i * 7 + k * k * 3 + k) % 5]);
+    const out = M.chordsIntoWords(L, seq);
+    assert.strictEqual(bare(out), bare(L)); assert.deepStrictEqual((out.match(/\[[^\]]+\]/g) || []).map(function (c) { return c.slice(1, -1); }), seq); n++;
+  }
+  // A whole sheet comes back as it was, lines without chords too, and follows a move.
+  const sheet = [['Note', 'slowly'], ['Verse', L], ['', 'hum along'], ['Chorus', '[C] [D]'], ['Tag', 'the end']];
+  const secs = M.keepWords(sheet, [{ label: 'Verse', seq: ['G', 'C', 'D'] }, { label: 'Chorus', seq: ['C', 'D'] }]);
+  assert.deepStrictEqual(M.buildSongFromSections(secs).sheet, sheet); n++;
+  secs[1].seq = ['C'];
+  assert.deepStrictEqual(M.buildSongFromSections([secs[1], secs[0]]).sheet, [['Chorus', '[C]'], ['Tag', 'the end'], ['Note', 'slowly'], ['Verse', L], ['', 'hum along']]); n++;
+  // Lengths outlive a new style while they still fit its chords.
+  const r = R.rewrite(R.byId('rock'), { root: 'C', mode: 'major' }, [{ label: 'Verse', seq: ['C', 'G', 'Am', 'F'], lens: [2, 2, 4, 8], from: 'pop' }])[0];
+  assert.deepStrictEqual(r.lens, r.seq.length === 4 ? [2, 2, 4, 8] : undefined); assert.strictEqual(r.seq.length, 4); n++;
+})();
+
 console.log('song-board: ' + n + ' checks passed');

@@ -1,0 +1,319 @@
+{
+  "name": "song-board-two-songs",
+  "note": "Two saved songs, one after the other: the second one shows at once, has no Undo from the first, and a song emptied while it plays falls silent.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "seed": {
+    "roadcase-ukulele-gcea.custom.v1": "[{\"id\": \"a1\", \"t\": \"Alpha\", \"a\": \"\", \"custom\": true, \"key\": \"G\", \"mode\": \"major\", \"seq\": [\"G\", \"C\", \"D\"], \"sheet\": [[\"Verse\", \"[G] [C] [D]\"], [\"Chorus\", \"[C] [D]\"]]}, {\"id\": \"b1\", \"t\": \"Beta\", \"genre\": \"Rock\", \"a\": \"\", \"custom\": true, \"key\": \"G\", \"mode\": \"major\", \"seq\": [\"G\", \"C\", \"D\"], \"sheet\": [[\"Bridge\", \"[D] [E] [A]\"]]}]"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:has-text(\"Alpha\")"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tapText",
+      "text": "Continue building"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "Alpha is open",
+      "js": "document.querySelectorAll('#songSections .songSect').length===2"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbPanel .sbTile:nth-child(3)"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "Remove has the focus",
+      "js": "(function(){var b=document.querySelector('.sbSheet .sbGone');b.focus();return document.activeElement===b})()"
+    },
+    {
+      "action": "press",
+      "key": "Enter"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "a chord removed by keyboard leaves the focus on the chord before it",
+      "js": "document.activeElement.getAttribute('data-k')==='tile0.1'&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0].seq.length===2"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:has-text(\"Beta\")"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tapText",
+      "text": "Continue building"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "Beta shows at once: its one section, its chords, nothing to undo",
+      "js": "document.querySelectorAll('#songSections .songSect').length===1&&/^D/.test(document.querySelector('.sbPanel .sbTile .chord-name').textContent)&&document.getElementById('songUndoBtn').disabled"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Alpha kept its change",
+      "js": "/\\[G\\] \\[C\\]$/.test(JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1'))[0].sheet[0][1].trim())"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:has-text(\"Alpha\")"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tapText",
+      "text": "Continue building"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".sbTile.live"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "openSection",
+      "n": 1
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheet .rm"
+    },
+    {
+      "action": "wait",
+      "ms": 120
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheet .rm"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "openSection",
+      "n": 1
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheet .rm"
+    },
+    {
+      "action": "wait",
+      "ms": 120
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheet .rm"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "with every section gone the band is silent",
+      "js": "BandUI.now().transport.status()!=='playing'&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===0"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and the song in the library still has its sections",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1'))[0].sheet.length>=1"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:has-text(\"Beta\")"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tapText",
+      "text": "Continue building"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "Beta opens over the emptied song with no Undo from it",
+      "js": "document.querySelectorAll('#songSections .songSect').length===1&&document.getElementById('songUndoBtn').disabled&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===1"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:has-text(\"Beta\")"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "button.btn:text-is(\"Continue building\") + button.btn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "fill",
+      "selector": ".rf-box input.bt-in[data-genre]",
+      "text": "Country"
+    },
+    {
+      "action": "tap",
+      "selector": ".rf-box [data-save]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": ".sbPanel .sbTile:nth-child(1)"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheet .sbRight"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a genre set in the library stays when the song changes again",
+      "js": "(function(){var s=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1'))[1];return s.genre==='Country'&&/^\\[E\\] \\[D\\]/.test(s.sheet[0][1])})()"
+    }
+  ]
+}

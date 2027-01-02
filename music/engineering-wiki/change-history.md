@@ -845,9 +845,9 @@ has its own players: every chord on its beat, steel strumming with piano or
 driven electric with organ (D-SONG-PLAYERS). Chords that change twice a bar are
 struck where they start, in every style. Tapped chords use the recordings once
 a song you wrote has played. The 50 shipped songs are unchanged, note for note. [#404]
-M-SONG-BOARD (2027-01-02, PR #405): v404-2->v405 - the song view in Compose is one
+M-SONG-BOARD (2027-01-02, PR #405): v404-2->v405-2 - the song view in Compose is one
 screen to build, hear, change and solo over a song: the Board on phones, the
 Timeline on laptops and tablets (D-SONG-BOARD). Chord shapes, numerals, the
 players bar by bar, drag and drop, and the band follows an edit while it plays.
-A saved song saves itself unless it has words. New module song-board, in CORE.
+A saved song saves itself, words and all. New module song-board, in CORE.
 One additive field, lens. [#405]

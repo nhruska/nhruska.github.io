@@ -1,6 +1,6 @@
 {
   "name": "song-board-saves-itself",
-  "note": "A saved song saves itself as it changes, so there is no Save to forget. One with words keeps every word: the builder only knows chords, so nothing is written until someone taps Save.",
+  "note": "A saved song saves itself as it changes, so there is no Save to forget. Its words stay, every one, with the new chord beside them.",
   "viewport": {
     "width": 412,
     "height": 915
@@ -111,8 +111,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "one with words still asks",
-      "js": "document.querySelector('#songAssembleBtn').textContent==='Save song'"
+      "label": "one with words needs no Save either",
+      "js": "document.querySelector('#songAssembleBtn').textContent==='Done'"
     },
     {
       "action": "tap",
@@ -124,8 +124,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "its words are untouched by an edit",
-      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').filter(function(x){return x.id==='mine1'})[0].sheet[0][1]==='[G]Leave the [C]light on [D]late'"
+      "label": "every word is still there, and the added chord is after them",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').filter(function(x){return x.id==='mine1'})[0].sheet[0][1].indexOf('[G]Leave the [C]light on [D]late [')===0"
     },
     {
       "action": "screenshot",
