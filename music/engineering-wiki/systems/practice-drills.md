@@ -1,6 +1,6 @@
 # Practice drills - the deterministic tutor, version one
 
-> The fourth bottom tab, **Practice**, holds five endless drills: Find the
+> The third bottom tab, **Practice**, holds five endless drills: Find the
 > note (the mic checks the pitch), Find the chord, Hear the mode, Hear the
 > change, Build it. No LLM, no
 > network, no score. A round ends when the player stops, shows only that
