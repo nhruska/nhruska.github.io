@@ -174,6 +174,7 @@ apart, so a ukulele can sound like a banjo.
 - **Every tap is a recording.** While the band is on, each chord and note tapped anywhere (the key's
   chords, a chord sheet, Compose, Practice) goes through `chord-pack-adapter.js` to `BandNeck.strum`,
   in the fretboard's own sound. If the recordings cannot load it stays silent and a message says why.
+  A chord and a running scale have separate voices, so a chord rings over the scale.
   Hear this scale and the Practice phrases take the same way (`sound.js`), and a run of chords waits for
   the recordings first, so none is lost. Three things still generate: the Simple sound, the Tune tab's
   reference note (it has to hold a steady pitch) and the separate triad inversions page.

@@ -14,10 +14,10 @@
  *   mount(root, { now, icons, profile, scaleBtn, changed })  ->  { show(on), options(), look(), reload(), dispose() }
  *       scaleBtn opens the options and carries the scale's name
  *   open({ now, icons, profile, closed })   isOpen()   close()
- *   strum(midi notes)   every other tap that plays a chord or a note while the band is
+ *   strum(midi notes, part)   every other tap that plays a chord or a note while the band is
  *       on (chord-pack-adapter.js, sound.js), with the recordings of the neck's own sound
  *   whenReady(go, fail)   before a run of strums, so its first notes are not lost
- *   hush(release)         stops what strum() left ringing
+ *   hush(part, true)      stops what strum() left ringing
  *
  * Pure, for the tests and for the DOM half below:
  *   LAYOUTS, SOUNDS, source(note, sound, layout) -> [recording, speed]
@@ -256,8 +256,8 @@
 
   /* One touch sound for the page, tuned for speed. The band's is tuned for not dropping out. */
   var touch = { ctx: null, strings: null, buffers: {}, turn: 0, failed: false, users: 0 };
-  var chord = { buffers: {}, sound: '', turn: 0, voices: [] }; // the recordings a tapped chord uses
-  function wakeSound() { var c = touch.ctx; if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(function () {}); }
+  var chord = { buffers: {}, sound: '', parts: {} }; // the recordings a tapped chord uses
+  function wakeSound() { var c = touch.ctx; if (c && !document.hidden && c.state !== 'running' && c.state !== 'closed') c.resume().catch(function () {}); }
   function useSound(on) {
     if (on && !touch.ctx) {
       touch.ctx = new (global.AudioContext || global.webkitAudioContext)({ latencyHint: 'interactive' });
@@ -297,19 +297,21 @@
       return false;
     }).then(function (ok) { clearTimeout(slow); try { if (ok) go(); else if (fail) fail(); } finally { useSound(false); } });
   }
-  function strum(midis) {
-    var turn = ++chord.turn;
+  // part: 'tap', or 'line' for a scale or a phrase. Each ends only its own notes, so a chord can ring over a scale.
+  function partOf(name) { name = name || 'tap'; return chord.parts[name] = chord.parts[name] || { name: name, turn: 0, voices: [] }; }
+  function strum(midis, name) {
+    var part = partOf(name), turn = ++part.turn;
     whenReady(function () {
-      if (turn !== chord.turn) return; // a newer tap took over while this one waited
-      useSound(true); hush();
-      chord.voices = midis.map(function (n, i) {
-        return chord.strings.pluck({ note: n, sound: chord.sound, string: 'chord' + i, pressure: 0.5, delay: i * STAGGER, level: chordLevel(midis.length) });
+      if (turn !== part.turn) return; // a newer tap took over while this one waited
+      useSound(true); hush(name);
+      part.voices = midis.map(function (n, i) {
+        return chord.strings.pluck({ note: n, sound: chord.sound, string: part.name + i, pressure: 0.5, delay: i * STAGGER, level: chordLevel(midis.length) });
       }).filter(Boolean);
       setTimeout(function () { useSound(false); }, 4000);
     });
   }
   // Ends what strum() left ringing, and forgets a strum still waiting for its recordings.
-  function hush(release) { if (release) chord.turn++; chord.voices.forEach(function (v) { v.damp(release); }); chord.voices = []; }
+  function hush(name, release) { var part = partOf(name); if (release) part.turn++; part.voices.forEach(function (v) { v.damp(release); }); part.voices = []; }
   // A press may come before the browser counts it as a tap (iOS): the lift always does.
   if (global.document && global.addEventListener) ['pointerup', 'touchend'].forEach(function (t) { global.addEventListener(t, function () { if (touch.users > 0) wakeSound(); }, true); });
   // Out of sight, the phone's sound goes back to whoever wants it.

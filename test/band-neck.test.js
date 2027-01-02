@@ -133,6 +133,11 @@ async function strums() {
     assert.strictEqual(s.made.length, 4); assert.ok(!s.told.some((t) => t.failed));
     s.neck.strum([60]); assert.strictEqual(s.made.length, 5, 'at once from now on');
   });
+  await go('a chord tapped over a scale rings on, and stopping the scale leaves it', async () => {
+    const s = stage((k) => Promise.resolve(all(k))); s.neck.strum([60]); await settle(); await settle();
+    s.neck.strum([62], 'line'); s.neck.strum([64], 'line'); s.neck.hush('line', true);
+    assert.deepStrictEqual(s.made.map((x) => x.end > 3), [true, false, false]);
+  });
   await go('a run waits for the recordings, so its first chord is not lost', async () => {
     const s = stage((k) => Promise.resolve(all(k))); let ran = 0;
     s.neck.whenReady(() => { ran++; s.neck.strum([60]); }); assert.strictEqual(ran, 0);

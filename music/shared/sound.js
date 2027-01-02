@@ -221,7 +221,7 @@
       stopped = true;
       clearTimers();
       if (activePlayback === handle) activePlayback = null;
-      if (rec) rec.hush(true);
+      if (rec) rec.hush('line', true);
       if (onStop) onStop();
       // polite audio citizen (matches audio.js/tuner.js convention): release
       // the device's audio focus shortly after the loop actually stops.
@@ -252,7 +252,7 @@
       // every subsequent octave-up root (octaves>1), and the closing root.
       var isRootHit = rootDwell > 1 && notes[i] && notes[i].pc === notes[0].pc;
       var thisDur = isRootHit ? noteDur * rootDwell : noteDur;
-      if (rec) rec.strum([12 * (notes[i].octave + 1) + notes[i].pc]);
+      if (rec) rec.strum([12 * (notes[i].octave + 1) + notes[i].pc], 'line');
       else schedulePass(a, [notes[i]], a.currentTime, thisDur);
       var ni = nextIndex(i, notes.length, loop);
       if (ni === -1) { timers.push(setTimeout(doStop, thisDur * 1000)); return; }
@@ -305,7 +305,7 @@
       if (stopped) return;
       stopped = true;
       timers.forEach(clearTimeout); timers.length = 0;
-      if (!done && rec) rec.hush(true);
+      if (!done && rec) rec.hush('line', true);
       else if (!done) {
         // released, never cut: a short ramp so stopping mid-note cannot click
         var t = a.currentTime;
@@ -324,7 +324,7 @@
       (events || []).forEach(function (e) {
         if (!e || !e.midi || !e.midi.length || !(e.dur > 0)) return;
         var i = n++;
-        timers.push(setTimeout(function () { rec.strum(e.midi); if (onEvent) onEvent(i); }, t * 1000));
+        timers.push(setTimeout(function () { rec.strum(e.midi, 'line'); if (onEvent) onEvent(i); }, t * 1000));
         t += e.dur;
       });
       timers.push(setTimeout(function () { finish(true); }, t * 1000));
