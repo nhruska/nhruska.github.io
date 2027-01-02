@@ -575,7 +575,7 @@
     var getTracks = opts.getTracks || function () { return []; };
     var openStudioCb = opts.openStudio || null;
     // PLAYER-FEEL: now-playing state + transport from the tracks controller.
-    // getNowPlayingCb() -> {key: songKey, take, paused} | null; togglePlayCb() routes
+    // getNowPlayingCb() -> {key: songKey, take, track, paused} | null; togglePlayCb() routes
     // through the Studio strip's real pp button. Both optional - rows render
     // exactly as before when the host doesn't wire them.
     var getNowPlayingCb = opts.getNowPlaying || null;
@@ -3977,7 +3977,7 @@
     function playOwn(t) {
       if (!t || !openStudioCb) return false;
       // Already up: the same button pauses and resumes it.
-      if (getNowPlayingCb && (getNowPlayingCb() || {}).take === t.band && togglePlayCb) togglePlayCb();
+      if (getNowPlayingCb && (getNowPlayingCb() || {}).track === t.band && togglePlayCb) togglePlayCb();
       else openStudioCb(t, { startMini: true });
       return true;
     }
@@ -3994,7 +3994,7 @@
     function paintPlayBtn() {
       if (!songPlayBtnEl || composeMode !== 'song' || !songSections.length) return;
       var np = getNowPlayingCb ? getNowPlayingCb() : null, t = np && !np.paused ? draftTrack() : null;
-      songPlayBtnEl.textContent = t && np.take === t.band ? 'Pause' : 'Play song';
+      songPlayBtnEl.textContent = t && np.track === t.band ? 'Pause' : 'Play song';
     }
     document.addEventListener('music:nowplaying', paintPlayBtn);
     // Sections that are the same part (every Chorus alike) change together.

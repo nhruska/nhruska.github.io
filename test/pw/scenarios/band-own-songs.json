@@ -180,6 +180,32 @@
       "js": "(function(){var r=document.querySelectorAll('#setBody .isPlaying');return r.length===1&&r[0].getAttribute('data-sid')==='c-mine1'})()"
     },
     {
+      "action": "tap",
+      "selector": "#songBandBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "its Play button pauses it too",
+      "js": "BandUI.now().title==='My Own Tune'&&BandUI.now().transport.status()==='paused'"
+    },
+    {
+      "action": "tap",
+      "selector": "#songBandBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "and carries on",
+      "js": "/playing|preparing/.test(BandUI.now().transport.status())"
+    },
+    {
       "action": "evalAssert",
       "label": "near the end",
       "js": "(function(){BandUI.now().transport.seek(0.97);return true})()"

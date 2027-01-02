@@ -2896,10 +2896,10 @@
       openStudio: function (t, o) { openStudio(t, o); },
       getTracks: function () { return state.tracks.slice(); },
       // PLAYER-FEEL controller surface: the list rows key their now-playing
-      // state off this ({key: songKey, take, paused} | null; take is the
-      // exact version, so an edited song starts over instead of resuming the old one) and toggle transport
+      // state off this ({key: songKey, take, track, paused} | null; take is the
+      // song as written, so an edited one starts over, and track is what sounds, in its key) and toggle transport
       // without opening the overlay.
-      nowPlaying: function () { return nowPlaying ? { key: songKey(nowPlaying), take: nowPlaying.src || trackKey(nowPlaying), paused: userPaused } : null; },
+      nowPlaying: function () { return nowPlaying ? { key: songKey(nowPlaying), take: nowPlaying.src || trackKey(nowPlaying), track: trackKey(nowPlaying), paused: userPaused } : null; },
       togglePlay: togglePlayCtl,
       setShuffle: setShuffle,
       // PLAYER-FEEL v3: the tabbar stays live under the expanded Studio sheet.
