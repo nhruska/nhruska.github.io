@@ -16,7 +16,8 @@
  *
  * It reads transport.notes() and transport.position(), so the picture and the
  * sound share one clock. It draws only while it plays and can be seen. Reduced
- * motion: no moving line, one drawing per bar. Colors: --bv-* in band.css.
+ * motion: no moving line, one drawing per bar. Colors: the app's tokens, each lane
+ * its button's own (band.css), read again when the theme or accent changes.
  * music/sw.js CORE must precache this file. Loads before band-ui.js.
  * ===================================================================== */
 (function (global) {
@@ -49,7 +50,8 @@
     function playing() { return o.transport.status() === 'playing'; }
     function colors() {
       var css = getComputedStyle(card);
-      ['--bv-drums', '--bv-bass', '--bv-keys', '--bv-guitar', '--bv-row', '--bv-line', '--bv-beat', '--bv-live'].forEach(function (k) { paint[k.slice(5)] = css.getPropertyValue(k).trim(); });
+      [['row', '--surface-2'], ['line', '--line'], ['beat', '--line-strong'], ['live', '--txt'], ['word', '--txt-soft']].forEach(function (x) { paint[x[0]] = css.getPropertyValue(x[1]).trim(); });
+      LANES.forEach(function (l) { paint[l] = getComputedStyle(box.querySelector('[data-lane="' + l + '"]')).color; }); // its button's
       font = css.fontFamily;
     }
     function draw() {
@@ -67,7 +69,7 @@
       var left = 54, width = w - left - 2, row = h / 4;
       ink.textBaseline = 'middle'; ink.font = '600 12px ' + font;
       LANES.forEach(function (l, i) {
-        ink.fillStyle = paint[l]; ink.fillText(names[l], 4, (i + 0.5) * row, left - 8);
+        ink.fillStyle = paint.word; ink.fillText(names[l], 4, (i + 0.5) * row, left - 8);
         ink.fillStyle = paint.row; ink.fillRect(left, row * i + 1, width, row - 2);
       });
       for (var j = 0; j < 16; j++) { ink.fillStyle = j % 4 ? paint.line : paint.beat; ink.fillRect(left + j * width / 16, 0, 1, h); }
@@ -75,7 +77,7 @@
         var i = LANES.indexOf(n.lane), end = n.at + (i === 0 ? Math.min(0.04, n.len) : n.len);
         var heard = solo ? solo === n.lane : !o.muted(n.lane), live = moving && phase >= n.at && phase < end;
         var x = left + Math.max(0, n.at) * width, len = Math.max(2, left + Math.min(1, end) * width - x - 1), m = mark(n, row);
-        ink.globalAlpha = !heard ? 0.13 : live ? 1 : Math.min(0.93, 0.42 + n.vel * 0.7);
+        ink.globalAlpha = !heard ? 0.13 : live ? 1 : Math.min(0.95, 0.5 + n.vel * 0.6);
         ink.fillStyle = live && heard ? paint.live : paint[n.lane];
         ink.beginPath();
         if (ink.roundRect) ink.roundRect(x, i * row + m.y, len, m.thick, 2); else ink.rect(x, i * row + m.y, len, m.thick);
@@ -93,6 +95,8 @@
     if (eye) eye.observe(canvas);
     var size = global.ResizeObserver ? new ResizeObserver(function () { seen = ''; wake(); }) : null;
     if (size) size.observe(canvas);
+    var theme = global.MutationObserver ? new MutationObserver(function () { font = seen = ''; wake(); }) : null;
+    if (theme) theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
 
     var drops = [];
     Array.prototype.forEach.call(box.querySelectorAll('.bv-lane'), function (b) {
@@ -134,7 +138,7 @@
     }
     return {
       bar: bar, refresh: refresh,
-      dispose: function () { gone = true; drops.forEach(function (f) { f(); }); cancelAnimationFrame(raf); if (eye) eye.disconnect(); if (size) size.disconnect(); }
+      dispose: function () { gone = true; drops.forEach(function (f) { f(); }); cancelAnimationFrame(raf); if (eye) eye.disconnect(); if (size) size.disconnect(); if (theme) theme.disconnect(); }
     };
   }
 

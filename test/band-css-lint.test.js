@@ -5,8 +5,8 @@
  * band.css may lay things out. It may not invent a radius or a control:
  * every tappable thing the band draws is an existing primitive, except the two
  * instruments themselves, a fret (.nk-pad) and a player's lane (.bv-lane).
- * Its colors live in one block, the stage palette on .bd,.nk, which re-points
- * the app's tokens and names its own --bv- ones. A literal anywhere else fails.
+ * It writes no color and re-points none of the app's tokens, so the band always
+ * follows the person's theme and accent. --bv- names are sizes.
  * Run: node test/band-css-lint.test.js
  * ===================================================================== */
 'use strict';
@@ -17,7 +17,6 @@ const read = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 
 const css = strip(read('music/shared/band.css'));
-const stage = (css.match(/\.bd,\.nk\{color-scheme:dark;[^}]*\}/g) || []), rest = css.replace(stage[0], '');
 const tracks = strip(read('music/shared/tracks.css'));
 const songbook = strip(read('music/shared/songbook.css'));
 const js = read('music/shared/band-ui.js') + read('music/shared/band-neck.js') + read('music/shared/band-lanes.js');
@@ -29,11 +28,20 @@ function test(name, fn) { try { fn(); passed++; console.log('  ✓ ' + name); } 
 test('the stylesheet has real rules and its comments strip clean', () => {
   assert.ok(css.indexOf('*/') < 0 && (css.match(/\{/g) || []).length > 20);
 });
-test('colors are written in the one stage palette and nowhere else, script included', () => {
-  assert.strictEqual(stage.length, 1);
-  assert.ok(/^(--[\w-]+:[^;]+;?|color-scheme:dark;?)+$/.test(stage[0].replace(/^[^{]*\{|\}$/g, '').replace(/\s+/g, '')), 'the palette block holds tokens only');
+test('the band writes no color, script included: it follows the theme and the accent', () => {
   assert.deepStrictEqual(js.match(/['"]#[0-9a-fA-F]{3,8}['"]|\b(?:rgb|hsl)a?\(/g) || [], []);
-  assert.deepStrictEqual(rest.match(/#[0-9a-fA-F]{3,8}\b(?![^{}]*\{)|\b(?:rgb|hsl)a?\s*\(/g) || [], []);
+  assert.deepStrictEqual(css.match(/#[0-9a-fA-F]{3,8}\b(?![^{}]*\{)|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\s*\(/g) || [], []);
+  const painted = css.match(/(?:color|background|border|outline|box-shadow|fill|stroke)[\w-]*\s*:[^;}]*/g) || [];
+  assert.ok(painted.length > 30, 'found only ' + painted.length);
+  const names = /\b(?:white|black|gr[ae]y|silver|red|orange|amber|yellow|gold|green|lime|teal|cyan|aqua|blue|navy|purple|violet|magenta|pink|brown)\b/;
+  assert.deepStrictEqual(painted.filter((r) => names.test(r.replace(/var\([^)]*\)/g, ''))), []);
+});
+test('the band keeps the page\'s theme: no color scheme, and no app token set here', () => {
+  assert.ok(!/color-scheme\s*:/.test(css));
+  const set = [...css.matchAll(/[{;\s](--[\w-]+)\s*:/g)].map((m) => m[1]);
+  assert.ok(set.length >= 3);
+  // --csh-bg is the chip row's own knob: the surface its edge fades into.
+  assert.deepStrictEqual(set.filter((n) => !/^--bv-(h|tall)$/.test(n) && n !== '--csh-bg'), []);
 });
 test('every token is the app\'s own (songbook.css), a fretboard dot color, or a --bv- one the band defines', () => {
   const names = [...new Set([...css.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]))];
@@ -41,10 +49,6 @@ test('every token is the app\'s own (songbook.css), a fretboard dot color, or a 
   const has = (n, where) => new RegExp(n + '\\s*:').test(where);
   const set = (n) => has(n, css) || js.includes("setProperty('" + n + "'");
   assert.deepStrictEqual(names.filter((n) => n !== '--k-gap' && !(/^--bv-/.test(n) ? set(n) : has(n, /^--kx-/.test(n) ? tracks : songbook))), []);
-  // What the stage re-points must be a real app token, or nothing follows it.
-  const mine = [...stage[0].matchAll(/(--[\w-]+):/g)].map((m) => m[1]);
-  assert.deepStrictEqual(mine.filter((n) => !/^--bv-/.test(n) && !has(n, songbook)), []);
-  assert.deepStrictEqual(mine.filter((n) => /^--bv-/.test(n) && !css.includes('var(' + n + ')') && !js.includes(n)), [], 'a color nothing uses');
   assert.ok(/--k-gap\s*:/.test(strip(read('music/shared/desk.css'))));
 });
 test('every corner radius is a radius token (the beat dots are circles)', () => {

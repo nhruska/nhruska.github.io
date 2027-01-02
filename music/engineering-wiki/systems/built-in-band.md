@@ -27,7 +27,7 @@
 | `music/shared/band-ui.js` (`BandUI`) | The switch, the song records, the links, the song view (the card in the Studio) | yes |
 | `music/shared/band-lanes.js` (`BandLanes`) | The bar being played, drawn: four players, the beat, numbered bars | yes |
 | `music/shared/band-neck.js` (`BandNeck`) | The one fretboard: on the card, and over the whole screen | yes |
-| `music/shared/band.css` | The stage palette, the card (`.bd*`), lanes (`.bv*`), station strip (`.bandBar`) and fretboard (`.nk*`) | - |
+| `music/shared/band.css` | The card (`.bd*`), lanes (`.bv*`), station strip (`.bandBar`) and fretboard (`.nk*`) | - |
 
 tracks.js stays the one playback owner. It calls `BandUI.wire()` when a band
 song opens and `stopBand()` before anything else may sound.
@@ -117,8 +117,11 @@ the numbered bars, the road.
   that stop (`cue('#4')`). A jam has no order, so it shows one of each.
 - **A band song has no Studio scale section and no dot fretboard.** One fretboard, this one.
   The scale's name on the card opens its options.
-- **It is a stage: dark in both themes, like a video.** One block in `band.css` re-points the
-  app's tokens on `.bd,.nk` and is the only place a color is written. The lint holds that.
+- **The layout is the original's, the look is the app's.** The card sits on the Studio's own surface
+  in light and dark, and what sounds now is the accent, as everywhere. Players and frets use the
+  note colors: accent (drums), `--kx-chord` (bass, a chord note), `--kx-blue` (keys, a color note),
+  `--sound-line` (guitar, a ringing fret). The canvas reads a lane's color from its button and draws
+  again when the theme or accent changes, paused too. The lint holds it: no color, no app token set.
 - Reduced motion: no moving line, one drawing a bar. Scrolled away or paused: nothing is drawn.
 - A phone on its side puts words, bars and road on the left and the picture on the right.
 
@@ -147,7 +150,7 @@ tonic fixes at least two notes (`BandGuide.sectionMode`).
 | Roman numeral before each chord, with the chord's color on it (i9, IV13) | `BandUI.roman`, from `Circle.romanFor` against the song's tonic |
 | "C down to B, 3rd of G13. Hold F." | `BandGuide.landing`: the smallest move between the notes that name the two chords, and a note they share |
 | "Bb here, not B." | `BandGuide.borrowed`: a chord note the section's scale lacks. The scale itself stays |
-| A violet outline on the neck | The landing note, drawn even when it is outside the scale (`.nk-next`) |
+| An accent outline on the neck | The landing note, drawn even when it is outside the scale (`.nk-next`) |
 
 - **A note is named from its chord**, by letter: the 3rd of D7 is F#, never Gb. A double
   accidental falls back to the plain name. The neck takes its out-of-scale names from the same place.
@@ -183,7 +186,7 @@ A hidden page pauses the band. The next tap on Play starts from the top of that 
 
 ## Which primitive draws what [STABLE]
 
-The sounds and recipes came from outside this repo. Nothing on screen did: every control is an existing class from [component-conventions.md](../ux-philosophy/component-conventions.md), and `band.css` only lays them out. `test/band-css-lint.test.js` fails on a color outside the stage palette, a radius literal, a button that is not a shared primitive, or a rule that repaints one.
+The sounds and recipes came from outside this repo. Nothing on screen did: every control is an existing class from [component-conventions.md](../ux-philosophy/component-conventions.md), and `band.css` only lays them out. `test/band-css-lint.test.js` fails on any color or any app token set there, a radius literal, a button that is not a shared primitive, or a rule that repaints one.
 
 | On screen | Primitive |
 |---|---|

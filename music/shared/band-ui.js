@@ -365,7 +365,7 @@
         var next = x.role === 'ending' ? p.finishing && !here : p.cued === (jam ? x.chart : '#' + k);
         // A longer song has more stops than fit: follow the one that just started.
         if (here && !b.classList.contains('bd-here')) reveal(box, b);
-        b.classList.toggle('bd-here', here); b.classList.toggle('bd-cued', next);
+        b.classList.toggle('bd-here', here); b.classList.toggle('on', here); b.classList.toggle('bd-cued', next);
         b.setAttribute('aria-label', whereText(x) + (jam ? '' : ', stop ' + (k + 1) + ' of ' + road.length) + (here ? ', playing now' : '') + (next ? ', up next' : ''));
       });
       var loop = $('[data-bdloop]');

@@ -4,25 +4,16 @@
  * existing primitive (.chip, .chips, .chipScrollWrap, .iconBtn, .modeSwitch,
  * .transposeChip) used as it is. test/band-css-lint.test.js keeps it that way.
  * ===================================================================== */
-/* The band card and the full screen fretboard are a stage: dark in both themes, like a
- * video. This block is the only place a color is written. It re-points the app's own
- * tokens, so every chip, switch and picker on the stage follows without a rule here. */
-.bd,.nk{color-scheme:dark;
-  --bg:#101721;--bg-2:#101f26;--surface:#1b2c30;--surface-2:#224346;--line:#33494b;--line-strong:#43706d;
-  --txt:#f1fbf8;--txt-soft:#cfdfdc;--txt-dim:#a9c0be;--accent:#8ee6d0;--accent-dim:#43706d;--accent-deep:#224346;--accent-ink:#8ee6d0;--on-accent:#102826;
-  --bv-drums:#7de5d1;--bv-bass:#ffc07e;--bv-keys:#9cbcff;--bv-guitar:#ef9dcc;--bv-live:#fff9e9;--bv-row:#ffffff0a;--bv-line:#ffffff10;--bv-beat:#ffffff38;
-  --bv-amber:#ffc280;--bv-on-amber:#312318;--bv-violet:#e0b5ff;--bv-land:#d8a2ff;--bv-dot:#51acff;--bv-home:#fffbe7;--bv-nut:#fff7db70;
-  --bv-pad:#29454a;--bv-pad-ink:#abf2e2;--bv-off:#1e3237;--bv-off-ink:#93aaa9;--bv-bar:#ffffff14;--bv-done:#245451;--bv-solo:#ffca7b1f;--bv-badge:#26383d;
-  --bv-stage:radial-gradient(ellipse at 15% 75%,#184447,transparent 68%),linear-gradient(150deg,#192d32,#101721 63%,#24222b);}
-.bd{--bv-h:clamp(176px,calc(100dvh - 560px),340px);margin:0 8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;
-  background:var(--bv-stage);border:1px solid var(--line);border-radius:var(--r-card);color:var(--txt);}
+/* The app's own surfaces, accent and note colors, so the band follows the theme and the
+ * accent picker like the rest of the Studio. No color is written in this file. */
+.bd{--bv-h:clamp(176px,calc(100dvh - 560px),340px);padding:10px 12px 0;display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--txt);}
 .bd [hidden],.nk [hidden]{display:none;}
 .bd-words{display:flex;flex-direction:column;gap:6px;min-width:0;}
 .bd-top{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;font-weight:600;color:var(--txt-dim);white-space:nowrap;font-variant-numeric:tabular-nums;}
-.bd-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--bv-amber);font-weight:700;}
+.bd-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--accent-ink);font-weight:700;}
 .bd-now{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;white-space:nowrap;}
 .bd-cell{min-width:0;overflow:hidden;text-overflow:ellipsis;}
-.bd-then{flex:0 0 auto;max-width:52%;text-align:right;color:var(--bv-amber);}
+.bd-then{flex:0 0 auto;max-width:52%;text-align:right;color:var(--accent-ink);}
 .bd-then .bd-lbl{display:block;}
 .bd-lbl{font-size:.72rem;font-weight:700;color:var(--txt-dim);white-space:nowrap;font-variant-numeric:tabular-nums;}
 /* The number first: the same move works in any key. The chord's name sits beside it. */
@@ -33,7 +24,7 @@
 .bd-then .bd-rn,.nk-then .bd-rn{font-size:clamp(1.1rem,4.8vw,1.45rem);color:inherit;}
 .bd-then .bd-chord,.nk-then .bd-chord{font-size:clamp(.85rem,3.6vw,1.05rem);color:inherit;}
 /* One reserved line: the picture below never moves when there is nothing to say. */
-.bd-cue{margin:0;min-height:1.4em;font-size:.82rem;line-height:1.4;color:var(--bv-violet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bd-cue{margin:0;min-height:1.4em;font-size:.82rem;line-height:1.4;color:var(--txt-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .bd-say{margin:0;font-size:.78rem;line-height:1.4;color:var(--txt-soft);}
 .bd-say:empty{position:absolute;width:1px;height:1px;overflow:hidden;}
 /* The section name for a screen reader: once a section, not every chord. */
@@ -48,8 +39,7 @@
 .bd-secs{flex:1 1 auto;min-width:0;margin-bottom:0;--csh-bg:var(--surface);}
 .bd-secs .chips{padding-bottom:0;}
 .bd-secs .chip{padding-left:10px;padding-right:10px;}
-.bd-here{background:var(--bv-amber);border-color:var(--bv-amber);color:var(--bv-on-amber);} /* where the song is, in the same color as its bar */
-.bd-cued{border-color:var(--bv-amber);color:var(--bv-amber);border-style:dashed;}
+.bd-cued{border-style:dashed;border-color:var(--accent-ink);color:var(--accent-ink);}
 .bd-more{display:flex;flex-direction:column;gap:8px;}
 /* A narrow side column stacks the stepper under the length, so no segment drops below 44px. */
 .bd-more .bd-row{flex-wrap:wrap;}
@@ -64,52 +54,56 @@
 
 /* The players (band-lanes.js): the canvas under four buttons, one a row. */
 .bv-lanes{position:relative;height:var(--bv-h);display:grid;grid-template-rows:repeat(4,minmax(0,1fr));}
-.bv-lanes canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
-.bv-lane{position:relative;margin:0;padding:0 4px;border:0;border-radius:var(--r-btn-sm);background:none;color:var(--txt-soft);font-family:inherit;text-align:right;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
-.bv-lane:active{background:var(--bv-bar);}
-.bv-lane[data-state="solo"]{background:var(--bv-solo);box-shadow:inset 0 0 0 1px var(--bv-amber);}
-.bv-lane span{display:inline-block;padding:3px 6px;border-radius:var(--r-btn-sm);background:var(--bv-badge);font-size:.72rem;font-weight:700;}
+.bv-lanes canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--r-btn-sm);pointer-events:none;}
+.bv-lane{position:relative;margin:0;padding:0 4px;border:0;border-radius:var(--r-btn-sm);background:none;color:var(--accent-ink);font-family:inherit;text-align:right;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.bv-lane[data-lane="bass"]{color:var(--kx-chord);}
+.bv-lane[data-lane="keys"]{color:var(--kx-blue);}
+.bv-lane[data-lane="guitar"]{color:var(--sound-line);}
+.bv-lane:active{box-shadow:inset 0 0 0 1px var(--line-strong);}
+.bv-lane[data-state="solo"]{box-shadow:inset 0 0 0 2px var(--accent-ink);}
+.bv-lane span{display:inline-block;padding:3px 6px;border-radius:var(--r-btn-sm);background:var(--surface);border:1px solid var(--line-strong);color:var(--txt-soft);font-size:.72rem;font-weight:700;}
 .bv-lane span:empty{display:none;}
-.bv-lane[data-state="solo"] span{background:var(--bv-amber);color:var(--bv-on-amber);}
-.bv-lane:focus-visible,.nk-pad:focus-visible{outline:2px solid var(--bv-live);outline-offset:-2px;}
+.bv-lane[data-state="solo"] span{background:var(--accent);border-color:var(--accent-ink);color:var(--on-accent);}
+.bv-lane:focus-visible,.nk-pad:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px;}
 .bv-pulse{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
 .bv-pulse i{height:5px;border-radius:var(--r-btn-sm);background:var(--line);}
 .bv-pulse i.on{background:var(--accent);}
 .bv-bars{--bv-tall:clamp(24px,3.6dvh,36px);display:grid;grid-template-columns:repeat(var(--bv-cols,8),minmax(0,1fr));grid-auto-rows:var(--bv-tall);gap:4px;align-content:start;
   min-height:calc(var(--bv-rows,1)*(var(--bv-tall) + 4px) - 4px);}
-.bv-bars i{display:flex;align-items:center;justify-content:center;border-radius:var(--r-btn-sm);background:var(--bv-bar);color:var(--txt-soft);font-size:.85rem;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;}
-.bv-bars .done{background:var(--bv-done);color:var(--bv-pad-ink);}
-.bv-bars .on{background:var(--bv-amber);color:var(--bv-on-amber);}
+.bv-bars i{display:flex;align-items:center;justify-content:center;border-radius:var(--r-btn-sm);background:var(--surface-2);color:var(--txt-soft);font-size:.85rem;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;}
+.bv-bars .done{background:var(--accent-deep);color:var(--txt-soft);}
+.bv-bars .on{background:var(--accent);color:var(--on-accent);}
 
 /* The fretboard (band-neck.js), on the card and over the whole screen. */
 .bd-frets{display:flex;flex-direction:column;gap:6px;}
 .bd-frets .nk-board{flex:0 0 auto;height:max(calc(var(--bv-h) - 68px),188px);}
 .bd-frets .nk-board.many{height:max(calc(var(--bv-h) - 68px),280px);}
-.nk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:6px;background:var(--bv-stage),var(--bg);color:var(--txt);
+.nk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:6px;background:var(--surface);color:var(--txt);
   padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 10px);}
 .nk-top{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
 .nk-now{flex:1 1 150px;min-width:0;}
 .nk-chords{margin:0;display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;}
 .nk-chords + .bd-cue{white-space:normal;height:2.8em;} /* two lines kept free, so the neck never moves */
-.nk-then{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;color:var(--bv-amber);}
+.nk-then{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;color:var(--accent-ink);}
 .nk-tools{flex:1 1 100%;display:flex;align-items:center;gap:6px;min-width:0;}
 .nk-tools .bd-scale{flex:1 1 auto;min-width:0;}
 .nk-frets{flex:0 0 auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;text-align:center;font-size:.72rem;line-height:1;color:var(--txt-dim);font-variant-numeric:tabular-nums;}
 .nk-frets .on{color:var(--txt);font-weight:700;}
 .nk-board{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
 /* One fret of one string: the whole box is the note. */
-.nk-pad{position:relative;margin:0;padding:0;border:0;border-radius:var(--r-btn-sm);display:flex;align-items:center;justify-content:center;background:var(--bv-pad);color:var(--bv-pad-ink);
+.nk-pad{position:relative;margin:0;padding:0;border:0;border-radius:var(--r-btn-sm);display:flex;align-items:center;justify-content:center;background:var(--dg-dot);color:var(--dg-note);
   font-family:inherit;font-size:clamp(13px,3.8vw,18px);font-weight:700;font-style:normal;line-height:1;cursor:pointer;touch-action:none;transition:background .14s,color .14s,box-shadow .14s;}
-.nk-pad[data-fret="0"]{border-right:3px solid var(--bv-nut);}
-.nk-off{background:var(--bv-off);color:var(--bv-off-ink);}
-.nk-off:disabled{opacity:.4;cursor:default;}
-.nk-tone{background:var(--bv-amber);color:var(--bv-on-amber);}
-.nk-ghost{background:var(--bv-off);color:var(--bv-amber);box-shadow:inset 0 0 0 1px var(--bv-amber);}
-.nk-home{box-shadow:inset 0 0 0 2px var(--bv-home);}
-.nk-next{outline:3px solid var(--bv-land);outline-offset:-3px;animation:nkArrive .5s ease-out;}
-@keyframes nkArrive{from{outline-offset:-8px;outline-color:var(--bv-live);}to{outline-offset:-3px;outline-color:var(--bv-land);}}
-.nk-color::after{content:'';position:absolute;top:12%;left:10%;width:6px;height:6px;border-radius:50%;background:var(--bv-dot);}
-.nk-pad.ringing{background:var(--bv-live);color:var(--bv-on-amber);box-shadow:0 0 14px var(--accent);}
+.nk-pad[data-fret="0"]{border-right:3px solid var(--dg-nut);}
+.nk-off{background:var(--surface-2);color:var(--txt-dim);}
+.nk-off:disabled{opacity:.5;cursor:default;}
+.nk-home{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 2px var(--txt);}
+.nk-tone{background:var(--kx-chord);color:var(--kx-chord-ink);}
+.nk-ghost{background:var(--surface);color:var(--kx-chord);box-shadow:inset 0 0 0 1px var(--kx-chord);}
+/* A gap in the sheet's own color keeps the ring clear on any fill. */
+.nk-next{outline:3px solid var(--accent-ink);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--surface);animation:nkArrive .5s ease-out;}
+@keyframes nkArrive{from{outline-offset:-8px;}to{outline-offset:-3px;}}
+.nk-color::after{content:'';position:absolute;top:12%;left:10%;width:8px;height:8px;border-radius:50%;background:var(--kx-blue);border:1px solid var(--surface);}
+.nk-pad.ringing{background:var(--sound-bg);color:var(--sound-line);box-shadow:inset 0 0 0 3px var(--sound-line);}
 @media (prefers-reduced-motion:reduce){.nk-pad{transition:none;}.nk-next{animation:none;}}
 .nk-bar{flex:0 0 auto;display:flex;gap:6px;}
 .nk-bar .filterSel{flex:1 1 0;width:auto;min-width:0;text-overflow:ellipsis;}

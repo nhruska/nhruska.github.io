@@ -34,6 +34,11 @@
       "js": "__ink(0)>20&&document.querySelectorAll('[data-bdbars] i').length===4"
     },
     {
+      "action": "evalAssert",
+      "label": "the song view wears the app's theme and accent, and repaints while paused when either changes",
+      "js": "(async function(){var r=document.documentElement,c=document.querySelector('.bv-lanes canvas'),was=r.getAttribute('data-theme'),style=r.getAttribute('style')||'';function paint(t,a){r.setAttribute('data-theme',t);var v=Theme.accentVars(t,a.a,a.d,a.p);for(var k in v)r.style.setProperty(k,v[k])}function tick(){return new Promise(function(f){setTimeout(f,150)})}var seen=[];for(var t of ['light','dark'])for(var i of [0,5]){paint(t,Theme.PALETTE[i]);await tick();seen.push(c.toDataURL())}var four=seen.every(function(x,k){return seen.indexOf(x)===k});paint('light',Theme.PALETTE[5]);await tick();var on=getComputedStyle(document.querySelector('.bd [data-bdview] .on')).backgroundColor,card=getComputedStyle(document.querySelector('.bd')),same=card.backgroundColor==='rgba(0, 0, 0, 0)'&&card.color===getComputedStyle(document.body).color&&on==='rgb(167, 139, 250)';r.setAttribute('data-theme',was);r.setAttribute('style',style);await tick();return four&&same})()"
+    },
+    {
       "action": "tap",
       "selector": "[data-nppp]"
     },
