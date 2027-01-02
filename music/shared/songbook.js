@@ -4528,9 +4528,10 @@
         songWriteBtnEl.hidden = !RECIPES.rest(songStyle(), songSections.map(function (x) { return x.label; })).length;
         songWriteBtnEl.textContent = hasSections ? 'Finish the song' : 'Write a whole song';
         songWriteBtnEl.className = 'btn songWriteBtn ' + (hasSections ? 'ghost' : 'red');
-        paintSongHead(); paintPlayBtn();
-      } else paintOwnPlayer();
-      songBoard.render();
+        paintSongHead();
+      }
+      songBoard.render(); // before the paint below, which reads the section the board has open
+      if (inSong) paintPlayBtn(); else paintOwnPlayer();
     }
     // Snapshot the CURRENT progression (canonical-sharp tokens) as a labeled
     // section. A3: additive - does NOT mutate the progression, so it does NOT

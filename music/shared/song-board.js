@@ -309,7 +309,7 @@
         heardAt = at;
         if (at === open) pinned = false;
         if (!pinned && !sheet && !drag && at !== open) { open = at; draw(); }
-        else if (!o.desk() && lanes && lanesFor() !== lanesOn) drawPanel(false);
+        else if (!o.desk() && lanes && lanesFor() !== lanesOn) repanel();
       }
       var beat = Math.floor(w.beat), k = [at, w.round, beat, w.chord, l.playing, open].join();
       if (k !== seen) {
@@ -528,6 +528,8 @@
     }
 
     /* ---- everything ---- */
+    function focused() { var a = browser ? document.activeElement : null; return a && a.getAttribute ? a.getAttribute('data-k') : null; }
+    function repanel() { var k = focused(); drawPanel(false); refocus(k); }
     function refocus(k) {
       if (!k || !browser) return;
       var all = [box, panel, row], i, el;
@@ -535,7 +537,7 @@
       if (box) box.focus({ preventScroll: true });
     }
     function draw() {
-      var list = secs(), desk = !!o.desk(), on = list.length > 0 && !!o.shown(), a = browser ? document.activeElement : null, k = a && a.getAttribute ? a.getAttribute('data-k') : null, left = lane.scrollLeft;
+      var list = secs(), desk = !!o.desk(), on = list.length > 0 && !!o.shown(), k = focused(), left = lane.scrollLeft;
       row.hidden = now.hidden = panel.hidden = !on;
       row.className = 'sbRow' + (desk ? ' sbTimeline' : ''); names.hidden = !desk;
       o.run.innerHTML = ''; tiles = []; seen = '';
@@ -552,7 +554,7 @@
     ['pointerdown', 'wheel', 'touchmove'].forEach(function (n) { lane.addEventListener(n, function () { touched = Date.now(); }, { passive: true }); });
     if (browser && global.ResizeObserver) new ResizeObserver(function () { paint(); }).observe(lane);
     if (browser && global.MutationObserver) new MutationObserver(function () { paint(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
-    return { now: now, row: row, panel: panel, render: render, keep: keep, wake: function () { seen = ''; if (!row.hidden) { if (!o.desk() && lanes && lanesFor() !== lanesOn) drawPanel(false); follow(); start(); } },
+    return { now: now, row: row, panel: panel, render: render, keep: keep, wake: function () { seen = ''; if (!row.hidden) { if (!o.desk() && lanes && lanesFor() !== lanesOn) repanel(); follow(); start(); } },
       show: function (i) { open = i; pinned = playing(); draw(); reveal(); }, opened: function () { return open; }, close: closeSheet, busy: function () { return !!(sheet || drag); } };
   }
 

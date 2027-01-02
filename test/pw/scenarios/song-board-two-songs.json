@@ -160,7 +160,7 @@
     },
     {
       "action": "openSection",
-      "n": 1
+      "n": 2
     },
     {
       "action": "tap",
@@ -177,6 +177,11 @@
     {
       "action": "wait",
       "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the last section goes while it plays, and the focus moves to the one before",
+      "js": "document.querySelectorAll('#songSections .songSect').length===1&&/^tile0/.test(document.activeElement.getAttribute('data-k')||'')"
     },
     {
       "action": "openSection",
