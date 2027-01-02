@@ -116,6 +116,11 @@
       "js": "document.querySelector('#songPlayBtn').textContent==='Play song'"
     },
     {
+      "action": "evalAssert",
+      "label": "the band is off, and its instruments are here now, so a tapped chord uses them",
+      "js": "!BandUI.on()&&BandUI.recorded()"
+    },
+    {
       "action": "tap",
       "selector": "#songPlayBtn"
     },

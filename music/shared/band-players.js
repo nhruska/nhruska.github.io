@@ -6,6 +6,8 @@
  *
  *   phrase(genre, progression, label)  the chords of a preset's section, one a
  *       bar: [[semitones over the tonic, quality], ...]. label: In A B C Drop End
+ *   SONG_STYLES          two more styles, Pop and Rock, for songs people write:
+ *       see songPart. Every other style is the source's own.
  *   arrange(spec)        -> { E, C, bars, seconds }: every note of one block.
  *       E rows are [instrument, seconds, midi, velocity, seconds held, lane,
  *       slide, humanize].
@@ -48,7 +50,8 @@
   var BASS_FOR = [3, 2, 2, 1, 1, 3, 3, 3, 2, 2, 4];
   var KEYS_FOR = [6, 2, 6, 1, 3, 5, 3, 6, 2, 0, 2];
   function soundsFor(genre) {
-    var s = STYLES.indexOf(genre);
+    var s = STYLES.indexOf(genre), own = SONG_STYLES[genre];
+    if (own) return { bass: own.bass, keys: own.keys, picksKeys: true };
     return s < 0 ? null : { bass: BASS_FOR[s], keys: KEYS_FOR[s], picksKeys: s !== BLUEGRASS }; // the banjo is the keys lane
   }
 
@@ -133,6 +136,13 @@
     { lanes: [2, 3], pulse: [0, 4, 8, 12], fill: [10, 12, 14] },
     { lanes: [1, 3], pulse: [0, 4, 8, 12], fill: [10, 12, 14] }
   ];
+  // Pop and Rock take their drums and bass from a style above (base), and have
+  // their own keys and guitar: songPart. level: how loud the guitar lane is.
+  var SONG_STYLES = {
+    Pop: { base: SMOOTH, bass: 0, keys: 2, level: 0.049 },
+    Rock: { base: JAM, bass: 1, keys: 3, level: 0.043 }
+  };
+  function styleOf(genre) { return SONG_STYLES[genre] ? SONG_STYLES[genre].base : STYLES.indexOf(genre); }
   var THINNED_LANE = [3, 2, 3, 2, 3, 2, 2, 3, 2, 2, 2]; // the lane that makes room for a soloist
   function patchOf(s) { return [6, 5, 5, 7, 6, 6, 6, 6, 5, 5, 7][s]; }
 
@@ -418,14 +428,129 @@
     part.E.forEach(function (e) { e[4] = Math.min(e[4], Math.max(0.001, part.seconds - e[1] - 0.003)); });
   }
 
+  /* ---- Pop and Rock ----
+   * The source's players answer a slow vamp from behind the beat, which hides the
+   * changes of a plain four-chord song. Here every chord is struck on its own
+   * beat by both hands, and the guitar plays whole chords. */
+  var OPEN = [40, 45, 50, 55, 59, 64]; // the open strings, low to high
+  var shapes = {};
+  // A chord as a hand holds it in the first five frets: root at the bottom, one note
+  // a string. Of every way to hold it, the one that says most of
+  // the chord: third, then sixth or seventh, then the color it is named for, then the
+  // fifth, which counts for more when it is not a perfect one.
+  function guitarShape(c) {
+    var key = c.pc + ' ' + c.q, best = null;
+    if (shapes[key]) return shapes[key];
+    var worth = {};
+    worth[c.pc] = 0; worth[(c.pc + c.fifth) % 12] = c.fifth === 7 ? 16 : 70; worth[(c.pc + c.third) % 12] = 200;
+    c.notes.forEach(function (n) {
+      var up = (n - c.pc + 120) % 12;
+      if (c.q === '13' && up === 9 || up === 2 && /9/.test(c.q)) worth[n % 12] = 80;
+      else if (up > 8) worth[n % 12] = 120;
+    });
+    function hold(string, shape, score) {
+      if (string === OPEN.length) {
+        if (!best || score > best.score) best = { score: score, shape: shape };
+        return;
+      }
+      hold(string + 1, shape, score - (shape.length ? 15 : 0)); // a string left out
+      for (var f = 0; f < 6; f++) {
+        var n = OPEN[string] + f, pc = n % 12;
+        if (worth[pc] == null || (shape.length ? n <= shape[shape.length - 1] : pc !== c.pc)) continue;
+        var twice = shape.some(function (x) { return x % 12 === pc; });
+        var open = shape.length === 1 && (pc === c.pc || pc === (c.pc + c.fifth) % 12) ? 12 : 0;
+        hold(string + 1, shape.concat(n), score + 10 + open + (twice ? (pc === c.pc ? 0 : -4) : worth[pc]) - (f === 5 ? 14 : f * 0.1)); // the fifth fret only when it earns its reach
+      }
+    }
+    hold(0, [], 0);
+    return shapes[key] = best.shape;
+  }
+  // Steps and how hard: a whole number of eighths apart, so the strumming hand never stops.
+  var STRUMS = {
+    Pop: { soft: [[0, 1], [6, 0.56], [8, 0.82], [12, 0.66], [14, 0.5]], full: [[0, 1], [4, 0.74], [6, 0.56], [8, 0.9], [10, 0.56], [12, 0.78], [14, 0.56]] },
+    Rock: { soft: [[0, 1], [2, 0.62], [4, 0.76], [6, 0.62], [8, 0.9], [10, 0.62], [12, 0.76], [14, 0.62]], full: [[0, 1], [4, 0.8], [6, 0.66], [8, 0.95], [12, 0.84], [14, 0.66]] }
+  };
+  function songPart(part, o, chords) {
+    var rock = o.genre === 'Rock', step = 15 / o.bpm, last = chords.length - 1, big = o.lift || o.bridge;
+    var seed = (o.seed + o.salt) >>> 0;
+    function rand() { seed = Math.imul(seed, 1664525) + 1013904223 >>> 0; return seed / 4294967296; }
+    part.E = part.E.filter(function (e) { return e[5] < 2; });
+    function play(i, lane, t, n, v, d) {
+      t = Math.max(0, t + (rand() - 0.5) * 0.006 * o.feel);
+      part.E.push([i, t, n, v * (0.95 + rand() * 0.1), Math.max(0.03, Math.min(d, part.seconds - t - 0.003)), lane, 0, rand()]);
+    }
+    // Where each arrangement leaves room, as orchestrate() does for the other styles.
+    function rests(lane, b, k) {
+      if (o.intro || o.closing || o.drop) return false;
+      return o.take === 'space' && lane === 3 && b % 4 === 1 && k >= 6 || o.take === 'reply' && lane === 2 && b % 2 === 0
+        || o.take === 'answer' && lane === 3 && b % 2 === 1 && k < 8 || o.take === 'drop' && b === last - 1;
+    }
+    chords.forEach(function (bar, b) {
+      var end = o.closing && b === last, starts = bar.map(function (x) { return x.step; });
+      function chordAt(k) { return bar.filter(function (x) { return x.step <= k; }).pop() || bar[0]; }
+      function until(k) { return starts.filter(function (x) { return x > k; })[0] || 16; }
+      // A chord that comes in where nothing was going to be played is played there.
+      function strokes(list, lane) {
+        var out = end || o.drop ? [] : list.filter(function (x) { return !rests(lane, b, x[0]); });
+        starts.forEach(function (k) { var at = out.filter(function (x) { return x[0] === k; })[0]; if (at) at = out.splice(out.indexOf(at), 1)[0]; out.push([k, at ? Math.max(0.9, at[1]) : 0.9]); });
+        return out.sort(function (x, y) { return x[0] - y[0]; });
+      }
+
+      var hits = strokes(STRUMS[o.genre][big ? 'full' : 'soft'], 3);
+      hits.forEach(function (x, j) {
+        var k = x[0], c = chordAt(k).c, next = j + 1 < hits.length ? hits[j + 1][0] : 16, up = k % 4 === 2, t = (b * 16 + k) * step;
+        // Verse eighths in Rock are short: root and fifth, driven. Everything else rings to the next stroke.
+        var short = rock && !big && !end && !o.drop && starts.indexOf(k) < 0;
+        var shape = rock ? [c.r + 12, c.r + 12 + c.fifth, c.r + 24] : guitarShape(c), d = (next - k) * step * (short ? 0.55 : 1) + 0.02;
+        if (up && !rock) shape = shape.slice(-4).reverse();
+        shape.forEach(function (n, h) { // each string starts a touch later, and all stop together
+          var late = h * (rock ? 0.004 : up ? 0.007 : 0.011) - 0.006;
+          play(rock ? 13 : 8, 3, t + late, n, 0.15 * x[1] * (up ? 0.9 : 1), d - late);
+        });
+      });
+
+      if (o.intro && b < 2 && chords.length > 2) return; // the guitar opens alone
+      var comp = rock ? (big || o.take === 'reply' && b % 2 ? [[0, 1], [8, 0.9]] : [[0, 1]]) : big ? [[0, 1], [4, 0.72], [8, 0.86], [12, 0.72]] : [[0, 1], [8, 0.76]];
+      var list = strokes(comp, 2);
+      list.forEach(function (x, j) {
+        var k = x[0], c = chordAt(k).c, next = Math.min(until(k), j + 1 < list.length ? list[j + 1][0] : 16), notes = c.notes.slice(-4);
+        if (!rock && k % 8 === 0) notes = [c.r + 12].concat(notes); // the left hand
+        notes.forEach(function (n, h) { play(rock ? 12 : 2, 2, (b * 16 + k) * step + h * 0.003, n, 0.12 * x[1], (next - k) * step * 0.96); });
+      });
+    });
+  }
+
+  // In a bar with two or more chords the style's own accents can miss a change, or
+  // a take can thin it out. Each chord is then struck where it starts. Reggae keeps
+  // its skank: the bass says where the chord is.
+  function landChords(part, o, s, chords) {
+    var step = 15 / o.bpm;
+    chords.forEach(function (bar, b) {
+      if (bar.length < 2 || o.intro && b < 2) return;
+      bar.forEach(function (x, i) {
+        var t = (b * 16 + x.step) * step, to = (b * 16 + (i + 1 < bar.length ? bar[i + 1].step : 16)) * step;
+        function heard(lanes) { return part.E.some(function (e) { return lanes.indexOf(e[5]) >= 0 && e[1] > t - 0.045 && e[1] < t + 0.06; }); }
+        function free(lane) { return part.E.reduce(function (m, e) { return e[5] === lane && e[1] >= t + 0.06 ? Math.min(m, e[1]) : m; }, to) - t; }
+        function trim(lane) { part.E.forEach(function (e) { if (e[5] === lane && e[1] < t && e[1] + e[4] > t) e[4] = Math.max(0.03, t - e[1]); }); }
+        if (!heard([1])) { var room = free(1); trim(1); part.E.push([patchOf(s), t, x.c.r, 0.41, room * 0.95, 1, 0, 0.5]); }
+        if (s === REGGAE || o.drop || heard([2, 3])) return;
+        var lane = s === BLUEGRASS || s === BLUES ? 3 : 2, d = free(lane) * 0.95;
+        if (lane === 3) [x.c.r + 24, x.c.r + 24 + x.c.third, x.c.r + 24 + x.c.fifth].forEach(function (n, h) { part.E.push([s === BLUES ? 13 : 8, t + h * 0.006, n, 0.16, d, 3, 0, 0.5]); });
+        else x.c.notes.forEach(function (n, h) { part.E.push([COMP_VOICE[s], t + h * 0.004, n, 0.1, d, 2, 0, 0.5]); });
+      });
+    });
+  }
+
   function arrange(o) {
-    var s = STYLES.indexOf(o.genre);
+    var s = styleOf(o.genre);
     if (s < 0) throw new Error('band-players: unknown genre ' + o.genre);
     if (!o.bars.length) throw new Error('band-players: an empty block');
     var chords = o.bars.map(function (bar) { return bar.map(function (c) { return { step: c.step || 0, c: chordFor(c.pc, c.q) }; }); });
     var nextRoots = chords.map(function (x, b) { return b + 1 < chords.length ? chords[b + 1][0].c.r : rootOf(o.target); });
     var part = { E: splitBars(o, s, chords, nextRoots), bars: chords.length, C: chords.map(function (x) { return x[x.length - 1].c; }), seconds: chords.length * 16 * (15 / o.bpm) };
     orchestrate(part, o, s);
+    if (SONG_STYLES[o.genre]) songPart(part, o, chords);
+    if (chords.some(function (x) { return x.length > 1; })) landChords(part, o, s, chords);
     return part;
   }
 
@@ -623,14 +748,14 @@
     }
 
     function render(o) {
-      var s = STYLES.indexOf(o.genre), a = arrange(o), mine = soundsFor(o.genre);
+      var s = styleOf(o.genre), a = arrange(o), mine = soundsFor(o.genre), own = SONG_STYLES[o.genre];
       var bassId = o.bass == null ? mine.bass : o.bass, keysId = s === BLUEGRASS ? 4 : o.keys == null ? mine.keys : o.keys;
       var raw = tracks(a, s, keysId === 4 || keysId === 6 && s === FOLK);
       var dry = [
         leveled(raw[0], s === FOLK ? 0.015 : s === BLUEGRASS ? 0.012 : s === JAZZ ? 0.056 : s === REGGAE ? 0.065 : 0.091),
         bass(a, bassId),
         keys(a, raw[2], keysId, s),
-        leveled(raw[3], s === FOLK || s === BOSSA || s === BLUEGRASS ? 0.049 : 0.034)
+        leveled(raw[3], own ? own.level : s === FOLK || s === BOSSA || s === BLUEGRASS ? 0.049 : 0.034)
       ];
       // How loud this place in the song is, and whether it grows.
       var level = (o.intro ? 0.78 : o.closing ? 0.94 : o.drop ? 0.73 : o.lift ? 1.06 : o.bridge ? 0.98 : 0.91) * (o.energy || 1);
@@ -652,7 +777,7 @@
     return c;
   }
 
-  var API = { RATE: RATE, LANES: LANES, STYLES: STYLES, BASSES: BASSES, KEYS: KEYS, soundsFor: soundsFor, qualities: qualities, phrase: phrase, arrange: arrange, create: create, masterCurve: masterCurve };
+  var API = { RATE: RATE, LANES: LANES, STYLES: STYLES, SONG_STYLES: Object.keys(SONG_STYLES), BASSES: BASSES, KEYS: KEYS, soundsFor: soundsFor, guitarShape: function (pc, q) { return guitarShape(chordFor(pc, q)); }, qualities: qualities, phrase: phrase, arrange: arrange, create: create, masterCurve: masterCurve };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else global.BandPlayers = API;
 })(typeof self !== 'undefined' ? self : this);

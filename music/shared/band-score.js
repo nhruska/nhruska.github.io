@@ -383,6 +383,27 @@
       keys: { A: ['................', '..x...x.........'], B: ['..x...x...x.....', '..x.......x...o.'] },
       guitar: { A: ['c.cxc.cxc.cxc.c.', 'c.cxc.c.........'], B: ['cxcxc.c.cxc.c.x.', 'cxcxc.c.c.x.....'] }
     },
+    // For songs people write: plain time, and every chord on its beat.
+    'Pop': {
+      swing16: 0.5, patch: { bass: 'bassFinger', keys: 'piano', guitar: 'steel' }, names: { keys: 'Piano', guitar: 'Guitar' }, walk: 'scale', pulse: 'guitar',
+      drums: {
+        A: { kick: ['X.........x.....', 'X.....x...x.....'], snare: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' },
+        B: { kick: 'X.....x.x.......', snare: '....X.......X..g', hat: 'x.x.x.x.x.x.x.x.', open: '..............o.' }
+      },
+      bass: { A: ['R.........5.....', 'R.......r.5.....'], B: ['R.....r.R...5...', 'R.....r.R...7...'] }, bassHold: 6,
+      keys: { A: ['L.......x.......'], B: ['x...x...x...x...'] },
+      guitar: { A: ['D.....U.D...D.U.'], B: ['D...D.U.D.U.D.U.'] }
+    },
+    'Rock': {
+      swing16: 0.5, patch: { bass: 'bassPick', keys: 'organ', guitar: 'clean' }, names: { keys: 'Organ', guitar: 'Guitar' }, walk: 'scale', pulse: 'guitar',
+      drums: {
+        A: { kick: 'X.....x.x.......', snare: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' },
+        B: { kick: 'X.....x.x.x.....', snare: '....X.......X..g', ride: 'x.o.x.o.x.o.x.o.' }
+      },
+      bass: { A: ['R.r.r.r.R.r.r.r.'], B: ['R...R...R...5...', 'R...R...R...7...'] }, bassHold: 3,
+      keys: { A: ['L...............'], B: ['L.......L.......'] },
+      guitar: { A: ['D.D.D.D.D.D.D.D.'], B: ['D...D.U.D...D.U.'] }
+    },
     'Jam': {
       swing16: 0.52, patch: { bass: 'bassFinger', keys: 'organ', guitar: 'clean' }, names: { keys: 'Organ', guitar: 'Guitar' }, walk: 'scale',
       drums: {

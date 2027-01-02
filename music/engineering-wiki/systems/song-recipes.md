@@ -77,6 +77,24 @@ this is the player's own. The song plays top to bottom once and ends on one bar 
 the home chord. A single section loops, whatever its repeat count. The track id carries a hash of the chords,
 bars, key and tempo, so an edit is a new track and a rename is not.
 
+### What the band plays for it
+
+- **Pop and Rock have players of their own** (`SONG_STYLES`, `songPart` in `band-players.js`).
+  Drums and bass come from Smooth jazz and Jam. The keys and guitar are new: both strike every
+  chord on its own beat, and nothing falls between the eighths. Pop strums whole chords on steel strings with a
+  piano, Rock drives fifths on the electric with an organ. They use the recordings the app already has.
+- **Arrangement in Mix works on them too** (`rests` in `songPart`): each choice leaves room in another
+  place, and a chord change is never left out. The guitar's shape is searched, not listed (`guitarShape`):
+  of every hold in the first five frets, the one that says most of the chord.
+- **Why:** Pop used to get the source's Groove and Rock its Jam. Those play late and half-time over a vamp
+  that hardly moves, and their guitar is two short chops a bar. Over four plain chords the guitar met
+  the beat of 2% of the changes. Both are still in Mix, under Style.
+- **A chord shorter than a bar is always struck where it starts** (`landChords`), in every style. Reggae's
+  keys and guitar keep to the offbeat, and the bass marks the chord. The source has no half-bar chords.
+- The nine other styles play a one-chord bar exactly as the source does.
+- **A tapped chord uses the same recordings once a song of yours has played**, also with the band switch
+  off: they are on the phone by then (`BandUI.recorded`). Simple stays without them.
+
 ## Saved data (additive)
 
 | Where | Field | Absent means |
@@ -93,6 +111,7 @@ section takes the defaults.
 | What | Where |
 |---|---|
 | Every style in every key and mode plays, ends at home and runs 90 to 180 s. Own-song timing, endings, ids | `test/song-recipes.test.js` |
+| Every chord lands on its beat, in every style, and a hand can hold the guitar's chords | `test/band-song-styles.test.js` |
 | New player: write, play, undo. Pick suggestions only | `compose-write-song.json`, `compose-pick-suggestions.json` |
 | The D minor report | `compose-minor-key-suggestions.json` |
 | Intermediate: bars, swap, key, style, undo | `compose-edit-suggestions.json` |
