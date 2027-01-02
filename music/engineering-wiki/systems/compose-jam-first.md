@@ -11,9 +11,9 @@
 
 | Home | Carries | Never carries |
 |---|---|---|
-| Compose surface (always) | grid, In-key\|All, suggestions, strip, transpose, key chip, Clear/Save, Solo | ANY song machinery |
+| Compose surface (always) | grid, In-key\|All, suggestions, strip, transpose, key chip, Clear/Save, Solo | ANY song machinery, except the one Write a song row while the strip and the song are both empty |
 | Key flyout (on demand) | roots, modes, triads link | - |
-| Song canvas (on demand) | section cards, templates, Save song, its own X | ambient presence |
+| Song canvas (on demand) | style, key and tempo, section cards and their tools, suggestions, Play song, Save song, its own X | ambient presence |
 | Practice Studio | solo practice | - |
 
 The progression STRIP is the one currency crossing homes.
@@ -27,6 +27,8 @@ The progression STRIP is the one currency crossing homes.
 3. Save with ONLY a draft (empty strip) - opens the editor, never a surprise
    name row.
 4. Library > Continue building (`continueBuilding`, Phase B).
+5. Write a song, with a style beside it, under the starters on an empty strip
+   (`renderWriteRow`, every level). What happens there: [song-recipes.md](song-recipes.md).
 
 Exit: the canvas X (`#songCanvasClose`) or hardware Back. `setComposeMode`
 registers a `songCanvas` NavHistory layer on entry; a PROGRAMMATIC exit
@@ -56,7 +58,7 @@ idempotent. Anchors: `songbook.js` `setComposeMode`/`rawSetMode`.
   while a canvas-initiated edit is in flight (`returnToSong` hop or
   `editingSectionIdx != null`). The #262 no-tab-round-trip goalpost lives
   inside the edit loop (`renderSongTray` `inFlight` gate).
-- **Level-adaptive landing**: advanced skips the empty-state starter cards
+- **Level-adaptive landing**: advanced skips the empty-state starter cards, not Write a song
   (`renderSuggest` guidance-level gate); beginner/intermediate keep them.
   Level gates EMPHASIS, not access.
 

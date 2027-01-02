@@ -175,6 +175,9 @@
     return notes.length * noteDur;
   }
 
+  // While the recorded band is on, its recordings take over from voice() (band-neck.js).
+  function band() { var w = global; return w.BandUI && w.BandUI.recorded && w.BandUI.recorded() && w.BandNeck ? w.BandNeck : null; }
+
   // ---- app-wide "only one playback at a time" singleton ----
   var activePlayback = null;
   function stopAll() { if (activePlayback) activePlayback.stop(); }
@@ -195,7 +198,7 @@
 
     stopAll(); // starting a new audition always silences whatever else was sounding
 
-    var a = ctx();
+    var rec = band(), a = rec ? null : ctx();
     var stopped = false;
     var timers = [];
     // A queued scale swap, applied at the NEXT step() tick rather than
@@ -218,6 +221,7 @@
       stopped = true;
       clearTimers();
       if (activePlayback === handle) activePlayback = null;
+      if (rec) rec.hush('line', true);
       if (onStop) onStop();
       // polite audio citizen (matches audio.js/tuner.js convention): release
       // the device's audio focus shortly after the loop actually stops.
@@ -248,12 +252,14 @@
       // every subsequent octave-up root (octaves>1), and the closing root.
       var isRootHit = rootDwell > 1 && notes[i] && notes[i].pc === notes[0].pc;
       var thisDur = isRootHit ? noteDur * rootDwell : noteDur;
-      schedulePass(a, [notes[i]], a.currentTime, thisDur);
+      if (rec) rec.strum([12 * (notes[i].octave + 1) + notes[i].pc], 'line');
+      else schedulePass(a, [notes[i]], a.currentTime, thisDur);
       var ni = nextIndex(i, notes.length, loop);
       if (ni === -1) { timers.push(setTimeout(doStop, thisDur * 1000)); return; }
       timers.push(setTimeout(function () { step(ni); }, thisDur * 1000));
     }
-    whenRunning(a, function () { step(0); });
+    if (rec) rec.whenReady(function () { step(0); }, doStop);
+    else whenRunning(a, function () { step(0); });
     return handle;
   }
 
@@ -263,7 +269,8 @@
   // looping scale audition above, the WHOLE phrase is put on the AudioContext
   // clock up front, so its rhythm cannot drift with a busy main thread - an
   // ear-training question has to sound the same every time it is asked.
-  // Every pitch still goes through voice(), the one timbre seam.
+  // Every pitch still goes through voice(), the one timbre seam, or to the recorded
+  // band, which plays each event on a timer.
   //   opts.onEvent(i)        fires as event i starts (UI marker; timer-driven,
   //                          the audio itself does not depend on it)
   //   opts.onStop(finished)  fires once: true if it played to the end
@@ -291,14 +298,15 @@
     if (!any) { if (onStop) onStop(false); return { stop: function () {} }; }
 
     stopAll();
-    var a = ctx(), stopped = false, timers = [], voices = [];
+    var rec = band(), a = rec ? null : ctx(), stopped = false, timers = [], voices = [];
     var handle = { stop: function () { finish(false); } };
     activePlayback = handle;
     function finish(done) {
       if (stopped) return;
       stopped = true;
       timers.forEach(clearTimeout); timers.length = 0;
-      if (!done) {
+      if (!done && rec) rec.hush('line', true);
+      else if (!done) {
         // released, never cut: a short ramp so stopping mid-note cannot click
         var t = a.currentTime;
         voices.forEach(function (v) {
@@ -310,7 +318,18 @@
       // release audio focus once nothing else has started in the meantime
       setTimeout(function () { if (!activePlayback && a && a.state === 'running') a.suspend(); }, 600);
     }
-    whenRunning(a, function () {
+    if (rec) rec.whenReady(function () {
+      if (stopped) return;
+      var t = 0, n = 0;
+      (events || []).forEach(function (e) {
+        if (!e || !e.midi || !e.midi.length || !(e.dur > 0)) return;
+        var i = n++;
+        timers.push(setTimeout(function () { rec.strum(e.midi, 'line'); if (onEvent) onEvent(i); }, t * 1000));
+        t += e.dur;
+      });
+      timers.push(setTimeout(function () { finish(true); }, t * 1000));
+    }, function () { finish(false); });
+    else whenRunning(a, function () {
       if (stopped) return;
       var sched = schedulePhrase(a, events, a.currentTime + 0.04);
       voices = sched.voices;

@@ -125,7 +125,7 @@
   var warm = false;          // this session's hold on the strum engine (instant first tap)
   function warmOn() { if (!warm && root.ChordAudio && root.ChordAudio.keepWarm) { root.ChordAudio.keepWarm(); warm = true; } }
   function warmOff() { if (warm) { warm = false; root.ChordAudio.releaseWarm(); } }
-  function stopSound() { var p = play; play = null; if (p) { try { p.stop(); } catch (e) { /* already stopped */ } } }
+  function stopSound() { var p = play; play = null; if (p) { try { p.stop(); } catch (e) { /* already stopped */ } } if (root.BandNeck) root.BandNeck.hush('tap', true); }
   // the app is about to make sound: the listener must not hear it as an answer
   function holdMic(seconds) { if (listener && mic.status === 'on') listener.hold(now() + seconds * 1000 + 250); }
   function playNote(hz) {
@@ -151,11 +151,15 @@
       if (onDone) onDone();
     }
     play = mine;
-    tokens.forEach(function (tk, i) {
-      function hit() { strum(tk); if (onChord) onChord(i); }
-      if (i === 0) hit(); else ts.push(root.setTimeout(hit, i * gap));
-    });
-    ts.push(root.setTimeout(finish, tokens.length * gap));
+    function run() {
+      if (ended) return;
+      tokens.forEach(function (tk, i) {
+        function hit() { strum(tk); if (onChord) onChord(i); }
+        if (i === 0) hit(); else ts.push(root.setTimeout(hit, i * gap));
+      });
+      ts.push(root.setTimeout(finish, tokens.length * gap));
+    }
+    if (pack && pack.whenReady) pack.whenReady(run, finish); else run();
   }
   // a scale phrase, then its home chord (a token) if there is one
   function playScale(events, homeToken, onDone) {

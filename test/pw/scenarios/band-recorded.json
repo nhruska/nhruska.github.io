@@ -1,0 +1,197 @@
+{
+  "name": "band-recorded",
+  "note": "Operator ask 2027-01-01: everyone gets the recorded band, the included songs are credited, and a song written in Compose is played by the same players. Red on the simple-band tree: no recordings are downloaded and no long buffer ever starts.",
+  "viewport": {
+    "width": 412,
+    "height": 923
+  },
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "turning the band on downloads the recordings",
+      "js": "(function(){document.querySelector('#bandSeg [data-m=\"on\"]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 3500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the whole set is kept on the device",
+      "js": "(async function(){var n=(await caches.keys()).filter(function(x){return /^band-pack-/.test(x)}),c=await caches.open(n[0]),k=await c.keys();return n.length===1&&k.some(function(r){return /samples\\.bin/.test(r.url)});})()"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&preset=band:signal-alley"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "setOffline",
+      "on": true
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen for recorded audio",
+      "js": "(function(){window.__long=0;var P=AudioBufferSourceNode.prototype,o=P.start;P.start=function(){if(this.buffer&&this.buffer.duration>3&&this.buffer.getChannelData(0).some(function(v){return Math.abs(v)>0.02}))window.__long++;return o.apply(this,arguments)};return true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nppp]"
+    },
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "evalAssert",
+      "label": "no network: the recorded players are what you hear",
+      "js": "window.__long>=3&&!(/simple band/.test((document.querySelector('[data-bdsay]')||{}).textContent||''))"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the included songs carry the band's name",
+      "js": "/Nikolaus Hruska/.test(document.body.textContent)"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-id"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdmore]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "no control under 44px, nothing wider than the screen",
+      "js": "Array.from(document.querySelectorAll('[data-bdpanel] button,[data-bdpanel] select')).filter(function(e){return e.offsetWidth}).every(function(e){return e.offsetHeight>=44||/modeSwitch|transposeChip/.test(e.parentNode.className)})&&document.documentElement.scrollWidth<=document.documentElement.clientWidth"
+    },
+    {
+      "action": "screenshot",
+      "name": "mix-412"
+    },
+    {
+      "action": "evalAssert",
+      "label": "another style: the song restyles and picks that style's own players",
+      "js": "(function(){window.__long=0;var s=document.querySelector('[data-bdpick=\"genre\"]');s.value='Reggae';s.dispatchEvent(new Event('change'));return s.options.length===11;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 4500
+    },
+    {
+      "action": "evalAssert",
+      "label": "and it is still the recorded players, still running",
+      "js": "window.__long>=3&&!document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-sec='B']"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "a cue says what comes next",
+      "js": "/Section B plays next/.test(document.querySelector('[data-bdsay]').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Simple swaps the sound and is remembered",
+      "js": "(function(){document.querySelector('[data-bdsound] [data-len=\"simple\"]').click();return localStorage.getItem('music.bandsound.v1')==='simple';})()"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song did not stop",
+      "js": "!document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Recorded is back with one tap and leaves nothing stored",
+      "js": "(function(){document.querySelector('[data-bdsound] [data-len=\"recorded\"]').click();return localStorage.getItem('music.bandsound.v1')===null;})()"
+    },
+    {
+      "action": "setOffline",
+      "on": false
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "evalAssert",
+      "label": "listen again",
+      "js": "(function(){window.__long=0;var P=AudioBufferSourceNode.prototype,o=P.start;P.start=function(){if(this.buffer&&this.buffer.duration>3&&this.buffer.getChannelData(0).some(function(v){return Math.abs(v)>0.02}))window.__long++;return o.apply(this,arguments)};return true;})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 5000
+    },
+    {
+      "action": "evalAssert",
+      "label": "a song you wrote is played by the same recorded players",
+      "js": "window.__long>=3&&!(/simple band/.test((document.querySelector('[data-bdsay]')||{}).textContent||''))"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and it is yours: the app's band name is not on it",
+      "js": "!/Nikolaus Hruska/.test((document.querySelector('.bt-player')||{}).textContent||'')"
+    },
+    {
+      "action": "screenshot",
+      "name": "own-song-412"
+    }
+  ]
+}

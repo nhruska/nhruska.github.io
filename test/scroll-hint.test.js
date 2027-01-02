@@ -73,4 +73,21 @@ test('overflow at or below TOL -> neither edge', function () {
   assert.strictEqual(s.r, false);
 });
 
+// The Studio is rebuilt for every song. A window listener would hold each old one.
+test('wiring a strip leaves nothing on the window when a ResizeObserver exists', function () {
+  var src = require('fs').readFileSync(require('path').join(__dirname, '../music/shared/scroll-hint.js'), 'utf8');
+  function wired(hasRO) {
+    var added = 0;
+    function el() { return { className: 'chipScrollWrap', classList: { toggle: function () {} }, setAttribute: function () {}, addEventListener: function () {}, querySelector: function () { return null; }, appendChild: function (c) { return c; } }; }
+    var win = { addEventListener: function (e) { if (e === 'resize') added++; }, document: { createElement: el, addEventListener: function () {}, readyState: 'loading' } };
+    if (hasRO) win.ResizeObserver = function () { this.observe = function () {}; };
+    new Function('window', 'module', src)(win, undefined);
+    var before = added, strip = el(); strip.parentNode = el();
+    win.ScrollHint.wire(strip);
+    return added - before;
+  }
+  assert.strictEqual(wired(true), 0);
+  assert.strictEqual(wired(false), 1);
+});
+
 run();

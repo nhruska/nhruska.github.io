@@ -35,3 +35,15 @@ node music/dev/merge-localstorage.js <downloaded-bundle>.json [<more>.json ...]
 - Preserves the files' 2-space formatting, so `git diff` shows only real additions.
 
 Review the diff, then commit. New installs now ship with your additions.
+
+## Building the band's recordings
+
+```
+node music/dev/build-band-pack.js <bank folder> music/shared/band-pack/v2
+```
+
+Packs the recordings the built-in band plays. The bank folder
+holds `bank.json`, `manifest.json`, `CREDITS.txt` and `RELEASE.txt`. Every recording
+needs a source, a free license and a matching sha256 in the manifest, or the build stops. Use a new `vN` folder when a recording
+changes, because phones keep the old folder's download. See
+[built-in-band.md](../engineering-wiki/systems/built-in-band.md).

@@ -87,9 +87,11 @@
     rEl.addEventListener('click', function () { snap(true); });
     var upd = function () { measure(strip, wrap); };
     strip.addEventListener('scroll', upd, { passive: true });
+    // Only without a ResizeObserver: a listener on the window would keep every
+    // closed Studio's page in memory, one more per song played.
     if (global.ResizeObserver) { new global.ResizeObserver(upd).observe(strip); }
+    else global.addEventListener('resize', upd);
     if (global.MutationObserver) { new global.MutationObserver(upd).observe(strip, { childList: true }); }
-    global.addEventListener('resize', upd);
     upd();
   }
 

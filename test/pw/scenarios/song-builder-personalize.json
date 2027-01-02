@@ -124,8 +124,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "accepting the chip fills the progression through the normal chord-add path",
-      "js": "document.querySelectorAll('#prog .slot').length > 0"
+      "label": "accepting the chip adds it to the song as the next Verse",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]');return b.length===2 && b[1].label==='Verse' && b[1].seq.length>0;})()"
     },
     {
       "action": "evalAssert",

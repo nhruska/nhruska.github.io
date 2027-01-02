@@ -17,7 +17,7 @@
  * cache-bump history lives in git log + engineering-wiki/change-history.md.
  * ===================================================================== */
 'use strict';
-var CACHE = 'music-v394-2';
+var CACHE = 'music-v402-25';
 // Everything precached for offline use. Every shared/*.js that play/index.html
 // or play/triad-inversions.html script-tags MUST appear here, or an offline
 // install 404s on it (test/sw-verify.test.js guards this). The list order is
@@ -56,7 +56,7 @@ var CORE = [
   './shared/repertoire-form.js',
   './shared/yt-info.js',
   './shared/playlist-import.js',
-  './shared/theory.js', './shared/suggest-model.js', './shared/chord-trail.js', './shared/sheet-render.js', './shared/song-model.js', './shared/songbook.js', './shared/tune-flow.js', './shared/tuner.js', './shared/diagram.js',
+  './shared/theory.js', './shared/suggest-model.js', './shared/chord-trail.js', './shared/sheet-render.js', './shared/song-model.js', './shared/song-recipes.js', './shared/songbook.js', './shared/tune-flow.js', './shared/tuner.js', './shared/diagram.js',
   './shared/legend.js',
   './shared/notables.js',
   './shared/guidance-level.js',
@@ -67,6 +67,7 @@ var CORE = [
   './shared/sound.js',
   './shared/practice-engine.js', './shared/practice-theory.js', './shared/note-listener.js', './shared/practice.js', './shared/practice.css',
   './shared/jam-queries.js',
+  './shared/band-presets.js', './shared/band-players.js', './shared/band-pack.js', './shared/band-worker.js', './shared/band-recorder.js', './shared/band-score.js', './shared/band-guide.js', './shared/band-voices.js', './shared/band-engine.js', './shared/band-lanes.js', './shared/band-ui.js', './shared/band-neck.js', './shared/band.css', './shared/band-pack/v1/CREDITS.txt', './shared/band-pack/v1/RELEASE.txt',
   './shared/backup.js',
   './shared/songbook.css', './shared/tracks.css', './shared/songs.json',
   './shared/profiles/manifest.json',
@@ -119,6 +120,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   if (!/^https?:/.test(req.url)) return;         // skip chrome-extension: etc. (cache.put would throw)
   if (req.headers.has('range')) return;          // let the browser handle media byte-range itself
+  // The band's recordings have a cache of their own (shared/band-pack.js).
+  if (/\/shared\/band-pack\/.*\.(bin|json)$/.test(new URL(req.url).pathname)) return;
   var sameOrigin = new URL(req.url).origin === self.location.origin;
   if (sameOrigin) {
     // network-first WITH a cache-fallback deadline. True offline makes fetch()

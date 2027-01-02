@@ -1,0 +1,158 @@
+/* =====================================================================
+ * band.css  -  the built-in band: the Studio's band panel and the station
+ * strip over the Band list. Only layout lives here. Every control is an
+ * existing primitive (.chip, .chips, .chipScrollWrap, .iconBtn, .modeSwitch,
+ * .transposeChip) used as it is. test/band-css-lint.test.js keeps it that way.
+ * ===================================================================== */
+/* The app's own surfaces, accent and note colors, so the band follows the theme and the
+ * accent picker like the rest of the Studio. No color is written in this file. */
+.bd{--bv-h:clamp(176px,calc(100dvh - 560px),340px);padding:10px 12px 0;display:flex;flex-direction:column;gap:8px;min-width:0;color:var(--txt);}
+.bd [hidden],.nk [hidden]{display:none;}
+.bd-words{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.bd-top{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;font-weight:600;color:var(--txt-dim);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.bd-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--accent-ink);font-weight:700;}
+.bd-now{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;white-space:nowrap;}
+.bd-cell{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.bd-then{flex:0 0 auto;max-width:52%;text-align:right;color:var(--accent-ink);}
+.bd-then .bd-lbl{display:block;}
+.bd-lbl{font-size:.72rem;font-weight:700;color:var(--txt-dim);white-space:nowrap;font-variant-numeric:tabular-nums;}
+/* The number first: the same move works in any key. The chord's name sits beside it. */
+.bd-rn{font-size:clamp(1.5rem,7vw,2.1rem);line-height:1.15;letter-spacing:-.03em;font-weight:750;color:var(--txt);}
+.bd-chord{font-family:'Space Mono',monospace;font-size:clamp(1.05rem,4.9vw,1.4rem);line-height:1.15;letter-spacing:-.04em;font-weight:700;color:var(--txt);}
+.bd-rn:not(:empty) + .bd-chord::before{content:'(';}
+.bd-rn:not(:empty) + .bd-chord::after{content:')';}
+.bd-then .bd-rn,.nk-then .bd-rn{font-size:clamp(1.1rem,4.8vw,1.45rem);color:inherit;}
+.bd-then .bd-chord,.nk-then .bd-chord{font-size:clamp(.85rem,3.6vw,1.05rem);color:inherit;}
+/* One reserved line: the picture below never moves when there is nothing to say. */
+.bd-cue{margin:0;min-height:1.4em;font-size:.82rem;line-height:1.4;color:var(--txt-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bd-say{margin:0;font-size:.78rem;line-height:1.4;color:var(--txt-soft);}
+.bd-say:empty{position:absolute;width:1px;height:1px;overflow:hidden;}
+/* The section name for a screen reader: once a section, not every chord. */
+.bd-heard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.bd-row{display:flex;align-items:center;gap:6px;min-width:0;}
+.bd-tools .bd-scale{flex:1 1 0;min-width:0;}
+.bd-tools .modeSwitch{flex:0 0 124px;}
+.bd-scale{gap:8px;white-space:nowrap;}
+/* It opens something: the same drawn chevron the song rows use. */
+.bd-scale::after{content:'';flex:0 0 auto;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);}
+.bd-scale[aria-expanded="true"]::after{display:none;}
+.bd-secs{flex:1 1 auto;min-width:0;margin-bottom:0;--csh-bg:var(--surface);}
+.bd-secs .chips{padding-bottom:0;}
+.bd-secs .chip{padding-left:10px;padding-right:10px;}
+.bd-cued{border-style:dashed;border-color:var(--accent-ink);color:var(--accent-ink);}
+.bd-more{display:flex;flex-direction:column;gap:8px;}
+/* A narrow side column stacks the stepper under the length, so no segment drops below 44px. */
+.bd-more .bd-row{flex-wrap:wrap;}
+.bd-more .modeSwitch{flex:1 1 150px;}
+.bd-hint{flex:1 1 150px;min-width:0;margin:0;font-size:.78rem;line-height:1.4;color:var(--txt-soft);}
+.bd-more .chip:disabled{opacity:.45;cursor:default;}
+/* Two pickers a row on a phone. An empty cell closes up. */
+.bd-picks{display:flex;flex-wrap:wrap;gap:8px;}
+.bd-picks .filterField{flex:1 1 130px;}
+/* .modeSwitch button sets display, which would beat the hidden attribute. */
+.songsSeg #segBand[hidden]{display:none;}
+
+/* The players (band-lanes.js): the canvas under four buttons, one a row. */
+.bv-lanes{position:relative;height:var(--bv-h);display:grid;grid-template-rows:repeat(4,minmax(0,1fr));}
+.bv-lanes canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--r-btn-sm);pointer-events:none;}
+.bv-lane{position:relative;margin:0;padding:0 4px;border:0;border-radius:var(--r-btn-sm);background:none;color:var(--accent-ink);font-family:inherit;text-align:right;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.bv-lane[data-lane="bass"]{color:var(--kx-chord);}
+.bv-lane[data-lane="keys"]{color:var(--kx-blue);}
+.bv-lane[data-lane="guitar"]{color:var(--sound-line);}
+.bv-lane:active{box-shadow:inset 0 0 0 1px var(--line-strong);}
+.bv-lane[data-state="solo"]{box-shadow:inset 0 0 0 2px var(--accent-ink);}
+.bv-lane span{display:inline-block;padding:3px 6px;border-radius:var(--r-btn-sm);background:var(--surface);border:1px solid var(--line-strong);color:var(--txt-soft);font-size:.72rem;font-weight:700;}
+.bv-lane span:empty{display:none;}
+.bv-lane[data-state="solo"] span{background:var(--accent);border-color:var(--accent-ink);color:var(--on-accent);}
+.bv-lane:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px;}
+.bv-pulse{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.bv-pulse i{height:5px;border-radius:var(--r-btn-sm);background:var(--line);}
+.bv-pulse i.on{background:var(--accent);}
+.bv-bars{--bv-tall:clamp(24px,3.6dvh,36px);display:grid;grid-template-columns:repeat(var(--bv-cols,8),minmax(0,1fr));grid-auto-rows:var(--bv-tall);gap:4px;align-content:start;
+  min-height:calc(var(--bv-rows,1)*(var(--bv-tall) + 4px) - 4px);}
+.bv-bars i{display:flex;align-items:center;justify-content:center;border-radius:var(--r-btn-sm);background:var(--surface-2);color:var(--txt-soft);font-size:.85rem;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;}
+.bv-bars .done{background:var(--accent-deep);color:var(--txt-soft);}
+.bv-bars .on{background:var(--accent);color:var(--on-accent);}
+
+/* The fretboard (band-neck.js), on the card and over the whole screen. */
+/* A finger held on or beside the neck is playing, never picking text to copy. */
+.nk,.bd-frets{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.bd-frets{display:flex;flex-direction:column;gap:6px;}
+.bd-frets .nk-board{flex:0 0 auto;height:max(calc(var(--bv-h) - 68px),188px);}
+.bd-frets .nk-board.many{height:max(calc(var(--bv-h) - 68px),280px);}
+.nk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:6px;background:var(--surface);color:var(--txt);
+  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 10px);}
+.nk-top{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.nk-now{flex:1 1 150px;min-width:0;}
+.nk-chords{margin:0;display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;}
+.nk-chords + .bd-cue{white-space:normal;height:2.8em;} /* two lines kept free, so the neck never moves */
+.nk-then{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;color:var(--accent-ink);}
+.nk-tools{flex:1 1 100%;display:flex;align-items:center;gap:6px;min-width:0;}
+.nk-tools .bd-scale{flex:1 1 auto;min-width:0;}
+.nk-frets{flex:0 0 auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;text-align:center;font-size:.72rem;line-height:1;color:var(--txt-dim);font-variant-numeric:tabular-nums;}
+.nk-frets .on{color:var(--txt);font-weight:700;}
+.nk-board{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px;touch-action:none;}
+/* One fret of one string: the whole box is the note. */
+.nk-pad{position:relative;margin:0;padding:0;border:0;border-radius:var(--r-btn-sm);display:flex;align-items:center;justify-content:center;background:var(--dg-dot);color:var(--dg-note);
+  font-family:inherit;font-size:clamp(13px,3.8vw,18px);font-weight:700;font-style:normal;line-height:1;cursor:pointer;touch-action:none;transition:background .14s,color .14s,box-shadow .14s;}
+.nk-pad[data-fret="0"]{border-right:3px solid var(--dg-nut);}
+.nutRight .nk-pad[data-fret="0"]{border-right:0;border-left:3px solid var(--dg-nut);}
+.nk-off{background:var(--surface-2);color:var(--txt-dim);}
+.nk-off:disabled{opacity:.5;cursor:default;}
+.nk-tone{background:var(--kx-chord);color:var(--kx-chord-ink);}
+.nk-home{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 2px var(--txt);}
+.nk-ghost{background:var(--surface);color:var(--kx-ghost);box-shadow:inset 0 0 0 1px var(--kx-ghost);}
+/* A gap in the sheet's own color keeps the ring clear on any fill. */
+.nk-next{outline:3px solid var(--accent-ink);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--surface);animation:nkArrive .5s ease-out;}
+.nk-home.nk-next{box-shadow:inset 0 0 0 5px var(--surface),inset 0 0 0 7px var(--txt);}
+.nk-pad:focus-visible{outline:2px solid var(--txt);outline-offset:1px;z-index:2;}
+@keyframes nkArrive{from{outline-offset:-8px;}to{outline-offset:-3px;}}
+.nk-color::after{content:'';position:absolute;top:12%;left:10%;width:8px;height:8px;border-radius:50%;background:var(--kx-blue);border:1px solid var(--surface);}
+.nk-pad.ringing{z-index:2;background:var(--sound-bg);color:var(--sound-line);box-shadow:inset 0 0 0 3px var(--sound-line);}
+@media (prefers-reduced-motion:reduce){.nk-pad{transition:none;}.nk-next{animation:none;}}
+.nk-bar{flex:0 0 auto;display:flex;gap:6px;}
+.nk-bar .filterSel{flex:1 1 0;width:auto;min-width:0;text-overflow:ellipsis;}
+.nk-bar .chip{padding-left:10px;padding-right:10px;white-space:nowrap;}
+.nk-opts{display:flex;flex-direction:column;gap:10px;}
+.nk > .nk-opts{flex:1 1 0;min-height:0;overflow-y:auto;padding:6px 0;}
+.nk-opts > *{flex:0 0 auto;}
+.nk-chips{display:flex;flex-wrap:wrap;gap:6px 10px;}
+.nk-key{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--txt-soft);}
+.nk-key .nk-pad{flex:0 0 auto;width:24px;height:24px;cursor:default;animation:none;}
+@media (orientation:landscape) and (max-height:520px){
+  .nk{gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 4px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 4px);}
+  .nk-top{flex-wrap:nowrap;}
+  .nk-tools{flex:0 1 auto;}
+  .nk-chords + .bd-cue{white-space:nowrap;height:1.4em;}
+  .nk-bar{justify-content:center;}
+  .nk-bar .filterSel{flex:0 1 200px;}
+}
+/* Very short (a browser's own bars on a phone on its side): the controls stand beside the neck, so six strings stay playable. */
+@media (orientation:landscape) and (max-height:340px){
+  .nk{display:grid;grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:auto auto minmax(0,1fr);}
+  .nk-top,.nk > .nk-opts{grid-column:1 / -1;}
+  .nk > .nk-opts{grid-row:2 / -1;}
+  .nk-frets,.nk-board{grid-column:1;}
+  .nk-bar{grid-column:2;grid-row:2 / span 2;flex-direction:column;justify-content:flex-start;}
+  .nk-bar .filterSel{flex:0 0 auto;width:100%;}
+}
+/* A band song's sheet scrolls as one, and the chords come before the circle. */
+.bt-player.studio:not(.mini) .bt-studio.band{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.bt-player.studio:not(.mini) .bt-studio.band .bt-st-topbar{position:sticky;top:0;z-index:3;background:var(--surface);}
+.bt-player.studio:not(.mini) .bt-studio.band .bt-st-stage{display:contents;}
+.bt-player.studio:not(.mini) .bt-studio.band .bt-st-body{overflow:visible;}
+.bt-studio.band .bt-st-body > .bt-st-cofhero,.bt-studio.band .bt-st-body > .bt-st-cofreset{order:1;}
+.bt-studio.band .bt-st-body > .bt-st-linkrow{order:2;}
+/* A phone on its side: the words, bars and road on the left, the picture on the right. */
+@media (orientation:landscape) and (max-height:600px) and (pointer:coarse){
+  .bt-player.studio:not(.mini) .bt-studio.band .bd{--bv-h:clamp(200px,calc(100dvh - 148px),420px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-auto-rows:auto;align-content:start;column-gap:14px;}
+  .bt-studio.band .bd > *{grid-column:1;}
+  .bt-studio.band .bd > .bd-view,.bt-studio.band .bd > .bd-more{grid-column:2;grid-row:1 / span 6;}
+}
+/* The station strip: chips scroll, Shuffle stays put. */
+.bandBar{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.bandBar[hidden]{display:none;}
+.bandBar .chipScrollWrap{flex:1 1 auto;min-width:0;margin-bottom:0;}
+.bandBar .chips{padding-bottom:0;}
+/* Wide screens have no sheet to open: the panel heads the side column. */
+.desk[data-tab="library"] .bt-player.studio.mini .bt-st-stage > .bd{--bv-h:clamp(150px,calc(100dvh - 620px),300px);display:flex;margin:0 0 var(--k-gap);padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);}

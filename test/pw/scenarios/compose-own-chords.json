@@ -1,0 +1,226 @@
+{
+  "name": "compose-own-chords",
+  "persona": "advanced",
+  "seed": {
+    "roadcase-ukulele-gcea.builderBuffer.v1": "[{\"label\": \"Verse\", \"seq\": [\"Cmaj7\", \"Asus4\", \"D7\", \"Gadd9\"]}, {\"label\": \"Chorus\", \"seq\": [\"Em7\", \"A7\", \"Dm7\", \"G7\"]}]"
+  },
+  "note": "Operator ask 2027-01-01 (advanced): full control. An advanced player skips the starters, brings their own extended chords in their own order, sets bars, repeats and tempo, hears the band play exactly that, saves it, and finds every choice again when the song is opened back up.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "evalAssert",
+      "label": "no starter cards, one way in",
+      "js": "document.querySelectorAll('.progPick').length===0"
+    },
+    {
+      "action": "tap",
+      "selector": "#draftChip"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "#songSections .songSect:nth-child(1) .songSectChords"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "two bars each, four times",
+      "js": "(function(){var s=document.querySelector('.songSectBeatsSel');s.value='8';s.onchange();s=document.querySelector('.songSectTimesSel');s.value='4';s.onchange();var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0];return b.beats===8&&b.times===4;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "their own tempo",
+      "js": "(songTempoSel.value=songTempoSel.options[songTempoSel.options.length-2].value,songTempoSel.onchange(),window.__bpm=+songTempoSel.value,window.__bpm>100)"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "the band plays those chords",
+      "js": "document.querySelector('#songPlayBtn').textContent==='Pause'"
+    },
+    {
+      "action": "screenshot",
+      "name": "1-own-chords"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": "#songAssembleBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "save it",
+      "js": "(function(){var row=document.querySelector('.composeRow.asModal');var i=row.querySelector('input');i.value='Maestro tune';var b=Array.from(row.querySelectorAll('button')).filter(function(x){return /save/i.test(x.textContent)})[0];b.click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "assertVisible",
+      "selector": "#songBandBtn"
+    },
+    {
+      "action": "screenshot",
+      "name": "2-song-view"
+    },
+    {
+      "action": "tap",
+      "selector": "#songBandBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "the saved song plays from its own page",
+      "js": "/Maestro tune/.test(document.body.textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "bars, repeats and tempo are in the saved song",
+      "js": "(function(){for(var i=0;i<localStorage.length;i++){var v=localStorage.getItem(localStorage.key(i));if(/Maestro tune/.test(v)&&/\"parts\"/.test(v)){var r=JSON.parse(v);r=(Array.isArray(r)?r:Object.values(r)).filter(function(x){return x&&x.t==='Maestro tune'})[0];return !!r&&JSON.stringify(r.parts).indexOf('8')>=0&&JSON.stringify(r.parts).indexOf('4')>=0&&r.bpm>100;}}return false;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Edit renames it and never offers chords or key it would not play",
+      "js": "(Array.from(document.querySelectorAll('.actions button')).filter(function(x){return x.textContent==='Edit'})[0].click(),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "no chords field, key locked",
+      "js": "!document.querySelector('.rf-box [data-seq]')&&document.querySelector('.rf-box [data-key]').disabled&&document.querySelector('.rf-box [data-mode]').disabled&&/Continue building/.test(document.querySelector('.rf-box .rf-note').textContent)"
+    },
+    {
+      "action": "screenshot",
+      "name": "2b-edit"
+    },
+    {
+      "action": "evalAssert",
+      "label": "save a new title",
+      "js": "(function(){document.querySelector('.rf-box [data-title]').value='Maestro tune 2';document.querySelector('.rf-box [data-save]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "renamed, chords untouched",
+      "js": "(function(){var r=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')).filter(function(x){return x.t==='Maestro tune 2'})[0];return !!r&&/Cmaj7/.test(JSON.stringify(r.sheet))&&r.seq.indexOf('Gadd9')>=0;})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "open it up again",
+      "js": "(function(){var b=Array.from(document.querySelectorAll('.actions button')).filter(function(x){return x.textContent==='Continue building'})[0];b.click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "every choice is back on the canvas: chords, bars, repeats, tempo",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'));return b.length===2&&b[0].seq.join(' ')==='Cmaj7 Asus4 D7 Gadd9'&&b[0].beats===8&&b[0].times===4&&+songTempoSel.value>100&&document.querySelectorAll('#songSections .songSect').length===2;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "3-back-on-canvas"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a song whose chords the old Edit form cleared",
+      "js": "(function(){var k='roadcase-ukulele-gcea.custom.v1',a=JSON.parse(localStorage.getItem(k));a.forEach(function(x){if(x.t==='Maestro tune 2')delete x.seq;});localStorage.setItem(k,JSON.stringify(a));setTimeout(function(){location.reload();},50);return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "evalAssert",
+      "label": "go to Songs",
+      "js": "(document.querySelector('[data-tab=\"library\"]').click(),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the All list",
+      "js": "(Array.from(document.querySelectorAll('button')).filter(function(b){return b.textContent.trim()==='All'&&b.offsetParent})[0].click(),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 800
+    },
+    {
+      "action": "evalAssert",
+      "label": "open its details",
+      "js": "(function(){var r=Array.from(document.querySelectorAll('#songsList .listItem')).filter(function(x){return /Maestro tune 2/.test(x.textContent)})[0];r.querySelector('button').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "its Edit form still has a Chords box",
+      "js": "!!document.querySelector('.rf-box [data-seq]')&&!document.querySelector('.rf-box [data-key]').disabled"
+    },
+    {
+      "action": "evalAssert",
+      "label": "type new chords",
+      "js": "(function(){document.querySelector('.rf-box [data-seq]').value='Dm G';document.querySelector('.rf-box [data-save]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "they replace the old sections",
+      "js": "(function(){var r=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')).filter(function(x){return x.t==='Maestro tune 2'})[0];return /\\[Dm\\]/.test(JSON.stringify(r.sheet))&&!/Cmaj7/.test(JSON.stringify(r.sheet))&&r.seq.join(' ')==='Dm G';})()"
+    }
+  ]
+}

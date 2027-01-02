@@ -137,12 +137,21 @@ test('play/index.html: the OFFLINE pill + one-shot saved-for-offline cue are wir
 // together passed it: #367 re-merged a stale branch and silently dropped
 // musician-profile.js that way. This asserts from the files on disk instead.
 test('play/index.html: every shared/*.js module is script-tagged (a dropped tag silently turns its feature off)', function () {
-  var NOT_SCRIPT_TAGGED = ['chords-guitar.js', 'chords-ukulele.js'];
+  // The band's worker and what only it loads: the next test follows that chain instead.
+  var NOT_SCRIPT_TAGGED = ['chords-guitar.js', 'chords-ukulele.js', 'band-worker.js', 'band-pack.js'];
   var page = fs.readFileSync(path.join(__dirname, '..', 'music', 'play', 'index.html'), 'utf8');
   var missing = fs.readdirSync(path.join(__dirname, '..', 'music', 'shared'))
     .filter(function (f) { return /\.js$/.test(f) && NOT_SCRIPT_TAGGED.indexOf(f) < 0; })
     .filter(function (f) { return page.indexOf('<script src="../shared/' + f + '?') < 0; });
   assert.deepStrictEqual(missing, [], 'shared modules with no script tag: ' + missing.join(', '));
+});
+
+test('the band worker is reachable from the page and precached, with everything it imports', function () {
+  var read = function (f) { return fs.readFileSync(path.join(MUSIC_ROOT, 'shared', f), 'utf8'); };
+  assert.ok(scriptPaths.indexOf('./shared/band-recorder.js') >= 0 && /band-worker\.js/.test(read('band-recorder.js')), 'the page loads band-recorder.js, which starts band-worker.js');
+  var imports = (read('band-worker.js').match(/band-[a-z]+\.js/g) || []).filter(function (f) { return f !== 'band-worker.js'; });
+  assert.ok(imports.indexOf('band-pack.js') >= 0 && imports.indexOf('band-players.js') >= 0, 'the worker imports the players and the pack');
+  imports.concat('band-worker.js').forEach(function (f) { assert.ok(corePaths.indexOf('./shared/' + f) >= 0, f + ' must be in CORE'); });
 });
 
 test('play/index.html: the restore dialog warns before it replaces the Musician profile', function () {

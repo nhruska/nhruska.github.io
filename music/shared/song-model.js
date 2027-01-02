@@ -129,7 +129,7 @@
     });
     function resolveSheet(cs) {
       var withSheet = (cs.sheet && cs.sheet.length) ? {}
-        : (cs.seq && cs.seq.length) ? { sheet: buildSheetFromSeq(cs.seq) } : {};
+        : (Array.isArray(cs.seq) && cs.seq.length) ? { sheet: buildSheetFromSeq(cs.seq) } : {};
       return Object.assign({}, cs, withSheet);
     }
     var placed = {};

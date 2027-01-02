@@ -1,0 +1,140 @@
+{
+  "name": "compose-write-song",
+  "note": "Operator ask 2027-01-01 (new user): a first-timer with no theory gets a whole song and hears it. Three taps from the empty Compose screen: Write a song, Write a whole song, Play song. Style, key and tempo are already chosen. Red on the pre-recipe tree: #composeWriteBtn does not exist.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "assertVisible",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "style, key and tempo are already filled in",
+      "js": "[songStyleSel,songKeySel,songTempoSel].map(function(s){return s.options[s.selectedIndex].textContent}).join('|')==='Pop|C major|92 bpm'"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "screenshot",
+      "name": "1-empty-song"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "a whole song: more than one kind of section, all with chords",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]'),l={};b.forEach(function(s){l[s.label]=1});return b.length>=6&&l.Verse&&l.Chorus&&l.Bridge&&b.every(function(s){return s.seq.length>0});})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every chord belongs to C major",
+      "js": "(function(){var ok=['C','Dm','Em','F','G','Am'];return JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').every(function(s){return s.seq.every(function(c){return ok.indexOf(c)>=0})});})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the message never covers Play or Save",
+      "js": "(function(){var t=document.querySelector('.toast.on'),d=document.querySelector('.songDock');if(!t||!d)return false;return t.getBoundingClientRect().bottom<=d.getBoundingClientRect().top;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "2-written"
+    },
+    {
+      "action": "evalAssert",
+      "label": "nothing scrolls sideways",
+      "js": "document.documentElement.scrollWidth<=document.documentElement.clientWidth"
+    },
+    {
+      "action": "evalAssert",
+      "label": "44px targets",
+      "js": "Array.from(document.querySelectorAll('.songSetup select,.songDock button,#songWriteBtn,.songSectChords,.songSectTools select,.songSectTools button')).filter(function(e){return e.offsetWidth}).every(function(e){return e.offsetHeight>=44&&e.offsetWidth>=44})"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "the band is playing this song",
+      "js": "/New song/.test(document.body.textContent)&&document.querySelector('#songPlayBtn').textContent==='Pause'"
+    },
+    {
+      "action": "screenshot",
+      "name": "3-playing"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the transport sits below Play and Save, not on them",
+      "js": "(function(){var d=document.querySelector('.songDock').getBoundingClientRect(),m=Array.from(document.querySelectorAll('.bt-mini,.miniBar,#npBar,.bt-nowbar')).filter(function(e){return e.offsetHeight})[0];return !m||d.bottom-12<=m.getBoundingClientRect().top+1;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "the same button pauses it",
+      "js": "document.querySelector('#songPlayBtn').textContent==='Play song'"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-id"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "Studio: the section chips scroll beside Loop and Mix, never under them",
+      "js": "(function(){var w=document.querySelector('.bd-secs').getBoundingClientRect(),l=document.querySelector('[data-bdloop]').getBoundingClientRect();return w.width>0&&document.querySelectorAll('[data-sec]').length>=5&&w.right<=l.left+1&&getComputedStyle(document.querySelector('[data-bdsecs]')).overflowX==='auto';})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "4-studio"
+    }
+  ]
+}

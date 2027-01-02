@@ -1,0 +1,69 @@
+{
+  "name": "compose-minor-key-suggestions",
+  "seed": {
+    "roadcase-ukulele-gcea.builderBuffer.v1": "[{\"label\": \"Verse\", \"seq\": [\"Dm\", \"Am\", \"A#\", \"F7\"]}]"
+  },
+  "note": "Operator screenshot 2027-01-01: a D minor verse (Dm Am Bb F7) was offered choruses in F minor (Fm C# G# D#). Every suggestion for every section must sit in D minor: its own seven notes, plus the C# an A chord borrows and the Eb of one real song's bridge (bII). Red on the old tree. Then Finish the song keeps the player's verse and adds the rest in the same key.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#draftChip"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song knows it is in D minor",
+      "js": "songKeySel.options[songKeySel.selectedIndex].textContent==='D minor'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "no suggestion for any section leaves D minor",
+      "js": "(function(){var ok=/^(Dm7?|D5|Em7b5|Edim|F6?|Fmaj7|Gm7?|Gm6|Am7?|A7?|Bb6?|Bbmaj7|C7?|Csus4|Eb)$/,bad=[];Array.from(document.querySelectorAll('#songSuggest .chordSegBtn[data-label]')).map(function(b){return b.dataset.label}).forEach(function(l){document.querySelector('#songSuggest .chordSegBtn[data-label=\"'+l+'\"]').click();document.querySelectorAll('#songSuggest .songSuggestChip .ssChords').forEach(function(e){e.textContent.trim().split(/\\s+/).forEach(function(c){if(!ok.test(c))bad.push(l+':'+c)})})});window.__bad=bad;if(bad.length)console.log('BAD '+bad.join(' '));return bad.length===0;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "dm-suggestions"
+    },
+    {
+      "action": "assertText",
+      "selector": "#songWriteBtn",
+      "contains": "Finish the song"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "my verse is untouched and comes back as the second verse",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]'),v=b.filter(function(s){return s.label==='Verse'});return b.length>=6&&v.length>=2&&v.every(function(s){return s.seq.join(' ')==='Dm Am A# F7'});})()"
+    },
+    {
+      "action": "assertHidden",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "screenshot",
+      "name": "dm-finished"
+    }
+  ]
+}

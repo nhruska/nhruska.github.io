@@ -799,3 +799,44 @@ graded by Guidance level. A song that states no key is only called home when
 firstChordIsHome agrees. .helpIcon removed for .ctxHint. No storage change.
 [#397]
 ```
+M-BAND (2027-01-01, PR #402): v394-2->v402-6 - a built-in band behind a
+Settings switch, off by default. Fifty generated songs in a Band segment with
+five stations, played by drums, bass, keys and guitar computed on the phone,
+with no video and no network. The Studio panel shows the chord, the next chord
+and a note to land on, and has section cues, Loop and Mix. ?band=1 links open
+a station or a song. New modules band-presets, band-score, band-guide,
+band-voices, band-engine, band-ui and band.css, all in CORE. One additive key,
+music.band.v1 (D-BAND-BUILT-IN, D-BAND-RECIPES-FROZEN). [#402]
+M-SONG-RECIPES (2027-01-01, PR #402): v402-6->v402-12 - Compose writes a whole
+song from a style with its key, tempo and form already chosen, adds a suggested
+section in one tap, and plays your song on the built-in band, from the canvas,
+the song view and the Studio. Sections gain bars per chord, repeats and Swap
+chords. Fixed: suggestions for a minor-key song landed a minor third off (D minor
+was offered F minor). New module song-recipes, in CORE. Additive fields only
+(D-SONG-RECIPES). [#402]
+M-BAND-RECORDED (2027-01-01, PR #402): v402-12->v402-13 - the band is now the
+Band Library v4 engine with real recordings. Every note of the 50 songs matches
+the original. Songs written in Compose and jam loops use the same players. Mix
+gains New take, Build, Break, Style, Arrangement, Bass, Keys, Timing, Energy and
+Recorded or Simple. 253 free recordings (12 MB) download once into their own
+cache. If they cannot load the band says so, it never swaps in the simple sound. The bundled songs are credited to Nikolaus Hruska. The landing note now
+follows the original's rule, names each note from its chord, says which note a
+borrowed chord changes, and is ringed on the neck. Chords carry Roman numerals. New modules band-players, band-pack, band-worker,
+band-recorder. One additive key, music.bandsound.v1 (D-BAND-RECORDED). [#402]
+M-BAND-NECK (2027-01-01, PR #402): v402-13->v402-15 - Play along opens a
+full-screen fretboard you play by touch over a band song: ukulele, guitar or
+bass strings, six recorded sounds, slides, bends, vibrato, hammer-ons, snap to
+the beat and a landing drill. New module band-neck, in CORE. One additive key,
+music.neck.v1. The speed button is hidden on band songs, whose tempo is in Mix. [#402]
+M-BAND-STAGE (2027-01-02, PR #402): v402-15->v402-25 - a band song's Studio
+shows the original page's song view in place of a video: four drawn players
+(tap mutes, hold solos), the beat, numbered bars and the whole road. The
+playable fretboard and the Studio's note view are one neck now, on the card and
+full screen, with the original's pads. All of it in the app's own theme,
+accent and note colors, held by band-css-lint. Every chord tapped while the
+band is on plays its recordings, never a generated tone (D-BAND-TAPS). Songs you wrote play from a tap, the
+setlist and Next. New module band-lanes, in CORE. One additive key,
+music.bandview.v1 (D-BAND-STAGE). Tapped nylon, steel,
+electric and banjo ring as long as the original's (band-neck RING). Full screen
+sideways, the neck lies as it is held: G on top, nut on the right
+(D-BAND-NECK-HELD). A held finger no longer selects text. [#402]

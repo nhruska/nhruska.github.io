@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#0d0f12">
 <title>Music</title>
 <!-- Decides whether this screen gets the wide layout, before first paint. -->
-<script src="../shared/desk.js?v=music-v394-2"></script>
+<script src="../shared/desk.js?v=music-v402-25"></script>
 <!-- Theme-resolution helpers, shared by this boot script, the Settings script, and the unit test. -->
-<script src="../shared/theme.js?v=music-v394-2"></script>
+<script src="../shared/theme.js?v=music-v402-25"></script>
 <!-- Versioned localStorage boot migration runner (shared/storage-migrate.js).
      Loaded first - before backup.js/songbook.js and every other shared/*.js
      consumer, and before the pre-paint read just below - so its self-run at
      load time completes before anything else reads persisted state. -->
-<script src="../shared/storage-migrate.js?v=music-v394-2"></script>
+<script src="../shared/storage-migrate.js?v=music-v402-25"></script>
 <script>
 /* Set theme + accent hue before first paint to avoid a flash. The full accent
    derivation runs in the Settings script below; the CSS light fallbacks
@@ -37,11 +37,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Music">
 <!-- Shared songbook styles (theme + all components). -->
-<link rel="stylesheet" href="../shared/songbook.css?v=music-v394-2">
-<link rel="stylesheet" href="../shared/tracks.css?v=music-v394-2">
-<link rel="stylesheet" href="../shared/repertoire-form.css?v=music-v394-2">
-<link rel="stylesheet" href="../shared/practice.css?v=music-v394-2">
-<link rel="stylesheet" href="../shared/desk.css?v=music-v394-2">
+<link rel="stylesheet" href="../shared/songbook.css?v=music-v402-25">
+<link rel="stylesheet" href="../shared/tracks.css?v=music-v402-25">
+<link rel="stylesheet" href="../shared/band.css?v=music-v402-25">
+<link rel="stylesheet" href="../shared/repertoire-form.css?v=music-v402-25">
+<link rel="stylesheet" href="../shared/practice.css?v=music-v402-25">
+<link rel="stylesheet" href="../shared/desk.css?v=music-v402-25">
 </head>
 <body>
 <div class="app">
@@ -92,6 +93,7 @@
              tour lands new users jamming a backing track immediately. -->
         <button type="button" class="on" id="segJams" data-seg="jams" role="tab" aria-selected="true">Jams</button>
         <button type="button" id="segAll" data-seg="all" role="tab" aria-selected="false">All</button>
+        <button type="button" id="segBand" data-seg="band" role="tab" aria-selected="false" hidden>Band</button>
         <button type="button" id="segSet" data-seg="set" role="tab" aria-selected="false">Setlist<span class="segCount" id="segSetCount" hidden></span></button>
       </div>
       <!-- ALL-view chrome. A setlist is hand-ordered, not searched or filtered,
@@ -131,6 +133,7 @@
         <button class="btn red" id="performBtn" title="Start performance">Start</button></div>
       <!-- Repertoire list (merged songs + tracks) -->
       <div class="libSongs" id="libSongs">
+        <div class="bandBar" id="bandBar" hidden></div>
         <div class="songs" id="songsList"></div>
         <div class="libCount" id="libCount"></div>
         <div class="curateSlot" id="curateSlot"></div>
@@ -374,6 +377,11 @@
             <div class="prefEx" data-m="leadsheet"></div>
           </div>
           <p class="setHint">Shown: Am F C G in A minor. Lead sheet counts from the major scale. Major keys look the same in both. When a key has two names, the app uses the one with fewer sharps or flats, and the sharp one on a tie.</p>
+          <!-- The built-in band (band-ui.js). Storage: music.band.v1. -->
+          <div class="setLbl" id="bandLbl">Built-in band</div>
+          <div class="themeSeg" id="bandSeg" role="radiogroup" aria-labelledby="bandLbl"></div>
+          <p class="setHint">Adds a Band list to Songs: 50 practice songs with real recorded instruments and no video. Turning it on downloads the instruments once (about 12 MB). After that it works with no connection. Publishing a recording with the sampled piano in it? Add the piano credit to your track. <a href="../shared/band-pack/v1/CREDITS.txt" target="_blank" rel="noopener">Who recorded the instruments</a></p>
+          <button class="setAction" id="bandCreditBtn" type="button"><span class="saLbl">Copy the piano credit</span></button>
         </div>
       </section>
       <section class="accSec" data-acc="appearance">
@@ -483,140 +491,153 @@
 <!-- esc.js: the ONE HTML-escape util - loads first since
      list-item.js/notables.js/repertoire-form.js/songbook.js/diagram.js/
      tracks.js all delegate to it. -->
-<script src="../shared/esc.js?v=music-v394-2"></script>
+<script src="../shared/esc.js?v=music-v402-25"></script>
 <!-- toast.js: the shared per-host timer-isolation primitive both showToast()
      and showComposeToast() in songbook.js delegate to. Loads early, alongside
      esc.js, since any consumer could show a toast. -->
-<script src="../shared/toast.js?v=music-v394-2"></script>
+<script src="../shared/toast.js?v=music-v402-25"></script>
 <!-- build-stamp.js: the authored-at-change-time version + freshness stamp the
      Settings meta line renders (VERSION mirrors sw.js CACHE, guard-locked by
      scripts/check-cache-bump.sh). Dependency-free; also loaded by
      play/triad-inversions.html. -->
-<script src="../shared/build-stamp.js?v=music-v394-2"></script>
+<script src="../shared/build-stamp.js?v=music-v402-25"></script>
 <!-- accordion.js: the exclusive disclosure group primitive (one open section
      at a time), consumed by the Settings sheet sections below. Dependency-free. -->
-<script src="../shared/accordion.js?v=music-v394-2"></script>
-<script src="../shared/nav-history.js?v=music-v394-2"></script>
-<script src="../shared/queue.js?v=music-v394-2"></script>
-<script src="../shared/circle.js?v=music-v394-2"></script>
-<script src="../shared/key-explorer.js?v=music-v394-2"></script>
-<script src="../shared/list-item.js?v=music-v394-2"></script>
-<script src="../shared/scroll-hint.js?v=music-v394-2"></script>
-<script src="../shared/notables.js?v=music-v394-2"></script>
+<script src="../shared/accordion.js?v=music-v402-25"></script>
+<script src="../shared/nav-history.js?v=music-v402-25"></script>
+<script src="../shared/queue.js?v=music-v402-25"></script>
+<script src="../shared/circle.js?v=music-v402-25"></script>
+<script src="../shared/key-explorer.js?v=music-v402-25"></script>
+<script src="../shared/list-item.js?v=music-v402-25"></script>
+<script src="../shared/scroll-hint.js?v=music-v402-25"></script>
+<script src="../shared/notables.js?v=music-v402-25"></script>
 <!-- guidance-level.js: the beginner|intermediate|advanced experience level
      (music.guidanceLevel.v1) - loaded right after notables.js, which grades
      claims against it (see notables.js's LEVELS table). -->
-<script src="../shared/guidance-level.js?v=music-v394-2"></script>
+<script src="../shared/guidance-level.js?v=music-v402-25"></script>
 <!-- roman-style.js: the Roman-numeral convention preference
      (music.romanStyle.v1), read lazily by songbook.js. -->
-<script src="../shared/roman-style.js?v=music-v394-2"></script>
-<script src="../shared/callouts.js?v=music-v394-2"></script>
+<script src="../shared/roman-style.js?v=music-v402-25"></script>
+<script src="../shared/callouts.js?v=music-v402-25"></script>
 <!-- chord-collapse.js: advanced-level compact chord chips for the Compose
      palettes - reads guidance-level.js (above), consumed lazily by songbook.js
      (window.ChordCollapse, optional lookup). -->
-<script src="../shared/chord-collapse.js?v=music-v394-2"></script>
-<script src="../shared/repertoire.js?v=music-v394-2"></script>
-<script src="../shared/song-templates.js?v=music-v394-2"></script>
-<script src="../shared/competency.js?v=music-v394-2"></script>
+<script src="../shared/chord-collapse.js?v=music-v402-25"></script>
+<script src="../shared/repertoire.js?v=music-v402-25"></script>
+<script src="../shared/song-templates.js?v=music-v402-25"></script>
+<script src="../shared/competency.js?v=music-v402-25"></script>
 <!-- musician-profile.js: the PERSON-owned musician-profile/v1 document + the
      minimum participation contract (read what you understand, preserve what
      you don't, add what you legitimately know). Carries competency.js's
      progression into the profile as EVIDENCE, never as a proficiency claim.
      songbook.js's downloadBundle writes it as profile.json; the Skills import
      picker dispatches on its schema string (guarded, defensive-reader law). -->
-<script src="../shared/musician-profile.js?v=music-v394-2"></script>
+<script src="../shared/musician-profile.js?v=music-v402-25"></script>
 <!-- skill-md.js: SKILL.md render/parse + store-only zip writer - the Skills
      panel's open-skills-format export/import (consumes competency.js's
      exportProfile output). -->
-<script src="../shared/skill-md.js?v=music-v394-2"></script>
+<script src="../shared/skill-md.js?v=music-v402-25"></script>
 <!-- agent-readme.js: the bundled AGENTS.md text for self-describing skills
      exports (spec section 5A) - songbook.js's downloadBundle appends it to
      the zip when present (guarded, defensive-reader law). -->
-<script src="../shared/agent-readme.js?v=music-v394-2"></script>
+<script src="../shared/agent-readme.js?v=music-v402-25"></script>
 <!-- capabilities.js: the app capability manifest (SSOT for
      music/agent/capabilities.json) - songbook.js's downloadBundle appends it
      to the zip when present (guarded, defensive-reader law). -->
-<script src="../shared/capabilities.js?v=music-v394-2"></script>
+<script src="../shared/capabilities.js?v=music-v402-25"></script>
 <!-- jam-link.js: pure parser for the `?jam=` agent-interaction deep link
      (spec section 4b) - no DOM, no storage. Consumed by the boot script's
      start() below (after tracksCtl/songbookCtl/pack exist): the parsed setup
      becomes an ephemeral track (TracksModel.jamTrackFromSetup) and opens the
      existing Practice Studio (S15 re-home) - Save hands off to
      repertoire-form.js exactly like any other track's Edit tap. -->
-<script src="../shared/jam-link.js?v=music-v394-2"></script>
+<script src="../shared/jam-link.js?v=music-v402-25"></script>
 <!-- setup-doc.js: pure parser for music-setup/v1 batch setup docs (spec A8) -
      the Skills file picker dispatches on the JSON schema string; entries land
      as prefills through the existing forms, never direct storage writes. -->
-<script src="../shared/setup-doc.js?v=music-v394-2"></script>
-<script src="../shared/zip-store.js?v=music-v394-2"></script>
-<script src="../shared/repertoire-form.js?v=music-v394-2"></script>
+<script src="../shared/setup-doc.js?v=music-v402-25"></script>
+<script src="../shared/zip-store.js?v=music-v402-25"></script>
+<script src="../shared/repertoire-form.js?v=music-v402-25"></script>
 <!-- yt-info.js: keyless YouTube oEmbed lookup + title field-hint parsing,
      consumed by repertoire-form.js's Video URL suggest row. Resolves
      Tracks.parseYouTubeId/Circle.spellRoot at CALL time (both load later in this
      file), so its position here is only "near its consumer", not a hard
      dependency order. -->
-<script src="../shared/yt-info.js?v=music-v394-2"></script>
+<script src="../shared/yt-info.js?v=music-v402-25"></script>
 <!-- playlist-import.js: keyless "import your playlist" (M-PLAYLIST-IMPORT) -
      iframe enumeration + noembed titles + the import key ladder, consumed by
      repertoire-form.js's import panel. Resolves YtInfo/Circle/PlaylistImport
      consumers at CALL time, so position is only "near its consumer". -->
-<script src="../shared/playlist-import.js?v=music-v394-2"></script>
+<script src="../shared/playlist-import.js?v=music-v402-25"></script>
 <!-- solo-guide.js: SoloGuide (per-scale mentor cards + framing) - loads before
      songbook.js AND tracks.js so both the Studio and the Compose solo chips can
      call it. -->
-<script src="../shared/solo-guide.js?v=music-v394-2"></script>
+<script src="../shared/solo-guide.js?v=music-v402-25"></script>
 <!-- context-hints.js: ContextHints (the one-line hint on Song, Studio, Compose). -->
-<script src="../shared/context-hints.js?v=music-v394-2"></script>
-<script src="../shared/theory.js?v=music-v394-2"></script>
-<script src="../shared/suggest-model.js?v=music-v394-2"></script>
+<script src="../shared/context-hints.js?v=music-v402-25"></script>
+<script src="../shared/theory.js?v=music-v402-25"></script>
+<script src="../shared/suggest-model.js?v=music-v402-25"></script>
 <!-- chord-trail.js: remembers the Studio's tapped chords and names the pattern -
      loads after circle/theory/suggest-model (consumes all three), before tracks.js. -->
-<script src="../shared/chord-trail.js?v=music-v394-2"></script>
-<script src="../shared/sheet-render.js?v=music-v394-2"></script>
-<script src="../shared/song-model.js?v=music-v394-2"></script>
-<script src="../shared/songbook.js?v=music-v394-2"></script>
-<script src="../shared/tune-flow.js?v=music-v394-2"></script>
-<script src="../shared/tuner.js?v=music-v394-2"></script>
+<script src="../shared/chord-trail.js?v=music-v402-25"></script>
+<script src="../shared/sheet-render.js?v=music-v402-25"></script>
+<script src="../shared/song-model.js?v=music-v402-25"></script>
+<script src="../shared/band-presets.js?v=music-v402-25"></script>
+<script src="../shared/band-players.js?v=music-v402-25"></script>
+<script src="../shared/band-score.js?v=music-v402-25"></script>
+<script src="../shared/band-guide.js?v=music-v402-25"></script>
+<script src="../shared/band-voices.js?v=music-v402-25"></script>
+<script src="../shared/band-engine.js?v=music-v402-25"></script>
+<script src="../shared/band-pack.js?v=music-v402-25"></script>
+<script src="../shared/band-recorder.js?v=music-v402-25"></script>
+<script src="../shared/band-lanes.js?v=music-v402-25"></script>
+<script src="../shared/band-ui.js?v=music-v402-25"></script>
+<script src="../shared/band-neck.js?v=music-v402-25"></script>
+<!-- song-recipes.js: a style in, a whole song out (Compose). Before songbook.js. -->
+<script src="../shared/song-recipes.js?v=music-v402-25"></script>
+<script src="../shared/songbook.js?v=music-v402-25"></script>
+<script src="../shared/tune-flow.js?v=music-v402-25"></script>
+<script src="../shared/tuner.js?v=music-v402-25"></script>
 <!-- shape-classify.js: curated shape classifier (family/rootString/inversion/
      barreFret per voicing). Loaded before diagram.js. Dependency-free (no
      circle.js coupling) - see the module header for why. -->
-<script src="../shared/shape-classify.js?v=music-v394-2"></script>
+<script src="../shared/shape-classify.js?v=music-v402-25"></script>
 <!-- diagram-pref.js: the dots|patterns preference + the decision of what label
      (if any) 'patterns' mode shows - the ONE place that knows both "the pref key
      is music.diagram.pref.v1" and "ask ShapeClassify for a label." Loaded after
      shape-classify.js (consumes it), before diagram.js (which stays agnostic of
      both - see its own header). -->
-<script src="../shared/diagram-pref.js?v=music-v394-2"></script>
-<script src="../shared/diagram.js?v=music-v394-2"></script>
+<script src="../shared/diagram-pref.js?v=music-v402-25"></script>
+<script src="../shared/diagram.js?v=music-v402-25"></script>
 <!-- legend.js: the Legend primitive (dot-swatch + label rows) - loads after
      diagram.js (the fretboard-dot renderer whose kx-* classes it mirrors),
      before tracks.js's openStudio calls Legend.render(). -->
-<script src="../shared/legend.js?v=music-v394-2"></script>
-<script src="../shared/audio.js?v=music-v394-2"></script>
+<script src="../shared/legend.js?v=music-v402-25"></script>
+<script src="../shared/audio.js?v=music-v402-25"></script>
 <!-- sound.js: zero-dependency scale/mode audition (Sound.playScale) - loads
      after audio.js (the other shared audio primitive), before
      tracks.js/songbook.js's toggle wiring calls it. -->
-<script src="../shared/sound.js?v=music-v394-2"></script>
+<script src="../shared/sound.js?v=music-v402-25"></script>
 <!-- The Practice tab's pure layer (no DOM): the repeat-what-you-miss
      scheduler, the drills' musical content (reads Circle), and the settled-note
      judge that sits on top of the tuner's own detectors. practice.js (the
      screens) loads after them. -->
-<script src="../shared/practice-engine.js?v=music-v394-2"></script>
-<script src="../shared/practice-theory.js?v=music-v394-2"></script>
-<script src="../shared/note-listener.js?v=music-v394-2"></script>
-<script src="../shared/practice.js?v=music-v394-2"></script>
+<script src="../shared/practice-engine.js?v=music-v402-25"></script>
+<script src="../shared/practice-theory.js?v=music-v402-25"></script>
+<script src="../shared/note-listener.js?v=music-v402-25"></script>
+<script src="../shared/practice.js?v=music-v402-25"></script>
 <!-- jam-queries.js: curated genre x feel jam-discovery query data - loads
      before tracks.js so the Studio's "Find a jam" panel can call it. -->
-<script src="../shared/jam-queries.js?v=music-v394-2"></script>
-<script src="../shared/tracks-model.js?v=music-v394-2"></script>
-<script src="../shared/studio-theory.js?v=music-v394-2"></script>
-<script src="../shared/tracks.js?v=music-v394-2"></script>
-<script src="../shared/candidates.js?v=music-v394-2"></script>
+<script src="../shared/jam-queries.js?v=music-v402-25"></script>
+<script src="../shared/tracks-model.js?v=music-v402-25"></script>
+<script src="../shared/studio-theory.js?v=music-v402-25"></script>
+<script src="../shared/tracks.js?v=music-v402-25"></script>
+<script src="../shared/candidates.js?v=music-v402-25"></script>
 <!-- chord-pack-adapter.js + sugg.js: the chord-pack adapter + the
      chord-suggestion map, extracted into shared modules so they're testable
      (not inline in the bootstrap script below). -->
-<script src="../shared/chord-pack-adapter.js?v=music-v394-2"></script>
-<script src="../shared/sugg.js?v=music-v394-2"></script>
+<script src="../shared/chord-pack-adapter.js?v=music-v402-25"></script>
+<script src="../shared/sugg.js?v=music-v402-25"></script>
 <!-- Versatile bootstrap: load profiles, build a chord-pack adapter from the active
      profile (pure data) + the shared Diagram/ChordAudio/Tuner, then mount. -->
 <script>
@@ -822,15 +843,19 @@
       var jamLinked = null;
       try { jamLinked = window.JamLink ? JamLink.parse(location.search) : null; } catch (e) {}
       var hasJamLink = !!(jamLinked && jamLinked.ok);
+      // A ?band=1 link gets the same hand-off.
+      var bandLinked = null;
+      try { bandLinked = window.BandUI ? BandUI.link(location.search) : null; } catch (e) {}
+      var hasBandLink = !!(bandLinked && bandLinked.ok), hasLink = hasJamLink || hasBandLink;
       if (chosenInst && chosenInst !== activeKey && profiles[chosenInst]) {
         // Instrument RELOAD path: this page is about to die, so set the flag
         // FIRST - the new page's tracksCtl onReady re-enters openWelcomeJam()
         // once the catalog loads. A page load is not a user gesture, so the
         // jam opens there honestly unstarted (one tap on the big play starts
         // sound - the bar's state sync keeps it truthful).
-        if (!hasJamLink) { try { localStorage.setItem('music.welcomeJam.v1', '1'); } catch (e) {} }
+        if (!hasLink) { try { localStorage.setItem('music.welcomeJam.v1', '1'); } catch (e) {} }
         try { localStorage.setItem(PROFILE_KEY, chosenInst); } catch (e) {}
-        if (hasJamLink) {
+        if (hasLink) {
           // Carry the link's params through the reload; welcome is now seen,
           // so the new page's boot check opens the LINK's jam, not the
           // generic featured one.
@@ -840,6 +865,8 @@
         } else {
           location.search = '?p=' + encodeURIComponent(chosenInst);
         }
+      } else if (hasBandLink) {
+        try { openBandLink(bandLinked); } catch (e) {}
       } else if (hasJamLink) {
         // Same instrument + a jam link: open the LINK's jam, skip the generic
         // welcome jam. Deferred past the overlay's NavHistory unwind - the
@@ -997,7 +1024,7 @@
       // pool (All / Jams / Setlist) - songbook owns "what's next", the player
       // owns "when". Same closure indirection as onEditRequest (songbookCtl is
       // built just below).
-      advance: function (dir, shuffle, key) { return (songbookCtl && songbookCtl.playNeighbor) ? songbookCtl.playNeighbor(dir, shuffle, key) : false; }
+      advance: function (dir, shuffle, key, listed) { return (songbookCtl && songbookCtl.playNeighbor) ? songbookCtl.playNeighbor(dir, shuffle, key, listed) : false; }
     }) : null;
     songbookCtl = window.Songbook.mount({
       songs: songs,
@@ -1015,6 +1042,7 @@
       // row toggle + the equalizer row state) - see tracks.js mini-player seam.
       getNowPlaying: function () { return (tracksCtl && tracksCtl.nowPlaying) ? tracksCtl.nowPlaying() : null; },
       togglePlay: function () { if (tracksCtl && tracksCtl.togglePlay) tracksCtl.togglePlay(); },
+      setShuffle: function (on) { if (tracksCtl && tracksCtl.setShuffle) tracksCtl.setShuffle(on); },
       // PLAYER-FEEL v3: tab taps collapse the expanded Studio sheet first.
       getStudioExpanded: function () { return !!(tracksCtl && tracksCtl.studioExpanded && tracksCtl.studioExpanded()); },
       collapseStudioRaw: function () { if (tracksCtl && tracksCtl.collapseStudioRaw) tracksCtl.collapseStudioRaw(); },
@@ -1027,7 +1055,7 @@
         setBody: el('setBody'), setBar: el('setBar'), setCount: el('setCount'), setClear: el('setClear'), setMore: el('setMore'), setMenu: el('setMenu'), performBtn: el('performBtn'),
         // SONGS-MERGE phase 1: the segmented All|Setlist switch and the two
         // chrome blocks it swaps (search+filters vs the setlist head row).
-        songsSeg: el('songsSeg'), segAll: el('segAll'), segJams: el('segJams'), segSet: el('segSet'), segSetCount: el('segSetCount'),
+        songsSeg: el('songsSeg'), segAll: el('segAll'), segJams: el('segJams'), segSet: el('segSet'), segBand: el('segBand'), bandBar: el('bandBar'), segSetCount: el('segSetCount'),
         segAllChrome: el('segAllChrome'), setHead: el('setHead'), libSet: el('libSet'), libSongs: el('libSongs'),
         perform: el('perform'), pSheet: el('pSheet'), pPos: el('pPos'), pTitle: el('pTitle'), pArtist: el('pArtist'), pCapo: el('pCapo'), pKeyLine: el('pKeyLine'),
         pPrev: el('pPrev'), pNext: el('pNext'), pClose: el('pClose'), pUp: el('pUp'), pDown: el('pDown'), pDimBtn: el('pDimBtn'),
@@ -1110,6 +1138,29 @@
       }
     } catch (e) { /* a malformed deep link degrades to opening normally */ }
 
+    var bandLinkOpens = false;
+    // ?band=1 (band-ui.js link()): show a station, or open one band song ready
+    // to play. Nothing sounds until a tap, and nothing is saved.
+    try {
+      var bandOv = document.getElementById('welcomeOv');
+      var bandLink = window.BandUI ? BandUI.link(location.search) : { ok: false };
+      // Like openJamLink: the welcome handler opens it when the first-run tour ends.
+      window.openBandLink = function (bandLink) {
+        BandUI.startVisit();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            try {
+              songbookCtl.showBand(bandLink.station);
+              if (bandLink.preset) tracksCtl.openStudio(BandUI.song(bandLink.preset),
+                { cue: true, section: bandLink.section, occurrence: bandLink.occurrence, practice: bandLink.practice });
+            } catch (e2) {}
+          });
+        });
+      };
+      if (bandLink.ok && !(bandOv && !bandOv.hidden)) openBandLink(bandLink);
+      bandLinkOpens = bandLink.ok;
+    } catch (e) { /* a malformed link opens the app normally */ }
+
     // Landing-tab first-run callout. The INITIAL tab render does not emit
     // music:tab-shown (only later switches do), so the tab-shown listener never
     // fires for the tab the app boots on - kick it once here. Guarded like that
@@ -1119,7 +1170,7 @@
     // mount()'s show-once guard + its async-target observer handle the rest
     // (song list still painting, already-seen, etc.).
     requestAnimationFrame(function () {
-      if (!window.Callouts) return;
+      if (!window.Callouts || bandLinkOpens) return; // a band link opens its own screen: keep the tip for the next visit
       try { if (!localStorage.getItem('music.welcomeDone.v1')) return; } catch (e) { return; }
       // Welcome auto-jam (post-"Start playing" reload): the Studio opens over
       // this tab, so mounting now would burn the callout's show-once unseen
@@ -1200,7 +1251,7 @@
 </script>
 <!-- Schema/versioned backup+restore engine (shared/backup.js). Loaded before
      the inline Settings script so runMigrations() can run at boot. -->
-<script src="../shared/backup.js?v=music-v394-2"></script>
+<script src="../shared/backup.js?v=music-v402-25"></script>
 <!-- Settings: accent colour + whole-songbook backup/restore + which offline
      build is running. The accent chooser re-skins the --accent family live
      (tuner red/amber/green status colours are left alone). Backup/Restore move
@@ -1432,6 +1483,22 @@
        band (docs/plans/competency-adaptive-depth-20260721.md); shared/diagram-pref.js
        stays as the storage for that consumer. No Settings row wires it for now. */
 
+    /* Built-in band - On / Off, the same .themeSeg/.thSeg pair as the rest. */
+    (function () {
+      var wrap = document.getElementById('bandSeg');
+      if (!wrap || !window.BandUI) return;
+      function mark() {
+        wrap.querySelectorAll('.thSeg').forEach(function (b) {
+          var on = (b.dataset.m === 'on') === BandUI.on();
+          b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+      }
+      wrap.innerHTML = [['off', 'Off'], ['on', 'On']].map(function (m) { return '<button type="button" class="thSeg" role="radio" data-m="' + m[0] + '">' + m[1] + '</button>'; }).join('');
+      wrap.querySelectorAll('.thSeg').forEach(function (b) { b.onclick = function () { BandUI.setOn(b.dataset.m === 'on'); }; });
+      document.addEventListener('music:band', mark);
+      mark();
+    })();
+
     /* Chord charts - the Settings-row setter for music.chordCharts.v1
        ('charts' | 'chips'). Same .themeSeg/.thSeg wiring as the Theme control
        above (Element Consistency Law). The highlighted option is the EFFECTIVE
@@ -1577,11 +1644,13 @@
     // localhost each show their own truth), surface them in the hint line,
     // and wire the two copy buttons. Clipboard needs https/localhost; on
     // failure the toast says so instead of pretending.
+    var copyText = null;
     (function wireAgentSection() {
       var readmeA = document.getElementById('agentReadmeLink');
       var capsA = document.getElementById('agentCapsLink');
       if (!readmeA || !capsA) return;
       var readmeUrl = readmeA.href, capsUrl = capsA.href; // absolutized by the browser
+      copyText = copy; // the band's piano credit uses the same button behavior
       function copy(text, okMsg) {
         if (!(navigator.clipboard && navigator.clipboard.writeText)) {
           if (window.Toast) Toast.show('Copy needs https - long-press a link instead'); return;
@@ -1597,6 +1666,13 @@
         copy(readmeUrl + '\n' + capsUrl, 'Doc links copied');
       };
     })();
+
+    // The credit line from shared/band-pack/v1/RELEASE.txt (test/band-pack.test.js
+    // keeps the two the same).
+    var creditBtn = document.getElementById('bandCreditBtn');
+    if (creditBtn && copyText) creditBtn.onclick = function () {
+      copyText('Piano samples from Salamander Grand Piano V2 by Alexander Holm (https://github.com/Tonejs/audio/tree/master/salamander), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Trimmed, converted to mono, resampled, normalized, packed and performed in this mix.', 'Piano credit copied');
+    };
 
     // Replay the intro tour on demand. Reuses the
     // ?welcome=1 force path (current instrument preselected there, so a

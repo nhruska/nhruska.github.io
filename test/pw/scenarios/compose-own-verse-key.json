@@ -1,0 +1,129 @@
+{
+  "name": "compose-own-verse-key",
+  "persona": "intermediate",
+  "viewport": {
+    "width": 412,
+    "height": 800
+  },
+  "note": "A player picks A minor and writes F G Am Am. The rest of the song is written in A minor, not in the key of the first chord.",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#keyPickerCompact"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tapText",
+      "text": "A",
+      "scope": "#keyRoots"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "pick minor",
+      "js": "(function(){var x=Array.from(document.querySelectorAll('#s-compose .chip')).filter(function(b){return b.offsetWidth&&/^min/i.test(b.textContent.trim())})[0];if(!x)return false;x.click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "the key reads A minor",
+      "js": "/A\\s*Min/i.test(document.getElementById('keyPickerCompact').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "close the key picker",
+      "js": "(function(){var r=document.getElementById('keyRoots');if(r&&r.offsetWidth)document.getElementById('keyPickerCompact').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tapChord",
+      "name": "F"
+    },
+    {
+      "action": "wait",
+      "ms": 150
+    },
+    {
+      "action": "tapChord",
+      "name": "G"
+    },
+    {
+      "action": "wait",
+      "ms": 150
+    },
+    {
+      "action": "tapChord",
+      "name": "Am"
+    },
+    {
+      "action": "wait",
+      "ms": 150
+    },
+    {
+      "action": "tapChord",
+      "name": "Am"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": "#cSave"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": ".composeRow.asModal .composeRowBtns button:nth-child(2)"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song is in A minor, not F major from its first chord",
+      "js": "songKeySel.value==='A|minor'"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "the finished song keeps the verse, never leaves A minor for B flat, and ends at home",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]'),all=b.reduce(function(a,s){return a.concat(s.seq)},[]);return b.length>=6&&b[0].seq.join(' ')==='F G Am Am'&&all.indexOf('A#')<0&&/^Am/.test(all[all.length-1]);})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "a-minor"
+    }
+  ]
+}

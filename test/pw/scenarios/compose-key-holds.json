@@ -1,0 +1,103 @@
+{
+  "name": "compose-key-holds",
+  "viewport": {
+    "width": 412,
+    "height": 800
+  },
+  "note": "Review of the 2027-01-01 Compose work: the first suggestion tapped must not move the song's key, tempo has Undo, a new style keeps the verse the player picked, and dorian songs stay in dorian.",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "a new song starts in C major",
+      "js": "songKeySel.value==='C|major'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "start the verse on A minor",
+      "js": "(function(t){var c=Array.from(document.querySelectorAll('#songSuggest .songSuggestChip')).filter(function(x){return x.querySelector('.ssChords').textContent.trim()===t})[0];if(!c)return false;c.click();return true;})('Am F C G')"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "still C major, and every next chord offered is in C",
+      "js": "songKeySel.value==='C|major'&&Array.from(document.querySelectorAll('#songSuggest .ssChords')).every(function(e){return e.textContent.trim().split(/\\s+/).every(function(c){return /^(C|Dm|Em|F|G|Am)(7|maj7|m7)?$/.test(c)})})"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "the finished song is in C and ends there",
+      "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]');return songKeySel.value==='C|major'&&b[b.length-1].seq.slice(-1)[0]==='C';})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a faster tempo can be undone",
+      "js": "(function(){songTempoSel.value='120';songTempoSel.onchange();return songTempoSel.value==='120';})()"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tapText",
+      "text": "Undo"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "back to 92",
+      "js": "songTempoSel.value==='92'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a new style leaves the picked verse",
+      "js": "(songStyleSel.value='funk',songStyleSel.onchange(),JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[0].seq.join(' ')==='Am F C G')"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "and says so",
+      "js": "document.body.textContent.indexOf('The chords you picked stay')>=0"
+    },
+    {
+      "action": "evalAssert",
+      "label": "dorian and mixolydian offer only their own chords",
+      "js": "(function(){var bad=[];[['pop','E','dorian'],['funk','E','dorian'],['jazz','D','dorian'],['folk','G','mixolydian']].forEach(function(k){songStyleSel.value=k[0];songStyleSel.onchange();songKeySel.value=k[1]+'|'+k[2];songKeySel.onchange();Array.from(document.querySelectorAll('#songSuggest .chordSegBtn[data-label]')).map(function(b){return b.dataset.label}).forEach(function(l){document.querySelector('#songSuggest .chordSegBtn[data-label=\"'+l+'\"]').click();document.querySelectorAll('#songSuggest .ssChords').forEach(function(e){var q=e.textContent.trim().split(/\\s+/);if(!SongRecipes.inMode(q,{root:k[1],mode:k[2]}))bad.push(k.join('-')+' '+l+': '+q.join(' '))})})});if(bad.length)console.log('BAD '+bad.join(' | '));return bad.length===0;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "dorian"
+    }
+  ]
+}

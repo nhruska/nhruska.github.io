@@ -1,0 +1,64 @@
+{
+  "name": "compose-own-chords-mode",
+  "persona": "advanced",
+  "seed": {
+    "roadcase-ukulele-gcea.builderBuffer.v1": "[{\"label\": \"Verse\", \"seq\": [\"C\", \"Gsus4\", \"Fadd9\", \"Am\", \"Dm7\", \"C/E\"]}]",
+    "roadcase-ukulele-gcea.custom.v1": "[null,{\"id\":\"x1\",\"t\":\"Odd\",\"seq\":\"C\"}]",
+    "roadcase-ukulele-gcea.setlist.v1": "{}"
+  },
+  "viewport": {
+    "width": 412,
+    "height": 800
+  },
+  "note": "Advanced: major to minor moves the plain chords of a hand-written verse and leaves its sus4 and add9 alone, one tap to undo, and coming back to major brings the same verse back. Damaged saved songs and setlist do not stop the app.",
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#catChips .chordSegBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#draftChip"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "plain chords move, rich ones stay",
+      "js": "(function(){songKeySel.value='C|minor';songKeySel.onchange();return JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[0].seq.join(' ')==='Cm Gsus4 Fadd9 G# Ddim C/E';})()"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "tapText",
+      "text": "Undo"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo",
+      "js": "songKeySel.value==='C|major'&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[0].seq.join(' ')==='C Gsus4 Fadd9 Am Dm7 C/E'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "to minor, up a step, and back to major: the same verse in D, bass notes too",
+      "js": "(function(){['C|minor','D|minor','D|major'].forEach(function(k){songKeySel.value=k;songKeySel.onchange();});return JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[0].seq.join(' ')==='D Asus4 Gadd9 Bm Em7 D/F#';})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "moving a section keeps keyboard focus on it",
+      "js": "(function(){document.querySelector('.songSectDup').click();document.querySelector('#songSections .songSect:nth-child(1) .songSectMove.dn').click();var a=document.activeElement;return a.className==='songSectMove up'&&a.closest('.songSect')===document.querySelector('#songSections .songSect:nth-child(2)');})()"
+    }
+  ]
+}

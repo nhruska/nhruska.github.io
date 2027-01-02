@@ -25,23 +25,6 @@
   var canonMode = T.canonMode;
   var chordsFromDegrees = T.chordsFromDegrees;
 
-  // ADJACENT-SECTION FIT: score how strongly a suggestion (its
-  // FIRST roman) ARRIVES from the previous buffered section (its LAST roman), both
-  // as romans in the SAME song key. The songwriting-coach cadence ladder: V->I
-  // authentic (strongest arrival into the next section), IV->I plagal, vi->IV the
-  // common step, a shared chord = smooth overlap. Degree-only (quality/accidental
-  // stripped) - the connection is about scale-position motion, not chord colour.
-  // Higher = better fit; 0 = no recognized connection. Pure + deterministic.
-  var SECTION_CONNECT = { 'V>I': 4, 'IV>I': 3, 'VI>IV': 2 };
-  function sectionConnectScore(prevLastRoman, firstRoman) {
-    if (!prevLastRoman || !firstRoman) return 0;
-    var p = String(prevLastRoman).replace(/[^IVXivx]/g, '').toUpperCase();
-    var f = String(firstRoman).replace(/[^IVXivx]/g, '').toUpperCase();
-    if (!p || !f) return 0;
-    var s = SECTION_CONNECT[p + '>' + f];
-    if (s != null) return s;
-    return p === f ? 1 : 0; // shared chord across the seam = smooth overlap
-  }
   // ---- PERSONALIZED RANKING: nudge template suggestions by the
   // musician's OWN competency profile (music.competency.v1, competency.js) -
   // never a filter (pedagogy-coach: levels gate DEPTH, not access), only a
@@ -55,7 +38,7 @@
   // text) always wins the tag slot - an explicit personal signal outranks an
   // inferred skill nudge. No profile, or no signal either way, leaves every
   // suggestion untagged with zero boost - the ranking degrades exactly
-  // to forSection/sectionConnectScore's own order (graceful absence).
+  // to forSection/SongRecipes.lead's own order (graceful absence).
   var COMPLEXITY_SIMPLE_MAX = 4, COMPLEXITY_VARIED_MIN = 6;
   var PREF_STOPWORDS = { the: 1, and: 1, uses: 1, use: 1, using: 1, with: 1, your: 1, for: 1, that: 1, this: 1, from: 1, into: 1, over: 1, when: 1 };
   function suggestionComplexity(romanArr) {
@@ -400,8 +383,30 @@
     });
     return (best && best.score >= 2) ? { root: best.root, mode: best.mode } : null;
   }
+  // The key a hand-written verse is in. `picked` is the key on the Chords screen,
+  // or null. It wins when the verse starts or ends on its home chord, so one
+  // borrowed chord (C Bb F C in C) never moves the song, and when it holds as
+  // many chords as any other key. With nothing picked, the verse's last and first
+  // chords are tried as home too: Dm E Am is A minor.
+  function keyOfChords(seq, picked) {
+    if (!seq || !seq.length) return null;
+    function minorish(mode) { return /^(minor|dorian)$/i.test(mode); }
+    function homeOf(c) {
+      var p = splitChord(c);
+      return p && !/dim|aug|b5|[+°ø]/.test(p.qual) ? { root: p.root, mode: /^m(?!aj)/.test(p.qual) ? 'minor' : 'major' } : null;
+    }
+    function held(k) { return seq.filter(function (c) { return T.chordInKey(c, k.root, k.mode); }).length; }
+    var first = homeOf(seq[0]), last = homeOf(seq[seq.length - 1]);
+    if (picked && [first, last].some(function (h) {
+      return h && h.root === picked.root && minorish(h.mode) === minorish(picked.mode);
+    })) return { root: picked.root, mode: String(picked.mode).toLowerCase() };
+    var win = null;
+    [picked, inferKey(seq), last, first].forEach(function (k) {
+      if (k && k.root && (!win || held(k) > held(win))) win = k;
+    });
+    return win ? { root: win.root, mode: String(win.mode).toLowerCase() } : null;
+  }
   global.SongbookSuggest = {
-    sectionConnectScore: sectionConnectScore,
     suggestionComplexity: suggestionComplexity,
     prefWords: prefWords,
     matchedPreference: matchedPreference,
@@ -412,8 +417,8 @@
     completions: completions,
     baseTriad: baseTriad,
     inferKey: inferKey,
+    keyOfChords: keyOfChords,
     followersOf: followersOf,
-    SECTION_CONNECT: SECTION_CONNECT,
     COMPLEXITY_SIMPLE_MAX: COMPLEXITY_SIMPLE_MAX,
     COMPLEXITY_VARIED_MIN: COMPLEXITY_VARIED_MIN,
     PREF_STOPWORDS: PREF_STOPWORDS,
