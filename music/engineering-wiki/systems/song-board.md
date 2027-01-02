@@ -12,7 +12,8 @@ What a style suggests and how a song is stored: [song-recipes.md](song-recipes.m
 
 | Part | Phone (Board) | Laptop, tablet (Timeline, `.desk`) |
 |---|---|---|
-| Top, pinned | Song name with style, key and tempo (tap to change), Save, then the chord now, its place, the next one and the beat | Same |
+| Top, pinned | Song name with style, key and tempo (tap to change), New, Save, then the chord now, its place, the next one and the beat | Same |
+| Finish the song | Above the sections while any is missing. Below the board it was under the fold on a phone, and people took it for gone | Same |
 | Sections | A strip, one color a label. Tap to open, tap again for its sheet | Columns side by side. A chord is as wide as it is long |
 | Chords | The open section: numeral, name, shape, beats | Every section, above its bars |
 | Players | The player's own four lanes, tap to mute, hold to solo (`BandLanes`) | Every note the band will play, one row a player, tap a name to mute |
@@ -40,6 +41,10 @@ A phone on its side puts chords and players next to each other.
   was read from (`words`), and a chord change goes into that line (`chordsIntoWords`).
   The button says Done. Only a sheet that would not come back exactly as it was waits for
   Save. A new song waits for Save too: that is where it gets a name.
+- **New song is one tap from anywhere a song is open** (`newSong`): beside the chip on the
+  Chords screen, in the top row here, after the section chips while one is being edited. It
+  saves the song under a plain name, or leaves it if it is saved already, and says so with an
+  Undo. Undo opens the saved song, so there is never a second copy.
 - **Undo, a waiting change and the band's place belong to one song** (`forgetPast`). Opening
   another song starts them fresh. A song emptied of its sections pauses the band.
 - **Chords brought in from the chord builder count as an edit** (`sectionsChanged`): saved,
@@ -67,6 +72,7 @@ A draft section may also carry `words`. A saved song does not: its sheet has the
 | Play, edit while playing, undo, solo, leave | `song-board-play-edit.json` |
 | Saves itself, and words are never lost | `song-board-saves-itself.json`, `test/song-board.test.js` |
 | Chords added from the chord builder while it plays | `song-board-add-while-playing.json` |
+| Put a song away and start the next, from all three places | `compose-new-song.json` |
 | One song after another, and a song emptied while it plays | `song-board-two-songs.json` |
 | Laptop: drag chords and sections, mute, the moving line | `song-board-timeline.json` |
 

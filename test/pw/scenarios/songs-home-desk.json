@@ -1,0 +1,54 @@
+{
+  "name": "songs-home-desk",
+  "note": "Home in the laptop's list column: the same things in the same order, the first original is the song on show, and / still finds any song.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "seed": {
+    "music.band.v1": "1",
+    "music.calloutsShown.v1": "{\"library\":1}"
+  },
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "#homeHero",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "evalAssert",
+      "label": "Home fits the column and the first original is open in the middle",
+      "js": "(function(){var c=document.getElementById('libSongs').getBoundingClientRect(),ok=['#homeHero','#homeWrite','#homeImport'].every(function(s){var r=document.querySelector(s).getBoundingClientRect();return r.left>=c.left&&r.right<=c.right+1&&r.height>=44;});return ok&&/Signal Alley/.test(document.getElementById('practiceBody').textContent);})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "home-desk"
+    },
+    {
+      "action": "tap",
+      "selector": "#homeHero"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the big button plays it",
+      "js": "document.getElementById('homeHero').getAttribute('aria-label')==='Pause Signal Alley'"
+    },
+    {
+      "action": "press",
+      "key": "/"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "/ goes to All and puts the cursor in search",
+      "js": "document.getElementById('segAll').classList.contains('on')&&document.activeElement===document.getElementById('search')"
+    }
+  ]
+}

@@ -851,3 +851,15 @@ Timeline on laptops and tablets (D-SONG-BOARD). Chord shapes, numerals, the
 players bar by bar, drag and drop, and the band follows an edit while it plays.
 A saved song saves itself, words and all. New module song-board, in CORE.
 One additive field, lens. [#405]
+M-SONGS-HOME (2027-01-02, PR #406): v405-3->v406 - Songs opens on Home while the
+band is on: play an original, write your own, your newest songs, then a YouTube
+playlist (D-TRACKS-FIRST). The tour ends in an original. A device new to the app
+starts with the band on, in its own commit (D-BAND-ON-NEW, not confirmed yet). [#406]
+M-SONG-WAND (2027-01-02, PR #406): v406->v406-2 - a wand beside Solo on the Chords
+screen writes the rest of the song around the chords in the strip, and Finish the
+song sits above the board (D-SONG-WAND). From Home, Next after one of your own
+songs is your next song. [#406]
+M-NEW-SONG (2027-01-02, PR #406): v406-2->v406-3 - New song saves the one you are in
+and starts a blank one, from the Chords screen and the song page (D-NEW-SONG). The
+wand no longer copies words into an intro or lengthens sections of a longer song,
+and a second Undo puts the chords back in the strip. [#406]

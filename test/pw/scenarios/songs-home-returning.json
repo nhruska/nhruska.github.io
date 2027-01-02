@@ -1,0 +1,123 @@
+{
+  "name": "songs-home-returning",
+  "note": "Somebody who writes comes back with the band on: their newest songs lead Home in place of the big Play button, the rest are one tap away, and search is under All. A filter left on in All never thins Home. Turning the band off gives back today's Songs tab.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "seed": {
+    "music.band.v1": "1",
+    "music.calloutsShown.v1": "{\"library\":1,\"compose\":1}",
+    "roadcase-ukulele-gcea.custom.v1": "[{\"id\": \"c-h0\", \"t\": \"Oldest one\", \"a\": \"\", \"key\": \"C\", \"mode\": \"major\", \"genre\": \"Pop\", \"bpm\": 100, \"custom\": true, \"seq\": [\"C\", \"G\", \"Am\", \"F\"], \"sheet\": [[\"Verse\", \"[C] [G] [Am] [F]\"]]}, {\"id\": \"c-h1\", \"t\": \"Second one\", \"a\": \"\", \"key\": \"C\", \"mode\": \"major\", \"genre\": \"Pop\", \"bpm\": 100, \"custom\": true, \"seq\": [\"C\", \"G\", \"Am\", \"F\"], \"sheet\": [[\"Verse\", \"[C] [G] [Am] [F]\"]]}, {\"id\": \"c-h2\", \"t\": \"Third one\", \"a\": \"\", \"key\": \"C\", \"mode\": \"major\", \"genre\": \"Pop\", \"bpm\": 100, \"custom\": true, \"seq\": [\"C\", \"G\", \"Am\", \"F\"], \"sheet\": [[\"Verse\", \"[C] [G] [Am] [F]\"]]}, {\"id\": \"c-h3\", \"t\": \"Newest one\", \"a\": \"\", \"key\": \"C\", \"mode\": \"major\", \"genre\": \"Pop\", \"bpm\": 100, \"custom\": true, \"seq\": [\"C\", \"G\", \"Am\", \"F\"], \"sheet\": [[\"Verse\", \"[C] [G] [Am] [F]\"]]}, {\"id\": \"c-fork\", \"t\": \"A copy\", \"a\": \"\", \"key\": \"C\", \"mode\": \"major\", \"genre\": \"Pop\", \"bpm\": 100, \"custom\": true, \"seq\": [\"C\", \"G\", \"Am\", \"F\"], \"sheet\": [[\"Verse\", \"[C] [G] [Am] [F]\"]], \"forkOf\": \"three-little-birds\"}]"
+  },
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": ".homeMine .listItem",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "evalAssert",
+      "label": "the three newest of your songs lead, newest first, and a copy of somebody's song is not one",
+      "js": "(function(){var t=[].map.call(document.querySelectorAll('.homeMine .li-title'),function(x){return x.textContent;}).join();return t==='Newest one,Third one,Second one'&&!document.getElementById('homeHero')&&document.getElementById('homeAllMine').textContent==='See all';})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "writing is the main button, and an original still shows above the tabs",
+      "js": "(function(){var r=document.querySelector('#songsList .listItem').getBoundingClientRect();return document.getElementById('homeWrite').classList.contains('red')&&r.bottom<=document.querySelector('.tabbar').getBoundingClientRect().top&&document.getElementById('segAllChrome').offsetParent===null;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "home-returning"
+    },
+    {
+      "action": "tap",
+      "selector": ".homeMine .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "one tap plays your song, and its row says so",
+      "js": "(function(){var r=document.querySelector('.homeMine [data-sid=\"c-h3\"]');return /Newest one/.test(document.querySelector('.bt-player.mini').textContent)&&r.classList.contains('isPlaying')&&r.getAttribute('aria-current')==='true';})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Next plays your next song, not an original",
+      "js": "(function(){document.querySelector('.bt-player.mini [data-npnext]').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "evalAssert",
+      "label": "and the bar and its row follow",
+      "js": "/Third one/.test(document.querySelector('.bt-player.mini').textContent)&&document.querySelector('.homeMine [data-sid=\"c-h2\"]').classList.contains('isPlaying')"
+    },
+    {
+      "action": "tap",
+      "selector": "#homeAllMine"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "See all opens your songs in All",
+      "js": "document.getElementById('segAll').classList.contains('on')&&/Mine/.test(document.getElementById('filterLabel').textContent)&&document.querySelectorAll('#songsList .listItem').length>=4&&!!document.querySelector('#songsList [data-sid=\"c-h0\"]')"
+    },
+    {
+      "action": "tap",
+      "selector": "#segBand"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "that filter does not thin Home: all fifty originals",
+      "js": "document.querySelectorAll('#songsList .listItem').length===50&&document.querySelectorAll('.homeMine .listItem').length===3"
+    },
+    {
+      "action": "tap",
+      "selector": ".homeMine .li-lead"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the row's first button opens the song",
+      "js": "document.documentElement.getAttribute('data-tab')==='practice'"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "and Songs comes back to Home",
+      "js": "document.getElementById('segBand').classList.contains('on')&&!!document.querySelector('.homeMine')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "turning the band off in Settings gives back the Jams list, search included, with nothing of Home left",
+      "js": "(function(){document.querySelector('#bandSeg [data-m=\"off\"]').click();return document.getElementById('segJams').classList.contains('on')&&document.getElementById('homeTop').hidden&&document.getElementById('segBand').offsetWidth===0&&document.getElementById('filterBtn').offsetWidth>0&&/jam/.test(document.getElementById('ctxLine').textContent)&&!document.querySelector('#songsList [data-sid^=\"band:\"]');})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "turning it on again leads straight to Home",
+      "js": "(function(){document.querySelector('#bandSeg [data-m=\"on\"]').click();return document.getElementById('segBand').classList.contains('on')&&!document.getElementById('segBand').hidden&&document.querySelectorAll('.homeMine .listItem').length===3;})()"
+    }
+  ]
+}

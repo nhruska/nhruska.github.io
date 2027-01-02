@@ -221,15 +221,18 @@
     (labels || []).forEach(function (l) { var i = style.form.indexOf(l, at); if (i >= 0) at = i + 1; });
     return style.form.slice(at);
   }
-  function write(style, key, have) {
-    var known = {}, prev = null, out = [];
-    (have || []).forEach(function (s) { if (!known[s.label]) known[s.label] = s; prev = s.seq[s.seq.length - 1]; });
-    rest(style, (have || []).map(function (s) { return s.label; })).forEach(function (label) {
+  function write(style, key, have, only) {
+    var known = {}, prev = null, out = [], used = {};
+    (have || []).forEach(function (s) { if (!known[s.label]) known[s.label] = s; used[s.seq.join(' ')] = 1; prev = s.seq[s.seq.length - 1]; });
+    if (only) prev = null;
+    (only || rest(style, (have || []).map(function (s) { return s.label; }))).forEach(function (label) {
       var k = known[label], s;
-      if (k) { s = Object.assign({}, k, { seq: k.seq.slice() }); }
+      if (k) { s = Object.assign({}, k, { seq: k.seq.slice() }); if (label !== 'Chorus') delete s.words; } // only a chorus comes back with its words
       else {
         // An ending resolves. Every other section is picked for how it follows.
-        var list = options(style, key, label), o = label === 'Outro' ? list[0] : follow(list, prev, key.root);
+        var list = options(style, key, label), fresh = list.filter(function (x) { return !used[x.seq.join(' ')]; });
+        // A new part never repeats the chords of one that is there already.
+        var o = label === 'Outro' ? list[0] : follow(fresh.length ? fresh : list, prev, key.root);
         if (!o) return;
         s = section(label, o, style);
         known[label] = s;
@@ -238,6 +241,23 @@
       prev = s.seq[s.seq.length - 1];
     });
     return out;
+  }
+  // The whole song around what the player has: everything after it, and what comes
+  // before it when the first section is their own. A short first part is its own
+  // intro, played once, so the song opens on their idea.
+  function finish(style, key, have) {
+    // Four bars is half a verse: a lone loop goes round twice, as the written ones
+    // do, unless the player chose how often. A song with more in it is left as it is.
+    var lone = have.length === 1 && have[0];
+    if (lone && !lone.from && !lone.timesSet && !lone.times && bars(lone) <= 4) have = [Object.assign({}, lone, { times: 2 })];
+    var first = have[0], i = first && !first.from ? style.form.indexOf(first.label) : 0, all = have.concat(write(style, key, have));
+    if (i < 1) return all;
+    var before = write(style, key, all, style.form.slice(0, i));
+    if (before[0] && before[0].label === 'Intro' && before[0].from && first.seq.length > 1 && first.seq.length <= 4) {
+      before[0] = Object.assign({}, first, { label: 'Intro', seq: first.seq.slice(), times: 1 });
+      delete before[0].words; // an intro is not sung
+    }
+    return before.concat(all);
   }
   // A new style or mode: fresh chords for every section the app picked, the
   // player's own sections untouched.
@@ -277,7 +297,7 @@
 
   var API = {
     STYLES: STYLES, BEATS: BEATS, TIMES: TIMES, byId: byId, forGenre: forGenre, home: home, options: options, inMode: inMode,
-    lead: lead, rest: rest, write: write, rewrite: rewrite, section: section, bars: bars, beatsOf: beatsOf, lensOf: lensOf, timesOf: timesOf, minorish: minorish
+    lead: lead, rest: rest, write: write, finish: finish, rewrite: rewrite, section: section, bars: bars, beatsOf: beatsOf, lensOf: lensOf, timesOf: timesOf, minorish: minorish
   };
   global.SongRecipes = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

@@ -19,6 +19,10 @@
 .sbInk-keys{color:var(--kx-blue);}
 .sbInk-guitar{color:var(--sound-line);}
 
+/* ---- the wand: one tap writes the sections that are missing ---- */
+.wandBtn,.songWriteBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.wandBtn[hidden],.songWriteBtn[hidden]{display:none;}
+
 /* ---- top: which song, and what is sounding ---- */
 .songTop{position:sticky;top:0;z-index:4;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding-bottom:6px;background:var(--bg);}
 .songHead{display:flex;align-items:center;gap:4px;}
@@ -31,7 +35,12 @@
 .songMetaBtn:not(:disabled) .songMeta::after{content:'';display:inline-block;width:6px;height:6px;margin-left:8px;border:solid var(--txt-dim);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);}
 .songMetaBtn[aria-expanded="true"]:not(:disabled) .songMeta::after{transform:rotate(225deg);}
 .songSetup[hidden]{display:none;}
-.songHead .songAssembleBtn{flex:0 0 auto;padding:8px 14px;}
+.songHead .songAssembleBtn,.songHead .songNewBtn{flex:0 0 auto;padding:8px 14px;}
+.songNewBtn{min-height:44px;}
+.songNewBtn[hidden],.draftRow[hidden]{display:none;}
+.draftRow{display:flex;gap:8px;margin-top:8px;}
+.draftRow .draftChip{flex:1 1 auto;width:auto;min-width:0;margin-top:0;}
+.draftRow .songNewBtn{flex:0 0 auto;padding:8px 14px;white-space:nowrap;}
 .sbNow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);}
 .sbNow[hidden],.sbRow[hidden],.sbPanel[hidden],.sbNames[hidden]{display:none;}
 .sbNowChord{display:flex;align-items:baseline;gap:8px;min-width:84px;}
@@ -164,7 +173,7 @@ body.songview.miniplayer .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 80
 @media (orientation:landscape) and (max-height:560px){
   .songTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:4px 10px;}
   .songTop .songSetup{grid-column:1 / -1;grid-row:2;}
-  .songHead .songAssembleBtn{padding:6px 10px;}
+  .songHead .songAssembleBtn,.songHead .songNewBtn{padding:6px 10px;}
   .sbNow{padding:4px 10px;gap:0 10px;}
   .sbNowChord .chord-name{font-size:1.2rem;}
   .sbBeats{height:4px;}

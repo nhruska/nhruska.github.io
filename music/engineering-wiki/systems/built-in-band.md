@@ -1,7 +1,7 @@
 # Built-in band - fifty backing tracks with no video and no network
 
-> Settings has a **Built-in band** switch, off by default. On, it adds fifty
-> original songs to Songs (a **Band** segment with five stations, and the end
+> Settings has a **Built-in band** switch, off unless the device is new ([songs-home.md](songs-home.md)). On, it adds fifty
+> original songs to Songs (**Home**, with five stations, see [songs-home.md](songs-home.md), and the end
 > of All). Each opens in the Practice Studio, plays as drums, bass, keys and
 > guitar from real recordings, and shows the chord, the next chord and a note to
 > land on. Not the YouTube tracks: those are [practice-studio.md](practice-studio.md).
@@ -208,7 +208,8 @@ The sounds and recipes came from outside this repo. Nothing on screen did: every
 
 | On screen | Primitive |
 |---|---|
-| Band segment | `.modeSwitch.songsSeg` |
+| Home segment | `.modeSwitch.songsSeg` |
+| Home's big Play button | `.homeHero`, one on the screen ([songs-home.md](songs-home.md)) |
 | Stations | `.chips` in `.chipScrollWrap` (the scroll chevrons come with it) |
 | Shuffle | `.iconBtn` with the player's own shuffle glyph (`Tracks.ICON_SHUFFLE`) |
 | Chord now and next | Space Mono, as every chord name |

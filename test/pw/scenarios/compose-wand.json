@@ -1,0 +1,116 @@
+{
+  "name": "compose-wand",
+  "note": "Operator, 2027-01-02: I need a magic wand button so I can generate the rest of the subsections for the entire song, sent from the Chords screen with a Dm Am Bb F7 verse. The wand is beside Solo there, takes the chords in the strip as they are, writes every other section around them and opens the song. On the song page Finish the song is above the board, never below the fold. Undo takes back what was written and keeps the player's chords.",
+  "viewport": {
+    "width": 412,
+    "height": 740
+  },
+  "seed": {
+    "music.calloutsShown.v1": "{\"library\":1,\"compose\":1}",
+    "roadcase-ukulele-gcea.builderBuffer.v1": "[{\"label\": \"Verse\", \"seq\": [\"Dm\", \"Am\", \"A#\", \"F7\"]}]",
+    "roadcase-ukulele-gcea.builderRecipe.v1": "{\"style\": \"pop\", \"root\": \"D\", \"mode\": \"minor\", \"keyed\": true}"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#draftChip",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#draftChip"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "on the song page Finish the song is on the screen without a scroll, above the sections",
+      "js": "(function(){var b=document.getElementById('songWriteBtn').getBoundingClientRect(),d=document.querySelector('.songDock').getBoundingClientRect();return b.height>=44&&b.bottom<=d.top&&b.bottom<=document.querySelector('.sbRow').getBoundingClientRect().top+1&&!!document.querySelector('#songWriteBtn svg');})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "wand-song-page"
+    },
+    {
+      "action": "evalAssert",
+      "label": "open the verse on the Chords screen, as in the report",
+      "js": "(function(){document.querySelector('#songSections .songSect').click();if(!document.querySelector('.sbSheet button'))document.querySelector('#songSections .songSect').click();var b=[].filter.call(document.querySelectorAll('.sbSheet button'),function(x){return x.textContent==='Open in the chord builder';})[0];if(!b)return false;b.click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the wand is there beside Solo, a full target, and the row fits",
+      "js": "(function(){var b=document.getElementById('songWandBtn'),r=b.getBoundingClientRect(),s=document.getElementById('soloBackingBtn').getBoundingClientRect();return r.height>=44&&r.right<=s.left&&Math.abs(r.top-s.top)<3&&s.right<=innerWidth&&b.getAttribute('aria-label')==='Write the rest of the song';})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "wand-chords"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWandBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "evalAssert",
+      "label": "one tap: the whole song, and the song page opens on it",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')).map(function(s){return s.label;}).join()==='Intro,Verse,Chorus,Verse,Chorus,Bridge,Chorus,Outro'&&document.getElementById('songPlayBtn').offsetWidth>0&&document.getElementById('songWriteBtn').offsetWidth===0"
+    },
+    {
+      "action": "evalAssert",
+      "label": "one notice, not two",
+      "js": "!/Strip cleared/.test(document.body.innerText)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "both verses and the intro are the player's own chords, the chorus is not",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')).every(function(s){var mine=s.seq.join(' ')==='Dm Am A# F7';return /Intro|Verse/.test(s.label)?mine&&!s.from:!mine&&s.from==='pop';})"
+    },
+    {
+      "action": "screenshot",
+      "name": "wand-written"
+    },
+    {
+      "action": "tap",
+      "selector": "#songUndoBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo leaves their verse",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')).map(function(s){return s.label;}).join()==='Verse'&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[0].seq.join(' ')==='Dm Am A# F7'"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song page's own button writes the same song",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')).map(function(s){return s.label;}).join()==='Intro,Verse,Chorus,Verse,Chorus,Bridge,Chorus,Outro'"
+    }
+  ]
+}
