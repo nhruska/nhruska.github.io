@@ -12,7 +12,7 @@
     {
       "action": "evalAssert",
       "label": "a setlist with two band songs and one the player wrote",
-      "js": "(function(){localStorage.setItem('roadcase-ukulele-gcea.setlist.v1',JSON.stringify(['band:signal-alley','c-mine1','band:penn-avenue-cut']));localStorage.setItem('roadcase-ukulele-gcea.custom.v1',JSON.stringify([{\"id\": \"c-mine1\", \"t\": \"My Own Tune\", \"a\": \"\", \"custom\": true, \"seq\": [\"C\", \"Am\", \"F\", \"G\"], \"sheet\": [[\"Verse\", \"[C]la [Am]la [F]la [G]la\"], [\"Chorus\", \"[F]la [G]la [C]la [C]la\"]], \"key\": \"C\", \"mode\": \"major\", \"bpm\": 200, \"y\": 2026}]));return true})()"
+      "js": "(function(){localStorage.setItem('music.band.v1','1');localStorage.setItem('roadcase-ukulele-gcea.setlist.v1',JSON.stringify(['band:signal-alley','c-mine1','band:penn-avenue-cut']));localStorage.setItem('roadcase-ukulele-gcea.custom.v1',JSON.stringify([{\"id\": \"c-mine1\", \"t\": \"My Own Tune\", \"a\": \"\", \"custom\": true, \"seq\": [\"C\", \"Am\", \"F\", \"G\"], \"sheet\": [[\"Verse\", \"[C]la [Am]la [F]la [G]la\"], [\"Chorus\", \"[F]la [G]la [C]la [C]la\"]], \"key\": \"C\", \"mode\": \"major\", \"bpm\": 200, \"y\": 2026}]));return true})()"
     },
     {
       "action": "goto",
@@ -32,8 +32,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "every row can play, with the Band switch off",
-      "js": "document.querySelectorAll('#setBody [data-npkey]').length===3&&!BandUI.on()"
+      "label": "every row can play",
+      "js": "document.querySelectorAll('#setBody [data-npkey]').length===3&&BandUI.on()"
     },
     {
       "action": "tap",
@@ -139,6 +139,93 @@
       "action": "evalAssert",
       "label": "and your song plays from the songbook too",
       "js": "(function(){var r=document.querySelector('#songsList [data-sid=\"c-mine1\"]');return !!r&&r.hasAttribute('data-npkey')})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#segSet"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#setBody [data-sid=\"c-mine1\"] .li-lead"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "move the open song up a step",
+      "js": "(function(){var b=document.querySelector('#tUp');b.click();b.click();return true})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#songBandBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "evalAssert",
+      "label": "it plays in the new key, from the same song",
+      "js": "BandUI.now().title==='My Own Tune'&&/playing|preparing/.test(BandUI.now().transport.status())"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and its row in the set is still the one playing",
+      "js": "(function(){var r=document.querySelectorAll('#setBody .isPlaying');return r.length===1&&r[0].getAttribute('data-sid')==='c-mine1'})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "near the end",
+      "js": "(function(){BandUI.now().transport.seek(0.97);return true})()"
+    },
+    {
+      "action": "wait",
+      "ms": 6000
+    },
+    {
+      "action": "evalAssert",
+      "label": "the set still goes on to the next song",
+      "js": "BandUI.now().title==='Penn Avenue Cut'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "switch the band off",
+      "js": "(function(){localStorage.removeItem('music.band.v1');return true})()"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "tap",
+      "selector": "#segSet"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#setBody [data-sid=\"c-mine1\"] .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "with the switch off your song opens its chords, with Play there",
+      "js": "document.querySelector('#songBandBtn').offsetWidth>0&&!BandUI.now()"
     }
   ]
 }

@@ -575,7 +575,7 @@
     var getTracks = opts.getTracks || function () { return []; };
     var openStudioCb = opts.openStudio || null;
     // PLAYER-FEEL: now-playing state + transport from the tracks controller.
-    // getNowPlayingCb() -> {key: trackKey, paused} | null; togglePlayCb() routes
+    // getNowPlayingCb() -> {key: songKey, take, paused} | null; togglePlayCb() routes
     // through the Studio strip's real pp button. Both optional - rows render
     // exactly as before when the host doesn't wire them.
     var getNowPlayingCb = opts.getNowPlaying || null;
@@ -591,28 +591,37 @@
     // trackKey of the row's OWN studio target. Null for rows that can't be the
     // player's content (no video), so they never light up.
     function npKeyFor(rec) {
-      if (!global.Tracks || !global.Tracks.trackKey) return null;
+      if (!global.Tracks || !global.Tracks.songKey) return null;
       var t = playTarget(rec);
       if (!t || !(t.yt || t.video || t.band)) return null;
-      return global.Tracks.trackKey(t);
+      return global.Tracks.songKey(t);
     }
-    // What a tap on a row plays: the Studio's record, and for a song the player wrote
-    // (chords, no video) the built-in band playing it. Kept per song until its words,
+    // The row's song is in the player, as it is written now: a tap is play and pause.
+    function isNow(rec, t) {
+      var np = getNowPlayingCb ? getNowPlayingCb() : null;
+      return !!np && np.key === npKeyFor(rec) && np.take === global.Tracks.trackKey(t);
+    }
+    // What a tap on a row plays: the Studio's record, and with the Band switch on, for a
+    // song the player wrote (chords, no video), the built-in band playing it. Kept per song until its words,
     // chords or key change: every render asks for every row.
     var ownPlays = {};
     function playTarget(rec) {
       var t = studioTarget(rec);
-      if (!t || !rec.custom || rec.id == null || t.yt || t.video || t.band) return t;
+      if (!t || !bandOn() || !rec.custom || rec.id == null || t.yt || t.video || t.band) return t;
       var s = songById(rec.id);
       if (!s || !s.custom || s.forkOf || !s.sheet || !s.sheet.length) return t;
       var sig = JSON.stringify([s.t, s.seq, s.sheet, s.parts, s.key, s.mode, s.bpm, s.genre]), kept = ownPlays[s.id];
-      if (!kept || kept.sig !== sig) kept = ownPlays[s.id] = { sig: sig, play: ownSong(s, soloKeyFor(s, s.seq || [], 0), 0) };
+      if (!kept || kept.sig !== sig) kept = ownPlays[s.id] = { sig: sig, play: ownSong(s, 0) };
       return kept.play || t;
     }
-    // The player's own song in the key it is showing, as a track the band can play, or null.
-    function ownSong(s, k, transpose) {
-      return ownBand({ id: s.id, title: s.t, key: k.key, mode: k.mode, bpm: s.bpm, genre: s.genre,
+    // The player's own song, as a track the band can play, or null. src: the song as
+    // written, so moved to another key it is still the same row (isNow).
+    function ownSong(s, transpose) {
+      var k = soloKeyFor(s, s.seq || [], transpose), written = transpose ? ownSong(s, 0) : null;
+      var t = ownBand({ id: s.id, title: s.t, key: k.key, mode: k.mode, bpm: s.bpm, genre: s.genre,
         sections: songParts(s).map(function (x) { return Object.assign({}, x, { seq: x.seq.map(function (c) { return tpose(c, transpose); }) }); }) });
+      if (t && written) t.src = written.band;
+      return t;
     }
     // M2: the unified Add/Edit form (repertoire-form.js) - one mounted overlay reused
     // for create + edit of custom ("Mine") songs/tracks. Absent (no-op guarded below)
@@ -1036,9 +1045,7 @@
       // the setlist path hands raw song records straight in).
       var t = playTarget(rec);
       if (t && (t.yt || t.video || t.band) && openStudioCb) {
-        var np = getNowPlayingCb ? getNowPlayingCb() : null;
-        var nk = npKeyFor(rec);
-        if (np && nk && np.key === nk && togglePlayCb) { togglePlayCb(); return; }
+        if (togglePlayCb && isNow(rec, t)) { togglePlayCb(); return; }
         openStudioCb(t, { startMini: true });
         return;
       }
@@ -1438,7 +1445,7 @@
       var payload = { id: s.id, title: s.t, artist: s.a, key: sk.key, mode: sk.mode, yt: (csv && csv.yt) || s.yt || null };
       if (s.custom) payload.custom = true;
       // The player's own song: the band can play it, in the key it is showing.
-      if (s.custom && !s.forkOf && s.sheet) payload.ownBand = ownSong(s, sk, STATE.transpose);
+      if (s.custom && !s.forkOf && s.sheet) payload.ownBand = ownSong(s, STATE.transpose);
       if (s.band) Object.assign(payload, { band: s.band, bpm: s.bpm, genre: s.genre, seq: seq });
       return payload;
     }
@@ -1469,10 +1476,10 @@
     }
     // One tap on a row: play it if it can play, and show what there is to read.
     function deskOpen(rec) {
-      var t = playTarget(rec), nk = npKeyFor(rec), np = getNowPlayingCb ? getNowPlayingCb() : null;
+      var t = playTarget(rec), nk = npKeyFor(rec);
       var s = rec.id != null ? songById(rec.id) : null;
       var showing = hasChordSheet(s) ? (global.Desk.mid() === 'song' && STATE.current && STATE.current.id === s.id) : global.Desk.mid() === 'jam';
-      if (np && nk && np.key === nk) {
+      if (nk && isNow(rec, t)) {
         if (showing && togglePlayCb) togglePlayCb(); else deskFollow(rec);
         return;
       }
@@ -3970,7 +3977,7 @@
     function playOwn(t) {
       if (!t || !openStudioCb) return false;
       // Already up: the same button pauses and resumes it.
-      if (getNowPlayingCb && (getNowPlayingCb() || {}).key === t.band && togglePlayCb) togglePlayCb();
+      if (getNowPlayingCb && (getNowPlayingCb() || {}).take === t.band && togglePlayCb) togglePlayCb();
       else openStudioCb(t, { startMini: true });
       return true;
     }
@@ -3987,7 +3994,7 @@
     function paintPlayBtn() {
       if (!songPlayBtnEl || composeMode !== 'song' || !songSections.length) return;
       var np = getNowPlayingCb ? getNowPlayingCb() : null, t = np && !np.paused ? draftTrack() : null;
-      songPlayBtnEl.textContent = t && np.key === t.band ? 'Pause' : 'Play song';
+      songPlayBtnEl.textContent = t && np.take === t.band ? 'Pause' : 'Play song';
     }
     document.addEventListener('music:nowplaying', paintPlayBtn);
     // Sections that are the same part (every Chorus alike) change together.

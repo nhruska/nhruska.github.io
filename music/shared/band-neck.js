@@ -251,11 +251,11 @@
   var touch = { ctx: null, strings: null, buffers: {}, turn: 0, failed: false, users: 0 };
   function wakeSound() { var c = touch.ctx; if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(function () {}); }
   function useSound(on) {
-    touch.users += on ? 1 : -1;
     if (on && !touch.ctx) {
       touch.ctx = new (global.AudioContext || global.webkitAudioContext)({ latencyHint: 'interactive' });
       touch.strings = player(touch.ctx, function (k) { return touch.buffers[k]; });
     }
+    touch.users += on ? 1 : -1;
     clearTimeout(touch.rest);
     if (on) wakeSound();
     else if (!touch.users) touch.rest = setTimeout(function () { touch.ctx.suspend().catch(function () {}); }, 800); // after the last note
@@ -532,6 +532,7 @@
       clearInterval(timer); timer = null;
       if (!yes) { liftAll(); if (open) toggleOptions(false); if (usable) useSound(false); return; }
       try { useSound(true); fetchSound(choice, say); } catch (e) { usable = false; say('This browser cannot play the fretboard.'); }
+      act('hear').hidden = !usable;
       seen = ''; look(); timer = setInterval(look, 50);
     }
     build(); paintOptions();

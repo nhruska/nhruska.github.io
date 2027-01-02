@@ -136,6 +136,15 @@ test('a band song is never copied, and lives in Band and All, not in Jams', () =
   assert.ok(/function inJams\(rec\) \{ var t = playTarget\(rec\); return !!t && !t\.band; \}/.test(book), 'what the band plays is never a jam, a song the player wrote included');
   assert.ok(/songsSeg === 'jams'\) recs = recs\.filter\(inJams\)/.test(book), 'the queue and the list agree');
 });
+test('a written song keeps its row in any key, and an edit is a new take of it', () => {
+  const spec = { id: 'c:1', title: 'Mine', key: 'C', mode: 'major', bpm: 90, genre: 'Groove', sections: [{ label: 'Verse', seq: ['C', 'F'] }] };
+  const a = BandUI.own(spec), b = BandUI.own(Object.assign({}, spec, { key: 'D', sections: [{ label: 'Verse', seq: ['D', 'G'] }] })), c = BandUI.own(Object.assign({}, spec, { bpm: 100 }));
+  assert.strictEqual(new Set([a, b, c].map(Model.trackKey)).size, 3, 'each is its own take');
+  assert.deepStrictEqual([a, b, c].map(Model.songKey), ['band:my:c:1', 'band:my:c:1', 'band:my:c:1']);
+  assert.strictEqual(Model.songKey({ band: 'band:signal-alley' }), 'band:signal-alley');
+  const jam = { title: 'Band:my:c:1:x', artist: 'me', key: 'E', mode: 'minor' };
+  assert.strictEqual(Model.songKey(jam), Model.trackKey(jam), 'a title is never read as a band song');
+});
 test('only a real band song keeps the band queue under Jams, and only when switched on', () => {
   const own = require(shared('tracks-model.js')).trackKey({ title: 'Band: Little Wing', artist: 'me', key: 'E', mode: 'minor' });
   assert.ok(/^band:/.test(own), 'a jam named like this shares the prefix');

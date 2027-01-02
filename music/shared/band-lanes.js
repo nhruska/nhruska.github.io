@@ -94,18 +94,20 @@
     var size = global.ResizeObserver ? new ResizeObserver(function () { seen = ''; wake(); }) : null;
     if (size) size.observe(canvas);
 
+    var drops = [];
     Array.prototype.forEach.call(box.querySelectorAll('.bv-lane'), function (b) {
-      var lane = b.getAttribute('data-lane'), timer = null, held = false, x = 0, y = 0;
+      var lane = b.getAttribute('data-lane'), timer = null, held = false, moved = false, x = 0, y = 0;
       function drop() { clearTimeout(timer); timer = null; }
+      drops.push(drop);
       b.addEventListener('pointerdown', function (e) {
-        drop(); held = false; x = e.clientX; y = e.clientY;
+        drop(); held = moved = false; x = e.clientX; y = e.clientY;
         if (e.button === 0) timer = setTimeout(function () { held = true; o.onSolo(lane); }, HOLD_MS);
       });
-      b.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 12) drop(); });
+      b.addEventListener('pointermove', function (e) { if (Math.abs(e.clientX - x) + Math.abs(e.clientY - y) > 12) { drop(); moved = true; } });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { b.addEventListener(t, drop); });
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      b.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); o.onSolo(lane); } });
-      b.addEventListener('click', function () { if (held) { held = false; return; } o.onMute(lane); });
+      b.addEventListener('keydown', function (e) { held = moved = false; if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); o.onSolo(lane); } });
+      b.addEventListener('click', function () { if (held || moved) { held = moved = false; return; } o.onMute(lane); });
     });
 
     function bar(p) {
@@ -132,7 +134,7 @@
     }
     return {
       bar: bar, refresh: refresh,
-      dispose: function () { gone = true; cancelAnimationFrame(raf); if (eye) eye.disconnect(); if (size) size.disconnect(); }
+      dispose: function () { gone = true; drops.forEach(function (f) { f(); }); cancelAnimationFrame(raf); if (eye) eye.disconnect(); if (size) size.disconnect(); }
     };
   }
 

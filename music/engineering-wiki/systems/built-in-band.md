@@ -132,7 +132,7 @@ the numbered bars, the road.
 | Mix | Length (Short, Song, Jam: starts the song over), End, tempo |
 | Mix, Build and Break | The next section gets bigger, or strips back |
 | Mix, New take | Same chords, new performance, from the next bar |
-| Mix, Style, Arrangement, Bass, Keys, Timing, Energy | Who plays and how. Kept until the song is closed |
+| Mix, Style, Arrangement, Bass, Keys, Timing, Energy | How the band plays. Mutes, solo, Timing and Energy carry to the next song, the rest is per song. Nothing is stored |
 | Mix, Recorded or Simple | Which band. Remembered (`music.bandsound.v1`) |
 | Bar: next, shuffle, x | The same transport the YouTube tracks use |
 
@@ -212,7 +212,10 @@ The sounds and recipes came from outside this repo. Nothing on screen did: every
   Next never leads to a band song. With the switch on, a band song still playing
   while Jams is open is followed by another band song.
 - **A tap on a row plays it, your own songs too.** A song you wrote with chords and no video is
-  played by the band from its row, the setlist and Next, with the switch on or off (`playTarget` in songbook.js).
+  played by the band from its row, the setlist and Next, while the Band switch is on (`playTarget`
+  in songbook.js). Its number or info button opens the chords. With the switch off the row opens
+  the chords, which have their own Play. A song moved to another key keeps its row (`songKey`), and
+  one edited while it plays starts over on the next tap.
 - There is no Edit on a band song: a copy would lose its band.
 - Turning the switch off while the band plays closes the player.
 

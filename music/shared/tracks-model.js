@@ -171,6 +171,12 @@
   // localStorage URL overlay (music.trackUrls.v1) is keyed by a deterministic
   // signature of the immutable descriptive fields. Lowercased + trimmed so a
   // cosmetic whitespace/case diff doesn't orphan an attached url.
+  // The song a list row stands for. A song the player wrote keeps its row when its key
+  // or chords change, though trackKey (which carries the notes) is then another track.
+  function songKey(t) {
+    var k = trackKey(t), own = /^(band:my:.+):[^:]+$/.exec(t && t.band ? k : '');
+    return own ? own[1] : k;
+  }
   function trackKey(t) {
     t = t || {};
     if (t.band) return t.band; // a built-in band song IS its preset, whatever its title or key
@@ -273,7 +279,7 @@
     embedUrl: embedUrl,
     parseYouTubeId: parseYouTubeId,
     mergeTracks: mergeTracks,
-    trackKey: trackKey,
+    trackKey: trackKey, songKey: songKey,
     applyUrlOverlay: applyUrlOverlay,
     jamTrackFromSetup: jamTrackFromSetup,
     LETTER_PC: LETTER_PC,

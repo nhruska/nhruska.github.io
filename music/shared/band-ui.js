@@ -403,9 +403,15 @@
       $('[data-bdpicture]').hidden = !open;
       $('[data-bdlanes]').hidden = frets; $('[data-bdfrets]').hidden = !frets;
       if (frets && open && !neck) neck = Neck().mount($('[data-bdfrets]'), { now: function () { return mineNow; }, icons: o.icons, profile: o.profile, scaleBtn: $('[data-bdscale]'), changed: function () { paintChord(band.position()); } });
-      if (neck) neck.show(frets && open);
+      if (neck) neck.show(frets && open && onScreen);
       lanes.refresh();
     }
+    // In the bar, or scrolled away, the fretboard lets go of its sound.
+    var onScreen = !global.IntersectionObserver, eye = onScreen ? null : new IntersectionObserver(function (list) {
+      onScreen = list[list.length - 1].isIntersecting;
+      if (neck && !gone) paintView();
+    });
+    if (eye) { eye.observe($('[data-band]')); cleanup.push(function () { eye.disconnect(); }); }
     function openMix(open) {
       $('[data-bdpanel]').hidden = !open;
       $('[data-bdmore]').classList.toggle('on', open); $('[data-bdmore]').setAttribute('aria-expanded', String(open));

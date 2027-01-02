@@ -35,6 +35,7 @@
   var parseYouTubeId = TM.parseYouTubeId;
   var mergeTracks = TM.mergeTracks;
   var trackKey = TM.trackKey;
+  var songKey = TM.songKey;
   var applyUrlOverlay = TM.applyUrlOverlay;
   var LETTER_PC = TM.LETTER_PC;
   var noteToPc = TM.noteToPc;
@@ -431,7 +432,7 @@
       refreshMarquee();
       try {
         document.dispatchEvent(new CustomEvent('music:nowplaying', {
-          detail: nowPlaying ? { key: trackKey(nowPlaying), paused: userPaused } : { key: null, paused: false }
+          detail: nowPlaying ? { key: songKey(nowPlaying), paused: userPaused } : { key: null, paused: false }
         }));
       } catch (e) { /* CustomEvent guaranteed on every target browser; belt only */ }
     }
@@ -1702,7 +1703,7 @@
         function onTrackEnd() {
           if (endedFired || !nowPlaying) return;
           endedFired = true;
-          if (advanceCb && advanceCb('next', shuffleOn, trackKey(nowPlaying))) return;
+          if (advanceCb && advanceCb('next', shuffleOn, songKey(nowPlaying))) return;
           paused = true; userPaused = true;
           if (ppBtn) { ppBtn.innerHTML = ICON_PLAY; ppBtn.setAttribute('aria-label', 'Play'); }
           dispatchNowPlaying();
@@ -2544,7 +2545,7 @@
       var prevBtn = elPlayer.querySelector('[data-npprev]');
       var nextBtn = elPlayer.querySelector('[data-npnext]');
       function stepTrack(dir) {
-        if (advanceCb && nowPlaying) advanceCb(dir, shuffleOn, trackKey(nowPlaying));
+        if (advanceCb && nowPlaying) advanceCb(dir, shuffleOn, songKey(nowPlaying));
       }
       if (prevBtn) prevBtn.onclick = function (e) { e.stopPropagation(); stepTrack('prev'); };
       if (nextBtn) nextBtn.onclick = function (e) { e.stopPropagation(); stepTrack('next'); };
@@ -2584,7 +2585,7 @@
         bandCtl = global.BandUI.wire(elPlayer, t, {
           state: function (playing) { if (userPaused === !playing) return; userPaused = !playing; dispatchNowPlaying(); },
           target: bandTarget,
-          end: function () { if (advanceCb) advanceCb('next', shuffleOn, trackKey(t), !!t.score); }
+          end: function () { if (advanceCb) advanceCb('next', shuffleOn, songKey(t), !!t.score); }
         }, { play: !o.cue, section: o.section, occurrence: o.occurrence, practice: o.practice, profile: pack && pack.id, neckClosed: neckClosed, icons: { play: ICON_PLAY, pause: ICON_PAUSE } });
       }
     }
@@ -2895,9 +2896,10 @@
       openStudio: function (t, o) { openStudio(t, o); },
       getTracks: function () { return state.tracks.slice(); },
       // PLAYER-FEEL controller surface: the list rows key their now-playing
-      // state off this ({key: trackKey, paused} | null) and toggle transport
+      // state off this ({key: songKey, take, paused} | null; take is the
+      // exact version, so an edited song starts over instead of resuming the old one) and toggle transport
       // without opening the overlay.
-      nowPlaying: function () { return nowPlaying ? { key: trackKey(nowPlaying), paused: userPaused } : null; },
+      nowPlaying: function () { return nowPlaying ? { key: songKey(nowPlaying), take: nowPlaying.src || trackKey(nowPlaying), paused: userPaused } : null; },
       togglePlay: togglePlayCtl,
       setShuffle: setShuffle,
       // PLAYER-FEEL v3: the tabbar stays live under the expanded Studio sheet.
@@ -2913,7 +2915,7 @@
     compatibleKeys: compatibleKeys, filterTracks: filterTracks, uniqueGenres: uniqueGenres,
     searchQuery: searchQuery, customSearchQuery: customSearchQuery, filterQuery: filterQuery, youtubeSearchUrl: youtubeSearchUrl, tintWheel: tintWheel,
     embedUrl: embedUrl, parseYouTubeId: parseYouTubeId, mergeTracks: mergeTracks,
-    trackKey: trackKey, applyUrlOverlay: applyUrlOverlay,
+    trackKey: trackKey, songKey: songKey, applyUrlOverlay: applyUrlOverlay,
     notesToPcs: notesToPcs, normMode: normMode, resolveScaleMode: resolveScaleMode,
     studioTheory: studioTheory, migrateUrls: migrateUrls, keyLabelFor: keyLabelFor, mount: mount,
     whynoteText: whynoteText, whynoteBanner: whynoteBanner,
