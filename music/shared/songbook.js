@@ -1069,7 +1069,7 @@
         recs = STATE.setlist.map(songById).filter(Boolean);
       } else {
         buildRepertoire();
-        recs = libraryFilter(global.Repertoire, REPERTOIRE, { q: STATE.search, genre: STATE.genre, key: STATE.key, mine: STATE.mineOnly });
+        recs = songsSeg === 'band' ? REPERTOIRE.slice() : libraryFilter(global.Repertoire, REPERTOIRE, { q: STATE.search, genre: STATE.genre, key: STATE.key, mine: STATE.mineOnly });
         if (bandQueue()) recs = recs.filter(inBandView);
         else if (songsSeg === 'jams') recs = recs.filter(inJams);
       }
@@ -1114,7 +1114,7 @@
     function refreshNowPlaying(detail) {
       var key = detail && detail.key;
       var paused = !!(detail && detail.paused);
-      [el.songsList, el.setBody].forEach(function (host) {
+      [el.songsList, el.setBody, el.homeTop].forEach(function (host) {
         if (!host) return;
         host.querySelectorAll('[data-npkey]').forEach(function (row) {
           var on = !!key && row.getAttribute('data-npkey') === key;
@@ -1126,7 +1126,7 @@
         });
       });
     }
-    document.addEventListener('music:nowplaying', function (e) { refreshNowPlaying(e.detail || {}); });
+    document.addEventListener('music:nowplaying', function (e) { refreshNowPlaying(e.detail || {}); paintHero(); });
     // Display-only record override shared by EVERY ListItem render site (library
     // + setlist - codex #91 caught the setlist rendering raw records):
     // - artist sentinel 'search' (tracks.json placeholder = "resolve via search")
@@ -1152,6 +1152,8 @@
     // dismisses it, Notables persists that forever and this stays a no-op.
     var firstrunBannerEl = null;
     function renderFirstrunNotable() {
+      if (firstrunBannerEl) firstrunBannerEl.hidden = songsSeg === 'band';
+      if (songsSeg === 'band') return; // Home says what to do by itself
       if (firstrunBannerEl || !el.libSongs || !el.songsList || !global.Notables) return;
       if (!firstrunShouldRender(global.Notables)) return; // dismissed, or slot held elsewhere - skip silently
       var banner = global.Notables.renderBanner({
@@ -1178,8 +1180,9 @@
     // UAT 2026-08-09: Jams is the DEFAULT view - the app opens on what you can
     // PLAY (the music-player identity), All is one tap away. Pairs with the
     // Jams-first segment order in play/index.html.
-    var songsSeg = 'jams';
-    // The built-in band's own view: its songs, all of them or one station.
+    // With the band on, Songs opens on Home instead: play an original, write your
+    // own, your songs, then a YouTube playlist. In code its segment is 'band'.
+    var songsSeg = bandOn() ? 'band' : 'jams';
     var bandStation = null, bandBag = null;
     function inBandView(rec) { return !!rec.band && global.BandUI.inStation(rec, bandStation); }
     function renderBandBar() {
@@ -1189,6 +1192,68 @@
         if (setShuffleCb) setShuffleCb(true);
         playNeighbor('next', true, nowKey()); // never the one already playing
       }, global.Tracks && global.Tracks.ICON_SHUFFLE);
+    }
+    /* ---- Home: what leads the band's view (wiki systems/songs-home.md) ---- */
+    var HOME_MINE = 3;
+    // Songs the player wrote, newest first. A copy of a catalog song is not one.
+    function mySongs() {
+      return customSongs.filter(function (c) { return !c.forkOf && hasChordSheet(songById(c.id)); }).reverse()
+        .map(function (c) { return REPERTOIRE.filter(function (r) { return r.id === c.id; })[0]; }).filter(Boolean);
+    }
+    function homeBtn(id, cls, text, fn) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = id; b.className = cls; b.textContent = text; b.onclick = fn;
+      return b;
+    }
+    function homeLabel(text) {
+      var h = document.createElement('h2'); h.className = 'setLbl homeLbl'; h.textContent = text;
+      return h;
+    }
+    function renderHome() {
+      if (!el.homeTop) return;
+      el.homeTop.hidden = songsSeg !== 'band';
+      el.homeTop.innerHTML = '';
+      if (el.homeTop.hidden) return;
+      var mine = mySongs();
+      if (mine.length) {
+        var own = document.createElement('div'), head = document.createElement('div');
+        own.className = 'homeMine'; head.className = 'homeRow';
+        head.appendChild(homeLabel('Your songs'));
+        if (mine.length > HOME_MINE) head.appendChild(homeBtn('homeAllMine', 'chip', 'All ' + mine.length, function () {
+          clearAllFilters(); STATE.mineOnly = true; renderFilterChips(); setSongsSeg('all');
+        }));
+        own.appendChild(head);
+        mine.slice(0, HOME_MINE).forEach(function (rec) { own.appendChild(songRow(rec)); });
+        el.homeTop.appendChild(own);
+      } else {
+        var first = songById(global.BandUI.songs()[0].id), hero = document.createElement('button');
+        hero.type = 'button'; hero.id = 'homeHero'; hero.className = 'homeHero';
+        hero.setAttribute('data-npkey', npKeyFor(first));
+        hero.innerHTML = '<span class="homeDisc" aria-hidden="true"></span><span class="homeWords"><b></b><span></span></span>';
+        hero.querySelector('b').textContent = first.t;
+        hero.querySelector('.homeWords span').textContent = first.genre + ', ' + first.bpm + ' bpm. A full band, one tap.';
+        hero.onclick = function () { repertoireAction(first); };
+        el.homeTop.appendChild(hero);
+      }
+      var acts = document.createElement('div'); acts.className = 'homeRow homeActs';
+      acts.appendChild(homeBtn('homeWrite', 'btn red', songSections.length ? 'Back to your song' : 'Write your own song', function () {
+        switchTab('compose'); setComposeMode('song');
+      }));
+      acts.appendChild(homeBtn('homeImport', 'btn ghost', 'YouTube playlist', function () { openAddForm({ playlist: true }); }));
+      acts.lastChild.setAttribute('aria-label', 'Import a YouTube playlist');
+      el.homeTop.appendChild(acts);
+      el.homeTop.appendChild(homeLabel('Originals'));
+      paintHero();
+      var np = getNowPlayingCb ? getNowPlayingCb() : null;
+      refreshNowPlaying(np ? { key: np.key, paused: np.paused } : {});
+    }
+    // The big button says what a tap does now: play, or pause what it started.
+    function paintHero() {
+      var hero = el.homeTop && el.homeTop.querySelector('.homeHero');
+      if (!hero) return;
+      var np = getNowPlayingCb ? getNowPlayingCb() : null, on = !!np && np.key === hero.getAttribute('data-npkey') && !np.paused;
+      hero.querySelector('.homeDisc').innerHTML = global.Tracks ? (on ? global.Tracks.ICON_PAUSE : global.Tracks.ICON_PLAY) : '';
+      hero.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + hero.querySelector('b').textContent);
     }
     function setBandStation(slug) { bandStation = slug; renderBandBar(); renderSongs(); }
     // A tapped chord whose recordings are still on the way, or did not come (band-neck.js).
@@ -1203,7 +1268,12 @@
       applySongsSeg();
       if (songsSeg === 'set') renderSetlist(); else renderSongs();
     });
+    function paintContext(name) {
+      var text = name === 'library' && songsSeg === 'band' && CONTEXTS.home || CONTEXTS[name];
+      if (el.ctxLine && text != null) el.ctxLine.textContent = text;
+    }
     function applySongsSeg() {
+      if (!currentTab || currentTab === 'library') paintContext('library');
       var isSet = songsSeg === 'set';
       // UAT 2026-08-08: Jams = the playable subset ("they can be played! it's
       // like the ones that can't are broken"). A VIEW of the All list (same
@@ -1215,7 +1285,8 @@
       renderBandBar();
       if (el.segSet) { el.segSet.classList.toggle('on', isSet); el.segSet.setAttribute('aria-selected', String(isSet)); }
       // Chrome swaps wholesale: a setlist is hand-ordered, not searched.
-      if (el.segAllChrome) el.segAllChrome.hidden = isSet;
+      if (el.segAllChrome) el.segAllChrome.hidden = isSet || songsSeg === 'band'; // Home has no search: All holds every song
+      if (songsSeg === 'band' && el.filterSheet && !el.filterSheet.hidden) openFilterSheet(false);
       if (el.libSongs) el.libSongs.hidden = isSet;
       if (el.libSet) el.libSet.hidden = !isSet;
       // The setlist head row (count + Clear + Start) belongs to the Setlist
@@ -1236,6 +1307,72 @@
       if (seg === 'set') renderSetlist(); else renderSongs();
     }
 
+    // One song as a row of the library, with everything a tap on it does.
+    function songRow(rec) {
+      var sid = rec.id;
+      // only chord-sheet items can join a setlist; a pure/video-only track (no
+      // seq) can't - it would later crash s.seq.map in Perform. songById alone
+      // is insufficient: a seq-less custom track has an id too.
+      var hasSheet = sid != null && hasChordSheet(songById(sid));
+      // S-SETADD-KEYSEED: a row with no sheet but a known key gets a LIVE + that
+      // seeds one chord (below) instead of the S-SETADD-EVIDENT ghost - the
+      // ghost is reserved for rows with NEITHER (addAffordance decides).
+      var state = sid == null ? 'blocked' : addAffordance(rec, hasSheet);
+      var canAdd = state !== 'blocked';
+      var inSet = state === 'add' && STATE.setlist.indexOf(sid) >= 0;
+      // SSOT: one shared renderer for every Repertoire / Set item (shared/list-item.js).
+      // SONGS-MERGE phase 1, the rule that removes the confusion: a row's
+      // affordances derive from what is TRUE of the song (is it in the set,
+      // and where), NOT from which view you happen to be standing in. So an
+      // in-setlist song shows its POSITION and its remove handle here in the
+      // All view too - "is this in my set, and where?" stops requiring a
+      // trip to another screen.
+      //
+      // Deliberately NOT the grip: reorder is only meaningful where the
+      // order is the content. In a searched/filtered list a drag handle
+      // would reorder against an order that isn't on screen - an affordance
+      // that lies. #songsList hides it in CSS; the Setlist view keeps it.
+      var setIdx = sid == null ? -1 : STATE.setlist.indexOf(sid);
+      var npNow = getNowPlayingCb ? getNowPlayingCb() : null;
+      var npKey = npKeyFor(rec);
+      var node = global.ListItem.render(displayRecFor(rec), {
+        // Stays segment:'library' deliberately. An earlier cut rendered in-set
+        // rows here as 'set' rows - which gave them the setlist's red remove
+        // handle. In a list of ALL songs that reads as "delete this song",
+        // not "take it out of tonight's set": the same glyph means something
+        // different depending on what the list IS. The existing check-mark
+        // toggle already says "in set, tap to take it out" unambiguously, so
+        // only the POSITION is borrowed from the set view.
+        segment: 'library',
+        position: setIdx >= 0 ? setIdx + 1 : null,
+        inSet: inSet,
+        // UAT 2026-08-08 (batch 4, "make row tap anywhere play"): a body tap
+        // PLAYS a playable row (same transport/startMini routing as the ▶
+        // glyph); the leading chip is the details door. Videoless rows keep
+        // body = details (there is nothing to play).
+        onActivate: npKey != null
+          ? function () { repertoireAction(rec); }
+          : function () { openRepertoireItem(rec); },
+        onLead: function () { openRepertoireItem(rec); },
+        onAdd: state === 'add' ? function () { toggleSet(sid); }
+          : state === 'seed' ? function () { seedKeyChordAndAdd(rec); }
+          : null,
+        // Operator UAT 2026-07-12: a silently missing + reads as broken ("feels
+        // like something is broken"). The ghost + names the limitation at the
+        // primitive; tapping teaches the fix path (add chords via edit). Only
+        // rows with neither a sheet nor a key still get it (S-SETADD-EVIDENT #249).
+        addBlockedReason: canAdd ? null : 'No chords yet - can\'t join a setlist',
+        onAddBlocked: canAdd ? null : function () {
+          showToast('No chords on this track yet - edit it and add a progression to use it in a setlist.');
+        },
+        nowPlaying: npNow != null && npKey != null && npNow.key === npKey,
+        nowPaused: !!(npNow && npNow.paused)
+      });
+      if (npKey) node.setAttribute('data-npkey', npKey);
+      if (sid != null) node.setAttribute('data-sid', sid);
+      if (sid != null && String(sid) === deskOpenId()) node.classList.add('isOpen');
+      return node;
+    }
     function renderSongs() {
       if (!el.songsList) return;
       // Compose calling this right after a save happens while the Library
@@ -1248,7 +1385,8 @@
       var visible = !!el.songsList.offsetParent;
       renderFirstrunNotable();
       buildRepertoire();
-      var filtered = libraryFilter(global.Repertoire, REPERTOIRE, { q: STATE.search, genre: STATE.genre, key: STATE.key, mine: STATE.mineOnly });
+      renderHome();
+      var filtered = songsSeg === 'band' ? REPERTOIRE.slice() : libraryFilter(global.Repertoire, REPERTOIRE, { q: STATE.search, genre: STATE.genre, key: STATE.key, mine: STATE.mineOnly });
       // UAT 2026-08-08: the Jams segment keeps ONLY playable rows - npKeyFor is
       // the same predicate that decides whether a row can light up as
       // now-playing (studio target with a video), so "in Jams" and "can play"
@@ -1292,74 +1430,13 @@
       }
       el.songsList.innerHTML = '';
       var justSavedEl = null;
-      filtered.forEach(function (rec) {
-        var sid = rec.id;
-        // only chord-sheet items can join a setlist; a pure/video-only track (no
-        // seq) can't - it would later crash s.seq.map in Perform. songById alone
-        // is insufficient: a seq-less custom track has an id too.
-        var hasSheet = sid != null && hasChordSheet(songById(sid));
-        // S-SETADD-KEYSEED: a row with no sheet but a known key gets a LIVE + that
-        // seeds one chord (below) instead of the S-SETADD-EVIDENT ghost - the
-        // ghost is reserved for rows with NEITHER (addAffordance decides).
-        var state = sid == null ? 'blocked' : addAffordance(rec, hasSheet);
-        var canAdd = state !== 'blocked';
-        var inSet = state === 'add' && STATE.setlist.indexOf(sid) >= 0;
-        // SSOT: one shared renderer for every Repertoire / Set item (shared/list-item.js).
-        // SONGS-MERGE phase 1, the rule that removes the confusion: a row's
-        // affordances derive from what is TRUE of the song (is it in the set,
-        // and where), NOT from which view you happen to be standing in. So an
-        // in-setlist song shows its POSITION and its remove handle here in the
-        // All view too - "is this in my set, and where?" stops requiring a
-        // trip to another screen.
-        //
-        // Deliberately NOT the grip: reorder is only meaningful where the
-        // order is the content. In a searched/filtered list a drag handle
-        // would reorder against an order that isn't on screen - an affordance
-        // that lies. #songsList hides it in CSS; the Setlist view keeps it.
-        var setIdx = sid == null ? -1 : STATE.setlist.indexOf(sid);
-        var npNow = getNowPlayingCb ? getNowPlayingCb() : null;
-        var npKey = npKeyFor(rec);
-        var node = global.ListItem.render(displayRecFor(rec), {
-          // Stays segment:'library' deliberately. An earlier cut rendered in-set
-          // rows here as 'set' rows - which gave them the setlist's red remove
-          // handle. In a list of ALL songs that reads as "delete this song",
-          // not "take it out of tonight's set": the same glyph means something
-          // different depending on what the list IS. The existing check-mark
-          // toggle already says "in set, tap to take it out" unambiguously, so
-          // only the POSITION is borrowed from the set view.
-          segment: 'library',
-          position: setIdx >= 0 ? setIdx + 1 : null,
-          inSet: inSet,
-          // UAT 2026-08-08 (batch 4, "make row tap anywhere play"): a body tap
-          // PLAYS a playable row (same transport/startMini routing as the ▶
-          // glyph); the leading chip is the details door. Videoless rows keep
-          // body = details (there is nothing to play).
-          onActivate: npKey != null
-            ? function () { repertoireAction(rec); }
-            : function () { openRepertoireItem(rec); },
-          onLead: function () { openRepertoireItem(rec); },
-          onAdd: state === 'add' ? function () { toggleSet(sid); }
-            : state === 'seed' ? function () { seedKeyChordAndAdd(rec); }
-            : null,
-          // Operator UAT 2026-07-12: a silently missing + reads as broken ("feels
-          // like something is broken"). The ghost + names the limitation at the
-          // primitive; tapping teaches the fix path (add chords via edit). Only
-          // rows with neither a sheet nor a key still get it (S-SETADD-EVIDENT #249).
-          addBlockedReason: canAdd ? null : 'No chords yet - can\'t join a setlist',
-          onAddBlocked: canAdd ? null : function () {
-            showToast('No chords on this track yet - edit it and add a progression to use it in a setlist.');
-          },
-          nowPlaying: npNow != null && npKey != null && npNow.key === npKey,
-          nowPaused: !!(npNow && npNow.paused)
-        });
-        if (npKey) node.setAttribute('data-npkey', npKey);
-        if (sid != null) node.setAttribute('data-sid', sid);
-        if (sid != null && String(sid) === deskOpenId()) node.classList.add('isOpen');
-        el.songsList.appendChild(node);
-        if (pendingHighlightId != null && sid === pendingHighlightId) justSavedEl = node;
-        if (pendingHighlightExtra.length && sid != null && pendingHighlightExtra.indexOf(sid) >= 0) node.classList.add('justSaved');
+      filtered.forEach(function (rec) { el.songsList.appendChild(songRow(rec)); });
+      if (pendingHighlightId != null) justSavedEl = el.libSongs.querySelector('[data-sid="' + CSS.escape(String(pendingHighlightId)) + '"]');
+      pendingHighlightExtra.forEach(function (id) {
+        var row = el.libSongs.querySelector('[data-sid="' + CSS.escape(String(id)) + '"]');
+        if (row) row.classList.add('justSaved');
       });
-      if (el.libCount) el.libCount.textContent = filtered.length + ' of ' + REPERTOIRE.length;
+      if (el.libCount) el.libCount.textContent = songsSeg === 'band' ? '' : filtered.length + ' of ' + REPERTOIRE.length;
       // Post-save discoverability (B3 pilot UAT: "after saving, it's hidden near
       // the bottom of the library's song list") - scroll the new row into view
       // and give it a brief accent pulse (CSS handles the ~2s fade) so it's
@@ -1502,7 +1579,8 @@
       }
       if (!STATE.current || !songById(STATE.current.id)) {
         var last = songById(loadLast());
-        STATE.current = hasChordSheet(last) ? last : ALLSONGS.filter(hasChordSheet)[0] || null;
+        var lead = songsSeg === 'band' ? songById(global.BandUI.songs()[0].id) : null;
+        STATE.current = hasChordSheet(last) ? last : lead || ALLSONGS.filter(hasChordSheet)[0] || null;
         STATE.transpose = 0;
       }
       if (STATE.current) { QUEUE.set([STATE.current.id]); deskShowSong(STATE.current); }
@@ -1510,7 +1588,7 @@
     function deskOpenId() { return deskOn() && global.Desk.mid() === 'song' && STATE.current ? String(STATE.current.id) : null; }
     function deskMarkOpen() {
       var id = deskOpenId();
-      [el.songsList, el.setBody].forEach(function (host) {
+      [el.songsList, el.setBody, el.homeTop].forEach(function (host) {
         if (!host || !host.querySelectorAll) return;
         host.querySelectorAll('[data-sid]').forEach(function (r) { r.classList.toggle('isOpen', id != null && r.getAttribute('data-sid') === id); });
       });
@@ -1565,7 +1643,7 @@
         }
         e.preventDefault();
         if (act === 'playPause') { if (getNowPlayingCb && getNowPlayingCb() && togglePlayCb) togglePlayCb(); }
-        else if (act === 'search') { if (songsSeg === 'set') setSongsSeg('all'); openFilterSheet(true); if (el.search) { el.search.focus(); el.search.select(); } }
+        else if (act === 'search') { if (songsSeg === 'set' || songsSeg === 'band') setSongsSeg('all'); openFilterSheet(true); if (el.search) { el.search.focus(); el.search.select(); } }
         else deskStep(act === 'next' ? 1 : -1);
       }, true);
     }
@@ -6923,10 +7001,10 @@
       saveSongSections();
     })();
     // ---- M2 Add/Edit form entry points ----
-    function openAddForm() {
+    function openAddForm(o) {
       if (!repForm) return;
       repForm.open({
-        mode: 'create',
+        mode: 'create', playlist: !!(o && o.playlist),
         onSave: function (f) { createCustomItem(f); },
         // Playlist import (M-PLAYLIST-IMPORT): the form's import panel hands
         // back { entries, skipped, total }; entries batch-save through ONE
@@ -6954,6 +7032,7 @@
             pendingHighlightId = made[0].id;
             pendingHighlightExtra = made.slice(1).map(function (cs) { return cs.id; });
             if (songsSeg === 'set') setSongsSeg('all');
+            else if (songsSeg === 'band') setSongsSeg('jams'); // videos live there, not on Home
             if (STATE.search || STATE.genre !== 'all' || STATE.key !== 'all' || STATE.mineOnly) clearAllFilters();
             else renderSongs();
           }
@@ -7074,7 +7153,7 @@
         }
       });
     }
-    if (el.addBtn) el.addBtn.onclick = openAddForm;
+    if (el.addBtn) el.addBtn.onclick = function () { openAddForm(); };
     // S-SONG-MODE UAT-2: extracted from the cClear handler verbatim so the Song
     // canvas's "Build the chords" can start a genuinely FRESH section through
     // the exact same guarded path (snapshot -> clear -> re-render -> Undo
@@ -7324,7 +7403,8 @@
       if (name !== 'compose') invalidateClearUndo();
       var viewEl = document.getElementById('view');
       if (viewEl) viewEl.scrollTop = 0;
-      if (el.ctxLine && CONTEXTS[name] != null) el.ctxLine.textContent = CONTEXTS[name];
+      paintContext(name);
+      if (name === 'library') renderHome(); // a song written in Compose since, or a draft to go back to
       if (pack && typeof pack.onSwitchTab === 'function') pack.onSwitchTab(name);
       // M-GUIDANCE: fires on EVERY tab render, including the initial tab
       // restore at boot (not just button-click switches) - play/index.html's
@@ -7393,7 +7473,7 @@
     renderSetlist();
     // Library is the default-shown screen; set its context line (the tab-restore
     // below overwrites it when a saved non-library tab is reopened).
-    if (el.ctxLine && CONTEXTS['library'] != null) el.ctxLine.textContent = CONTEXTS['library'];
+    paintContext('library');
     buildGrid();
     buildKeyPicker();
     renderKeyView();

@@ -142,6 +142,7 @@ Source: [docs/plans/ux-sprint-1-20260703.md](../../docs/plans/ux-sprint-1-202607
 | D-SONG-PLAYERS | Songs people write in Pop and Rock have players of their own, which strike every chord on its beat and strum whole chords, and a half-bar chord is struck where it starts in every style. The source's Groove and Jam, which they had before, sit behind the beat on purpose and made a plain four-chord song sound wrong. The source's eleven styles are not tuned | operator report 2027-01-02 (PR #404) | song-recipes |
 | D-SONG-RECIPES | A new song never starts from a question. Style, key, tempo and song form are chosen already, a tap writes the whole song and a tap plays it on the built-in band. The app rewrites only the sections it wrote. A suggestion is added in one tap instead of filling the chord strip first | operator ask 2027-01-01 with a screenshot of F minor suggestions in a D minor song (PR #402) | song-recipes |
 | D-SONG-BOARD | The song view is one screen for building, hearing, changing and soloing: the Board on phones, the Timeline on laptops and tablets. A saved song saves itself, and a chord change never loses a word of it | operator pick 2027-01-02, from three prototypes | song-board |
+| D-TRACKS-FIRST | Making and playing your own tracks is the main feature. The first screen offers, in order, an original song, writing your own, the songs you wrote, then a YouTube playlist. It shows while the built-in band is on | operator direction 2027-01-02 | songs-home |
 
 ## Related
 

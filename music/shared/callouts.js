@@ -48,6 +48,11 @@
         { sel: '#segSet', text: 'Your setlist lives here - Start plays it hands-free' }
       ]
     },
+    // The same tab when it opens on Home (the band is on).
+    home: {
+      primary: { sel: '#homeWrite', text: 'Your turn - write a song and the band plays it' },
+      secondary: []
+    },
     compose: {
       // The build grid is empty on first open (0 height); the suggested chords
       // are the one-tap way in - that's the first job.
@@ -262,7 +267,7 @@
     opts = opts || {};
     var doc = global.document;
     if (!doc) return false;
-    var cfg = CONFIG[tab];
+    var cfg = CONFIG[tab === 'library' && doc.querySelector('#segBand.on') ? 'home' : tab];
     if (!cfg) return false;
     if (!opts.force && shownFor(tab)) return false;
 

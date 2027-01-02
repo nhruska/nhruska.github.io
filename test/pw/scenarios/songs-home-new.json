@@ -1,0 +1,173 @@
+{
+  "name": "songs-home-new",
+  "note": "A first visit with the band on: the tour ends in an original song, and Songs opens on Home - play an original, write your own, a YouTube playlist, then the originals. One tap plays, one tap writes a whole song and one more plays it.",
+  "firstRun": true,
+  "seed": {
+    "music.band.v1": "1"
+  },
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "waitFor",
+      "selector": "#wNext",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "evalAssert",
+      "label": "the tour promises a song with a band, and still fits one screen",
+      "js": "(function(){var c=document.querySelector('.welcomeCard').getBoundingClientRect(),p=document.getElementById('wPanels');return /full band/.test(p.textContent)&&!/backing track/.test(p.textContent)&&c.top>=0&&c.bottom<=innerHeight+1&&p.scrollHeight<=p.clientHeight+2;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#wNext"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "waitFor",
+      "selector": ".bt-player.studio:not(.mini) .bt-st-head",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "evalAssert",
+      "label": "it ends in an original song, no video, waiting for Play after the reload",
+      "js": "/Signal Alley/.test(document.querySelector('.bt-player').textContent)&&!document.querySelector('.bt-player iframe')&&!!document.querySelector('.bt-player [data-band]')&&document.querySelector('.bt-player [data-nppp]').getAttribute('aria-label')==='Play'&&localStorage.getItem('music.welcomeJam.v1')===null"
+    },
+    {
+      "action": "screenshot",
+      "name": "home-tour-ends-in-original"
+    },
+    {
+      "action": "tap",
+      "selector": ".bt-st-back"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".coLayer",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "evalAssert",
+      "label": "the tip points at writing a song",
+      "js": "/write a song/.test(document.querySelector('.coLayer').textContent)&&window.Callouts.shownFor('library')"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "Songs opened on Home, first in the row, and its line says so",
+      "js": "(function(){var h=document.getElementById('segBand'),j=document.getElementById('segJams');return h.classList.contains('on')&&h.textContent==='Home'&&h.getAttribute('aria-selected')==='true'&&!j.classList.contains('on')&&!!(h.compareDocumentPosition(j)&4)&&/write your own/.test(document.getElementById('ctxLine').textContent);})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "in order, above the fold: play an original, write your own, YouTube, then at least three originals",
+      "js": "(function(){function y(s){return document.querySelector(s).getBoundingClientRect();}var h=y('#homeHero'),w=y('#homeWrite'),i=y('#homeImport'),b=y('#bandBar'),bar=y('.tabbar').top,rows=[].filter.call(document.querySelectorAll('#songsList .listItem'),function(r){return r.getBoundingClientRect().bottom<=bar;}).length;return h.bottom<=w.top&&w.left<i.left&&w.bottom<=b.top&&rows>=3&&h.height>=44&&w.height>=44&&i.height>=44&&!document.querySelector('.homeMine')&&document.documentElement.scrollWidth<=innerWidth;})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "home-new-user"
+    },
+    {
+      "action": "tap",
+      "selector": "#homeHero"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "one tap plays it in the bar, and the button turns into Pause",
+      "js": "!!document.querySelector('.bt-player.mini')&&document.getElementById('homeHero').getAttribute('aria-label')==='Pause Signal Alley'&&document.getElementById('homeHero').classList.contains('isPlaying')&&document.querySelector('#songsList [data-sid=\"band:signal-alley\"]').classList.contains('isPlaying')"
+    },
+    {
+      "action": "tap",
+      "selector": "#homeHero"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "a second tap pauses",
+      "js": "document.getElementById('homeHero').getAttribute('aria-label')==='Play Signal Alley'"
+    },
+    {
+      "action": "tap",
+      "selector": "#homeWrite"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "waitFor",
+      "selector": "#songWriteBtn",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "evalAssert",
+      "label": "Write your own opens the song page, ready to write",
+      "js": "document.documentElement.getAttribute('data-tab')==='compose'&&document.getElementById('songWriteBtn').offsetWidth>0"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 800
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "two more taps: a whole song, playing",
+      "js": "!!document.querySelector('.bt-player.mini')&&/New song/.test(document.querySelector('.bt-player').textContent)"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "back on Home the button leads back to that song",
+      "js": "document.getElementById('homeWrite').textContent==='Back to your song'"
+    },
+    {
+      "action": "tap",
+      "selector": "#homeImport"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "YouTube playlist opens the import itself, not the blank form",
+      "js": "(function(){var p=document.querySelector('[data-pli-panel]');return !!p&&!p.hidden&&document.activeElement===p.querySelector('[data-pli-url]');})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "home-import"
+    }
+  ]
+}

@@ -156,3 +156,21 @@
 .bandBar .chips{padding-bottom:0;}
 /* Wide screens have no sheet to open: the panel heads the side column. */
 .desk[data-tab="library"] .bt-player.studio.mini .bt-st-stage > .bd{--bv-h:clamp(150px,calc(100dvh - 620px),300px);display:flex;margin:0 0 var(--k-gap);padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);}
+
+/* Home (songs-home.md): what leads the Songs tab while the band is on. */
+.homeTop{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;}
+.homeTop[hidden]{display:none;}
+.homeTop > *{flex:1 1 280px;min-width:0;}
+.homeTop > .homeMine,.homeTop > .homeLbl{flex-basis:100%;}
+.homeRow{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.homeMine{display:flex;flex-direction:column;gap:9px;}
+.homeLbl{margin:4px 0 0;}
+.homeActs .btn{padding-left:8px;padding-right:8px;}
+.homeActs #homeWrite{flex-grow:1.4;}
+.homeHero{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--accent-dim);border-radius:var(--r-card);background:var(--accent-deep);color:var(--txt);font-family:inherit;text-align:left;cursor:pointer;}
+.homeHero:active{transform:scale(.98);}
+.homeDisc{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--on-accent);}
+.homeDisc svg{width:26px;height:26px;}
+.homeWords{min-width:0;display:flex;flex-direction:column;gap:2px;}
+.homeWords b{font-size:1.12rem;line-height:1.16;letter-spacing:-.01em;}
+.homeWords span{font-size:.79rem;line-height:1.35;color:var(--txt-soft);}

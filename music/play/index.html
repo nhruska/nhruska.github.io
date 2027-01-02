@@ -92,9 +92,11 @@
              UAT 2026-08-09: Jams LEADS and is the DEFAULT segment (songbook's
              songsSeg boots 'jams') - the app opens on what you can PLAY; the
              tour lands new users jamming a backing track immediately. -->
+        <!-- Home leads while the built-in band is on (songs-home.md), and is hidden
+             while it is off. In code it is the band segment. -->
+        <button type="button" id="segBand" data-seg="band" role="tab" aria-selected="false" hidden>Home</button>
         <button type="button" class="on" id="segJams" data-seg="jams" role="tab" aria-selected="true">Jams</button>
         <button type="button" id="segAll" data-seg="all" role="tab" aria-selected="false">All</button>
-        <button type="button" id="segBand" data-seg="band" role="tab" aria-selected="false" hidden>Band</button>
         <button type="button" id="segSet" data-seg="set" role="tab" aria-selected="false">Setlist<span class="segCount" id="segSetCount" hidden></span></button>
       </div>
       <!-- ALL-view chrome. A setlist is hand-ordered, not searched or filtered,
@@ -134,6 +136,7 @@
         <button class="btn red" id="performBtn" title="Start performance">Start</button></div>
       <!-- Repertoire list (merged songs + tracks) -->
       <div class="libSongs" id="libSongs">
+        <div class="homeTop" id="homeTop" hidden></div>
         <div class="bandBar" id="bandBar" hidden></div>
         <div class="songs" id="songsList"></div>
         <div class="libCount" id="libCount"></div>
@@ -322,7 +325,7 @@
         <p class="wOffline"><span class="wOfflineDot" aria-hidden="true"></span>Works fully offline - everything lives on this device, no account needed.</p>
         <p class="wLead"><b>What are you playing?</b></p>
         <div id="wInstList" role="radiogroup" aria-label="Instrument"></div>
-        <p class="wLead">Tap <b>Start playing</b> and a backing track starts - grab your instrument and jam.</p>
+        <p class="wLead" id="wPromise">Tap <b>Start playing</b> and a backing track starts - grab your instrument and jam.</p>
       </section>
     </div>
     <div class="wFoot"><button class="btn red" id="wNext" type="button">Start playing</button></div>
@@ -381,7 +384,7 @@
           <!-- The built-in band (band-ui.js). Storage: music.band.v1. -->
           <div class="setLbl" id="bandLbl">Built-in band</div>
           <div class="themeSeg" id="bandSeg" role="radiogroup" aria-labelledby="bandLbl"></div>
-          <p class="setHint">Adds a Band list to Songs: 50 practice songs with real recorded instruments and no video. Turning it on downloads the instruments once (about 12 MB). After that it works with no connection. Publishing a recording with the sampled piano in it? Add the piano credit to your track. <a href="../shared/band-pack/v1/CREDITS.txt" target="_blank" rel="noopener">Who recorded the instruments</a></p>
+          <p class="setHint">Opens Songs on a Home list: 50 original songs with real recorded instruments and no video. Turning it on downloads the instruments once (about 12 MB). After that it works with no connection. Publishing a recording with the sampled piano in it? Add the piano credit to your track. <a href="../shared/band-pack/v1/CREDITS.txt" target="_blank" rel="noopener">Who recorded the instruments</a></p>
           <button class="setAction" id="bandCreditBtn" type="button"><span class="saLbl">Copy the piano credit</span></button>
         </div>
       </section>
@@ -653,7 +656,7 @@
   // one orienting sentence (verb-first, name the action the user came to do).
   // The engine's contexts/ctxLine machinery renders it; the tour's map panel is
   // the long-form orientation.
-  var CONTEXTS_BASE = { library: 'Tap a jam to play it - All has the whole songbook', compose: 'Build chord progressions and songs', tracks: 'Find a track in your key', practice: 'Play along with the chords and words', jam: 'Your songs, show-ready - hit Start to perform', drill: 'Short drills that bring back what you miss' };
+  var CONTEXTS_BASE = { library: 'Tap a jam to play it - All has the whole songbook', home: 'Play a song, or write your own', compose: 'Build chord progressions and songs', tracks: 'Find a track in your key', practice: 'Play along with the chords and words', jam: 'Your songs, show-ready - hit Start to perform', drill: 'Short drills that bring back what you miss' };
   var TAB_LABELS = { library: 'Songs', compose: 'Compose', tune: 'Tune', tracks: 'Tracks', practice: 'Song', drill: 'Practice' };
   window.addEventListener('music:tab-shown', function (ev) {
     var pill = document.getElementById('tabPill');
@@ -768,6 +771,8 @@
       } catch (e) { return; }
     }
     var ov = document.getElementById('welcomeOv'); if (!ov) return;
+    // With the band on the tour ends in an original song, not in a video.
+    if (window.BandUI && BandUI.on()) document.getElementById('wPromise').innerHTML = 'Tap <b>Start playing</b> to open your first song - a full band is ready to play with you.';
     var panels = document.getElementById('wPanels'), dotsEl = document.getElementById('wDots');
     var nextBtn = document.getElementById('wNext'), skipBtn = document.getElementById('welcomeSkip');
     var instList = document.getElementById('wInstList'), lvlList = document.getElementById('wLevelList');
@@ -989,8 +994,13 @@
           })[0];
         };
         var ft = pick('welcome') || pick('featured');
-        if (!ft) return false;
-        tracksCtl.openStudio(ft);
+        if (window.BandUI && BandUI.on()) {
+          // An original, playing at once when a tap brought us here. After a
+          // reload there was none, so it waits for Play.
+          var tapped = navigator.userActivation && navigator.userActivation.isActive;
+          tracksCtl.openStudio(BandUI.songs()[0], { cue: !tapped });
+        } else if (ft) tracksCtl.openStudio(ft);
+        else return false;
         // tracks.js dispatches music:nowplaying on DOCUMENT (non-bubbling) -
         // a window listener would never hear it.
         var armed = function () {
@@ -1057,7 +1067,7 @@
         setBody: el('setBody'), setBar: el('setBar'), setCount: el('setCount'), setClear: el('setClear'), setMore: el('setMore'), setMenu: el('setMenu'), performBtn: el('performBtn'),
         // SONGS-MERGE phase 1: the segmented All|Setlist switch and the two
         // chrome blocks it swaps (search+filters vs the setlist head row).
-        songsSeg: el('songsSeg'), segAll: el('segAll'), segJams: el('segJams'), segSet: el('segSet'), segBand: el('segBand'), bandBar: el('bandBar'), segSetCount: el('segSetCount'),
+        songsSeg: el('songsSeg'), segAll: el('segAll'), segJams: el('segJams'), segSet: el('segSet'), segBand: el('segBand'), bandBar: el('bandBar'), homeTop: el('homeTop'), segSetCount: el('segSetCount'),
         segAllChrome: el('segAllChrome'), setHead: el('setHead'), libSet: el('libSet'), libSongs: el('libSongs'),
         perform: el('perform'), pSheet: el('pSheet'), pPos: el('pPos'), pTitle: el('pTitle'), pArtist: el('pArtist'), pCapo: el('pCapo'), pKeyLine: el('pKeyLine'),
         pPrev: el('pPrev'), pNext: el('pNext'), pClose: el('pClose'), pUp: el('pUp'), pDown: el('pDown'), pDimBtn: el('pDimBtn'),

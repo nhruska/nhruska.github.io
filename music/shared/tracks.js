@@ -2946,7 +2946,8 @@
     // automatically; the user taps one, then Saves to confirm.
     CANDIDATES: {}
   };
-  Tracks.ICON_SHUFFLE = ICON_SHUFFLE; // the one shuffle glyph: the band list draws it too
+  // The one glyph each: the band list and Home draw them too.
+  Tracks.ICON_SHUFFLE = ICON_SHUFFLE; Tracks.ICON_PLAY = ICON_PLAY; Tracks.ICON_PAUSE = ICON_PAUSE;
   global.Tracks = Tracks;
   if (typeof module !== 'undefined' && module.exports) module.exports = Tracks;
 

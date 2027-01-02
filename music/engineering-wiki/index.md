@@ -41,6 +41,7 @@
 | [tuner.md](systems/tuner.md) | Guided Tune loop (TuneFlow), the two detectors (free vs known-target), drone cancellation, the runway/progress-row UI contract, the `Tuner._sim` test hook |
 | [practice-drills.md](systems/practice-drills.md) | The Practice tab (4th): Find the note / Find the chord / Hear the mode / Hear the change / Build it; what the mic can and cannot know (`NoteListener`), one mic owner, repeat-the-misses engine, `music.practice.v1`, the `Practice._sim` + `fakeMic` test seams. NOT the Studio |
 | [song-recipes.md](systems/song-recipes.md) | Write a song: styles, default key and tempo, suggested sections that fit, section tools, the band playing your own song |
+| [songs-home.md](systems/songs-home.md) | What Songs opens on with the band on: play an original, write your own, your songs, YouTube playlist |
 | [song-board.md](systems/song-board.md) | The song view in Compose: Board on phones, Timeline on laptops. Drag, edit while it plays, undo, a saved song saving itself |
 | [built-in-band.md](systems/built-in-band.md) | The built-in band: 50 backing tracks played from real recordings, offline after one download, the Settings switch, Studio panel, stations, `?band=1` links |
 | [desktop-layout.md](systems/desktop-layout.md) | Laptops + tablets: list, song, video, scale + chords, tuner on one screen; the `.desk` gate, the docked player, quiet opens, shortcuts |
@@ -66,6 +67,7 @@
 | Roman numeral looks wrong | theory-engine/harmonization.md |
 | Tuner reads wrong / the drone fools the needle / guided loop order | systems/tuner.md |
 | Practice tab / a drill marks a note wrong or right unfairly / the mic stays on / which items come back / "Still mixing up" | systems/practice-drills.md |
+| The first screen / Home / the big Play button / where the tour ends / `#homeTop` | systems/songs-home.md |
 | The song view / drag a chord or section / Undo in Compose / `body.songview` / `lens` | systems/song-board.md |
 | Write a song / a suggestion in the wrong key / Play song / bars per chord / `builderRecipe.v1` | systems/song-recipes.md |
 | Built-in band / a band song sounds wrong, will not stop or is missing / `?band=1` / `music.band.v1` / band-pack, sample licenses | systems/built-in-band.md |

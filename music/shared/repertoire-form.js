@@ -434,6 +434,7 @@
         onImport: o.onImport || null, existingYt: o.existingYt || null
       };
       render();
+      if (o.playlist) { var pli = el.querySelector('[data-pli-toggle]'); if (pli) pli.onclick(); }
       if (global.NavHistory) global.NavHistory.open('form', close);
     }
 

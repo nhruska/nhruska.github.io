@@ -8,7 +8,7 @@ A self-contained **static** slice of the GitHub Pages site, served from `main`. 
 
 ## Layout
 - `music/index.html` — the Music launcher (cards → the app).
-- `music/play/` — the app shell (the real product). Bottom tabs: Songs / Compose / Tune / Practice. Opens on a **"Play now" hero**, not a cold list.
+- `music/play/` — the app shell (the real product). Bottom tabs: Songs / Compose / Tune / Practice. Songs opens on **Home** while the built-in band is on (an original, write your own, your songs, YouTube playlist: [engineering-wiki/systems/songs-home.md](engineering-wiki/systems/songs-home.md)), on Jams while it is off.
 - `music/shared/` — the shared, instrument-agnostic runtime:
   - `songbook.js` — the engine (`Songbook.mount(opts)`; full contract in its header).
   - `nav-history.js` — the browser/Android back-button back-stack (`window.NavHistory`; overlays + screen/tab history register close fns).
