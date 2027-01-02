@@ -75,6 +75,9 @@ into the pack, undecoded. It refuses a license outside CC0-1.0, CC-BY-3.0 and MI
   those sounds were made again from FluidR3 GM (MIT). Songs use 29 of them: cross-stick,
   pedal hi-hat, tom, crash, ride, shaker, picked bass, banjo, nylon guitar. Close to the
   original, not identical.
+- **A tapped plucked string is evened out** (`RING` and `evened` in band-neck.js): the free nylon, steel,
+  electric and banjo recordings fade at another rate than the original's, so each gets a loudness curve as
+  it is loaded for the neck. The files and the band's own playing are untouched, and tone is not corrected.
 - **Changed recordings get a new folder** (`v2`) and a new `BANK` in band-pack.js. `BANK`
   is the sha256 a download must have, and it names the cache.
 - The pack is not in CORE: it downloads when the band is switched on or first played, into

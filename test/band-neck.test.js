@@ -111,6 +111,29 @@ test('notes struck together stay under full scale, whatever the chord', () => {
   const c = ctx(); let gain = null; const make = c.createGain; c.createGain = () => (gain = make());
   N.player(c, () => ({})).pluck(note({ level: 0.5 })); assert.strictEqual(gain.gain.log[0][1], 0.185);
 });
+test('a tapped string keeps ringing: the free recordings are evened out, never past full scale', () => {
+  global.BandPlayers = { RATE: 24000 };
+  const Pack = require(shared('band-pack.js')), fs = require('fs'), file = (f) => fs.readFileSync(shared('band-pack/v1/' + f));
+  const bank = Pack.read(new Uint8Array(file('samples.bin')), JSON.parse(file('index.json')));
+  const db = (x, from, to) => { let e = 0; for (let i = from * 24000; i < to * 24000; i++) e += x[i | 0] * x[i | 0]; return 10 * Math.log10(e); };
+  const held = (x, to) => db(x, to - 0.1, to) - db(x, 0, 0.1); // how far it has fallen by then
+  const keys = new Set(); N.LAYOUTS.forEach((l) => N.SOUNDS.forEach((s) => N.keysFor(l.id, s.id).forEach((k) => keys.add(k))));
+  let shaped = 0;
+  keys.forEach((k) => {
+    const raw = bank.sample(k), before = raw.slice(), x = N.evened(raw, k);
+    assert.deepStrictEqual(raw, before, k + ' was changed in place'); // the band plays this one
+    assert.strictEqual(x.length, raw.length);
+    if (x === raw) { assert.ok(/^(p|soft_)/.test(k), k + ' is a plucked string with no ring of its own'); return; }
+    shaped++;
+    const peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0); assert.ok(peak * 0.37 < 0.55, k + ' peaks at ' + peak); // 0.37: the loudest gain of these sounds
+    for (let i = 1; i < x.length; i++) if (Math.abs(raw[i]) > 0.01) assert.ok(x[i] / raw[i] > 0.49 && x[i] / raw[i] < 4, k + ' at ' + i);
+  });
+  assert.strictEqual(shaped, 45);
+  [['10_64', 1, 12], ['8_76', 1, 12], ['9_60', 0.5, 5]].forEach(([k, to, more]) => {
+    const raw = bank.sample(k), gain = held(N.evened(raw, k), to) - held(raw, to);
+    assert.ok(gain > more, k + ' rings only ' + gain.toFixed(1) + ' dB longer');
+  });
+});
 /* strum(), with a browser's worth of stand-ins: what sounds, when, and what the page is told */
 function stage(samples) {
   const made = [], told = [], c = ctx();

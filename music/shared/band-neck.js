@@ -22,6 +22,7 @@
  * Pure, for the tests and for the DOM half below:
  *   LAYOUTS, SOUNDS, source(note, sound, layout) -> [recording, speed]
  *   keysFor(layout, sound)   every recording that neck can ask for
+ *   evened(data, key)        a plucked recording with its ring evened out, for a tap
  *   views(score) -> { modes, shapes }   the seven relative modes, the three pairs
  *   view(p, score, choice)   what the neck shows now: scale, chord, landing, cue
  *   judge(goal, pc, at)      a landing in Practice changes: 'hit', 'miss' or ''
@@ -60,6 +61,15 @@
     { id: 'piano', name: 'Piano', ring: 3.6, gain: 0.44 },
     { id: 'palm', name: 'Palm bass', ring: 0.8, gain: 0.32 }
   ];
+  // How each plucked recording should die away: dB to add at these seconds, one row every four notes up
+  // from `first`. The free recordings fade sooner than the instrument this neck was voiced with. Taps
+  // only: the band plays them as they are. test/band-neck.test.js
+  var RING = {
+    10: { first: 44, at: [0, 0.08, 0.2, 0.4, 0.7, 1.1], db: [[-3, -4, -1, 2, 5, 6], [-4, -4, -1, 3, 6, 7], [0, 2, 2, 0, -1, -2], [0, 0, -1, -1, 0, 3], [-2, -2, 0, 0, 3, 11], [-6, -4, 0, 3, 12, 12], [-2, -3, -1, 3, 6, 10], [-6, -2, 0, 6, 8, 4], [-2, -2, 1, 3, 10, 9], [-4, -2, 1, 6, 10, 7], [-5, -2, 1, 11, 12, 12], [-4, 0, 3, 11, 10, 10]] },
+    8: { first: 44, at: [0, 0.08, 0.2, 0.4, 0.8, 1.27], db: [[2, 0, -2, -1, 2, 6], [0, -2, -1, 0, 5, 5], [4, 2, 2, 0, -3, -3], [-1, -2, 2, 1, 1, -1], [0, -2, -1, 2, 5, -2], [2, 0, 0, 0, -1, -1], [-3, -2, 0, 2, 5, 10], [-4, -2, -2, 8, 6, 12], [-5, -2, 0, 5, 12, 12], [-4, -2, 1, 6, 12, 12], [-6, -1, 1, 11, 12, 12], [-6, -1, 3, 11, 11, 12]] },
+    3: { first: 52, at: [0, 0.05, 0.12, 0.3, 0.66], db: [[5, 3, 0, -2, -3], [4, 3, 0, -1, -3], [4, 3, -1, -3, -2], [1, 4, -1, -4, -1], [1, 4, -1, -3, -4], [6, 2, 0, -4, -4], [6, 2, 0, -4, -2], [2, 0, 0, -3, 1], [3, 1, 0, -4, -2]] },
+    9: { first: 44, at: [0, 0.05, 0.12, 0.3, 0.58], db: [[-4, -2, 0, 2, 6], [-3, -2, 0, 2, 9], [-3, -2, 0, 4, 10], [-2, 0, -1, 1, 6], [-4, 0, -1, 2, 4], [2, -2, -2, 5, 10], [1, -4, 0, 7, 12], [-2, -2, 0, 10, 12], [-2, -3, 2, 12, 12], [-2, -4, 5, 12, 12], [-2, -4, 8, 12, 12], [-4, -2, 10, 12, 12]] }
+  };
   var PALM = [25, 26, 28, 31, 33, 36, 39, 42, 45, 51];
   var SPAN = 8, LAST = 12; // frets on screen, and the highest first fret
   function pick(list, id) { return list.filter(function (x) { return x.id === id; })[0] || list[0]; }
@@ -77,6 +87,18 @@
     }
     base = Math.max(s.low, Math.min(s.high, 4 * Math.round(note / 4)));
     return [s.set + '_' + base, Math.pow(2, (note - base) / 12)];
+  }
+  // The same recording with its ring evened out. Others come back as they are.
+  function evened(data, key) {
+    var m = /^(\d+)_(\d+)$/.exec(key), r = m && RING[m[1]], db = r && r.db[(m[2] - r.first) / 4];
+    if (!db) return data;
+    var out = new Float32Array(data), rate = global.BandPlayers.RATE, i;
+    db.forEach(function (from, k) {
+      var start = Math.round(r.at[k] * rate), last = k === db.length - 1, end = last ? out.length : Math.round(r.at[k + 1] * rate);
+      var g = Math.pow(10, from / 20), step = last ? 1 : Math.pow(10, (db[k + 1] - from) / 20 / (end - start));
+      for (i = start; i < end && i < out.length; i++) { out[i] *= g; g *= step; }
+    });
+    return out;
   }
   function keysFor(layout, sound) {
     var out = {};
@@ -269,7 +291,8 @@
     if (on) wakeSound();
     else if (!touch.users) touch.rest = setTimeout(function () { touch.ctx.suspend().catch(function () {}); }, 800); // after the last note
   }
-  function toBuffer(data) {
+  function toBuffer(raw, key) {
+    var data = evened(raw, key);
     var b = touch.ctx.createBuffer(1, data.length, global.BandPlayers.RATE);
     if (b.copyToChannel) b.copyToChannel(data, 0); else b.getChannelData(0).set(data);
     return b;
@@ -290,7 +313,7 @@
     var slow = setTimeout(function () { tell('Getting the recordings ready.'); }, 600);
     global.BandRecorder.samples(need).then(function (got) {
       if (need.some(function (k) { return !got[k]; })) throw new Error('a recording is missing'); // half a chord is a wrong chord
-      if (chord.sound === sound) Object.keys(got).forEach(function (k) { chord.buffers[k] = toBuffer(got[k]); });
+      if (chord.sound === sound) Object.keys(got).forEach(function (k) { chord.buffers[k] = toBuffer(got[k], k); });
       return true;
     }).catch(function () {
       tell('The recordings did not load. Check your connection, then tap again.', true);
@@ -330,7 +353,7 @@
       var kept = {};
       all.forEach(function (k) { if (touch.buffers[k]) kept[k] = touch.buffers[k]; });
       Object.keys(got).forEach(function (k) {
-        kept[k] = toBuffer(got[k]);
+        kept[k] = toBuffer(got[k], k);
       });
       touch.buffers = kept; say(''); // only the instrument in hand
     }, function () { clearTimeout(slow); if (turn === touch.turn) { touch.failed = true; say('The instrument did not load. Check your connection, then touch a fret to try again.'); } });
@@ -641,7 +664,7 @@
   }
 
   var API = {
-    LAYOUTS: LAYOUTS, SOUNDS: SOUNDS, KEY: KEY, source: source, keysFor: keysFor, views: views, view: view, judge: judge, player: player, chordLevel: chordLevel, strum: strum, whenReady: whenReady, hush: hush, bendCents: bendCents, load: load,
+    LAYOUTS: LAYOUTS, SOUNDS: SOUNDS, KEY: KEY, source: source, evened: evened, keysFor: keysFor, views: views, view: view, judge: judge, player: player, chordLevel: chordLevel, strum: strum, whenReady: whenReady, hush: hush, bendCents: bendCents, load: load,
     mount: mount, open: open, isOpen: function () { return !!shown; }, close: function () { if (shown) shown.leave(); }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
