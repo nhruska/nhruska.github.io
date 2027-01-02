@@ -840,3 +840,9 @@ music.bandview.v1 (D-BAND-STAGE). Tapped nylon, steel,
 electric and banjo ring as long as the original's (band-neck RING). Full screen
 sideways, the neck lies as it is held: G on top, nut on the right
 (D-BAND-NECK-HELD). A held finger no longer selects text. [#402]
+
+Tuner (2027-01-02, PR #403): v402-25->v403. Playing the next string moves the
+tuner on (D-TUNE-NEXT-STRING); the slider panel, its saved flag and the Any
+string mode are gone, a landed string keeps a live needle, and Tune is the last
+tab. New text token --good-ink (the in-tune green, readable on the light theme).
+Landing defaults 450 ms / 2.5 c -> 250 ms / 3 c. No stored data changes. [#403]

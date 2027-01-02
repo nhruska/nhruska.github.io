@@ -46,16 +46,17 @@ test('idleNote names the first string (guided) and never returns an empty or dot
   assert.ok(/return 'Tune'/.test(m[1]), 'empty-strings fallback must be a word');
 });
 
-test('every idle entry point flips the .idle class (build, mode switch, stop, live frames)', function () {
+test('idle is set by the build and derived from the phase afterwards', function () {
   assert.ok(/box\.classList\.add\('idle'\)/.test(js), 'buildMic must start idle');
-  // review fix: setMode / stopFree / buildMic funnel through ONE renderIdle() (placeholder +
-  // hint + .idle together) - pin the funnel, not a raw setIdle call count.
-  var ri = /function renderIdle\(\) \{[\s\S]*?\n  \}/.exec(js);
-  assert.ok(ri, 'renderIdle helper must exist');
-  assert.ok(/setIdle\(true\)/.test(ri[0]) && /idleNote\(\)/.test(ri[0]) && /idleHint\(\)/.test(ri[0]), 'renderIdle must set the placeholder, the hint and the .idle class together');
-  assert.ok((js.match(/\brenderIdle\(\);/g) || []).length >= 2, 'setMode and stopFree must land in idle through renderIdle()');
   assert.ok(/setIdle\(phase === 'idle'\)/.test(js), 'renderGuided must derive idle from the phase');
-  assert.ok(/setIdle\(false\)/.test(js), 'startFree must leave idle');
+});
+
+// The advance broke on a phone because ?tunerlab=1 left a sticky localStorage
+// flag behind: the saved panel, with its box unticked, kept it off for good.
+test('no stored setting can turn the advance off: the tone switch is the only key read', function () {
+  var keys = js.match(/music\.tuner\.[a-z0-9.]+/g) || [];
+  assert.deepStrictEqual(keys.filter(function (k, i) { return keys.indexOf(k) === i; }), ['music.tuner.tone.v1']);
+  assert.ok(!/tunerlab|autoAdvance/.test(js), 'the tuning panel is back');
 });
 
 test('CSS: idle card hugs its content, hides the runway, portrait only', function () {

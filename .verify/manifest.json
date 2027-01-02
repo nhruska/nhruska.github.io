@@ -80,7 +80,7 @@
     {
       "id": "shell",
       "title": "App shell, PWA + build stamp",
-      "how": "Open /music/play/ (trailing slash): 4-tab tabbar (Songs, Compose, Tune, Practice), offline pill, Settings meta line shows BuildStamp.VERSION == sw.js CACHE",
+      "how": "Open /music/play/ (trailing slash): 4-tab tabbar (Songs, Compose, Practice, Tune), offline pill, Settings meta line shows BuildStamp.VERSION == sw.js CACHE",
       "paths": [
         "music/play/**",
         "music/index.html",
@@ -219,7 +219,7 @@
     {
       "id": "tuner",
       "title": "Tuner (Tune tab)",
-      "how": "Tune tab: mic autocorrelation needle + reference tones per instrument profile",
+      "how": "Tune tab: Start, tune each string up to the post, play the next string to move on; letters give reference tones when stopped",
       "paths": [
         "music/shared/tuner.js",
         "music/shared/sound.js",
@@ -231,13 +231,23 @@
         "test/tune-flow.test.js",
         "test/tuner-gate.test.js",
         "test/tuner-near.test.js",
+        "test/tune-walk.test.js",
+        "test/tune-idle-pin.test.js",
+        "test/pw/scenarios/tune-guided.json",
+        "test/pw/scenarios/tune-idle-compact.json",
         "test/pw/scenarios/tune-landscape-miniplayer.json",
         "test/pw/scenarios/tune-landscape-two-pane.json"
       ],
       "checks": [
         {
           "id": "unit",
-          "cmd": "node test/tuner.test.js && node test/tuner-gate.test.js && node test/tuner-near.test.js && node test/tune-flow.test.js && node test/sound.test.js && node test/audio.test.js",
+          "cmd": "node test/tuner.test.js && node test/tuner-gate.test.js && node test/tuner-near.test.js && node test/tune-flow.test.js && node test/tune-walk.test.js && node test/tune-idle-pin.test.js && node test/sound.test.js && node test/audio.test.js",
+          "timeout_s": 120
+        },
+        {
+          "id": "scenario-tune-guided",
+          "cmd": "PY=python3; python3 -c 'import playwright' 2>/dev/null || PY=\"$HOME/.claude/.venv/bin/python\"; \"$PY\" test/pw/run-scenario.py test/pw/scenarios/tune-guided.json --base-url={url}",
+          "needs_runtime": true,
           "timeout_s": 120
         },
         {
@@ -269,7 +279,7 @@
     {
       "id": "practice",
       "title": "Practice tab (deterministic drills)",
-      "how": "Practice tab (4th): Find the note (mic checks the pitch, or check yourself), Hear the mode, Build it. Endless rounds, Stop shows the round result and the pairs mixed up; missed items come back sooner",
+      "how": "Practice tab (3rd): Find the note (mic checks the pitch, or check yourself), Hear the mode, Build it. Endless rounds, Stop shows the round result and the pairs mixed up; missed items come back sooner",
       "paths": [
         "music/shared/practice.js",
         "music/shared/practice.css",

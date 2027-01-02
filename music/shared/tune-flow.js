@@ -4,7 +4,7 @@
  * The LOOP behind guided tuning, with no mic, no DOM, no clock of its own:
  *
  *     Start -> lowest string -> approach from flat -> sustained arrival
- *           -> landed -> celebrate -> auto-advance -> ... -> done
+ *           -> landed -> the NEXT string is heard -> ... -> done
  *
  * tuner.js owns the audio (detectPitchNear, drone) and the pixels; THIS
  * file owns the decision "where are we in the loop", so the whole flow is
@@ -14,6 +14,8 @@
  *     flow.start();                       // target = strings[0]
  *     flow.feed(cents, nowMs);            // cents vs the CURRENT target, or
  *                                         // null for an unvoiced frame
+ *     flow.feed(cents, nowMs, nextCents); // + the same frame read against
+ *                                         // state().next (null = not heard)
  *     flow.on('landed', function (ev, st) { ... });
  *
  * Contract (the operator's stated model of tuning: approach from flat):
@@ -32,35 +34,39 @@
  *     drops back to 'approach'. Sharp frames never count toward arrival -
  *     overshoot is a normal approach state, never an error, never an
  *     advance.
- *   - landed holds for celebrateMs (the read is frozen on the landing
- *     value), then advances to the next undone string in order (wrapping),
- *     or 'done' when every string has landed.
+ *   - ADVANCE IS DRIVEN BY THE PLAYER. A landed string stays the target,
+ *     its needle live, until the next undone string is HEARD for nextMs:
+ *     its pitch is at most nextSharpCents (one step) above that string, any
+ *     amount below it, and clearly not the landed string (apart()). "Next"
+ *     is by order, not by pitch: a ukulele goes G down to C. Playing the
+ *     next string counts from the moment the current one has SETTLED in the
+ *     zone (settleMs), so a short pluck never has to wait for the landing.
+ *   - two things still run on celebrateMs: the last string (-> 'done') and
+ *     a next string tuned to the same note, which no pitch can tell apart.
+ *   - a landed string that is then pulled out of tune (a steady read past
+ *     reopenCents for reopenMs) reopens: 'approach' again, its check gone.
  *   - the HOLD ACCUMULATES: voiced in-zone time adds up across brief dips
  *     (a pluck decaying, a flat-side wobble of < wobbleCents); only a pause
  *     longer than gapMs, a sharp read, or a real departure resets it.
  *   - the RATCHET: the peg is the controller. A read moving UP shows at
  *     once; a read going flatter must persist dropFrames frames by
  *     dropCents before the needle drops (flat side only).
- *   - state() also carries per-attempt diagnostics: bestHoldMs (the longest
- *     hold reached since the last retarget), resets and lastReset ('sound
- *     died' | 'went sharp' | 'dropped flat' | 'wobbled too long').
- *   - set(partial) updates any DEFAULTS key live (the tuning lab sliders);
- *     params() returns the current values.
  *   - ALL time comes from the nowMs argument. No Date.now, no timers.
  *   - state() returns a fresh plain object every call.
  *
  * Events (handler gets the payload, then flow.state()):
  *   'retarget' { index, target }      'landed' { index, target, nowMs }
  *   'advance'  { index, target }      'done'   { nowMs }
- *   'stay'     { index, target }      (autoAdvance false: back to approach on the same string)
+ *   'reopen'   { index, target }      (a landed string went out of tune)
  * ===================================================================== */
 (function (global) {
   'use strict';
 
   var DEFAULTS = {
-    holdMs: 450,        // VOICED in-zone time that must ACCUMULATE before a string lands
-    celebrateMs: 700,   // how long 'landed' shows before auto-advance
-    inTuneCents: 2.5,   // |cents| <= this is "in the zone" for arrival
+    holdMs: 250,        // VOICED in-zone time that must ACCUMULATE before a string lands
+    settleMs: 120,      // in-zone time after which playing the next string also counts as landing this one
+    celebrateMs: 700,   // how long the last string shows 'landed' before 'done'
+    inTuneCents: 3,     // |cents| <= this is "in the zone" for arrival
     wobbleCents: 2,     // out of the zone by less than this PAUSES the hold instead of resetting it
     sharpCents: 3,      // >= this reads 'sharp' (overshoot - back off, come up)
     flatCents: -4,      // <= this reads 'flat' (keep coming up - the good direction)
@@ -71,8 +77,15 @@
     farK: 0.35,         // ... far off (fast attack)
     dropCents: 1.5,     // RATCHET: a flatter read must fall by at least this ...
     dropFrames: 6,      // ... for this many consecutive frames before the needle drops (0 = off)
-    autoAdvance: true   // false = stay on the landed string (the lab's experiment mode): celebrate, then approach it again
+    nextMs: 120,        // how long the next string must be heard before the loop moves to it
+    nextSharpCents: 200, // the next string may be up to one step sharp and still be recognised
+    reopenCents: 8,     // a landed string reading further out than this ...
+    reopenMs: 700       // ... for this long is out of tune again
   };
+  var NEXT_GAP_MS = 80;    // a dropout longer than this restarts the next-string count
+  var APART_CENTS = 120;   // a pitch this far from the landed string is another string
+  var REOPEN_MAX = 60;     // ... and one further out than this never reopens the landed string
+  var SAME_CENTS = 50;     // neighbours closer than this cannot be told apart by pitch
   var GLITCH_CENTS = 40;   // a frame this far from the running median is a blip
   var GLITCH_ADOPT = 4;    // ... unless this many consecutive blips agree
   function median(arr) {
@@ -116,9 +129,9 @@
     var window = [], glitchRun = [], ema = null, shown = null, dropRun = 0, raw = null;
     // timing state (all in the caller's nowMs)
     var holdAcc = 0, lastInZoneAt = null, lastVoicedAt = null, landedAt = null, lastNow = null;
-    // per-attempt diagnostics (the tuning lab's 'last pluck' line): the best hold
-    // reached since the last retarget, how many times it was reset, and why
-    var bestHold = 0, resets = 0, lastReset = null;
+    // settled = this string's last voiced read was in the zone long enough to
+    // count as tuned if the next string is played now. It survives silence.
+    var settled = false, nextSince = null, nextHeardAt = null, outSince = null;
 
     function emit(name, payload) {
       var fns = (listeners[name] || []).slice();
@@ -126,11 +139,8 @@
     }
 
     function resetSmoothing() { window = []; glitchRun = []; ema = null; shown = null; dropRun = 0; raw = null; }
-    function clearTimers() { holdAcc = 0; lastInZoneAt = null; lastVoicedAt = null; landedAt = null; bestHold = 0; resets = 0; lastReset = null; }
-    function resetHold(why) { if (holdAcc > 0 || phase === 'arriving') { resets++; lastReset = why; } phase = 'approach'; holdAcc = 0; lastInZoneAt = null; }
-    // live parameter update (the tuning lab sliders) - only known keys, never strings
-    function set(partial) { for (var k in partial) { if (!(k in DEFAULTS) || partial[k] == null) continue; if (k === 'autoAdvance') o[k] = !!partial[k]; else if (isFinite(partial[k])) o[k] = +partial[k]; } return o; }
-    function params() { var c = {}; for (var k in o) c[k] = o[k]; return c; }
+    function clearTimers() { holdAcc = 0; lastInZoneAt = null; lastVoicedAt = null; landedAt = null; settled = false; nextSince = null; nextHeardAt = null; outSince = null; }
+    function resetHold() { phase = 'approach'; holdAcc = 0; lastInZoneAt = null; }
 
     // Push one voiced frame through median + glitch gate + EMA. Returns the
     // new smoothed cents.
@@ -177,9 +187,8 @@
         progress: progress.slice(),
         holdProgress: holdProgress(),
         landedAt: phase === 'landed' ? landedAt : null,
-        bestHoldMs: bestHold,
-        resets: resets,
-        lastReset: lastReset
+        settled: settled,
+        next: nextInfo()
       };
     }
 
@@ -206,6 +215,39 @@
       return -1;
     }
 
+    function nextInfo() {
+      if (phase === 'idle' || phase === 'done') return null;
+      var i = nextUndone(index);
+      return i < 0 || i === index ? null : { index: i, target: strings[i] };
+    }
+    function gapTo(i) { return 1200 * Math.log2(strings[i].f / target.f); }
+    // Is a pitch `nextCents` off string i clearly NOT the current string? The
+    // margin shrinks for neighbours a whole step apart, which have no room for it.
+    function apart(i, nextCents) {
+      var gap = gapTo(i);
+      return Math.abs(gap + nextCents) >= Math.min(APART_CENTS, Math.abs(gap) * 0.45);
+    }
+    // One frame of listening for the next string; true once it has been heard
+    // for nextMs.
+    function heardNext(i, nextCents, nowMs) {
+      var ok = typeof nextCents === 'number' && isFinite(nextCents) && nextCents <= o.nextSharpCents && apart(i, nextCents);
+      if (ok) {
+        if (nextSince === null || nowMs - nextHeardAt > NEXT_GAP_MS) nextSince = nowMs;
+        nextHeardAt = nowMs;
+        return nowMs - nextSince >= o.nextMs;
+      }
+      return false;
+    }
+    function land(nowMs) {
+      phase = 'landed'; landedAt = nowMs; progress[index] = true;
+      emit('landed', { index: index, target: target, nowMs: nowMs });
+    }
+    function advanceTo(i) {
+      moveTo(i);
+      emit('advance', { index: index, target: target });
+      emit('retarget', { index: index, target: target });
+    }
+
     function start(i) {
       if (i == null) i = 0;
       if (i < 0 || i >= strings.length) return;
@@ -216,7 +258,7 @@
     function retarget(i) {
       if (phase === 'done') return;
       if (i == null || i < 0 || i >= strings.length) return;
-      goTo(i);   // from 'landed' this cancels the celebration: no 'advance' fires
+      goTo(i);   // from 'landed' no 'advance' fires
     }
 
     function stop() {
@@ -226,33 +268,40 @@
       lastNow = null;
     }
 
-    function feed(cents, nowMs) {
+    function feed(cents, nowMs, nextCents) {
       if (phase === 'idle' || phase === 'done') return state();
       lastNow = nowMs;
       var voiced = typeof cents === 'number' && isFinite(cents);
+      var nx = nextUndone(index);
+
+      // the player moved on: the next string is sounding
+      if ((phase === 'landed' || settled) && nx >= 0 && nx !== index && heardNext(nx, nextCents, nowMs)) {
+        if (phase !== 'landed') land(nowMs);
+        advanceTo(nx);
+        return state();
+      }
+      // While it is being recognised its pitch must not count against this string.
+      if (nextHeardAt === nowMs) return state();
 
       if (phase === 'landed') {
-        // Celebration: the read is frozen on the landing value; frames only
-        // move the clock. After celebrateMs, advance or finish.
-        if (nowMs - landedAt >= o.celebrateMs) {
-          if (!o.autoAdvance) {
-            // experiment mode: the string counts as landed, but the loop STAYS
-            // on it - tune down, try again with different settings
-            phase = 'approach'; clearTimers();
-            emit('stay', { index: index, target: target });
-            return state();
-          }
-          var nx = nextUndone(index);
-          if (nx < 0) {
-            phase = 'done';
-            clearTimers();
-            emit('done', { nowMs: nowMs });
-          } else {
-            moveTo(nx);
-            emit('advance', { index: index, target: target });
-            emit('retarget', { index: index, target: target });
-          }
+        if (nx < 0) {
+          if (nowMs - landedAt >= o.celebrateMs) { phase = 'done'; clearTimers(); emit('done', { nowMs: nowMs }); }
+          return state();
         }
+        if (Math.abs(gapTo(nx)) < SAME_CENTS) {
+          if (nowMs - landedAt >= o.celebrateMs) advanceTo(nx);
+          return state();
+        }
+        // The needle stays live. A read this far off is another string.
+        if (voiced && Math.abs(cents) <= REOPEN_MAX) {
+          raw = cents;
+          if (Math.abs(smooth(cents)) <= o.reopenCents) outSince = null;
+          else if (outSince === null) outSince = nowMs;
+          else if (nowMs - outSince >= o.reopenMs) {
+            progress[index] = false; phase = 'approach'; clearTimers();
+            emit('reopen', { index: index, target: target });
+          }
+        } else if (outSince !== null && !voiced) outSince = null;
         return state();
       }
 
@@ -267,19 +316,16 @@
         if (inZone) {
           if (lastInZoneAt !== null && nowMs - lastInZoneAt <= o.gapMs) holdAcc += nowMs - lastInZoneAt;
           lastInZoneAt = nowMs;
-          if (holdAcc > bestHold) bestHold = holdAcc;
+          if (holdAcc >= o.settleMs) settled = true;
           phase = 'arriving';
-          if (holdAcc >= o.holdMs) {
-            phase = 'landed'; landedAt = nowMs; progress[index] = true;
-            emit('landed', { index: index, target: target, nowMs: nowMs });
-          }
+          if (holdAcc >= o.holdMs) land(nowMs);
         } else if (wobble) {
-          if (lastInZoneAt !== null && nowMs - lastInZoneAt > o.gapMs) resetHold('wobbled too long');
+          if (lastInZoneAt !== null && nowMs - lastInZoneAt > o.gapMs) { resetHold(); settled = false; }
         } else {
-          resetHold(sm > 0 ? 'went sharp' : 'dropped flat');   // drifted out / overshot - re-approach
+          resetHold(); settled = false;                        // drifted out / overshot - re-approach
         }
       } else if (phase === 'arriving' && lastInZoneAt !== null && nowMs - lastInZoneAt > o.gapMs) {
-        resetHold('sound died');                               // the string died out - not sustained
+        resetHold();                                           // the string died out - not sustained
       }
       return state();
     }
@@ -293,7 +339,7 @@
       };
     }
 
-    return { start: start, feed: feed, retarget: retarget, stop: stop, state: state, on: on, set: set, params: params };
+    return { start: start, feed: feed, retarget: retarget, stop: stop, state: state, on: on };
   }
 
   var TuneFlow = { create: create, DEFAULTS: DEFAULTS };

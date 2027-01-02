@@ -103,7 +103,6 @@
   .desk .bt-st-speedbtn{min-width:52px;padding:0 8px;}
   .desk .bt-st-viewseg button{padding:0 5px;font-size:.72rem;}
   .desk .bt-st-ctrlrow{flex-wrap:nowrap;}
-  .desk[data-tab="library"] .tStr .hz{display:none;}
 }
 /* Room for the neck AND the circle: show both, no switch. */
 @media (min-height:760px){
@@ -160,16 +159,18 @@
 
 /* ---- Tuner: a strip until it is started ---- */
 .desk[data-tab="library"] .tunerWrap{flex:1 1 0;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:8px 10px;overflow:hidden;}
-.desk[data-tab="library"] .tuneTuneRow,.desk[data-tab="library"] .tCard h3{display:none;}
+.desk[data-tab="library"] .tuneTuneRow{display:none;}
 .desk[data-tab="library"] .tCard{border:0;background:none;padding:0;margin:0;flex:1 1 auto;}
 .desk[data-tab="library"] .tStrings{flex-wrap:nowrap;margin:8px 0 0;}
-.desk[data-tab="library"] .tStr{flex:1 1 0 !important;min-height:44px;padding:4px 2px;}
+.desk[data-tab="library"] .tStr{flex:1 1 0 !important;min-width:0;min-height:44px;padding:4px 2px;}
+.desk[data-tab="library"] .tStr.done::after{top:3px;right:3px;font-size:.625rem;}
+.desk[data-tab="library"] .runway{--gh:68px;}
+.desk[data-tab="library"] #s-tune .micBox:not(.idle) > .micNote{font-size:1.95rem;}
+.desk[data-tab="library"] #s-tune .micBox:not(.idle) > .micCents{font-size:.76rem;}
 .desk[data-tab="library"] .tStr .n{font-size:1.1rem;}
-.desk[data-tab="library"] .tStrings:has(.tStr:nth-child(5)) .hz{display:none;}
 .desk[data-tab="library"] .micBox{margin:0;}
 .desk[data-tab="library"] .micBox.idle > :not(.micActions){display:none;}
 .desk[data-tab="library"] .micBox.idle > .micActions{margin:0;}
-.desk[data-tab="library"] .micBox > .micModes{display:none;}
 /* Wide enough: Start and the strings share one row. */
 @media (min-width:1340px){
   .desk:not(.deskTall)[data-tab="library"] .tunerWrap:has(.micBox.idle){flex-direction:row;align-items:stretch;gap:6px;padding:7px 8px;}

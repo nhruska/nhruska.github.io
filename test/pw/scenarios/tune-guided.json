@@ -1,6 +1,10 @@
 {
   "name": "tune-guided",
-  "note": "S-TUNER-GOAL-FLOW (operator friction 2026-09-12): the Tune tab runs a deterministic GUIDED loop - Start targets the lowest string, the runway reads the approach from the flat side, arrival must be SUSTAINED (holdMs) before the string lands, the landed string wears a check on the progress row, the flow auto-advances to the next string, and tapping a string button retargets. Headless Chromium has no microphone, so the scenario drives the SAME TuneFlow + render path through Tuner._sim (start/feed/state) - the mic only supplies cents frames; everything from cents to pixels is the production code. RED on main: the hook, the runway and the guided loop do not exist there.",
+  "note": "S-TUNER-GOAL-FLOW (operator friction 2026-09-12): the Tune tab runs a deterministic GUIDED loop - Start targets the lowest string, the runway reads the approach from the flat side, arrival must be SUSTAINED (holdMs) before the string lands, the landed string wears a check on the progress row, playing the next string moves the flow on to it, and tapping a string button retargets. Headless Chromium has no microphone, so the scenario drives the SAME TuneFlow + render path through Tuner._sim (start/feed/state) - the mic only supplies cents frames; everything from cents to pixels is the production code. The seed is what the retired tuning panel (?tunerlab=1) left in storage with its advance box unticked: it kept the advance off on every later visit, and must do nothing now.",
+  "seed": {
+    "music.tuner.lab.v1": "1",
+    "music.tuner.lab.v2": "{\"land\":18,\"needle\":100,\"ratchet\":100,\"ear\":0,\"advance\":0}"
+  },
   "viewport": {
     "width": 412,
     "height": 915
@@ -21,6 +25,11 @@
     {
       "action": "waitFor",
       "selector": "#micToggle"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Tune is the bottom right tab",
+      "js": "(function(){var b=document.querySelector('.tabbar [data-tab=tune]').getBoundingClientRect();return innerWidth-b.right<20&&innerHeight-b.bottom<30&&[].every.call(document.querySelectorAll('.tabbar button'),function(x){return x.getBoundingClientRect().right<=b.right;});})()"
     },
     {
       "action": "evalAssert",
@@ -66,8 +75,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "entering the zone starts an ARRIVAL, and 300 ms in the zone is arriving, not landed",
-      "js": "(function(){ var S = window.Tuner._sim, t = 1000, n = 0; while (S.state().phase !== 'arriving' && n < 200) { S.feed(0, t); t += 16; n++; } if (S.state().phase !== 'arriving') return false; var t0 = t; while (t - t0 < 300) { S.feed(0, t); t += 16; } var s = S.state(); window.__tuneT = t; return s.phase === 'arriving' && !s.progress[0]; })()"
+      "label": "entering the zone starts an ARRIVAL, and 150 ms in the zone is arriving, not landed",
+      "js": "(function(){ var S = window.Tuner._sim, t = 1000, n = 0; while (S.state().phase !== 'arriving' && n < 200) { S.feed(0, t); t += 16; n++; } if (S.state().phase !== 'arriving') return false; var t0 = t; while (t - t0 < 150) { S.feed(0, t); t += 16; } var s = S.state(); window.__tuneT = t; return s.phase === 'arriving' && !s.progress[0]; })()"
     },
     {
       "action": "evalAssert",
@@ -85,8 +94,13 @@
     },
     {
       "action": "evalAssert",
-      "label": "after the celebration the flow advances to the A string",
-      "js": "(function(){ var S = window.Tuner._sim, t = window.__tuneT; for (var i = 0; i < 50; i++) { S.feed(null, t); t += 16; } var s = S.state(); window.__tuneT = t; return s.phase === 'approach' && s.index === 1; })()"
+      "label": "the landed E waits however long the player takes, and names the A",
+      "js": "(function(){ var S = window.Tuner._sim, t = window.__tuneT; for (var i = 0; i < 200; i++) { S.feed(null, t); t += 16; } var s = S.state(); window.__tuneT = t; return s.phase === 'landed' && s.index === 0 && document.querySelectorAll('#tStrings .tStr')[1].classList.contains('nxt') && /now play A$/.test(document.getElementById('micCents').textContent); })()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "playing the A string (flat) moves the flow to it",
+      "js": "(function(){ var S = window.Tuner._sim, t = window.__tuneT; for (var i = 0; i < 15; i++) { S.feed(null, t, -25); t += 16; } var s = S.state(); window.__tuneT = t; return s.phase === 'approach' && s.index === 1; })()"
     },
     {
       "action": "assertText",

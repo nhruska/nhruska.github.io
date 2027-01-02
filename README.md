@@ -21,7 +21,7 @@ Two parts live here: a portfolio landing page at the root, and the **Music app**
 │   └── generate.py          #   stdlib-only builder: template + data + GitHub API -> index.html
 ├── music/
 │   ├── index.html           # launcher (cards -> the app)
-│   ├── play/                # the app shell (tabs: Songs / Compose / Tune)
+│   ├── play/                # the app shell (tabs: Songs / Compose / Practice / Tune)
 │   ├── shared/              # instrument-agnostic runtime: songbook, tracks/Studio,
 │   │                        #   tuner, theory, diagrams, audio, CSS, per-instrument profiles
 │   ├── backing-tracks/      # curated YouTube backing-track catalog (tracks.json)

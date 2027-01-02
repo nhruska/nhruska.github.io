@@ -1,6 +1,6 @@
 {
   "name": "tune-idle-compact",
-  "note": "G2 (ui-ux-polish 2026-10-08): the Tune card's IDLE state (before Start, and what Stop returns to) must not reserve the live readout's room or show a bare middle dot. Before: a 540px card with ~110px blank above the chips, ~115px below Start, a middle dot in the big-note slot, and a runway with no target. After: the card hugs its content (<330px), the runway waits for Start, the big-note slot names the first string (free mode: the whole sequence), Start stays a 44px+ primary button above 60% of the viewport, and the string row stays above the fold. Live phases keep their exact geometry (checked by the before/after JSON in docs/artifacts/ui-polish-20261008). Headless Chromium has no microphone, so the live leg drives Tuner._sim (same flow + render path as tune-guided).",
+  "note": "G2 (ui-ux-polish 2026-10-08): the Tune card's IDLE state (before Start, and what Stop returns to) must not reserve the live readout's room or show a bare middle dot. Before: a 540px card with ~110px blank above the chips, ~115px below Start, a middle dot in the big-note slot, and a runway with no target. After: the card hugs its content (<330px), the runway waits for Start, the big-note slot names the first string, Start stays a 44px+ primary button above 60% of the viewport, and the string row stays above the fold. Live phases keep their exact geometry (checked by the before/after JSON in docs/artifacts/ui-polish-20261008). Headless Chromium has no microphone, so the live leg drives Tuner._sim (same flow + render path as tune-guided).",
   "viewport": {
     "width": 412,
     "height": 915
@@ -48,8 +48,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "idle: Guided / Any string chips and the Tone toggle are still there",
-      "js": "(function(){return document.querySelectorAll('.micModes .chip').length===2&&document.getElementById('toneToggle').getBoundingClientRect().height>=44;})()"
+      "label": "idle: the Tone toggle is there, and no mode or settings controls are",
+      "js": "(function(){return document.querySelectorAll('#s-tune input,#s-tune .micModes,.tunerLab').length===0&&document.getElementById('toneToggle').getBoundingClientRect().height>=44;})()"
     },
     {
       "action": "evalAssert",
