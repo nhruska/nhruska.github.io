@@ -1,7 +1,12 @@
 {
   "name": "canvas-section-divider",
   "persona": "intermediate",
-  "dismissNotables": ["composeintro", "transposetip", "pulljam", "backup"],
+  "dismissNotables": [
+    "composeintro",
+    "transposetip",
+    "pulljam",
+    "backup"
+  ],
   "seed": {
     "roadcase-ukulele-gcea.builderBuffer.v1": "[{\"label\":\"Verse\",\"seq\":[\"Em\",\"G\",\"C\",\"Am\"]},{\"label\":\"Chorus\",\"seq\":[\"E\",\"B\",\"D\",\"A\"]},{\"label\":\"Verse\",\"seq\":[\"Em\",\"G\",\"C\",\"Am\"]}]",
     "roadcase-ukulele-gcea.builderSource.v1": ""
@@ -31,7 +36,7 @@
     {
       "action": "evalAssert",
       "label": "the canvas is open with the 3 seeded section cards",
-      "js": "(function(){var c=document.getElementById('composeSong');return !!c && c.offsetParent!==null && document.querySelectorAll('.songSect.card').length===3;})()"
+      "js": "(function(){var c=document.getElementById('composeSong');return !!c && c.offsetParent!==null && document.querySelectorAll('#songSections .songSect').length===3;})()"
     },
     {
       "action": "evalAssert",
@@ -48,8 +53,12 @@
       "name": "divider-with-sections"
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
@@ -57,15 +66,19 @@
     },
     {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
       "ms": 400
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
@@ -73,15 +86,19 @@
     },
     {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
       "ms": 400
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
@@ -89,7 +106,7 @@
     },
     {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
@@ -98,7 +115,7 @@
     {
       "action": "evalAssert",
       "label": "an empty canvas (no sections) hides the divider - nothing above it to divide",
-      "js": "(function(){var d=document.getElementById('songCanvasDiv');return document.querySelectorAll('.songSect.card').length===0 && (!d || d.offsetParent===null);})()"
+      "js": "(function(){var d=document.getElementById('songCanvasDiv');return document.querySelectorAll('#songSections .songSect').length===0 && (!d || d.offsetParent===null);})()"
     },
     {
       "action": "screenshot",

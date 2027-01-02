@@ -56,7 +56,7 @@ var CORE = [
   './shared/repertoire-form.js',
   './shared/yt-info.js',
   './shared/playlist-import.js',
-  './shared/theory.js', './shared/suggest-model.js', './shared/chord-trail.js', './shared/sheet-render.js', './shared/song-model.js', './shared/song-recipes.js', './shared/songbook.js', './shared/tune-flow.js', './shared/tuner.js', './shared/diagram.js',
+  './shared/theory.js', './shared/suggest-model.js', './shared/chord-trail.js', './shared/sheet-render.js', './shared/song-model.js', './shared/song-recipes.js', './shared/song-board.js', './shared/song-board.css', './shared/songbook.js', './shared/tune-flow.js', './shared/tuner.js', './shared/diagram.js',
   './shared/legend.js',
   './shared/notables.js',
   './shared/guidance-level.js',

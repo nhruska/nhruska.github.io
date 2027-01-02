@@ -31,8 +31,8 @@
       "ms": 300
     },
     {
-      "action": "tap",
-      "selector": "#songSections .songSect:nth-child(2) .songSectChords"
+      "action": "openSection",
+      "n": 2
     },
     {
       "action": "wait",
@@ -40,18 +40,18 @@
     },
     {
       "action": "evalAssert",
-      "label": "the verse opens its tools",
-      "js": "!!document.querySelector('.songSectTools')&&document.querySelector('#songSections .songSect:nth-child(2) .songSectChords').getAttribute('aria-expanded')==='true'"
+      "label": "the verse opens its sheet",
+      "js": "document.querySelector('.sbSheet').getAttribute('role')==='dialog'&&document.querySelector('#songSections .songSect:nth-child(2)').classList.contains('on')&&/^Verse/.test(document.querySelector('.sbSheet h2').textContent)"
     },
     {
       "action": "evalAssert",
-      "label": "keyboard focus stays on the verse's chords",
-      "js": "document.activeElement.className==='songSectChords'"
+      "label": "keyboard focus moves into the sheet",
+      "js": "!!document.activeElement.closest('.sbSheet')"
     },
     {
       "action": "evalAssert",
       "label": "half-bar chords for the verse",
-      "js": "(function(){var s=document.querySelector('.songSectBeatsSel');s.value='2';s.onchange();var v=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').filter(function(x){return x.label==='Verse'});return v.length>=2&&v.every(function(x){return x.beats===2});})()"
+      "js": "(function(){document.querySelector('.sbSheet [data-k=each2]').click();var v=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').filter(function(x){return x.label==='Verse'});return v.length>=2&&v.every(function(x){return x.beats===2});})()"
     },
     {
       "action": "evalAssert",
@@ -61,7 +61,7 @@
     {
       "action": "evalAssert",
       "label": "44px targets",
-      "js": "Array.from(document.querySelectorAll('.songSetup select,.songDock button,#songWriteBtn,.songSectChords,.songSectTools select,.songSectTools button')).filter(function(e){return e.offsetWidth}).every(function(e){return e.offsetHeight>=44&&e.offsetWidth>=44})"
+      "js": "Array.from(document.querySelectorAll('.songSetup select,.songDock button,#songWriteBtn,.songHead button,.sbStop,.sbTile,.sbPick,.sbHead,.sbPanel .iconBtn,.sbSheet button,.sbSheet select')).filter(function(e){return e.offsetWidth}).every(function(e){return e.offsetHeight>=44&&e.offsetWidth>=44})"
     },
     {
       "action": "screenshot",
@@ -81,8 +81,8 @@
       "js": "(function(){var v=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').filter(function(x){return x.label==='Verse'});return v[0].seq.join(' ')!==window.__v&&v.every(function(x){return x.seq.join(' ')===v[0].seq.join(' ')&&x.beats===2});})()"
     },
     {
-      "action": "tapText",
-      "text": "Undo"
+      "action": "tap",
+      "selector": ".toast.on button"
     },
     {
       "action": "wait",
@@ -116,8 +116,8 @@
       "name": "2-jazz"
     },
     {
-      "action": "tapText",
-      "text": "Undo"
+      "action": "tap",
+      "selector": ".toast.on button"
     },
     {
       "action": "wait",

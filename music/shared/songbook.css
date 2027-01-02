@@ -1072,11 +1072,6 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    card's top-right corner so it reads as attached to the chord it removes. Compact
    stages keep the corner-overhang (tiny tokens have no interior room for it). */
 .prog.full .slot .rm{top:2px;right:2px;}
-/* The jam surface carries zero song chrome - the canvas opens on demand (Save
-   sheet / Library) and carries its own close: */
-.songCanvasClose{align-self:flex-end;flex:0 0 auto;background:none;border:0;color:var(--txt-dim);
-  cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;
-  min-width:44px;min-height:44px;margin:-4px -6px -10px 0;}
 /* Song mode hides the editor + picker but must keep .progBox itself DISPLAYED:
    the save-name modal (.composeRow.asModal), its backdrop and the compose toast
    are inserted INSIDE .progBox (siblings of #prog), and position:fixed cannot
@@ -1091,16 +1086,8 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    without ever burying an action. */
 .composeSong{display:none;}
 .composeWrap.songMode .composeSong{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:10px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:12px;}
-/* The song being built, named at the top of the canvas (operator UAT). Sits
-   just under the close ✕ row; -8px margin tightens the flex gap to it. */
-.songCanvasTitle{margin:-8px 0 0;font-weight:800;font-size:1.15rem;line-height:1.15;letter-spacing:-.01em;color:var(--txt);}
-.songCanvasTitle[hidden]{display:none;}
 .songCue{margin:0;}
 .songCue[hidden]{display:none;}
-/* Cards stack vertically on the canvas; neutralize the .songSections wrap and
-   22vh cap (the canvas scrolls as a whole, so an inner cap would re-create a
-   nested scroll trap). */
-.composeSong .songSections{flex-direction:column;flex-wrap:nowrap;max-height:none;overflow-y:visible;}
 /* A section CARD: label row (name + play + reorder + remove) over a chords row.
    Reuses .songSect's chip chrome + the drag/armed-remove/move grammar. */
 /* A labeled hairline between the section cards and the add-a-section templates.
@@ -1110,56 +1097,13 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .songCanvasDiv[hidden]{display:none;}
 .songCanvasDiv::before,.songCanvasDiv::after{content:'';flex:1;height:1px;background:var(--line);}
 .songCanvasDivLbl{font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;color:var(--txt-dim);font-weight:700;white-space:nowrap;}
-.songSect.card{width:100%;flex-wrap:wrap;align-items:center;padding:9px 12px;gap:4px 0;}
-/* Tighten the card controls' PITCH, not their touch targets: each 44px hit box
-   keeps its size; -3px side margins overlap the boxes to a 38px pitch while the
-   36px visual halos stay 2px apart. Frees ~40px per card so the longest built-in
-   label (Pre-Chorus) renders whole at phone width. */
-.songSect.card .songSectPlay,.songSect.card .songSectEdit,.songSect.card .songSectDup,.songSect.card .songSectMove,.songSect.card .rm{margin:0 -3px;}
-/* The chords ARE the handle for a section's length, repeats and swap. */
-.songSect.card .songSectChords{flex-basis:100%;min-height:44px;padding:4px 0;background:none;border:0;text-align:left;cursor:pointer;font-family:'Space Mono',monospace;font-size:.82rem;color:var(--txt);white-space:normal;word-spacing:2px;}
-/* In a flex-wrap container, LINE BREAKING is computed on items' hypothetical
-   sizes BEFORE any shrinking - so a long label ("Pre-Chorus · N", or any label
-   under a large device font scale) pushes the last control onto a second line
-   instead of the label shrinking. flex-basis:0 makes the label's hypothetical
-   size zero: the header line can never be forced to wrap by the label, it GROWS
-   into whatever's left and ellipsizes at the floor. The controls (all
-   flex:0 0 auto) stay on one line by construction. */
-.songSect.card .songSectName{margin-right:auto;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;}
-/* A down chevron, drawn, so the row reads as something that opens. */
-.songSectChords::after{content:'';display:inline-block;width:7px;height:7px;margin-left:10px;border:solid var(--txt-dim);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);}
-.songSectChords[aria-expanded="true"]::after{transform:rotate(225deg);}
-.songSectTimes{color:var(--accent-ink);font-weight:700;}
-.songSectTools{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
-.songSectTools .songSectSel{flex:1 1 120px;min-width:0;}
-.songSwapBtn{flex:1 1 120px;padding:6px 10px;white-space:nowrap;}
 /* Style, key and tempo: always set, one tap to change. */
 .songSetup{display:flex;gap:8px;}
 .songSetup .songSectSel{flex:1 1 0;min-width:0;text-overflow:ellipsis;}
 .songWriteBtn{flex:0 0 auto;}
 .songWriteBtn[hidden]{display:none;}
-/* Play and Save stay in reach however long the song gets. */
-.songDock{position:sticky;bottom:-12px;z-index:2;display:flex;gap:8px;margin-top:auto;padding:8px 0 12px;background:var(--bg);border-top:1px solid var(--line);}
-.songDock[hidden]{display:none;}
 .composeWrite{margin-top:10px;}
-.songSectPlay{position:relative;z-index:0;flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:none;color:var(--accent-ink);font-size:1rem;line-height:1;cursor:pointer;}
-.songSectPlay::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;z-index:-1;border-radius:50%;border:1px solid var(--accent-dim);background:var(--bg-2);}
-.songSectPlay:active{color:var(--on-accent);}
-.songSectPlay:active::before{background:var(--accent);border-color:var(--accent);}
-/* ✎ per-section edit-into-builder button. Same 44px hit target + halo grammar as
-   .songSectPlay (reuse the card's control primitive), neutral-toned so it reads
-   as "edit" not "play". */
-.songSectEdit{position:relative;z-index:0;flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:none;color:var(--txt-soft);font-size:1.05rem;line-height:1;cursor:pointer;}
-.songSectEdit::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;z-index:-1;border-radius:50%;border:1px solid var(--line-strong);background:var(--bg-2);}
-.songSectEdit:active{color:var(--accent-ink);}
-.songSectEdit:active::before{background:var(--accent-deep);border-color:var(--accent-dim);}
 .songBuildBtn{min-height:44px;}
-/* The duplicate handle wears the SAME 44px box + 36px circular halo grammar as
-   .songSectPlay/.songSectEdit / .rm / .songSectMove (one card-control primitive). */
-.songSectDup{position:relative;z-index:0;flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:none;color:var(--txt-soft);font-size:1rem;line-height:1;cursor:pointer;}
-.songSectDup::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;z-index:-1;border-radius:50%;border:1px solid var(--line-strong);background:var(--bg-2);}
-.songSectDup:active{color:var(--accent-ink);}
-.songSectDup:active::before{background:var(--accent-deep);border-color:var(--accent-dim);}
 /* The section buffer tray. In Chords mode it is ONLY the capture row (cue +
    label + "Add to song"); the sections/templates/save all live on the Song
    canvas. [hidden] takes no space (the empty-canvas state). */
@@ -1183,11 +1127,6 @@ body.studioopen .tabbar{position:relative;z-index:55;}
 .cueDismiss{position:absolute;top:50%;right:-8px;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:none;color:var(--txt-soft);font-size:.8rem;line-height:1;cursor:pointer;}
 .cueDismiss::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:20px;height:20px;z-index:-1;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface-2);}
 .cueDismiss:active{color:var(--txt);}
-/* The base bounded-scroll cap, kept for any .songSections OUTSIDE the canvas. In
-   Song mode the .composeSong .songSections rule below overrides it
-   (max-height:none) so the full-screen canvas scrolls as a whole. */
-.songSections{display:flex;flex-wrap:wrap;gap:8px;max-height:22vh;overflow-y:auto;overscroll-behavior:contain;}
-.songSections:empty{display:none;}
 /* A buffered-section chip: label + chord count, with the ONE inline-remove
    grammar - the × rests QUIET (--txt-soft) and only wears red once ARMED. */
 /* Draft chip: parked-draft status + link on the jam surface. Dashed border = the
@@ -1199,34 +1138,6 @@ body.studioopen .tabbar{position:relative;z-index:55;}
    chip stays hidden when hidden=true after the draft empties. */
 .draftChip[hidden]{display:none;}
 .draftChip:active{background:var(--accent);color:var(--on-accent);}
-.songSect{position:relative;display:flex;align-items:center;gap:6px;min-height:36px;padding:5px 30px 5px 11px;border-radius:11px;border:1px solid var(--accent-dim);background:var(--accent-deep);}
-.songSect .songSectName{font-family:'Space Mono',monospace;font-weight:700;font-size:.78rem;color:var(--accent-ink);white-space:nowrap;}
-/* Reorder handles: real 44x44 hit target in normal flex flow (unlike the
-   corner-absolute .rm), small decorative circle behind the glyph via ::before -
-   the same "invisible halo over a small visual" convention as .rm, just not
-   corner-pinned since two sit side by side. */
-.songSect .songSectMove{position:relative;z-index:0;flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:none;color:var(--txt-soft);font-size:.9rem;line-height:1;cursor:pointer;}
-.songSect .songSectMove::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;z-index:-1;border-radius:50%;border:1px solid var(--line-strong);background:var(--bg-2);}
-.songSect .songSectMove:disabled{opacity:.3;cursor:default;}
-.songSect .songSectMove:disabled::before{display:none;}
-.songSect .songSectMove:active:not(:disabled){color:var(--on-accent);}
-.songSect .songSectMove:active:not(:disabled)::before{background:var(--accent);border-color:var(--accent);}
-/* The delete X joins the SAME control row as play/edit/up/dn (not absolutely
-   positioned against the whole card, which sat it vertically off-center from its
-   siblings). One row, five aligned 44px targets, matching 36px visible halos. */
-.songSect .rm{position:relative;z-index:0;flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:none;color:var(--txt-soft);line-height:1;cursor:pointer;}
-.songSect .rm::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:36px;height:36px;z-index:-1;border-radius:50%;border:1px solid var(--line-strong);background:var(--bg-2);}
-.songSect .rm.armed{color:var(--on-danger);}
-.songSect .rm.armed::before{background:var(--bad);border-color:var(--bad);}
-.songSect .rm:active{color:var(--on-danger);}
-.songSect .rm:active::before{background:var(--bad);}
-/* Drag-to-reorder, same accent-edge grammar as the .prog .slot.dragging/
-   .dropBefore/.dropAfter markers. No border-radius override here: the chip is a
-   filled, already-rounded 11px pill, not the bare .slot - forcing 4px would
-   clash/flicker mid-drag against its own rounding. */
-.songSect.dragging{opacity:.45;}
-.songSect.dropBefore{box-shadow:-3px 0 0 0 var(--accent-ink);}
-.songSect.dropAfter{box-shadow:3px 0 0 0 var(--accent-ink);}
 .songAssembleBtn[hidden]{display:none;}
 .songAssembleBtn{min-height:44px;}
 /* Template-suggested sections: proven-progression chips shown inside the SONG
@@ -1948,7 +1859,7 @@ footer{display:none;}
    under the data-safe reassurance, quiet by design. */
 .failDetail{font-size:.7rem;color:var(--txt-dim);word-break:break-word;}
 .empty .btn{flex:0 1 auto;display:inline-block;margin-top:2px;}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%) translateY(8px);background:var(--surface-2);color:var(--txt);border:1px solid var(--line-strong);border-radius:11px;padding:9px 16px;font-size:.82rem;font-weight:600;box-shadow:0 8px 24px var(--shadow);opacity:0;pointer-events:none;z-index:80;transition:opacity .2s ease,transform .2s ease;}
+.toast{position:fixed;left:50%;box-sizing:border-box;max-width:calc(100vw - 24px);bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%) translateY(8px);background:var(--surface-2);color:var(--txt);border:1px solid var(--line-strong);border-radius:11px;padding:9px 16px;font-size:.82rem;font-weight:600;box-shadow:0 8px 24px var(--shadow);opacity:0;pointer-events:none;z-index:80;transition:opacity .2s ease,transform .2s ease;}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
 /* SW update-ready cue: a PERSISTENT tap-to-reload toast (the rendered page is
    stale until acted on, so it never auto-hides). A real button - it accepts

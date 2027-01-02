@@ -35,7 +35,7 @@
     {
       "action": "evalAssert",
       "label": "the canvas is open on the A-minor draft",
-      "js": "(function(){var c=document.getElementById('composeSong');return !!c && c.offsetParent!==null && document.querySelectorAll('.songSect.card').length===2;})()"
+      "js": "(function(){var c=document.getElementById('composeSong');return !!c && c.offsetParent!==null && document.querySelectorAll('#songSections .songSect').length===2;})()"
     },
     {
       "action": "evalAssert",

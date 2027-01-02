@@ -44,7 +44,7 @@
     {
       "action": "evalAssert",
       "label": "the chip opens the canvas holding the draft, and hides while the canvas is up",
-      "js": "(function(){var canvas=document.getElementById('composeSong');var c=document.getElementById('draftChip');return !!canvas && canvas.offsetParent!==null && document.querySelectorAll('.songSect.card').length===3 && (!c || c.offsetParent===null);})()"
+      "js": "(function(){var canvas=document.getElementById('composeSong');var c=document.getElementById('draftChip');return !!canvas && canvas.offsetParent!==null && document.querySelectorAll('#songSections .songSect').length===3 && (!c || c.offsetParent===null);})()"
     },
     {
       "action": "tap",
@@ -68,8 +68,12 @@
       "ms": 500
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
@@ -77,15 +81,19 @@
     },
     {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
       "ms": 400
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
@@ -93,15 +101,19 @@
     },
     {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
       "ms": 400
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
@@ -109,7 +121,7 @@
     },
     {
       "action": "tap",
-      "selector": ".songSect.card .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",

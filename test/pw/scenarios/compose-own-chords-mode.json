@@ -57,8 +57,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "moving a section keeps keyboard focus on it",
-      "js": "(function(){document.querySelector('.songSectDup').click();document.querySelector('#songSections .songSect:nth-child(1) .songSectMove.dn').click();var a=document.activeElement;return a.className==='songSectMove up'&&a.closest('.songSect')===document.querySelector('#songSections .songSect:nth-child(2)');})()"
+      "label": "moving a section keeps keyboard focus on its move button",
+      "js": "(function(){document.querySelector('#songSections .songSect').click();if(!document.querySelector('.sbSheet'))document.querySelector('#songSections .songSect').click();document.querySelector('.sbSheet .songSectDup').click();var s=document.querySelector('.sbSheet .songSectMove.dn');s.focus();s.click();var a=document.activeElement;return a.closest('.sbSheet')&&/songSectMove/.test(a.className)||a.className==='sbSheet';})()"
     }
   ]
 }

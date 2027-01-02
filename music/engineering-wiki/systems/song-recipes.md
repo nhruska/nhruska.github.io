@@ -6,7 +6,7 @@
 
 [Index](../index.md) > systems > song-recipes
 
-`[ACTIVE since 2027-01-01]` - PR #402. Canvas shape: [compose-jam-first.md](compose-jam-first.md).
+`[ACTIVE since 2027-01-01]` - PR #402. The screen: [song-board.md](song-board.md).
 
 ## Who it serves
 
@@ -21,7 +21,7 @@
 | File | Owns | DOM? |
 |---|---|---|
 | `music/shared/song-recipes.js` (`SongRecipes`) | The 11 styles, section chords, song form, how well one chord leads into another | no |
-| `music/shared/songbook.js` | The setup row, the song canvas, section tools, save and reopen | yes |
+| `music/shared/songbook.js` | The setup row, the song, undo, save and reopen. The screen itself is [song-board.md](song-board.md) | yes |
 | `BandUI.own(spec)` in `music/shared/band-ui.js` | A player's sections as a track the band can play, or null | no |
 
 ## Rules [STABLE]
@@ -68,7 +68,7 @@
 
 | Where | What |
 |---|---|
-| Song canvas | Play song / Pause, in the row that stays at the bottom with Save song |
+| Song view in Compose | Play song / Pause, in the row that stays at the bottom with Undo and Solo |
 | Song view | Play, for a song you made that has sections |
 | Studio, no video | Play with the band, above the jam suggestion |
 
@@ -81,8 +81,8 @@ bars, key and tempo, so an edit is a new track and a rename is not.
 
 | Where | Field | Absent means |
 |---|---|---|
-| A draft section in `builderBuffer.v1` | `beats` (2, 4 or 8 per chord), `times` (1, 2 or 4), `from` | 4, 1, the player wrote it |
-| A saved song in `custom.v1` | `genre`, `bpm`, `parts: [{beats, times}]`, one per sheet section | The style's tempo, 4 and 1 |
+| A draft section in `builderBuffer.v1` | `beats` (2, 4 or 8 per chord), `lens` (beats for each chord, when they differ), `times` (1, 2 or 4), `from` | 4, `beats`, 1, the player wrote it |
+| A saved song in `custom.v1` | `genre`, `bpm`, `parts: [{beats, times, lens?}]`, one per sheet section | The style's tempo, 4 and 1 |
 | `<prefix>.builderRecipe.v1` | `{style, root, mode, bpm, keyed}` for the draft | Pop, in the key the chords imply |
 
 If the lyric sheet is edited so its section count no longer matches `parts`, every

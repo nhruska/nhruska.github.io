@@ -107,8 +107,12 @@
       "ms": 450
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": "#songSections .songSect:nth-child(1) .songSectEdit"
+      "selector": ".sbSheet .songSectEdit"
     },
     {
       "action": "wait",

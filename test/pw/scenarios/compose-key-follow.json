@@ -115,9 +115,21 @@
       "js": "(function(){var n=Array.prototype.find.call(document.querySelectorAll('.songSectName'),function(x){return /pre-chorus/i.test(x.textContent);});return !!n && n.scrollWidth<=n.clientWidth+1;})()"
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "evalAssert",
-      "label": "F3: the duplicate button wears the SAME 36px circular halo primitive as its play/edit siblings",
-      "js": "(function(){var d=document.querySelector('.songSectDup');var p=document.querySelector('.songSectPlay');if(!d||!p)return false;var db=getComputedStyle(d,'::before'),pb=getComputedStyle(p,'::before');return db.width===pb.width && db.width==='36px' && db.borderRadius===pb.borderRadius;})()"
+      "label": "F3: copy is the same size of button as move and delete beside it",
+      "js": "(function(){var q=['.songSectDup','.songSectMove.up','.songSectMove.dn','.rm'].map(function(x){return document.querySelector('.sbSheet '+x)});return q.every(function(e){return e&&e.offsetHeight>=44&&e.offsetHeight===q[0].offsetHeight&&e.offsetWidth===q[0].offsetWidth});})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "screenshot",

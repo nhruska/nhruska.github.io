@@ -117,8 +117,12 @@
       "name": "roundtrip-pulljam-cue"
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": "#songSections .songSect:nth-child(1) .songSectDup"
+      "selector": ".sbSheet .songSectDup"
     },
     {
       "action": "wait",
@@ -128,6 +132,14 @@
       "action": "evalAssert",
       "label": "duplicate-section is one tap: two identical Verse sections in the buffer",
       "js": "(function(){var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]');return b.length===2 && b[0].label===b[1].label && JSON.stringify(b[0].seq)===JSON.stringify(b[1].seq);})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "tap",

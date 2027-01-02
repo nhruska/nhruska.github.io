@@ -1,0 +1,135 @@
+{
+  "name": "song-board-saves-itself",
+  "note": "A saved song saves itself as it changes, so there is no Save to forget. One with words keeps every word: the builder only knows chords, so nothing is written until someone taps Save.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "seed": {
+    "roadcase-ukulele-gcea.custom.v1": "[{\"id\": \"mine1\", \"t\": \"Porch Light\", \"a\": \"\", \"custom\": true, \"key\": \"G\", \"mode\": \"major\", \"seq\": [\"G\", \"C\", \"D\"], \"sheet\": [[\"Verse\", \"[G]Leave the [C]light on [D]late\"], [\"Chorus\", \"[C] [D] [G]\"]]}, {\"id\": \"mine2\", \"t\": \"Plain Tune\", \"a\": \"\", \"custom\": true, \"key\": \"C\", \"mode\": \"major\", \"seq\": [\"C\", \"F\", \"G\"], \"sheet\": [[\"Verse\", \"[C] [F] [G]\"]]}]"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:has-text(\"Plain Tune\")"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tapText",
+      "text": "Continue building"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a saved song needs no Save",
+      "js": "document.querySelector('#songAssembleBtn').textContent==='Done'&&document.querySelector('#songCanvasTitle').textContent==='Plain Tune'"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbFits .sbPick"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "the added chord is already in the saved song",
+      "js": "(function(){var s=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').filter(function(x){return x.id==='mine2'})[0];return JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0].seq.length===4&&(s.sheet[0][1].match(/\\[/g)||[]).length===4&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').length===2;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#songUndoBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "and Undo saves too",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').filter(function(x){return x.id==='mine2'})[0].sheet[0][1].match(/\\[/g).length===3"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:has-text(\"Porch Light\")"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tapText",
+      "text": "Continue building"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a song that saved itself never blocks opening the next",
+      "js": "document.querySelector('#songCanvasTitle').textContent==='Porch Light'&&Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent}).join(' ')==='Verse Chorus'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "one with words still asks",
+      "js": "document.querySelector('#songAssembleBtn').textContent==='Save song'"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbFits .sbPick"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "its words are untouched by an edit",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').filter(function(x){return x.id==='mine1'})[0].sheet[0][1]==='[G]Leave the [C]light on [D]late'"
+    },
+    {
+      "action": "screenshot",
+      "name": "words-kept"
+    }
+  ]
+}

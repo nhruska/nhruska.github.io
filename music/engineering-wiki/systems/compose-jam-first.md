@@ -13,7 +13,7 @@
 |---|---|---|
 | Compose surface (always) | grid, In-key\|All, suggestions, strip, transpose, key chip, Clear/Save, Solo | ANY song machinery, except the one Write a song row while the strip and the song are both empty |
 | Key flyout (on demand) | roots, modes, triads link | - |
-| Song canvas (on demand) | style, key and tempo, section cards and their tools, suggestions, Play song, Save song, its own X | ambient presence |
+| Song canvas (on demand) | the song board ([song-board.md](song-board.md)), suggestions, its own X | ambient presence |
 | Practice Studio | solo practice | - |
 
 The progression STRIP is the one currency crossing homes.
@@ -71,7 +71,7 @@ idempotent. Anchors: `songbook.js` `setComposeMode`/`rawSetMode`.
   same pitch set - never asked). The strip's own key comes from
   `inferKey(pulled)` - NOT `songKey.root`, which the canvas hop pins to the
   song's key.
-- **Duplicate-section** (`.songSectDup`): one-tap chorus reuse, copy inserted
+- **Duplicate-section** (`.songSectDup`, Copy in a section's sheet): chorus reuse, copy inserted
   after its source.
 - **pulljam cue**: intermediate-gated one-shot notable on the canvas -
   teaches once that a saved progression can become a section (fires when a

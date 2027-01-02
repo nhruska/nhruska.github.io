@@ -124,11 +124,11 @@
     try {
       var charts = [], order = [], made = {}, count = {};
       (spec.sections || []).forEach(function (s) {
-        var beats = s.beats || 4, sig = s.label + '|' + beats + '|' + s.seq.join(' ');
+        var each = s.seq.map(function (c, i) { return (s.lens && s.lens[i]) || s.beats || 4; }), sig = s.label + '|' + each.join() + '|' + s.seq.join(' ');
         if (!made[sig]) {
           var chords = [], total = 0;
-          s.seq.forEach(function (c) {
-            var prev = chords[chords.length - 1];
+          s.seq.forEach(function (c, i) {
+            var beats = each[i], prev = chords[chords.length - 1];
             if (prev && prev.chord === c) prev.beats += beats; else chords.push({ chord: c, beats: beats });
             total += beats;
           });
@@ -278,6 +278,13 @@
 
   // The band song in the player bar, for the fretboard (band-neck.js). null: none.
   var current = null;
+  // Who plays: one mix, whether it is changed on the player or in the song builder.
+  var mixer = {
+    muted: function (l) { return !!session.muted[l]; }, solo: function () { return session.solo; },
+    mute: function (l) { if (session.solo) session.solo = ''; else session.muted[l] = !session.muted[l]; mixed(); },
+    only: function (l) { session.solo = session.solo === l ? '' : l; mixed(); }
+  };
+  function mixed() { if (current) current.mix(); }
   function wire(root, track, hooks, o) {
     o = o || {};
     var mine = track.score, preset = mine ? null : Presets().byId(track.band);
@@ -388,9 +395,8 @@
     }
     var lanes = Lanes().mount($('[data-band]'), {
       transport: band, names: function () { return names; },
-      muted: function (l) { return !!session.muted[l]; }, solo: function () { return session.solo; },
-      onMute: function (l) { if (session.solo) session.solo = ''; else session.muted[l] = !session.muted[l]; mix(); },
-      onSolo: function (l) { session.solo = session.solo === l ? '' : l; mix(); }
+      muted: mixer.muted, solo: mixer.solo,
+      onMute: mixer.mute, onSolo: mixer.only
     });
     /* the picture: the players, or the fretboard. Remembered. */
     function view() { try { return global.localStorage.getItem(VIEW_KEY) === 'frets' ? 'frets' : 'lanes'; } catch (e) { return shownView; } }
@@ -547,9 +553,11 @@
     $('[data-bdslow]').onclick = function () { band.setBpm(band.bpm() - TEMPO_STEP); paintControls(); paintTime(); };
     $('[data-bdfast]').onclick = function () { band.setBpm(band.bpm() + TEMPO_STEP); paintControls(); paintTime(); };
 
-    var mineNow = current = { transport: band, score: score, title: track.title || '', repaint: function () { paintChord(band.position()); } };
+    var mineNow = current = { mix: mix, transport: band, score: score, title: track.title || '', repaint: function () { paintChord(band.position()); } };
     mix(); fillPicks(); layRoad(); paintAll(); paintView();
     if (o.section) { band.goTo(o.section, o.occurrence || 0); if (o.practice) band.loop(true); paintAll(); }
+    if (o.at) { band.cue('#' + o.at); paintAll(); } // the song changed under it: carry on from the same section
+    if (o.looping) band.loop(true);
     if (o.play) band.play(); else paintState({ status: band.status() }); // cued: the button says Play
 
     return {
@@ -572,7 +580,7 @@
   var API = {
     FLAG: FLAG, on: on, recorded: recorded, setOn: setOn, startVisit: startVisit, songs: songs, song: song, own: own, inStation: inStation,
     link: link, renderStations: renderStations, panelHtml: panelHtml, cueText: cueText, wire: wire,
-    now: function () { return current; }, roman: roman,
+    now: function () { return current; }, mixer: mixer, roman: roman,
     bag: function (r) { return Score().bag(r); }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

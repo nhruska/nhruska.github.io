@@ -74,7 +74,7 @@
     {
       "action": "evalAssert",
       "label": "44px targets",
-      "js": "Array.from(document.querySelectorAll('.songSetup select,.songDock button,#songWriteBtn,.songSectChords,.songSectTools select,.songSectTools button')).filter(function(e){return e.offsetWidth}).every(function(e){return e.offsetHeight>=44&&e.offsetWidth>=44})"
+      "js": "Array.from(document.querySelectorAll('.songSetup select,.songDock button,#songWriteBtn,.songHead button,.sbStop,.sbTile,.sbPick,.sbHead,.sbPanel .iconBtn,.sbSheet button,.sbSheet select')).filter(function(e){return e.offsetWidth}).every(function(e){return e.offsetHeight>=44&&e.offsetWidth>=44})"
     },
     {
       "action": "assertInViewport",
@@ -118,6 +118,14 @@
     {
       "action": "tap",
       "selector": "#songPlayBtn"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "tap",

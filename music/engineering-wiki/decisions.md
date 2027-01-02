@@ -140,6 +140,7 @@ Source: [docs/plans/ux-sprint-1-20260703.md](../../docs/plans/ux-sprint-1-202607
 | D-BAND-NECK-HELD | On a phone held sideways, and full screen sideways anywhere, the fretboard lies as the instrument does when it is held: strings the long way, the last string (G on a ukulele) on top, low frets on the right, higher frets to the left. Nut on the left is an option. Upright, and on a laptop's card, it keeps the chord-sheet view | operator UAT 2027-01-02 (PR #402) | built-in-band |
 | D-BAND-RECIPES-FROZEN | A shipped band recipe (slug, key, tempo, seed) never changes, because people keep them in setlists and the same seed must play the same notes. New songs are new rows | PR #402 | built-in-band |
 | D-SONG-RECIPES | A new song never starts from a question. Style, key, tempo and song form are chosen already, a tap writes the whole song and a tap plays it on the built-in band. The app rewrites only the sections it wrote. A suggestion is added in one tap instead of filling the chord strip first | operator ask 2027-01-01 with a screenshot of F minor suggestions in a D minor song (PR #402) | song-recipes |
+| D-SONG-BOARD | The song view is one screen for building, hearing, changing and soloing: the Board on phones, the Timeline on laptops and tablets. A saved song saves itself unless it has words the builder cannot keep | operator pick 2027-01-02, from three prototypes | song-board |
 
 ## Related
 

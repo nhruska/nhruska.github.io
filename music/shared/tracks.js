@@ -2586,7 +2586,7 @@
           state: function (playing) { if (userPaused === !playing) return; userPaused = !playing; dispatchNowPlaying(); },
           target: bandTarget,
           end: function () { if (advanceCb) advanceCb('next', shuffleOn, songKey(t), !!t.score); }
-        }, { play: !o.cue, section: o.section, occurrence: o.occurrence, practice: o.practice, profile: pack && pack.id, neckClosed: neckClosed, icons: { play: ICON_PLAY, pause: ICON_PAUSE } });
+        }, { play: !o.cue, at: o.at, looping: o.looping, section: o.section, occurrence: o.occurrence, practice: o.practice, profile: pack && pack.id, neckClosed: neckClosed, icons: { play: ICON_PLAY, pause: ICON_PAUSE } });
       }
     }
 

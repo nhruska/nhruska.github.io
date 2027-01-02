@@ -98,11 +98,15 @@
     {
       "action": "evalAssert",
       "label": "Continue building lands on the Song canvas with the progression as a STANDARD Verse section (pre-fix: 'Progression')",
-      "js": "(function(){var n=document.querySelector('#songSections .songSect .songSectName');return !!n && /^Verse\\b/.test(n.textContent.trim()) && /4/.test(n.textContent);})()"
+      "js": "(function(){var n=document.querySelector('#songSections .songSect');return !!n && /^Verse/.test(n.textContent.trim()) && /4 bars/.test(n.textContent);})()"
+    },
+    {
+      "action": "openSection",
+      "n": 1
     },
     {
       "action": "tap",
-      "selector": "#songSections .songSect .songSectEdit"
+      "selector": ".sbSheet .songSectEdit"
     },
     {
       "action": "wait",
@@ -156,7 +160,7 @@
     {
       "action": "evalAssert",
       "label": "the refine UPDATED the same section in place - one card, now 5 chords, still one saved record",
-      "js": "(function(){var cards=document.querySelectorAll('#songSections .songSect');var n=cards.length===1 && /5/.test(cards[0].querySelector('.songSectName').textContent);var customs=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]');return n && customs.length===1;})()"
+      "js": "(function(){var cards=document.querySelectorAll('#songSections .songSect');var n=cards.length===1 && /5/.test(cards[0].textContent);var customs=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]');return n && customs.length===1;})()"
     },
     {
       "action": "screenshot",
