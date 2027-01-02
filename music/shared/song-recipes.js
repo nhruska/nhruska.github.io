@@ -151,6 +151,7 @@
   function byId(id) { return STYLES.filter(function (s) { return s.id === id; })[0] || null; }
   function forGenre(name) {
     var n = String(name || '').trim().toLowerCase();
+    n = { jam: 'rock', groove: 'pop' }[n] || n; // band styles a song may have been saved under
     return STYLES.filter(function (s) { return s.name.toLowerCase() === n || s.band.toLowerCase() === n; })[0] || null;
   }
   function minorish(mode) { return /^(minor|dorian|aeolian)$/i.test(String(mode || '')); }

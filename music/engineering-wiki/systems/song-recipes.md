@@ -83,6 +83,9 @@ bars, key and tempo, so an edit is a new track and a rename is not.
   Drums and bass come from Smooth jazz and Jam. The keys and guitar are new: both strike every
   chord on its own beat, and nothing falls between the eighths. Pop strums whole chords on steel strings with a
   piano, Rock drives fifths on the electric with an organ. They use the recordings the app already has.
+- **Arrangement in Mix works on them too** (`rests` in `songPart`): each choice leaves room in another
+  place, and a chord change is never left out. The guitar's shape is searched, not listed (`guitarShape`):
+  of every hold in the first five frets, the one that says most of the chord.
 - **Why:** Pop used to get the source's Groove and Rock its Jam. Those play late and half-time over a vamp
   that hardly moves, and their guitar is two short chops a bar. Over four plain chords the guitar met
   the beat of 2% of the changes. Both are still in Mix, under Style.

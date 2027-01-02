@@ -78,8 +78,29 @@ for (let pc = 0; pc < 12; pc++) P.qualities().forEach(function (q) {
   ok(has(third), pc + q + ': has its third, ' + shape);
   const seventh = /^maj/.test(q) ? 11 : q === 'dim7' ? 9 : /7|9|13/.test(q) && q !== 'add9' ? 10 : null;
   if (seventh != null) ok(has(seventh), pc + q + ': has its seventh, ' + shape);
+  const color = { 'add9': 2, 'm9': 2, 'maj9': 2, '9': 2, '13': 9, '6': 9, 'm6': 9 }[q];
+  // E flat m9 is out of reach from a low root: the keys play that ninth.
+  if (color != null && pc + q !== '3m9') ok(has(color), pc + q + ': has the note it is named for, ' + shape);
+  const fifth = /^dim|b5/.test(q) ? 6 : q === 'aug' ? 8 : null;
+  if (fifth != null) ok(has(fifth), pc + q + ': has its altered fifth, ' + shape);
+  const tones = P.arrange({ genre: 'Groove', bpm: 92, take: 'space', feel: 0, seed: 1, energy: 1, bars: [[{ step: 0, pc: pc, q: q }]], target: pc, at: 0, salt: 0, direction: '', closing: true }).C[0];
+  ok(shape.every(function (n) { const up = (n - pc + 120) % 12; return !up || up === tones.third || up === tones.fifth || tones.notes.some(function (m) { return (m - n) % 12 === 0; }); }), pc + q + ': only its own notes, ' + shape);
   ok(a.E.length > 0);
 });
+
+/* ---- each arrangement leaves room somewhere else, and never on a chord ---- */
+['Pop', 'Rock'].forEach(function (genre) {
+  const bars = [0, 7, 9, 5, 0, 7, 9, 5].map(function (pc) { return [{ step: 0, pc: pc, q: pc === 9 ? 'm' : '' }]; }), seen = {};
+  ['space', 'reply', 'answer', 'drop', 'drive'].forEach(function (take) {
+    const o = { genre: genre, bpm: 92, take: take, feel: 0, seed: 1, energy: 1, bars: bars, target: 0, at: 0, salt: 0, direction: '' }, a = P.arrange(o), bar = 240 / 92;
+    seen[a.E.filter(function (e) { return e[5] > 1; }).map(function (e) { return e[5] + ':' + Math.round(e[1] * 50); }).join()] = take;
+    bars.forEach(function (x, b) { ok(heardAt(a.E, [GUITAR], b * bar) && heardAt(a.E, [KEYS], b * bar), genre + ' ' + take + ': bar ' + b + ' still starts on its chord'); });
+    // One chord has let go when the next one speaks, but for a strum's own overlap.
+    a.E.forEach(function (e) { if (e[5] > 1) assert.ok(e[1] + e[4] <= (Math.floor((e[1] + 0.03) / bar) + 1) * bar + 0.021, genre + ' ' + take + ': a note rings into the next chord'); });
+  });
+  ok(Object.keys(seen).length === 5, genre + ': five arrangements, ' + Object.keys(seen).length + ' different');
+});
+ok(R.forGenre('Jam').id === 'rock' && R.forGenre('Groove').id === 'pop', 'a genre named after the old players still finds its style');
 
 /* ---- the songs that ship keep their players ---- */
 ok(Presets.PRESETS.every(function (p) { return P.STYLES.indexOf(p.genre) >= 0; }), 'no shipped song uses Pop or Rock');

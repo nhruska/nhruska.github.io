@@ -433,28 +433,37 @@
    * changes of a plain four-chord song. Here every chord is struck on its own
    * beat by both hands, and the guitar plays whole chords. */
   var OPEN = [40, 45, 50, 55, 59, 64]; // the open strings, low to high
-  // A chord as a hand holds it in the first five frets: root at the bottom, one note a string.
+  var shapes = {};
+  // A chord as a hand holds it in the first five frets: root at the bottom, one note
+  // a string. Of every way to hold it, the one that says most of
+  // the chord: third, then sixth or seventh, then the color it is named for, then the
+  // fifth, which counts for more when it is not a perfect one.
   function guitarShape(c) {
-    // Root, third, fifth, then a sixth or seventh. A ninth only when the chord is named for it.
-    var fifth = (c.pc + c.fifth) % 12, ninth = (c.pc + 2) % 12, tones = [c.pc, (c.pc + c.third) % 12, fifth], shape = [];
-    c.notes.forEach(function (n) { var up = (n - c.pc + 120) % 12; if (up > 8 || up === 2 && /9|2/.test(c.q)) tones.push(n % 12); });
-    function on(open, want) { for (var f = 0; f < 5; f++) if (want((open + f) % 12)) return open + f; return null; }
-    function isTone(p) { return tones.indexOf(p) >= 0; }
-    OPEN.forEach(function (open, i) {
-      var n = shape.length ? on(open, i < 2 ? function (p) { return p === c.pc || p === fifth; } : isTone) : on(open, function (p) { return p === c.pc; });
-      if (n != null) shape.push(n);
+    var key = c.pc + ' ' + c.q, best = null;
+    if (shapes[key]) return shapes[key];
+    var worth = {};
+    worth[c.pc] = 0; worth[(c.pc + c.fifth) % 12] = c.fifth === 7 ? 16 : 70; worth[(c.pc + c.third) % 12] = 200;
+    c.notes.forEach(function (n) {
+      var up = (n - c.pc + 120) % 12;
+      if (c.q === '13' && up === 9 || up === 2 && /9/.test(c.q)) worth[n % 12] = 80;
+      else if (up > 8) worth[n % 12] = 120;
     });
-    // A third or a seventh no string landed on takes the place of a doubled note, else the fifth, else a color tone.
-    tones.forEach(function (p) {
-      [null, fifth, ninth, (c.pc + 9) % 12].forEach(function (spare) {
-        for (var i = shape.length - 1; i > 0 && !shape.some(function (n) { return n % 12 === p; }); i--) {
-          var m = on(OPEN[OPEN.length - shape.length + i], function (q) { return q === p; }), old = shape[i] % 12;
-          if (m == null || p === fifth || p === ninth && c.third !== 2 || p === spare) continue;
-          if (spare == null ? shape.filter(function (n) { return n % 12 === old; }).length > 1 : old === spare) shape[i] = m;
-        }
-      });
-    });
-    return shape.filter(function (n, i) { return shape.indexOf(n) === i; }).sort(function (x, y) { return x - y; });
+    function hold(string, shape, score) {
+      if (string === OPEN.length) {
+        if (!best || score > best.score) best = { score: score, shape: shape };
+        return;
+      }
+      hold(string + 1, shape, score - (shape.length ? 15 : 0)); // a string left out
+      for (var f = 0; f < 6; f++) {
+        var n = OPEN[string] + f, pc = n % 12;
+        if (worth[pc] == null || (shape.length ? n <= shape[shape.length - 1] : pc !== c.pc)) continue;
+        var twice = shape.some(function (x) { return x % 12 === pc; });
+        var open = shape.length === 1 && (pc === c.pc || pc === (c.pc + c.fifth) % 12) ? 12 : 0;
+        hold(string + 1, shape.concat(n), score + 10 + open + (twice ? (pc === c.pc ? 0 : -4) : worth[pc]) - (f === 5 ? 14 : f * 0.1)); // the fifth fret only when it earns its reach
+      }
+    }
+    hold(0, [], 0);
+    return shapes[key] = best.shape;
   }
   // Steps and how hard: a whole number of eighths apart, so the strumming hand never stops.
   var STRUMS = {
@@ -470,30 +479,39 @@
       t = Math.max(0, t + (rand() - 0.5) * 0.006 * o.feel);
       part.E.push([i, t, n, v * (0.95 + rand() * 0.1), Math.max(0.03, Math.min(d, part.seconds - t - 0.003)), lane, 0, rand()]);
     }
+    // Where each arrangement leaves room, as orchestrate() does for the other styles.
+    function rests(lane, b, k) {
+      if (o.intro || o.closing || o.drop) return false;
+      return o.take === 'space' && lane === 3 && b % 4 === 1 && k >= 6 || o.take === 'reply' && lane === 2 && b % 2 === 0
+        || o.take === 'answer' && lane === 3 && b % 2 === 1 && k < 8 || o.take === 'drop' && b === last - 1;
+    }
     chords.forEach(function (bar, b) {
       var end = o.closing && b === last, starts = bar.map(function (x) { return x.step; });
       function chordAt(k) { return bar.filter(function (x) { return x.step <= k; }).pop() || bar[0]; }
       function until(k) { return starts.filter(function (x) { return x > k; })[0] || 16; }
       // A chord that comes in where nothing was going to be played is played there.
-      function strokes(list) {
-        var out = end || o.drop ? [] : list.slice();
+      function strokes(list, lane) {
+        var out = end || o.drop ? [] : list.filter(function (x) { return !rests(lane, b, x[0]); });
         starts.forEach(function (k) { var at = out.filter(function (x) { return x[0] === k; })[0]; if (at) at = out.splice(out.indexOf(at), 1)[0]; out.push([k, at ? Math.max(0.9, at[1]) : 0.9]); });
         return out.sort(function (x, y) { return x[0] - y[0]; });
       }
 
-      var hits = strokes(STRUMS[o.genre][big ? 'full' : 'soft']);
+      var hits = strokes(STRUMS[o.genre][big ? 'full' : 'soft'], 3);
       hits.forEach(function (x, j) {
         var k = x[0], c = chordAt(k).c, next = j + 1 < hits.length ? hits[j + 1][0] : 16, up = k % 4 === 2, t = (b * 16 + k) * step;
         // Verse eighths in Rock are short: root and fifth, driven. Everything else rings to the next stroke.
         var short = rock && !big && !end && !o.drop && starts.indexOf(k) < 0;
         var shape = rock ? [c.r + 12, c.r + 12 + c.fifth, c.r + 24] : guitarShape(c), d = (next - k) * step * (short ? 0.55 : 1) + 0.02;
         if (up && !rock) shape = shape.slice(-4).reverse();
-        shape.forEach(function (n, h) { play(rock ? 13 : 8, 3, t + h * (rock ? 0.004 : up ? 0.007 : 0.011) - 0.006, n, 0.15 * x[1] * (up ? 0.9 : 1), d); });
+        shape.forEach(function (n, h) { // each string starts a touch later, and all stop together
+          var late = h * (rock ? 0.004 : up ? 0.007 : 0.011) - 0.006;
+          play(rock ? 13 : 8, 3, t + late, n, 0.15 * x[1] * (up ? 0.9 : 1), d - late);
+        });
       });
 
       if (o.intro && b < 2 && chords.length > 2) return; // the guitar opens alone
-      var comp = rock ? (big ? [[0, 1], [8, 0.9]] : [[0, 1]]) : big ? [[0, 1], [4, 0.72], [8, 0.86], [12, 0.72]] : [[0, 1], [8, 0.76]];
-      var list = strokes(comp);
+      var comp = rock ? (big || o.take === 'reply' && b % 2 ? [[0, 1], [8, 0.9]] : [[0, 1]]) : big ? [[0, 1], [4, 0.72], [8, 0.86], [12, 0.72]] : [[0, 1], [8, 0.76]];
+      var list = strokes(comp, 2);
       list.forEach(function (x, j) {
         var k = x[0], c = chordAt(k).c, next = Math.min(until(k), j + 1 < list.length ? list[j + 1][0] : 16), notes = c.notes.slice(-4);
         if (!rock && k % 8 === 0) notes = [c.r + 12].concat(notes); // the left hand
