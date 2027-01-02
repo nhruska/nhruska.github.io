@@ -129,21 +129,30 @@ test('a tapped string keeps ringing: the free recordings are evened out, never p
     for (let i = 1; i < x.length; i++) if (Math.abs(raw[i]) > 0.01) assert.ok(x[i] / raw[i] > 0.49 && x[i] / raw[i] < 4, k + ' at ' + i);
   });
   assert.strictEqual(shaped, 45);
-  [['10_64', 1, 12], ['8_76', 1, 12], ['9_60', 0.5, 5]].forEach(([k, to, more]) => {
+  [['10_64', 1, 12], ['8_76', 1, 12], ['9_76', 0.5, 9]].forEach(([k, to, more]) => {
     const raw = bank.sample(k), gain = held(N.evened(raw, k), to) - held(raw, to);
     assert.ok(gain > more, k + ' rings only ' + gain.toFixed(1) + ' dB longer');
   });
+  // whole chords, struck as strum() strikes them
+  [[40, 47, 52, 56, 59, 64], [43, 47, 50, 55, 59, 67], [48, 52, 55, 60, 64], [45, 52, 57, 60, 64], [67, 60, 64, 72], [67, 62, 67, 71], [69, 60, 65, 69]].forEach((notes) => N.SOUNDS.slice(0, 4).forEach((s) => {
+    const mix = new Float32Array(24000);
+    notes.forEach((n, i) => {
+      const [k, speed] = N.source(n, s.id, 'guitar'), x = N.evened(bank.sample(k), k), from = Math.round(i * 0.016 * 24000);
+      for (let j = 0; from + j < mix.length && j * speed < x.length; j++) mix[from + j] += x[Math.floor(j * speed)] * s.gain * N.chordLevel(notes.length);
+    });
+    const top = mix.reduce((m, v) => Math.max(m, Math.abs(v)), 0); assert.ok(top > 0.05 && top < 1, s.id + ' ' + notes + ' peaks at ' + top);
+  }));
 });
 /* strum(), with a browser's worth of stand-ins: what sounds, when, and what the page is told */
 function stage(samples) {
-  const made = [], told = [], c = ctx();
+  const made = [], told = [], loaded = [], c = ctx();
   c.state = 'running'; c.resume = c.suspend = () => Promise.resolve();
-  c.createBuffer = (n, len) => ({ len, getChannelData: () => ({ set() {} }) });
+  c.createBuffer = (n, len) => ({ len, getChannelData: () => ({ set(x) { loaded.push(x); } }) });
   const src = c.createBufferSource; c.createBufferSource = () => { const s = src(); made.push(s); return s; };
   Object.assign(global, { AudioContext: function () { return c; }, BandPlayers: { RATE: 24000 }, BandRecorder: { samples },
     CustomEvent: function (t, o) { this.type = t; this.detail = o.detail; }, document: { dispatchEvent: (e) => told.push(e.detail) } });
   delete require.cache[require.resolve('../music/shared/band-neck.js')];
-  return { neck: require('../music/shared/band-neck.js'), made, told };
+  return { neck: require('../music/shared/band-neck.js'), made, told, loaded };
 }
 const all = (keys) => Object.fromEntries(keys.map((k) => [k, new Float32Array(4)]));
 const settle = () => new Promise((r) => setImmediate(r));
@@ -160,6 +169,11 @@ async function strums() {
     const s = stage((k) => Promise.resolve(all(k))); s.neck.strum([60]); await settle(); await settle();
     s.neck.strum([62], 'line'); s.neck.strum([64], 'line'); s.neck.hush('line', true);
     assert.deepStrictEqual(s.made.map((x) => x.end > 3), [true, false, false]);
+  });
+  await go('what a tap plays is the evened recording', async () => {
+    const s = stage((k) => Promise.resolve(Object.fromEntries(k.map((x) => [x, new Float32Array(24000).fill(0.1)]))));
+    s.neck.strum([64]); await settle(); await settle();
+    assert.ok(s.loaded.length > 5 && s.loaded.every((x) => Math.abs(x[20000] - x[0]) > 0.005));
   });
   await go('a run waits for the recordings, so its first chord is not lost', async () => {
     const s = stage((k) => Promise.resolve(all(k))); let ran = 0;
