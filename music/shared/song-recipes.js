@@ -249,6 +249,7 @@
         var o = known[s.label] = known[s.label] || (s.label === 'Outro' ? list[0] : follow(list, prev, key.root));
         out = section(s.label, o, style);
         if (s.beats) out.beats = s.beats;
+        if (s.lens && s.lens.length === out.seq.length) out.lens = s.lens.slice();
         if (s.timesSet) { out.times = s.times; out.timesSet = true; }
       }
       prev = out.seq[out.seq.length - 1];
@@ -265,11 +266,18 @@
   var BEATS = [2, 4, 8], TIMES = [1, 2, 4];
   function beatsOf(s) { return BEATS.indexOf(s && s.beats) >= 0 ? s.beats : 4; }
   function timesOf(s) { return TIMES.indexOf(s && s.times) >= 0 ? s.times : 1; }
-  function bars(s) { return Math.ceil(s.seq.length * beatsOf(s) / 4) * timesOf(s); }
+  // How long each chord lasts, one number a chord. `lens` is there only once
+  // chords in a section differ, and only counts while it matches the chords.
+  function lensOf(s) {
+    var l = s && s.lens, n = s && s.seq ? s.seq.length : 0, b = beatsOf(s);
+    if (Array.isArray(l) && l.length === n && l.every(function (x) { return BEATS.indexOf(x) >= 0; })) return l.slice();
+    return s.seq.map(function () { return b; });
+  }
+  function bars(s) { return Math.ceil(lensOf(s).reduce(function (a, b) { return a + b; }, 0) / 4) * timesOf(s); }
 
   var API = {
     STYLES: STYLES, BEATS: BEATS, TIMES: TIMES, byId: byId, forGenre: forGenre, home: home, options: options, inMode: inMode,
-    lead: lead, rest: rest, write: write, rewrite: rewrite, section: section, bars: bars, beatsOf: beatsOf, timesOf: timesOf, minorish: minorish
+    lead: lead, rest: rest, write: write, rewrite: rewrite, section: section, bars: bars, beatsOf: beatsOf, lensOf: lensOf, timesOf: timesOf, minorish: minorish
   };
   global.SongRecipes = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

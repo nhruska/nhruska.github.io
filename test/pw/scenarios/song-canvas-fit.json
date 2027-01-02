@@ -66,8 +66,25 @@
     },
     {
       "action": "evalAssert",
-      "label": "F1: the Pre-Chorus card keeps ALL SIX controls on ONE row (no wrapped X) and the card does not overflow",
-      "js": "(function(){var card=Array.prototype.find.call(document.querySelectorAll('.songSect'),function(c){return c.textContent.indexOf('Pre-Chorus')>=0;});if(!card)return false;var tops=Array.prototype.map.call(card.querySelectorAll('button:not(.songSectChords)'),function(b){return Math.round(b.getBoundingClientRect().top);});if(tops.length!==6)return false;for(var i=1;i<tops.length;i++){if(Math.abs(tops[i]-tops[0])>2)return false;}return card.scrollWidth<=card.clientWidth+1;})()"
+      "label": "F1: the Pre-Chorus stop shows its whole name",
+      "js": "(function(){var n=Array.prototype.find.call(document.querySelectorAll('#songSections .songSectName'),function(x){return x.textContent==='Pre-Chorus'});return !!n&&n.scrollWidth<=n.parentNode.clientWidth;})()"
+    },
+    {
+      "action": "openSection",
+      "n": 1
+    },
+    {
+      "action": "evalAssert",
+      "label": "F1: every control of the section fits the phone's width",
+      "js": "Array.from(document.querySelectorAll('.sbSheet button')).every(function(b){var r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1})"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "evalAssert",

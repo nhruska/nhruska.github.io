@@ -1,0 +1,146 @@
+{
+  "name": "song-board-timeline",
+  "note": "The laptop layout: the whole song on one line, chords above the bars the players play, everything draggable.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the timeline: a column a section, lanes named down the side, parts drawn",
+      "js": "document.querySelectorAll('.sbTimeline .sbCol').length>=6&&document.querySelectorAll('.sbLane').length===4&&(function(){var c=document.querySelector('.sbPart'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,k={};for(var i=0;i<d.length;i+=4)k[d[i]+','+d[i+1]+','+d[i+2]]=1;return Object.keys(k).length>8})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "bars, chords and the ruler line up",
+      "js": "(function(){var c=document.querySelector('.sbCol'),t=c.querySelectorAll('.sbTile'),r=c.querySelectorAll('.sbRuler span');return t.length===4&&r.length===4&&Array.from(t).every(function(x,i){return Math.abs(x.getBoundingClientRect().left-r[i].getBoundingClientRect().left)<4})})()"
+    },
+    {
+      "action": "dragReorder",
+      "from": ".sbFits .sbPick:nth-child(2)",
+      "to": ".sbCol:nth-child(1) .sbTile:nth-child(2)",
+      "side": "before"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "a chord dragged from the list lands where it was dropped",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0].seq.length===5&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0].seq[1]===document.querySelector('.sbCol:nth-child(1) .sbTile:nth-child(2)').getAttribute('aria-label').split(',')[0].replace('Bb','A#')&&!document.querySelector('.sbSheet')"
+    },
+    {
+      "action": "evalAssert",
+      "label": "remember",
+      "js": "(window.__c=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').map(function(s){return s.seq.slice()}),true)"
+    },
+    {
+      "action": "dragReorder",
+      "from": ".sbCol:nth-child(1) .sbTile:nth-child(2)",
+      "to": ".sbCol:nth-child(2) .sbTile:nth-child(1)",
+      "side": "before"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "a chord moves between sections",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0].seq.length===4&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[1].seq.length===window.__c[1].length+1&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[1].seq[0]===window.__c[0][1]"
+    },
+    {
+      "action": "dragReorder",
+      "from": ".sbCol:nth-child(1) .sbHead",
+      "to": ".sbCol:nth-child(2) .sbHead",
+      "side": "after"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "a section moves by its name",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0].label==='Verse'&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[1].label==='Intro'"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".sbHeadline.on"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the line moves across the bars",
+      "js": "(window.__x=document.querySelector('.sbHeadline.on').getBoundingClientRect().left,true)"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "and keeps moving",
+      "js": "document.querySelector('.sbHeadline.on').getBoundingClientRect().left>window.__x+20"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbLane.sbInk-drums"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "a player mutes from its name",
+      "js": "document.querySelector('.sbLane.sbInk-drums').getAttribute('aria-pressed')==='false'&&BandUI.mixer.muted('drums')"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbLane.sbInk-drums"
+    },
+    {
+      "action": "evalAssert",
+      "label": "nothing scrolls sideways but the song",
+      "js": "document.documentElement.scrollWidth<=innerWidth"
+    },
+    {
+      "action": "screenshot",
+      "name": "timeline"
+    }
+  ]
+}

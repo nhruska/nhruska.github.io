@@ -142,8 +142,12 @@
       "js": "(function(){var names=Array.prototype.map.call(document.querySelectorAll('#songSections .songSect .songSectName'),function(n){return n.textContent.trim();});return names.length===2 && /^Verse\\b/.test(names[0]) && /^Chorus\\b/.test(names[1]);})()"
     },
     {
+      "action": "openSection",
+      "n": 2
+    },
+    {
       "action": "tap",
-      "selector": "#songSections .songSect:nth-child(2) .songSectEdit"
+      "selector": ".sbSheet .songSectEdit"
     },
     {
       "action": "wait",

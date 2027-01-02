@@ -32,8 +32,8 @@
       "ms": 500
     },
     {
-      "action": "tap",
-      "selector": "#songSections .songSect:nth-child(1) .songSectChords"
+      "action": "openSection",
+      "n": 1
     },
     {
       "action": "wait",
@@ -42,7 +42,15 @@
     {
       "action": "evalAssert",
       "label": "two bars each, four times",
-      "js": "(function(){var s=document.querySelector('.songSectBeatsSel');s.value='8';s.onchange();s=document.querySelector('.songSectTimesSel');s.value='4';s.onchange();var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0];return b.beats===8&&b.times===4;})()"
+      "js": "(function(){document.querySelector('.sbSheet [data-k=each8]').click();document.querySelector('.sbSheet [data-k=times4]').click();var b=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]')[0];return b.beats===8&&b.times===4;})()"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "evalAssert",

@@ -73,8 +73,12 @@ test('songbook.js JS-built buttons: svg, no symbol glyph', function () {
   assert.ok(/class="invModal-x" type="button" aria-label="Close">' \+ CLOSE_SVG \+ '</.test(js), '.invModal-x must carry CLOSE_SVG + keep aria-label');
   assert.ok(!/invModal-x[^\n]*✕/.test(js), '.invModal-x must not carry the close glyph');
   assert.ok(/id="moreBtn" type="button"[^\n]*aria-label="More actions"[^\n]*aria-expanded="false">' \+ DOTS_SVG \+ '</.test(js), '#moreBtn must carry DOTS_SVG + keep aria-label');
-  assert.ok(/rm\.className = 'rm'; rm\.innerHTML = CLOSE_SVG_SM;/.test(js), 'song-section .rm must carry the small close svg');
-  assert.ok(/rm\.setAttribute\('aria-label', 'Remove ' \+ sec\.label/.test(js), 'song-section .rm keeps its aria-label');
+  // The song section's remover is a worded button in its sheet, and the sheet
+  // closes with the drawn close, never a glyph.
+  var board = fs.readFileSync(path.join(__dirname, '..', 'music', 'shared', 'song-board.js'), 'utf8');
+  assert.ok(/x\.innerHTML = o\.icons\.close;/.test(board) && /close: CLOSE_SVG \}/.test(js), 'the song sheet closes with CLOSE_SVG');
+  assert.ok(/'rm', false, 'Remove ' \+ s\.label/.test(board), 'song-section .rm keeps its aria-label');
+  assert.ok(!/[✕✎▶⧉]/.test(board), 'song-board.js draws its icons');
 });
 
 test('play/index.html close/clear buttons: svg, type=button, aria-label, no glyph', function () {

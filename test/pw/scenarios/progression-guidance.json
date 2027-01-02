@@ -171,8 +171,12 @@
       "js": "(function(){var n=document.querySelector('#songSections .songSect .songSectName');return !!n && /^Verse\\b/.test(n.textContent.trim());})()"
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": "#songSections .songSect .songSectEdit"
+      "selector": ".sbSheet .songSectEdit"
     },
     {
       "action": "wait",

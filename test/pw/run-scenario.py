@@ -48,6 +48,9 @@ in scenarios):
   assertInViewport {selector}          - element's box fully inside the viewport (no
                                          scroll needed to see it)
   evalAssert {js, label}               - escape hatch: JS expression must be truthy
+  openSection {n}                      - Compose's song view: open section n (1-based)
+                                         and its sheet (name, repeats, move, copy,
+                                         delete). The open one takes one tap, another two.
   dragReorder {from, to, side?}        - pointer-drag from one element onto the
                                          before/after side of another (S-PROG-REORDER)
   screenshot {name}                    - PNG to test/pw/evidence/<scenario>/<name>.png
@@ -224,6 +227,14 @@ def run(scenario_path, base_url=None):
                         page.wait_for_timeout(step.get('settleMs', 200))
                     elif act == 'tap':
                         page.locator(step['selector']).first.click(timeout=TAP_TIMEOUT_MS)
+                    elif act == 'openSection':
+                        stop = page.locator('#songSections .songSect').nth(step['n'] - 1)
+                        for _ in range(2):
+                            stop.click(timeout=TAP_TIMEOUT_MS)
+                            page.wait_for_timeout(120)
+                            if page.locator('.sbSheet').count():
+                                break
+                        page.locator('.sbSheet').first.wait_for(timeout=TAP_TIMEOUT_MS)
                     elif act == 'dragReorder':
                         # S-PROG-REORDER: pointer-drag `from` onto the far side
                         # of `to` (mouse pointerType -> movement-threshold lift,

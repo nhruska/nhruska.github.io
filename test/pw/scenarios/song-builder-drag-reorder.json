@@ -127,7 +127,7 @@
     {
       "action": "evalAssert",
       "label": "three buffered sections, starting order Verse Chorus Bridge",
-      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent.split(' ')[0]});return n.join(' ')==='Verse Chorus Bridge'})()"
+      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent});return n.join(' ')==='Verse Chorus Bridge'})()"
     },
     {
       "action": "screenshot",
@@ -159,7 +159,7 @@
     {
       "action": "evalAssert",
       "label": "Verse dragged to the end - on-screen order Chorus Bridge Verse",
-      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent.split(' ')[0]});return n.join(' ')==='Chorus Bridge Verse'})()"
+      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent});return n.join(' ')==='Chorus Bridge Verse'})()"
     },
     {
       "action": "evalAssert",
@@ -173,21 +173,33 @@
     },
     {
       "action": "evalAssert",
-      "label": "the drop did not fire a remove (no chip armed red)",
-      "js": "document.querySelectorAll('#songSections .songSect .rm.armed').length === 0"
+      "label": "the drop opened nothing and deleted nothing",
+      "js": "!document.querySelector('.sbSheet')"
     },
     {
       "action": "screenshot",
       "name": "after-drag"
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "evalAssert",
       "label": "the up handle is disabled at the new buffer start (native disabled, not just CSS) - drag correctly re-derived the ends, the a11y fallback still in sync",
-      "js": "document.querySelector('#songSections .songSect:nth-child(1) .songSectMove.up').disabled === true"
+      "js": "document.querySelector('.sbSheet .songSectMove.up').disabled === true"
     },
     {
       "action": "tap",
-      "selector": "#songSections .songSect:nth-child(1) .songSectMove.dn"
+      "selector": ".sbSheet .songSectMove.dn"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "wait",
@@ -196,7 +208,7 @@
     {
       "action": "evalAssert",
       "label": "the up/dn handles still work after a drag - down-moving the first chip gives Bridge Chorus Verse",
-      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent.split(' ')[0]});return n.join(' ')==='Bridge Chorus Verse'})()"
+      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent});return n.join(' ')==='Bridge Chorus Verse'})()"
     },
     {
       "action": "evalAssert",
@@ -220,7 +232,7 @@
     {
       "action": "evalAssert",
       "label": "dragging the first chip past the second restores Chorus Bridge Verse",
-      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent.split(' ')[0]});return n.join(' ')==='Chorus Bridge Verse'})()"
+      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent});return n.join(' ')==='Chorus Bridge Verse'})()"
     },
     {
       "action": "screenshot",

@@ -17,7 +17,7 @@
  * cache-bump history lives in git log + engineering-wiki/change-history.md.
  * ===================================================================== */
 'use strict';
-var CACHE = 'music-v404-2';
+var CACHE = 'music-v405-3';
 // Everything precached for offline use. Every shared/*.js that play/index.html
 // or play/triad-inversions.html script-tags MUST appear here, or an offline
 // install 404s on it (test/sw-verify.test.js guards this). The list order is
@@ -56,7 +56,7 @@ var CORE = [
   './shared/repertoire-form.js',
   './shared/yt-info.js',
   './shared/playlist-import.js',
-  './shared/theory.js', './shared/suggest-model.js', './shared/chord-trail.js', './shared/sheet-render.js', './shared/song-model.js', './shared/song-recipes.js', './shared/songbook.js', './shared/tune-flow.js', './shared/tuner.js', './shared/diagram.js',
+  './shared/theory.js', './shared/suggest-model.js', './shared/chord-trail.js', './shared/sheet-render.js', './shared/song-model.js', './shared/song-recipes.js', './shared/song-board.js', './shared/song-board.css', './shared/songbook.js', './shared/tune-flow.js', './shared/tuner.js', './shared/diagram.js',
   './shared/legend.js',
   './shared/notables.js',
   './shared/guidance-level.js',

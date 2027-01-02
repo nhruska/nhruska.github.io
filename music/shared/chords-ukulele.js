@@ -28,12 +28,15 @@
     Cm: [0, 3, 3, 3], Dm: [2, 2, 1, 0], Em: [0, 4, 3, 2], Fm: [1, 0, 1, 3], Gm: [0, 2, 3, 1], Am: [2, 0, 0, 0], Bm: [4, 2, 2, 2],
     C7: [0, 0, 0, 1], D7: [2, 2, 2, 3], E7: [1, 2, 0, 2], F7: [2, 3, 1, 3], G7: [0, 2, 1, 2], A7: [0, 1, 0, 0], B7: [2, 3, 2, 2],
     Cmaj7: [0, 0, 0, 2], Dmaj7: [2, 2, 2, 4], Emaj7: [1, 3, 0, 2], Fmaj7: [2, 4, 1, 3], Gmaj7: [0, 2, 2, 2], Amaj7: [1, 1, 0, 0], Bmaj7: [3, 3, 2, 2],
-    Cm7: [3, 3, 3, 3], Dm7: [2, 2, 1, 3], Em7: [0, 2, 0, 2], Fm7: [1, 3, 1, 3], Gm7: [0, 2, 1, 1], Am7: [0, 0, 0, 0], Bm7: [2, 2, 2, 2]
+    Cm7: [3, 3, 3, 3], Dm7: [2, 2, 1, 3], Em7: [0, 2, 0, 2], Fm7: [1, 3, 1, 3], Gm7: [0, 2, 1, 1], Am7: [0, 0, 0, 0], Bm7: [2, 2, 2, 2],
+    "C#": [1, 1, 1, 4], "D#": [0, 3, 3, 1], "F#": [3, 1, 2, 1], "G#": [5, 3, 4, 3], "A#": [3, 2, 1, 1],
+    "C#m": [1, 1, 0, 4], "D#m": [3, 3, 2, 1], "F#m": [2, 1, 2, 0], "G#m": [4, 3, 4, 2], "A#m": [3, 1, 1, 1],
+    "C#7": [1, 1, 1, 2], "D#7": [3, 3, 3, 4], "F#7": [3, 4, 2, 4], "G#7": [1, 3, 2, 3], "A#7": [1, 2, 1, 1],
+    "C#maj7": [1, 1, 1, 3], "D#maj7": [3, 3, 3, 5], "F#maj7": [3, 5, 2, 4], "G#maj7": [1, 3, 3, 3], "A#maj7": [3, 2, 1, 0],
+    "C#m7": [1, 1, 0, 2], "D#m7": [3, 3, 2, 4], "F#m7": [2, 4, 2, 4], "G#m7": [1, 3, 2, 2], "A#m7": [1, 1, 1, 1]
   };
   // Enharmonic-tolerant shape lookup: the app labels chords canonically SHARP
-  // (A#, D#m ...). This table only voices natural-root chords, so black-key
-  // chords render name-only. Kept in sync with the guitar pack: if flat-keyed
-  // voicings are ever added under either spelling, both names resolve.
+  // (A#, D#m ...), and a flat spelling (Bb, Ebm) finds the same shape.
   // Lookup-only - the DISPLAY name stays whatever the caller passed.
   var ENH = { 'A#': 'Bb', 'Bb': 'A#', 'C#': 'Db', 'Db': 'C#', 'D#': 'Eb', 'Eb': 'D#', 'F#': 'Gb', 'Gb': 'F#', 'G#': 'Ab', 'Ab': 'G#' };
   function shapeFor(name) {

@@ -201,3 +201,9 @@
 @media (hover:hover) and (pointer:fine){
   .desk .deskKeys{display:block;flex:0 0 auto;padding:8px 2px 0;font-size:.75rem;color:var(--txt-dim);}
 }
+
+/* ---- Compose, song view: the Timeline takes the full width (song-board.css) ---- */
+.desk:not([data-tab="library"]) .screen.on:has(.composeWrap.songMode){max-width:1480px;}
+.desk .composeWrap.songMode .songDock{padding-left:max(0px,calc(50% - 320px));padding-right:max(0px,calc(50% - 320px));}
+.desk body.songview.miniplayer .view{padding-bottom:var(--k-gap);}
+.desk body.songview.miniplayer .toast{bottom:0;}

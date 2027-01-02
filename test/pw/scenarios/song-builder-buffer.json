@@ -167,8 +167,12 @@
       "js": "(function(){var w=document.querySelector('.composeWrap');return !!w && w.classList.contains('songMode');})()"
     },
     {
+      "action": "openSection",
+      "n": 2
+    },
+    {
       "action": "tap",
-      "selector": "#songSections .songSect:nth-child(2) .songSectMove.up"
+      "selector": ".sbSheet .songSectMove.up"
     },
     {
       "action": "wait",
@@ -177,7 +181,7 @@
     {
       "action": "evalAssert",
       "label": "the up handle swapped Chorus before Verse on-screen",
-      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent.split(' ')[0]});return n.length===2 && n[0]==='Chorus' && n[1]==='Verse'})()"
+      "js": "(function(){var n=Array.from(document.querySelectorAll('#songSections .songSectName')).map(function(e){return e.textContent});return n.length===2 && n[0]==='Chorus' && n[1]==='Verse'})()"
     },
     {
       "action": "evalAssert",
@@ -185,14 +189,46 @@
       "js": "(function(){var bufKey=Object.keys(localStorage).filter(function(k){return /\\.builderBuffer\\.v1$/.test(k)})[0];if(!bufKey)throw new Error('buffer key missing after reorder');var a=JSON.parse(localStorage.getItem(bufKey));return a.length===2 && a[0].label==='Chorus' && a[1].label==='Verse'})()"
     },
     {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "evalAssert",
       "label": "the first chip's up handle is now disabled (buffer start)",
-      "js": "document.querySelector('#songSections .songSect:nth-child(1) .songSectMove.up').disabled === true"
+      "js": "document.querySelector('.sbSheet .songSectMove.up').disabled === true"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "openSection",
+      "n": 2
     },
     {
       "action": "evalAssert",
       "label": "the last chip's down handle is disabled (buffer end)",
-      "js": "document.querySelector('#songSections .songSect:nth-child(2) .songSectMove.dn').disabled === true"
+      "js": "document.querySelector('.sbSheet .songSectMove.dn').disabled === true"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "screenshot",

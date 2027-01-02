@@ -1,0 +1,177 @@
+{
+  "name": "song-board-play-edit",
+  "note": "Operator ask 2027-01-02: build, play, edit and solo were four places. One screen now: write a song, hear it, change a chord while the band plays, take it back, solo over it.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "tap",
+      "selector": "#composeWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the board: every section in a strip, the open one's chords with numeral, name and shape, and the four players",
+      "js": "document.querySelectorAll('#songSections .sbStop').length>=6&&Array.from(document.querySelectorAll('.sbPanel .sbTile')).length===4&&Array.from(document.querySelectorAll('.sbPanel .sbTile')).every(function(t){return t.querySelector('.rn').textContent&&t.querySelector('.chord-name').textContent&&t.querySelector('svg')})&&document.querySelectorAll('.sbBand .bv-lane, .sbBand canvas').length>0"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "assertInViewport",
+      "selector": ".sbBand"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".sbTile.live"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song view is its own player: no second bar for the same song",
+      "js": "document.body.classList.contains('songview')&&!Array.from(document.querySelectorAll('.bt-st-head')).some(function(e){return e.offsetHeight})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the top says where the band is",
+      "js": "/Intro/.test(document.querySelector('.sbNowWhere').textContent)&&/bar \\d of \\d/.test(document.querySelector('.sbNowWhere').textContent)&&document.querySelectorAll('.sbBeats i.on').length>0"
+    },
+    {
+      "action": "screenshot",
+      "name": "1-playing"
+    },
+    {
+      "action": "tap",
+      "selector": "#songSections .songSect:nth-child(2)"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "tap",
+      "selector": ".sbPanel .sbTile:nth-child(2)"
+    },
+    {
+      "action": "wait",
+      "ms": 250
+    },
+    {
+      "action": "evalAssert",
+      "label": "opening another section to change it does not jump back to the one playing",
+      "js": "/^Verse, chord 2/.test(document.querySelector('.sbSheet h2').textContent)"
+    },
+    {
+      "action": "screenshot",
+      "name": "2-chord"
+    },
+    {
+      "action": "evalAssert",
+      "label": "swap it in every matching verse",
+      "js": "(function(){window.__was=JSON.stringify(JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]'));window.__tr=BandUI.now();var b=Array.from(document.querySelectorAll('.sbSwaps .sbPick')).filter(function(x){return x.className.indexOf(' on')<0})[0];window.__to=b.getAttribute('data-k').slice(4);b.click();return JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').filter(function(s){return s.label==='Verse'}).every(function(s){return s.seq[1]===window.__to});})()"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "evalAssert",
+      "label": "the band picked the change up and is still playing, still in the intro",
+      "js": "BandUI.now()!==window.__tr&&BandUI.now().transport.status()==='playing'&&/Intro|Verse/.test(document.querySelector('.sbNowWhere b').textContent)&&document.querySelector('#songPlayBtn').textContent==='Pause'"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songUndoBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 200
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo takes it back",
+      "js": "JSON.stringify(JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]'))===window.__was"
+    },
+    {
+      "action": "tap",
+      "selector": "#songSoloBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 900
+    },
+    {
+      "action": "evalAssert",
+      "label": "Solo opens the fretboard over the same song",
+      "js": "!!document.querySelector('.nk-pad')&&BandUI.now().transport.status()==='playing'"
+    },
+    {
+      "action": "screenshot",
+      "name": "3-solo"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Back closes the fretboard and the song is still here",
+      "js": "(history.back(),true)"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the board again, still playing",
+      "js": "!document.querySelector('.nk-pad')&&document.querySelector('.sbNow').offsetHeight>0&&document.querySelector('#songPlayBtn').textContent==='Pause'"
+    },
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "on another tab the bar for it comes back",
+      "js": "!document.body.classList.contains('songview')&&Array.from(document.querySelectorAll('.bt-st-head')).some(function(e){return e.offsetHeight})"
+    }
+  ]
+}

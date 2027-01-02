@@ -134,7 +134,7 @@
     {
       "action": "evalAssert",
       "label": "and land on the canvas holding the in-progress draft",
-      "js": "(function(){var c=document.getElementById('composeSong');return !!c && c.offsetParent!==null && document.querySelectorAll('.songSect.card').length>=1;})()"
+      "js": "(function(){var c=document.getElementById('composeSong');return !!c && c.offsetParent!==null && document.querySelectorAll('#songSections .songSect').length>=1;})()"
     },
     {
       "action": "screenshot",

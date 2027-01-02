@@ -85,7 +85,6 @@
   var PLAY_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>';
   var STOP_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>';
   var CLOSE_SVG = '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  var CLOSE_SVG_SM = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   var DOTS_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
   var chordSpeller = SR.chordSpeller;
   var renderLyricLine = SR.renderLyricLine;
@@ -132,6 +131,8 @@
    * so call sites + the Songbook.* re-exports are unchanged.
    * ------------------------------------------------------------------- */
   var RECIPES = global.SongRecipes || (typeof require === 'function' ? require('./song-recipes.js') : null);
+  var BOARD = global.SongBoard || (typeof require === 'function' ? require('./song-board.js') : null);
+  var PAUSE_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
   var M = global.SongbookModel || (typeof require === 'function' ? require('./song-model.js') : null);
   var soloKeyFor = M.soloKeyFor;
   var isMine = M.isMine;
@@ -3565,8 +3566,10 @@
       songSections = []; disarmRm(); saveSongSections();
       builderSourceId = null; saveBuilderSource();
       songRecipe = blankRecipe(); saveRecipe();
-      openSect = -1;
+      forgetPast();
     }
+    // Undo, a waiting chord change and the band's place all belong to one song.
+    function forgetPast() { songPast = []; songTurn = null; clearTimeout(songRetune); }
     // S-SECTION-EDIT (operator UAT 2026-07-17): which buffered section is being
     // refined in the builder right now (index into songSections), or null. Set
     // by editSection() when its ✎ is tapped; consumed by addSongSection() to
@@ -3680,7 +3683,8 @@
         // and the full-screen Song canvas the tray's builder pieces moved into.
         composeWrapEl = null,
         songSetupEl = null, songStyleSelEl = null, songKeySelEl = null, songTempoSelEl = null,
-        songWriteBtnEl = null, songPlayBtnEl = null, songDockEl = null,
+        songWriteBtnEl = null, songPlayBtnEl = null, songDockEl = null, songBoard = null,
+        songMetaBtnEl = null, songMetaEl = null, songUndoBtnEl = null, songSoloBtnEl = null,
         composeSongEl = null, songCueEl = null, songBuildBtnEl = null, songCanvasTitleEl = null;
     // Which section the template chips seed (tappable switcher). Defaults to Verse
     // (the add-row default) - the musician switches to the section they need next.
@@ -3689,10 +3693,6 @@
     // guidance panel is open (one at a time; null = all closed). Session-local
     // UI state - a reveal is a moment, not a preference.
     var suggestWhyOpen = null;
-    // M-13 g4: drag-swallow flag for the buffer chips, mirroring S-PROG-REORDER's
-    // dragSwallowClick (own flag/listener - the progression drag code is untouched
-    // per the goalpost's boundary; the grammar is reused, not shared, on purpose).
-    var sectionDragSwallowClick = false;
     function ensureSongTray() {
       if (songTrayEl) return true;
       if (!el.prog || !el.prog.parentNode) return false;
@@ -3778,21 +3778,28 @@
       songCloseEl.setAttribute('aria-label', 'Close the song canvas');
       songCloseEl.innerHTML = CLOSE_SVG;
       composeWireTap(songCloseEl, function () { returnToSong = false; setComposeMode('chords'); });
-      composeSongEl.appendChild(songCloseEl);
-      // Operator UAT: the canvas never showed WHICH song you're building - you saw
-      // the sections but not the title. This names it at the top (the song being
-      // continued, or "New song" for a fresh draft). The draft chip carries the
-      // same name on the Chords surface; this is its canvas twin.
-      songCanvasTitleEl = document.createElement('div');
+      // Which song this is, and its style, key and tempo. Tap to change those.
+      songMetaBtnEl = document.createElement('button'); songMetaBtnEl.type = 'button'; songMetaBtnEl.id = 'songMetaBtn'; songMetaBtnEl.className = 'songMetaBtn';
+      songCanvasTitleEl = document.createElement('span');
       songCanvasTitleEl.id = 'songCanvasTitle'; songCanvasTitleEl.className = 'songCanvasTitle'; songCanvasTitleEl.hidden = true;
+      songMetaEl = document.createElement('span'); songMetaEl.className = 'songMeta';
+      songMetaBtnEl.appendChild(songCanvasTitleEl); songMetaBtnEl.appendChild(songMetaEl);
+      composeWireTap(songMetaBtnEl, function () { songSetupOpen = !songSetupOpen; paintSongHead(); });
+      var songHeadEl = document.createElement('div'); songHeadEl.className = 'songHead';
       songCueEl = document.createElement('p'); songCueEl.className = 'songTrayCue songCue';
       songSectionsEl = document.createElement('div'); songSectionsEl.id = 'songSections'; songSectionsEl.className = 'songSections';
-      // The one-shot click swallow for section-card drops (capture phase, mirrors
-      // el.prog's listener below wireSlotDrag): beats the rm/up/dn wireTap click
-      // that would otherwise fire on the card the drop landed on.
-      songSectionsEl.addEventListener('click', function (e) {
-        if (sectionDragSwallowClick) { e.stopPropagation(); e.preventDefault(); }
-      }, true);
+      songBoard = BOARD.mount({
+        run: songSectionsEl, sheets: composeWrapEl,
+        sections: function () { return songSections; }, shown: function () { return composeMode === 'song'; },
+        edit: changeSong, key: suggestKey, genre: function () { return songStyle().band; }, score: songScore,
+        desk: function () { return !!(global.Desk && global.Desk.on()); },
+        name: function (c) { var k = suggestKey(); return dispChordNameInKey(c, k.root, k.mode); },
+        roman: songRoman, picture: songPicture, strum: packPlayChord, live: songLive,
+        play: playFrom, loop: loopSection, swap: swapSection, builder: editSection, add: showSuggest,
+        mixer: global.BandUI ? global.BandUI.mixer : null, tap: composeWireTap, say: function (t) { showToast(t, 'warn'); },
+        arm: function (b) { if (armedRm === b) { disarmRm(); return true; } armRm(b); return false; },
+        icons: { play: PLAY_SVG, close: CLOSE_SVG }
+      });
       // M-13 g1: template-suggestion panel (shells built once, filled per render
       // by renderSongSuggest). In Song mode it is the "add the next section"
       // surface, so it renders whenever the canvas does - proven options with
@@ -3844,11 +3851,21 @@
       songPlayBtnEl.textContent = 'Play song';
       composeWireTap(songPlayBtnEl, playSong);
       songDockEl = document.createElement('div'); songDockEl.className = 'songDock'; songDockEl.hidden = true;
-      songDockEl.appendChild(songPlayBtnEl); songDockEl.appendChild(songAssembleBtnEl);
-      composeSongEl.appendChild(songCanvasTitleEl);
-      composeSongEl.appendChild(songSetupEl);
+      songUndoBtnEl = document.createElement('button');
+      songUndoBtnEl.type = 'button'; songUndoBtnEl.id = 'songUndoBtn'; songUndoBtnEl.className = 'btn ghost'; songUndoBtnEl.textContent = 'Undo';
+      composeWireTap(songUndoBtnEl, undoSong);
+      songSoloBtnEl = document.createElement('button');
+      songSoloBtnEl.type = 'button'; songSoloBtnEl.id = 'songSoloBtn'; songSoloBtnEl.className = 'btn ghost'; songSoloBtnEl.textContent = 'Solo';
+      songSoloBtnEl.setAttribute('aria-label', 'Solo over this song on the fretboard');
+      composeWireTap(songSoloBtnEl, soloSong);
+      songDockEl.appendChild(songUndoBtnEl); songDockEl.appendChild(songPlayBtnEl); songDockEl.appendChild(songSoloBtnEl);
+      songHeadEl.appendChild(songCloseEl); songHeadEl.appendChild(songMetaBtnEl); songHeadEl.appendChild(songAssembleBtnEl);
+      var songTopEl = document.createElement('div'); songTopEl.className = 'songTop';
+      songTopEl.appendChild(songHeadEl); songTopEl.appendChild(songSetupEl); songTopEl.appendChild(songBoard.now);
+      composeSongEl.appendChild(songTopEl);
       composeSongEl.appendChild(songCueEl);
-      composeSongEl.appendChild(songSectionsEl);
+      composeSongEl.appendChild(songBoard.row);
+      composeSongEl.appendChild(songBoard.panel);
       composeSongEl.appendChild(songWriteBtnEl);
       // Operator UAT 2026-07-20 ("horiz divider needed"): the section cards
       // ran straight into the add-a-section templates below with no break. A
@@ -3909,20 +3926,51 @@
       fillSelect(sel, RECIPES.STYLES.map(function (x) { return x.id; }), function (v) { return RECIPES.byId(v).name; }, songStyle().id);
       return sel;
     }
-    // Every change that touches more than one section goes through here, so one
-    // tap on Undo puts the whole song back.
+    // Every change to the song goes through here, so Undo always knows the way
+    // back. `msg` is said with an Undo beside it, null for a change you can see.
+    var songPast = [], songSetupOpen = false;
+    function songShot() { return JSON.stringify([songSections, songRecipe, builderSourceId]); }
     function changeSong(msg, fn) {
-      var was = JSON.stringify([songSections, songRecipe]), had = songSections.length;
+      var was = songShot(), had = songSections.length, depth = songPast.length;
+      rememberPlace(); songBoard.keep();
       fn();
-      var after = function () {
-        stopSectPlay(); disarmRm(); saveSongSections(); saveRecipe();
-        editingSectionIdx = null;
-        pinKeyToDraft(); renderSongTray(); renderSuggest();
-      };
-      after();
-      if (had || songSections.length) showToast(msg, false, { label: 'Undo', fn: function () {
-        var old = JSON.parse(was); songSections = old[0]; songRecipe = old[1]; after();
-      } });
+      if (songShot() === was) { renderSongTray(); return; }
+      songPast.push(was); if (songPast.length > 40) songPast.shift();
+      settleSong();
+      if (msg && (had || songSections.length)) showToast(msg, false, { label: 'Undo', fn: function () { songPast.length = Math.min(depth, songPast.length); backTo(was); } });
+    }
+    function backTo(shot) {
+      var old = JSON.parse(shot);
+      rememberPlace();
+      songSections = old[0]; songRecipe = old[1]; builderSourceId = old[2]; saveBuilderSource();
+      settleSong();
+    }
+    function undoSong() { if (songPast.length) backTo(songPast.pop()); }
+    function settleSong() {
+      stopSectPlay(); disarmRm(); saveSongSections(); saveRecipe();
+      editingSectionIdx = null;
+      // With no sections left there are no controls for the band here, so it pauses.
+      var np = songSections.length ? null : nowTrack();
+      if (np && !np.paused && togglePlayCb) togglePlayCb();
+      // A song emptied of its sections lets go of the one it came from.
+      if (!songSections.length && builderSourceId) { builderSourceId = null; saveBuilderSource(); }
+      keepSaved(); pinKeyToDraft(); renderSongTray(); renderSuggest();
+      clearTimeout(songRetune); songRetune = setTimeout(retune, 350);
+    }
+    // A saved song saves itself as it changes, its words with it. One whose sheet
+    // does not come back exactly as it was waits until someone taps Save.
+    function savesItself() {
+      var s = builderSourceId != null ? customById(builderSourceId) : null;
+      return !!s && JSON.stringify(buildSongFromSections(songParts(s)).sheet) === JSON.stringify(s.sheet);
+    }
+    function keepSaved() {
+      if (songSections.length && savesItself() && updateCustomItem(builderSourceId, songRecord(), { quiet: true }) === false) showToast(SAVE_FAIL_MSG, 'warn');
+    }
+    // A section brought in from the chord strip: saved, and the band follows.
+    function sectionsChanged() {
+      if (songPast.length > 40) songPast.shift();
+      saveSongSections(); keepSaved();
+      clearTimeout(songRetune); songRetune = setTimeout(retune, 350);
     }
     function setSongStyle(id) {
       var style = RECIPES.byId(id);
@@ -3975,7 +4023,7 @@
       if (!global.BandUI || !global.BandUI.own || !f.key) return null;
       var style = RECIPES.forGenre(f.genre) || RECIPES.STYLES[0];
       var t = global.BandUI.own({ id: f.id, title: f.title, key: f.key, mode: String(f.mode || 'major').toLowerCase(), bpm: f.bpm || style.bpm, genre: style.band,
-        sections: f.sections.map(function (s) { return { label: s.label, seq: s.seq, beats: RECIPES.beatsOf(s), times: RECIPES.timesOf(s) }; }) });
+        sections: f.sections.map(function (s) { return { label: s.label, seq: s.seq, lens: RECIPES.lensOf(s), times: RECIPES.timesOf(s) }; }) });
       if (t) t.genre = style.name;
       return t;
     }
@@ -3993,18 +4041,126 @@
       var key = suggestKey(), src = builderSourceId != null ? customById(builderSourceId) : null;
       return ownBand({ id: builderSourceId || 'draft', title: src ? src.t : 'New song', key: key.root, mode: key.mode, bpm: songBpm(), genre: songStyle().name, sections: songSections });
     }
+    // The song as the band has it: kept with the track, so an edit made while it
+    // plays never moves the place in the song.
+    var songPlan = { track: null, list: [] }, songTurn = null, songRetune = 0, songMade = { sig: '', track: null };
+    function bandTrack() {
+      var sig = songShot();
+      if (songMade.sig !== sig) songMade = { sig: sig, track: songSections.length ? draftTrack() : null };
+      return songMade.track;
+    }
+    function songScore() { var t = bandTrack(); return t ? t.score : null; }
+    function nowTrack() {
+      var np = getNowPlayingCb ? getNowPlayingCb() : null, t = np && np.track;
+      return typeof t === 'string' && t.indexOf('band:my:' + (builderSourceId || 'draft') + ':') === 0 ? np : null;
+    }
+    function songLive() {
+      var np = nowTrack(), band = np && global.BandUI && global.BandUI.now ? global.BandUI.now() : null;
+      if (!band) return null;
+      if (songPlan.track !== np.track) {
+        var t = bandTrack();
+        if (!t || t.band !== np.track) return null;
+        songPlan = { track: np.track, list: BOARD.plan(songSections) };
+      }
+      return { transport: band.transport, plan: songPlan.list, playing: !np.paused };
+    }
+    function rememberPlace() {
+      var l = songLive(), p = l && l.transport.position();
+      if (!p || songTurn) return;
+      var at = l.plan[p.inst.index % l.plan.length];
+      songTurn = { section: at.section, i: songSections.indexOf(at.section), looping: !!p.looping };
+    }
+    function openSong(t, i, looping) {
+      songTurn = null;
+      songPlan = { track: t.band, list: BOARD.plan(songSections) };
+      openStudioCb(t, { startMini: true, at: i ? BOARD.firstPlay(songSections, i) : 0, looping: !!looping });
+    }
+    // The band picks up a change a moment later, in the section it was playing.
+    function retune() {
+      var np = nowTrack(), t = bandTrack();
+      if (np && !np.paused && t && t.band !== np.track) openSong(t, turnAt(), songTurn && songTurn.looping && !t.loop);
+      else if (np && !np.paused) songTurn = null;
+      if (songBoard) songBoard.wake();
+    }
+    function turnAt() {
+      if (!songTurn) return 0;
+      var i = songSections.indexOf(songTurn.section);
+      return Math.max(0, Math.min(i >= 0 ? i : songTurn.i, songSections.length - 1));
+    }
     function playSong() {
       stopSectPlay();
-      if (playOwn(draftTrack())) return;
+      var t = bandTrack(), np = nowTrack();
+      if (t && openStudioCb) { if (np && np.track === t.band && togglePlayCb) togglePlayCb(); else openSong(t, np ? turnAt() : 0); return true; }
       showToast('The band cannot play this one yet, so here are the chords.', 'warn');
       playSection(songSections.reduce(function (all, s) { return all.concat(s.seq); }, []));
+      return false;
+    }
+    function playFrom(i) {
+      var t = bandTrack(), np = nowTrack(), l = songLive();
+      stopSectPlay();
+      if (!t || !openStudioCb) { playSection(songSections[i].seq); return; }
+      if (!np || np.track !== t.band || !l) { openSong(t, i); return; }
+      l.transport.cue('#' + BOARD.firstPlay(songSections, i));
+      if (np.paused) togglePlayCb(); else showToast(songSections[i].label + ' plays next.');
+    }
+    function loopSection(i) {
+      var t = bandTrack(), np = nowTrack(), l = songLive();
+      if (!t || !openStudioCb) return;
+      if (!np || np.track !== t.band || !l) { openSong(t, i, !t.loop); return; }
+      l.transport.cue('#' + BOARD.firstPlay(songSections, i)); l.transport.loop(true);
+      if (np.paused) togglePlayCb();
+    }
+    function soloSong() {
+      var np = nowTrack(), N = global.BandNeck, tries = 0;
+      if (!N) return;
+      if ((!np || np.paused) && !playSong()) return;
+      (function show() {
+        if (global.BandUI.now()) N.open({ now: global.BandUI.now, icons: { play: PLAY_SVG, pause: PAUSE_ICON }, profile: pack && pack.id, closed: function () { if (songBoard) songBoard.wake(); } });
+        else if (++tries < 40) setTimeout(show, 50);
+      })();
+    }
+    // The chord's picture in this tuning. One with no shape of its own shows the
+    // closest plain one, named.
+    var SIMPLER = [[/^(maj9|maj13|maj7#11)$/, ['maj7', '']], [/^(m9|m11|m13|m6)$/, ['m7', 'm']], [/^(9|11|13|7b9|7#9|7sus4|9sus4|7b13|7#5)$/, ['7', '']], [/^(6|69|add9|sus2|sus4|maj7|7)$/, ['']], [/^(m7b5|dim7)$/, ['dim', 'm']], [/^m7$/, ['m']]];
+    function songPicture(c) {
+      if (packHasChord(c)) return { el: packDiagram(c, 'small') };
+      var m = /^([A-G]#?)(.*)$/.exec(c), plain = m && SIMPLER.filter(function (x) { return x[0].test(m[2]); })[0];
+      var as = plain ? plain[1].map(function (q) { return m[1] + q; }).filter(packHasChord)[0] : null;
+      return as ? { el: packDiagram(as, 'small'), as: as } : null;
+    }
+    function songRoman(c) {
+      var k = suggestKey(), name = dispChordNameInKey(c, k.root, k.mode);
+      return global.BandUI && global.BandUI.roman ? global.BandUI.roman({ chord: c, name: name }, { tonic: k.root }) : '';
+    }
+    function showSuggest() {
+      if (!songCanvasDivEl.scrollIntoView) return;
+      songCanvasDivEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      var b = songSuggestChipsEl.querySelector('.songSuggestChip'); if (b) b.focus({ preventScroll: true });
+    }
+    function paintSongHead() {
+      var has = songSections.length > 0, km = suggestKey();
+      songMetaEl.textContent = songStyle().name + ', ' + tonicName(km.root, km.mode) + ' ' + km.mode + ', ' + songBpm() + ' bpm';
+      songSetupEl.hidden = has && !songSetupOpen;
+      songMetaBtnEl.disabled = !has;
+      songMetaBtnEl.setAttribute('aria-expanded', String(!songSetupEl.hidden));
+      songUndoBtnEl.disabled = !songPast.length;
+      songSoloBtnEl.disabled = !songScore();
+      songAssembleBtnEl.textContent = savesItself() ? 'Done' : 'Save song';
+      paintOwnPlayer();
+    }
+    // While the song on screen is the one playing, this screen is its player.
+    function paintOwnPlayer(tab) {
+      if (document.body && document.body.classList) document.body.classList.toggle('songview', composeMode === 'song' && songSections.length > 0 && (tab || currentTab) === 'compose' && !!nowTrack());
     }
     function paintPlayBtn() {
+      paintOwnPlayer();
       if (!songPlayBtnEl || composeMode !== 'song' || !songSections.length) return;
-      var np = getNowPlayingCb ? getNowPlayingCb() : null, t = np && !np.paused ? draftTrack() : null;
-      songPlayBtnEl.textContent = t && np.track === t.band ? 'Pause' : 'Play song';
+      var np = nowTrack();
+      songPlayBtnEl.textContent = np && !np.paused ? 'Pause' : 'Play song';
+      if (songBoard) songBoard.wake();
     }
     document.addEventListener('music:nowplaying', paintPlayBtn);
+    document.addEventListener('music:desk', function () { if (composeMode === 'song') renderSongTray(); });
     // Sections that are the same part (every Chorus alike) change together.
     function twinsOf(i) {
       var a = songSections[i], sig = a.seq.join(' ');
@@ -4017,32 +4173,9 @@
       var at = list.map(function (o) { return o.tokens.join(' '); }).indexOf(sec.seq.join(' '));
       var next = list[(at + 1) % list.length], twins = twinsOf(i);
       changeSong('New chords for the ' + sec.label.toLowerCase() + '.', function () {
-        twins.forEach(function (s) { s.seq = next.tokens.slice(); delete s.from; delete s.was; });
+        twins.forEach(function (s) { s.seq = next.tokens.slice(); delete s.from; delete s.was; delete s.lens; });
       });
-      playSection(next.tokens);
-    }
-    // A section's tools, one row under its chords.
-    var openSect = -1;
-    // The cards are rebuilt on every change: put keyboard focus back on the same control.
-    function redrawSection(i, cls) {
-      renderSongTray();
-      var card = songSectionsEl.children[i], again = card && card.querySelector ? card.querySelector('.' + cls) : null;
-      if (again && again.focus) again.focus({ preventScroll: true });
-    }
-    function sectionTools(sec, i) {
-      var row = document.createElement('div'); row.className = 'songSectTools';
-      var beats = songSelect('songSectBeatsSel', 'How long each chord lasts', function (v) {
-        twinsOf(i).forEach(function (s) { s.beats = +v; }); saveSongSections(); redrawSection(i, 'songSectBeatsSel');
-      });
-      fillSelect(beats, RECIPES.BEATS, function (v) { return v === 2 ? 'Half a bar each' : v === 4 ? '1 bar each' : '2 bars each'; }, RECIPES.beatsOf(sec));
-      var times = songSelect('songSectTimesSel', 'How many times it plays', function (v) { sec.times = +v; sec.timesSet = true; saveSongSections(); redrawSection(i, 'songSectTimesSel'); });
-      beats.className += ' songSectBeatsSel'; times.className += ' songSectTimesSel';
-      fillSelect(times, RECIPES.TIMES, function (v) { return v === 1 ? 'Once' : v + ' times'; }, RECIPES.timesOf(sec));
-      var swap = document.createElement('button'); swap.type = 'button'; swap.className = 'btn ghost songSwapBtn'; swap.textContent = 'Swap chords';
-      swap.setAttribute('aria-label', 'Swap ' + sec.label + ' for another suggestion');
-      composeWireTap(swap, function () { swapSection(i); redrawSection(i, 'songSwapBtn'); });
-      row.appendChild(beats); row.appendChild(times); row.appendChild(swap);
-      return row;
+      if (!nowTrack() || nowTrack().paused) playSection(next.tokens);
     }
     // Provenance line for a chip: a mined pattern cites its first real song; a
     // canonical family names itself (minus the roman parenthetical the chip's own
@@ -4189,21 +4322,17 @@
       if (s.times > 1) sec.times = s.times;
       // The song stays in the key this was offered in. Guessing it again from the
       // first chord would send Am F C G, tapped in C, off to A minor.
-      songRecipe.root = key.root; songRecipe.mode = key.mode; saveRecipe();
-      songSections.push(sec);
-      disarmRm(); saveSongSections();
+      var view = composeSongEl, top = songSuggestEl.getBoundingClientRect ? songSuggestEl.getBoundingClientRect().top : 0;
+      changeSong('Added ' + label + '.', function () { songRecipe.root = key.root; songRecipe.mode = key.mode; songSections.push(sec); });
       var next = RECIPES.rest(songStyle(), songSections.map(function (x) { return x.label; }))[0];
       if (next) suggestLabel = next;
       invalidateClearUndo(); // an older Undo must not reach past this
       recordComp('comp-progressions'); recordComp('comp-song-form');
-      pinKeyToDraft();
-      // The new card lands above the suggestions: hold them where the thumb is, so
-      // the next pick is another tap in the same place.
-      var view = composeSongEl, top = songSuggestEl.getBoundingClientRect ? songSuggestEl.getBoundingClientRect().top : 0;
-      renderSongTray();
+      // The new section lands above the suggestions: hold them where the thumb is,
+      // so the next pick is another tap in the same place.
+      songBoard.show(songSections.length - 1); renderSongTray();
       if (view && view.scrollTo && top) view.scrollTo({ top: view.scrollTop + songSuggestEl.getBoundingClientRect().top - top, behavior: 'instant' });
-      playSection(sec.seq);
-      showToast('Added ' + label + '.');
+      if (!nowTrack() || nowTrack().paused) playSection(sec.seq);
     }
     // Returns the number of chips rendered so the tray cue (below) knows whether
     // proven options actually surfaced - avoids a querySelector the lightweight
@@ -4399,190 +4528,10 @@
         songWriteBtnEl.hidden = !RECIPES.rest(songStyle(), songSections.map(function (x) { return x.label; })).length;
         songWriteBtnEl.textContent = hasSections ? 'Finish the song' : 'Write a whole song';
         songWriteBtnEl.className = 'btn songWriteBtn ' + (hasSections ? 'ghost' : 'red');
-        paintPlayBtn();
+        paintSongHead();
       }
-      songSectionsEl.innerHTML = '';
-      if (!inSong) return; // cards are canvas furniture; skip the build when hidden
-      // Card chord names are respelled in the song's own key (same speller path
-      // the template chips use) - the card must read like the sheet will.
-      songSections.forEach(function (sec, i) {
-        // S-SONG-MODE: a full CARD, not a label chip - the section's chords are
-        // visible and playable right on the canvas (recognition over recall: you
-        // can see and HEAR what's in a section before you arrange or save it).
-        var chip = document.createElement('div'); chip.className = 'songSect card';
-        var name = document.createElement('span'); name.className = 'songSectName';
-        // Label + chord count so a Verse x2 and a 3-vs-5-chord section stay
-        // distinguishable at a glance.
-        name.textContent = sec.label + ' · ' + sec.seq.length;
-        chip.appendChild(name);
-        // M-13 g4: the card is draggable to reorder - see wireSectionDrag below
-        // moveSongSection. The up/dn handles (below) stay as the keyboard/SR path.
-        wireSectionDrag(chip, i);
-        var play = document.createElement('button'); play.type = 'button'; play.className = 'songSectPlay';
-        play.innerHTML = '&#9654;'; play.setAttribute('aria-label', 'Play ' + sec.label);
-        composeWireTap(play, function () { playSection(sec.seq); });
-        chip.appendChild(play);
-        // S-SECTION-EDIT: ✎ loads THIS section's chords straight into the builder
-        // so the operator can refine one part without rebuilding it - "Add to
-        // song" then updates this section in place (see editSection/addSongSection).
-        var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'songSectEdit';
-        edit.innerHTML = '&#9998;'; edit.setAttribute('aria-label', 'Edit ' + sec.label + ' chords in the builder');
-        composeWireTap(edit, (function (idx) { return function () { editSection(idx); }; })(i));
-        chip.appendChild(edit);
-        // S-COMPOSE-CALM slice 2 (songwriting-coach: chorus reuse is one tap):
-        // duplicate THIS section right after itself.
-        var dup = document.createElement('button'); dup.type = 'button'; dup.className = 'songSectDup';
-        dup.innerHTML = '&#10697;'; dup.setAttribute('aria-label', 'Duplicate ' + sec.label);
-        composeWireTap(dup, (function (idx) { return function () {
-          var src = songSections[idx]; if (!src) return;
-          openSect = -1;
-          songSections.splice(idx + 1, 0, Object.assign({}, src, { seq: src.seq.slice() }));
-          disarmRm();
-          saveSongSections();
-          recordComp('comp-song-form');
-          renderSongTray();
-        }; })(i));
-        chip.appendChild(dup);
-        var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.innerHTML = CLOSE_SVG_SM;
-        rm.setAttribute('aria-label', 'Remove ' + sec.label + ' section');
-        // Reuse the ONE inline-remove grammar (armRm/disarmRm): quiet at rest,
-        // first tap arms red (1600ms auto-disarm), second tap removes.
-        composeWireTap(rm, function () {
-          if (armedRm !== rm) { armRm(rm); return; }
-          disarmRm();
-          stopSectPlay();
-          songSections.splice(i, 1);
-          openSect = -1;
-          saveSongSections();
-          // Phase B: an emptied draft drops its saved-song link - a brand-new
-          // draft built afterwards must save fresh, never overwrite the old song.
-          if (!songSections.length && builderSourceId) { builderSourceId = null; saveBuilderSource(); }
-          renderSongTray();
-        });
-        // M-13 g2: reorder handles - real 44px hit targets (a11y-coach floor),
-        // small decorative glyph via ::before, matching the .rm halo convention.
-        // Disabled (native `disabled`, not just a CSS class) at the buffer's
-        // ends so composeWireTap's click listener never fires there.
-        var up = document.createElement('button'); up.type = 'button'; up.className = 'songSectMove up';
-        up.innerHTML = '&#9650;'; up.setAttribute('aria-label', 'Move ' + sec.label + ' up');
-        up.disabled = (i === 0);
-        composeWireTap(up, function () { moveSongSection(i, -1); });
-        var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'songSectMove dn';
-        dn.innerHTML = '&#9660;'; dn.setAttribute('aria-label', 'Move ' + sec.label + ' down');
-        dn.disabled = (i === songSections.length - 1);
-        composeWireTap(dn, function () { moveSongSection(i, 1); });
-        chip.appendChild(up); chip.appendChild(dn);
-        chip.appendChild(rm);
-        // Row 2: the chords themselves, respelled in the song key. Tap for how long
-        // they last, how often they repeat, and other chords for this part.
-        var line = document.createElement('button'); line.type = 'button'; line.className = 'songSectChords';
-        line.textContent = sec.seq.map(function (t) { return dispChordNameInKey(t, km.root, km.mode); }).join('  ');
-        chip.appendChild(line);
-        var times = RECIPES.timesOf(sec);
-        if (times > 1) { var tm = document.createElement('span'); tm.className = 'songSectTimes'; tm.textContent = ' x' + times; line.appendChild(tm); }
-        line.setAttribute('aria-expanded', openSect === i ? 'true' : 'false');
-        composeWireTap(line, function () { openSect = openSect === i ? -1 : i; redrawSection(i, 'songSectChords'); });
-        if (openSect === i) chip.appendChild(sectionTools(sec, i));
-        songSectionsEl.appendChild(chip);
-      });
-    }
-    // M-13 g2: swap section i with its neighbor at i+dir (-1 up, +1 down). No-op
-    // past either end (the disabled buttons already guard this, but a defensive
-    // bounds check keeps the function safe if ever called directly).
-    function moveSongSection(i, dir) {
-      var j = i + dir;
-      if (j < 0 || j >= songSections.length) return;
-      var tmp = songSections[i]; songSections[i] = songSections[j]; songSections[j] = tmp;
-      openSect = -1;
-      disarmRm(); // reordering changes chip identity under any armed remove handle
-      saveSongSections();
-      // Focus follows the section, onto the other arrow once it reaches an end.
-      var end = j === (dir < 0 ? 0 : songSections.length - 1);
-      redrawSection(j, 'songSectMove.' + ((dir < 0) !== end ? 'up' : 'dn'));
-    }
-    // M-13 g4 (operator directive 2026-07-11): DRAG-to-reorder the buffer chips,
-    // reusing the S-PROG-REORDER interaction grammar (pointer-events, long-press
-    // lift on touch, movement-slop lift on mouse, 2D nearest-center targeting so
-    // the chip strip's flex-wrap second row just works, accent insertion-edge
-    // marker, trailing-click swallow). The up/dn handles from g2 STAY as the
-    // a11y/keyboard-and-SR-safe fallback - drag is additive, not a replacement.
-    // Mirrored (not shared) deliberately: the goalpost's boundary keeps the
-    // progression chord-drag code path untouched, so this is its own small
-    // copy against the songSections array + its own save/render path instead
-    // of `progression` + renderProg/renderSuggest/renderKey.
-    function wireSectionDrag(chip, index) {
-      chip.addEventListener('pointerdown', function (e) {
-        if (songSections.length < 2) return;
-        var id = e.pointerId, startX = e.clientX, startY = e.clientY;
-        var isTouch = e.pointerType === 'touch';
-        var lifted = false, dropAt = null, marked = null, holdTimer = null;
-        function chipsNow() { return Array.prototype.slice.call(songSectionsEl.children); }
-        function clearMark() { if (marked) { marked.classList.remove('dropBefore'); marked.classList.remove('dropAfter'); marked = null; } }
-        function blockScroll(ev) { ev.preventDefault(); }
-        function lift() {
-          holdTimer = null;
-          lifted = true;
-          chip.classList.add('dragging');
-          try { chip.setPointerCapture(id); } catch (err) {}
-          document.addEventListener('touchmove', blockScroll, { passive: false });
-        }
-        function onMove(ev) {
-          if (ev.pointerId !== id) return;
-          if (!lifted) {
-            var moved = Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY);
-            if (isTouch) { if (moved > 8) cleanup(); }
-            else if (moved > 6) lift();
-            return;
-          }
-          if (ev.cancelable) ev.preventDefault();
-          clearMark();
-          var list = chipsNow(), best = -1, bestD = Infinity, bestCx = 0;
-          for (var s = 0; s < list.length; s++) {
-            var r = list[s].getBoundingClientRect();
-            var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-            var d = Math.abs(ev.clientX - cx) + Math.abs(ev.clientY - cy);
-            if (d < bestD) { bestD = d; best = s; bestCx = cx; }
-          }
-          if (best < 0) { dropAt = null; return; }
-          var after = ev.clientX > bestCx;
-          dropAt = best + (after ? 1 : 0);
-          marked = list[best];
-          marked.classList.add(after ? 'dropAfter' : 'dropBefore');
-        }
-        function onUp(ev) {
-          if (ev.pointerId !== id) return;
-          var commit = lifted && dropAt != null;
-          var to = dropAt;
-          cleanup();
-          if (!commit) return;
-          // swallow the click that trails this pointerup so the drop never
-          // ALSO fires the rm/up/dn wireTap of the chip it landed on.
-          sectionDragSwallowClick = true;
-          setTimeout(function () { sectionDragSwallowClick = false; }, 150);
-          var insert = to > index ? to - 1 : to;
-          if (insert === index) return;
-          disarmRm(); // reordering changes chip identity under any armed remove handle
-          var movedSec = songSections.splice(index, 1)[0];
-          songSections.splice(insert, 0, movedSec);
-          openSect = -1;
-          saveSongSections();
-          renderSongTray();
-        }
-        function cleanup() {
-          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-          clearMark();
-          chip.classList.remove('dragging');
-          try { chip.releasePointerCapture(id); } catch (err) {}
-          document.removeEventListener('touchmove', blockScroll);
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', onUp);
-          window.removeEventListener('pointercancel', onUp);
-        }
-        if (isTouch) holdTimer = setTimeout(lift, 300);
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
-        window.addEventListener('pointercancel', onUp);
-      });
+      songBoard.render(); // before the paint below, which reads the section the board has open
+      if (inSong) paintPlayBtn(); else paintOwnPlayer();
     }
     // Snapshot the CURRENT progression (canonical-sharp tokens) as a labeled
     // section. A3: additive - does NOT mutate the progression, so it does NOT
@@ -4629,11 +4578,14 @@
       // index first - clearProgression() below nulls editingSectionIdx.
       var editing = editingSectionIdx;
       if (editing != null && editing >= 0 && editing < songSections.length) {
+        var same = songSections[editing].seq.join(' ') === progression.join(' ');
+        rememberPlace(); songPast.push(songShot());
         songSections[editing] = Object.assign({}, songSections[editing], { label: label, seq: progression.slice() });
+        if (!same) delete songSections[editing].lens;
         delete songSections[editing].from; // the player's own chords now
         delete songSections[editing].was;
         disarmRm();
-        saveSongSections();
+        sectionsChanged();
         recordComp('comp-song-form');
         clearProgression('Updated ' + label + ' in your song. Strip cleared - Undo to keep editing.');
         renderSongTray();
@@ -4669,6 +4621,7 @@
     // The actual section commit - shared by the direct path and the
     // transpose-on-pull ask (which may hand over a transposed copy).
     function commitSongSection(label, seq) {
+      rememberPlace(); songPast.push(songShot());
       // The first chords brought in set the song's key, unless the player chose one.
       if (!songSections.length && !songRecipe.keyed) {
         var k = S.keyOfChords(seq, songKey.root && songKey.explicit && !songKey.defaulted ? songKey : null);
@@ -4676,7 +4629,7 @@
       }
       songSections.push({ label: label, seq: seq });
       disarmRm(); // a fresh add clears any armed chip remover
-      saveSongSections();
+      sectionsChanged();
       recordComp('comp-song-form'); // M-COMPETENCY: shaping a section = song-form practice (small)
       // S-SONG-MODE guided loop: a capture that started from the Song canvas (a
       // template fill or "Build the chords") returns there; a plain Chords-mode
@@ -4776,6 +4729,18 @@
       composeRow.appendChild(msg); composeRow.appendChild(btnRow);
       composeRow.focus();
     }
+    // The song as it is stored. Beside the sheet go the things it cannot say: how
+    // long chords last, how often sections repeat, and the tempo and style once
+    // someone has chosen them.
+    function songRecord() {
+      var built = buildSongFromSections(songSections);
+      var km = songRecipe.root ? { key: songRecipe.root, mode: songRecipe.mode } : deriveProgressionKey(built.seq);
+      var made = { seq: built.seq, sheet: built.sheet, key: km.key, mode: km.mode,
+        parts: songSections.map(function (s) { var p = { beats: RECIPES.beatsOf(s), times: RECIPES.timesOf(s) }; if (s.lens) p.lens = RECIPES.lensOf(s); return p; }) };
+      if (songRecipe.style) { made.genre = songStyle().name; made.bpm = songBpm(); }
+      else if (songRecipe.bpm) made.bpm = songRecipe.bpm;
+      return made;
+    }
     // Assemble the buffer into ONE custom song via the existing createCustomItem
     // save path, then open it in the song view. A3: buffer-only op - leaves the
     // progression (and its Clear-undo) intact.
@@ -4784,14 +4749,7 @@
       stopSectPlay();
       // Snapshot NOW: the name row waits on a user tap while the canvas stays
       // live behind it (same discipline as saveProgression's snapSeq).
-      var built = buildSongFromSections(songSections);
-      var km = songRecipe.root ? { key: songRecipe.root, mode: songRecipe.mode } : deriveProgressionKey(built.seq);
-      // What the sheet cannot say: how long chords last and sections repeat, the
-      // tempo, and the style - the last two only once someone has chosen them.
-      var made = { seq: built.seq, sheet: built.sheet, key: km.key, mode: km.mode,
-        parts: songSections.map(function (s) { return { beats: RECIPES.beatsOf(s), times: RECIPES.timesOf(s) }; }) };
-      if (songRecipe.style) { made.genre = songStyle().name; made.bpm = songBpm(); }
-      else if (songRecipe.bpm) made.bpm = songRecipe.bpm;
+      var made = songRecord(), km = made;
       // Phase B: a draft loaded from a saved song ("Continue building") UPDATES
       // that song in place - no new copy, no name prompt (the saveProgression
       // update-in-place precedent). The truthful-signal saveCustom() repeat
@@ -4880,13 +4838,15 @@
         var p = s.parts[i] || {};
         if (p.beats && p.beats !== 4) x.beats = p.beats;
         if (p.times > 1) x.times = p.times;
+        if (Array.isArray(p.lens) && p.lens.length === x.seq.length) x.lens = p.lens.slice();
       });
-      return secs;
+      return M.keepWords(s.sheet, secs);
     }
     function continueBuilding(s) {
       if (!s) return;
       var secs = songParts(s);
       if (!secs.length) { showToast('No chords to build from on this song yet.', true); return; }
+      if (songSections.length && builderSourceId !== s.id && savesItself()) clearDraft(); // already saved: nothing to lose
       if (songSections.length && builderSourceId !== s.id) {
         // UAT r5 F8 ("I'm stuck with a song in progress"): the guard is right,
         // but a dead-end warn left no path TO the draft it protects - ride the
@@ -4896,6 +4856,7 @@
         return;
       }
       if (!songSections.length) { // fresh load; a same-song re-entry keeps the live draft
+        forgetPast();
         songSections = secs;
         saveSongSections();
         builderSourceId = s.id;
@@ -4909,7 +4870,8 @@
       }
       pinKeyToDraft(); // F2: the builder follows the song being continued
       switchTab('compose');
-      setComposeMode('song'); // nav-aware: hardware Back leaves the canvas, then the tab
+      if (composeMode === 'song') renderSongTray(); // already there, showing the last song
+      else setComposeMode('song'); // nav-aware: hardware Back leaves the canvas, then the tab
     }
     function addChord(c) {
       if (progression.length >= COMPOSE_MAX) return; // D-CAP12
@@ -6950,6 +6912,16 @@
       return true;
     }
     function customById(id) { for (var i = 0; i < customSongs.length; i++) if (customSongs[i].id === id) return customSongs[i]; return null; }
+    // A draft begun before sections carried their words gets them from its song.
+    (function () {
+      var src = builderSourceId ? customById(builderSourceId) : null, from = src ? songParts(src).filter(function (x) { return x.words; }) : [];
+      if (!from.length || songSections.some(function (x) { return x.words; })) return;
+      songSections.forEach(function (x) {
+        var i = from.map(function (y) { return y.label; }).indexOf(x.label);
+        if (i >= 0) x.words = from.splice(i, 1)[0].words;
+      });
+      saveSongSections();
+    })();
     // ---- M2 Add/Edit form entry points ----
     function openAddForm() {
       if (!repForm) return;
@@ -7038,7 +7010,13 @@
         onSave: function (f) {
           if (built) { f.key = cs.key; f.mode = cs.mode; delete f.seq; }
           else if (sections && f.seq && f.seq.length) { f.sheet = buildSheetFromSeq(f.seq); f.parts = []; }
-          var updated = updateCustomItem(id, f);
+          var was = cs.genre, updated = updateCustomItem(id, f);
+          // Open in the song view too: a new genre is its style there, or the next change puts the old one back.
+          if (updated && id === builderSourceId && updated.genre !== was) {
+            var st = RECIPES.forGenre(updated.genre);
+            if (st) songRecipe.style = st.id; else songRecipe.style = null;
+            saveRecipe(); if (composeMode === 'song') renderSongTray();
+          }
           // Reopening the Studio here is the actual regression test for the
           // video-persistence bug (Task 2 success criteria): the video now lives
           // on the SAVED item (cs.yt), so a fresh openStudioCb call for the same
@@ -7328,6 +7306,8 @@
       }
       chordScreenWarm = isChordScreen;
       if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute('data-tab', name);
+      paintOwnPlayer(name);
+      if (name === 'compose' && songBoard) songBoard.wake();
       if (name === 'practice') renderPractice();
       if (name === 'library' && deskOn()) { wireChordScreenPrime('practice'); setTimeout(deskFill, 0); }
       if (name === 'library') {

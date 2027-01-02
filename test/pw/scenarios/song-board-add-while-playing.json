@@ -1,0 +1,117 @@
+{
+  "name": "song-board-add-while-playing",
+  "note": "Chords brought in from the chord builder while the song plays: the band carries on with them, a saved song has them, and Undo takes them back.",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "seed": {
+    "roadcase-ukulele-gcea.custom.v1": "[{\"id\": \"mine1\", \"t\": \"Porch Light\", \"a\": \"\", \"custom\": true, \"key\": \"G\", \"mode\": \"major\", \"seq\": [\"G\", \"C\", \"D\"], \"sheet\": [[\"Verse\", \"[G]Leave the [C]light on [D]late\"], [\"Chorus\", \"[C] [D] [G]\"]]}]"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"library\"]"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "tap",
+      "selector": "#songsList .listItem:has-text(\"Porch Light\")"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tapText",
+      "text": "Continue building"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".sbTile.live"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "tap",
+      "selector": "#songBuildBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tapChord",
+      "name": "G"
+    },
+    {
+      "action": "wait",
+      "ms": 150
+    },
+    {
+      "action": "tapChord",
+      "name": "D"
+    },
+    {
+      "action": "wait",
+      "ms": 150
+    },
+    {
+      "action": "evalAssert",
+      "label": "the band plays on while chords are picked",
+      "js": "window.__band=BandUI.now(),BandUI.now().transport.status()==='playing'"
+    },
+    {
+      "action": "tap",
+      "selector": "#songAddBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song has a third section, and so does the saved one, words and all",
+      "js": "(function(){var s=JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1'))[0];return JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===3&&s.sheet.length===3&&s.sheet[0][1]==='[G]Leave the [C]light on [D]late'})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the band has taken the new song and not stopped",
+      "js": "BandUI.now()!==window.__band&&BandUI.now().transport.status()==='playing'&&BandUI.now().score.order.length===3"
+    },
+    {
+      "action": "tap",
+      "selector": "#songUndoBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo takes the section back, saved too",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===2&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1'))[0].sheet.length===2&&BandUI.now().score.order.length===2"
+    }
+  ]
+}

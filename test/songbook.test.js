@@ -2541,6 +2541,27 @@ test('M-13/UAT-r2: Add to song captures the progression, then CLEARS the strip s
   assert.strictEqual(t.assemble.hidden, false, 'Save song appears once a section is buffered');
 });
 
+// A section's tools live in its sheet: tap the section to open it, tap it again
+// for the sheet. Both are found fresh, because every edit redraws them.
+function songSheet(m) {
+  return (function find(el) {
+    if (/(^| )sbSheet( |$)/.test(el.className || '')) return el;
+    return (el.children || []).reduce(function (hit, c) { return hit || find(c); }, null);
+  })(m.wrapper);
+}
+function sheetTool(m, cls) {
+  return (function find(el) {
+    if ((' ' + (el.className || '') + ' ').indexOf(' ' + cls + ' ') >= 0) return el;
+    return (el.children || []).reduce(function (hit, c) { return hit || find(c); }, null);
+  })(songSheet(m));
+}
+function closeSongSheet(m) { if (songSheet(m)) tapWired(songSheet(m).children[0].children[1]); }
+function openSongSheet(m, i) {
+  closeSongSheet(m);
+  for (var k = 0; k < 2 && !songSheet(m); k++) tapWired(songTrayNodes(m).sections.children[i]);
+  assert.ok(songSheet(m), 'section ' + i + ' opens its sheet');
+}
+
 test('M-13: a section card uses the ONE arm-to-remove grammar - first tap arms (no removal), second removes', function () {
   var m = mountForProgWrapTests();
   tapChords(m, 2);
@@ -2549,8 +2570,9 @@ test('M-13: a section card uses the ONE arm-to-remove grammar - first tap arms (
   t.addBtn.click();
   m.ctrl.setComposeMode('song'); // cards live on the canvas
   assert.strictEqual(t.sections.children.length, 1, 'one section buffered');
-  var rm = t.sections.children[0].children.filter(function (c) { return c.className === 'rm'; })[0];
-  assert.ok(rm, 'the card carries a remove (x) button');
+  openSongSheet(m, 0);
+  var rm = sheetTool(m, 'rm');
+  assert.ok(rm, 'the section carries a remove button');
   tapWired(rm);
   assert.strictEqual(t.sections.children.length, 1, 'first tap ARMS - it must NOT remove');
   assert.ok(rm.classList.contains('armed'), 'first tap arms the remover (red)');
@@ -2637,10 +2659,11 @@ test('M-13 g2: reorder handles swap adjacent sections, persist the new order, an
 
   function labelOf(chip) {
     var name = chip.children.filter(function (c) { return c.className === 'songSectName'; })[0];
-    return name.textContent.split(' ').slice(0, -2).join(' '); // strip " · N" count suffix
+    return name.textContent;
   }
   function moveBtn(chip, dir) {
-    return chip.children.filter(function (c) { return c.className === 'songSectMove ' + dir; })[0];
+    openSongSheet(m, songTrayNodes(m).sections.children.indexOf(chip));
+    return sheetTool(m, dir);
   }
   assert.deepStrictEqual(t.sections.children.map(labelOf), ['Verse', 'Chorus', 'Bridge'], 'initial buffer order');
 
@@ -2656,8 +2679,8 @@ test('M-13 g2: reorder handles swap adjacent sections, persist the new order, an
 
   // Boundaries: first chip's up and last chip's down are disabled.
   var firstUp = moveBtn(t2.sections.children[0], 'up');
-  var lastDn = moveBtn(t2.sections.children[2], 'dn');
   assert.strictEqual(firstUp.disabled, true, 'the first section cannot move up');
+  var lastDn = moveBtn(songTrayNodes(m).sections.children[2], 'dn');
   assert.strictEqual(lastDn.disabled, true, 'the last section cannot move down');
 
   // Move the last section (Bridge) down: a no-op past the end, order unchanged.
@@ -2681,7 +2704,6 @@ function songModeNodes(m) {
       if (cls.indexOf('songBuildBtn') >= 0) out.buildBtn = c;
       if (cls.indexOf('songCanvasClose') >= 0) out.closeBtn = c;
       if (cls.indexOf('composeSong') >= 0) out.canvas = c;
-      if (cls.indexOf('songSectChords') >= 0) out.cardChords = c;
       walk(c);
     });
   })(m.wrapper);
@@ -2722,8 +2744,11 @@ test('S-SONG-MODE: a section card shows its chords (canvas furniture, recognitio
   n.sel.value = 'Verse'; n.addBtn.click();
   m.ctrl.setComposeMode('song');
   n = songModeNodes(m); // cards rebuilt on render - re-locate
-  assert.ok(n.cardChords, 'the card carries a chords line');
-  assert.ok(n.cardChords.textContent.length >= 3, 'the chords line names the section chords: ' + n.cardChords.textContent);
+  openSongSheet(m, 0);
+  closeSongSheet(m);
+  var names = [];
+  (function walk(el) { if (/(^| )chord-name( |$)/.test(el.className || '')) names.push(el.textContent); (el.children || []).forEach(walk); })(m.wrapper);
+  assert.ok(names.join(' ').indexOf('C F') >= 0, 'the open section shows its chords in order: ' + names.join(' '));
 });
 
 test('S-SONG-MODE guided loop: Build-the-chords drops to Chords mode; the next Add to song returns to the canvas; a manual toggle tap breaks the loop', function () {
@@ -2947,7 +2972,8 @@ test('Phase B: emptying a continued draft drops the source link - the next draft
   m.ctrl.continueBuilding(customs[0].id);
   // Remove the one section (arm + confirm) - the link must die with the draft.
   n = songModeNodes(m); // cards rebuilt on render
-  var rm = n.sections.children[0].children.filter(function (c) { return c.className === 'rm'; })[0];
+  openSongSheet(m, 0);
+  var rm = sheetTool(m, 'rm');
   tapWired(rm); tapWired(rm);
   assert.ok(!global.localStorage.getItem('progwraptest.builderSource.v1'), 'the emptied draft dropped its source link');
   // A new draft saved now must be a SECOND record.

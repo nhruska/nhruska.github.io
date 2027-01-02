@@ -102,14 +102,66 @@
   // renderer parses these bracket tags). Pure + Node-testable; mirrors
   // buildSheetFromSeq's single-line shape, one line per section.
   function buildSongFromSections(sections) {
-    var seq = [], seen = {};
-    var sheet = (Array.isArray(sections) ? sections : []).map(function (s) {
-      var chords = (s && Array.isArray(s.seq)) ? s.seq : [];
+    var seq = [], seen = {}, sheet = [];
+    (Array.isArray(sections) ? sections : []).forEach(function (s) {
+      var chords = (s && Array.isArray(s.seq)) ? s.seq : [], w = s && s.words;
       chords.forEach(function (c) { if (!seen[c]) { seen[c] = true; seq.push(c); } });
-      return [String((s && s.label) || 'Section'), chords.map(function (c) { return "[" + c + "]"; }).join(" ")];
+      var line = w && typeof w.line === 'string' ? chordsIntoWords(w.line, chords) : chords.map(function (c) { return "[" + c + "]"; }).join(" ");
+      sheet = sheet.concat(w && w.before || [], [[String((s && s.label) || 'Section'), line]], w && w.after || []);
     });
     return { seq: seq, sheet: sheet };
   }
+  // A line of words with its chords changed. Every word stays. Chords that are the
+  // same at the start and the end stay over their words, and the ones between take
+  // the places of those they replaced. Any left over go in beside them.
+  function chordsIntoWords(line, seq) {
+    if (!String(line).replace(/\[[^\]]+\]/g, '').trim()) return sheetLine(seq);
+    var old = [], text = [], from = 0;
+    String(line).replace(/\[([^\]]+)\]/g, function (m, c, at) { old.push(c.trim()); text.push(line.slice(from, at)); from = at + m.length; return m; });
+    text.push(String(line).slice(from)); // text[i] is what stands before chord i
+    var a = 0, z = 0;
+    while (a < old.length && a < seq.length && old[a] === seq[a]) a++;
+    while (z < old.length - a && z < seq.length - a && old[old.length - 1 - z] === seq[seq.length - 1 - z]) z++;
+    var was = old.length - a - z, now = seq.length - a - z, out = '';
+    function tag(c) { return '[' + c + ']'; }
+    // Chords added after the last one go after the last word, not in front of it.
+    var tail = was === 0 && a === old.length && now > 0;
+    for (var i = 0; i < old.length; i++) {
+      out += text[i];
+      if (i < a) out += tag(old[i]);
+      else if (i < a + was) {
+        if (i - a < now) out += tag(seq[i]);
+        if (i === a + was - 1) for (var k = was; k < now; k++) out += ' ' + tag(seq[a + k]);
+      } else {
+        if (was === 0 && i === a) for (var j = 0; j < now; j++) out += tag(seq[a + j]) + ' ';
+        out += tag(old[i]);
+      }
+    }
+    out += text[old.length];
+    if (tail) out = out.replace(/\s+$/, '') + seq.slice(a).map(function (c) { return ' ' + tag(c); }).join('');
+    return out;
+  }
+  // The words of a saved sheet, put on the sections read from it: each section gets
+  // its own line, and a line with no chords stays with the section before it.
+  function keepWords(sheet, sections) {
+    var i = -1, lead = [];
+    (Array.isArray(sheet) ? sheet : []).forEach(function (row) {
+      if (!Array.isArray(row) || row.length < 2) return;
+      var line = String(row[1]), chords = line.match(/\[[^\]]+\]/g);
+      if (!chords) {
+        var s = sections[i], at = i < 0 ? lead : null;
+        if (!at) { s.words = s.words || { line: sheetLine(s.seq) }; at = s.words.after = s.words.after || []; }
+        at.push(row.slice());
+        return;
+      }
+      i++;
+      if (!sections[i]) return;
+      if (line.replace(/\[[^\]]+\]/g, '').trim()) sections[i].words = { line: line };
+      if (lead.length) { sections[i].words = sections[i].words || { line: line }; sections[i].words.before = lead; lead = []; }
+    });
+    return sections;
+  }
+  function sheetLine(seq) { return seq.map(function (c) { return "[" + c + "]"; }).join(" "); }
   // PURE core of rebuildAll: fold the catalog + customs into the merged ALLSONGS list.
   // Catalog songs get kN ids; a fork (forkOf=kN) SHADOWS its catalog original (omit it);
   // customs append with their sheet resolved (own sheet preferred -> a fork keeps the
@@ -210,6 +262,8 @@
     shadowedCatalogIds: shadowedCatalogIds,
     buildSheetFromSeq: buildSheetFromSeq,
     buildSongFromSections: buildSongFromSections,
+    chordsIntoWords: chordsIntoWords,
+    keepWords: keepWords,
     buildAllSongs: buildAllSongs,
     shadowedTrackKeys: shadowedTrackKeys,
     remapSetlist: remapSetlist,

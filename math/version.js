@@ -7,6 +7,6 @@
  * ===================================================================== */
 (function (root) {
   'use strict';
-  root.MATH_VERSION = 'math-v402-1';
+  root.MATH_VERSION = 'math-v405';
   if (typeof module !== 'undefined' && module.exports) module.exports = root.MATH_VERSION;
 })(typeof self !== 'undefined' ? self : this);

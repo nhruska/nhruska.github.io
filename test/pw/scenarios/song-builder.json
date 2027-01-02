@@ -124,8 +124,12 @@
       "name": "two-sections"
     },
     {
+      "action": "openSection",
+      "n": 1
+    },
+    {
       "action": "tap",
-      "selector": "#songSections .songSect .rm"
+      "selector": ".sbSheet .rm"
     },
     {
       "action": "wait",
@@ -134,11 +138,19 @@
     {
       "action": "evalAssert",
       "label": "first tap ARMS the chip remover, nothing removed",
-      "js": "document.querySelectorAll('#songSections .songSect').length === 2 && !!document.querySelector('#songSections .songSect .rm.armed')"
+      "js": "document.querySelectorAll('#songSections .songSect').length === 2 && !!document.querySelector('.sbSheet .rm.armed')"
     },
     {
       "action": "screenshot",
       "name": "chip-armed"
+    },
+    {
+      "action": "tap",
+      "selector": ".sbSheetHead .iconBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 300
     },
     {
       "action": "tap",
