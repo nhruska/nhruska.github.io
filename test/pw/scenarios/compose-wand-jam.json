@@ -87,6 +87,40 @@
       "action": "evalAssert",
       "label": "a finished song leaves the wand nothing to do",
       "js": "document.getElementById('songWandBtn').offsetWidth===0"
+    },
+    {
+      "action": "tap",
+      "selector": "#draftChip"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "tap",
+      "selector": "#songUndoBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo leaves their chords as the verse",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')).map(function(s){return s.label;}).join()==='Verse'"
+    },
+    {
+      "action": "tap",
+      "selector": "#songUndoBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a second Undo puts the chords back in the strip, never away",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===0&&document.getElementById('songWandBtn').offsetWidth>0&&document.getElementById('soloBackingBtn').offsetWidth>0"
     }
   ]
 }

@@ -1,0 +1,141 @@
+{
+  "name": "compose-new-song",
+  "note": "Operator, 2027-01-02: Need to get out of a song editing so I can make a new one. New song sits beside the chip on the Chords screen, in the song page's top row and after the section chips while a section is open. One tap saves the song to Songs, or leaves it if it is saved, and starts a blank one. Undo brings it back as the same song, never a copy.",
+  "viewport": {
+    "width": 412,
+    "height": 740
+  },
+  "seed": {
+    "music.calloutsShown.v1": "{\"library\":1,\"compose\":1}",
+    "roadcase-ukulele-gcea.builderBuffer.v1": "[{\"label\": \"Verse\", \"seq\": [\"Dm\", \"Am\", \"A#\", \"F7\"]}]",
+    "roadcase-ukulele-gcea.builderRecipe.v1": "{\"style\": \"pop\", \"root\": \"D\", \"mode\": \"minor\", \"keyed\": true}"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#draftChip",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "New song is beside the chip, a full target, nothing runs off",
+      "js": "(function(){var b=document.getElementById('draftNewBtn').getBoundingClientRect(),c=document.getElementById('draftChip').getBoundingClientRect();return b.height>=44&&c.right<=b.left&&b.right<=innerWidth&&c.height<60&&Math.abs(b.top-c.top)<3;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#draftNewBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song is in Songs, saved once, chords as they were",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').length===1&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]')[0].seq.join(' ')==='Dm Am A# F7'&&/Saved Song in D in Songs/.test(document.body.innerText)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and the draft is gone, chip too",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===0&&document.getElementById('draftChip').offsetWidth===0"
+    },
+    {
+      "action": "evalAssert",
+      "label": "Undo brings it back",
+      "js": "(function(){document.querySelector('.toast button').click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "on the song page, as the song that was saved",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===1&&localStorage.getItem('roadcase-ukulele-gcea.builderSource.v1')===JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]')[0].id&&document.getElementById('songPlayBtn').offsetWidth>0"
+    },
+    {
+      "action": "evalAssert",
+      "label": "New is in the top row there, and the row fits",
+      "js": "(function(){var b=document.getElementById('songNewBtn').getBoundingClientRect(),s=document.getElementById('songAssembleBtn').getBoundingClientRect(),m=document.getElementById('songMetaBtn').getBoundingClientRect();return b.height>=44&&m.right<=b.left&&b.right<=s.left&&s.right<=innerWidth&&m.width>=120;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the whole song, written",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===8"
+    },
+    {
+      "action": "tap",
+      "selector": "#songNewBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "put away with what was written, still one song",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').length===1&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]')[0].parts.length===8&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===0"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and the page is ready for the next one",
+      "js": "document.getElementById('songWriteBtn').offsetWidth>0&&document.getElementById('songNewBtn').offsetWidth===0"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWriteBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a second song",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length>4"
+    },
+    {
+      "action": "evalAssert",
+      "label": "open its first section on the Chords screen",
+      "js": "(function(){document.querySelector('#songSections .songSect').click();if(!document.querySelector('.sbSheet button'))document.querySelector('#songSections .songSect').click();var b=[].filter.call(document.querySelectorAll('.sbSheet button'),function(x){return x.textContent==='Open in the chord builder';})[0];b.click();return true;})()"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the way out is there in the middle of a section too",
+      "js": "document.getElementById('mapNewBtn').offsetHeight>=44"
+    },
+    {
+      "action": "tap",
+      "selector": "#mapNewBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "two songs, two names, an empty strip",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]').length===2&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]')[0].t!==JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.custom.v1')||'[]')[1].t&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')||'[]').length===0&&document.getElementById('soloBackingBtn').offsetWidth===0"
+    }
+  ]
+}

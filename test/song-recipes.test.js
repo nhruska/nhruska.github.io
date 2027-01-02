@@ -74,6 +74,11 @@ R.STYLES.forEach(function (st) {
 eq(R.finish(pop, dm, [Object.assign({ timesSet: true, times: 1 }, own)])[1].times, 1, 'a repeat count they chose stays');
 eq(R.finish(pop, dm, [R.section('Verse', R.options(pop, dm, 'Verse')[0], pop)])[0].label, 'Verse', 'nothing goes before a section the app wrote: they may have removed it');
 
+var sung = R.finish(pop, dm, [Object.assign({ words: { line: 'la' } }, own)]);
+eq(sung.map(function (s) { return !!s.words; }), sung.map(function (s, i) { return i === 1; }), 'words stay with the section they were written for');
+var many = R.finish(pop, dm, ['Intro', 'Verse', 'Chorus', 'Bridge'].map(function (l) { return { label: l, seq: ['C', 'F'] }; }));
+eq(many.slice(0, 4).map(function (s) { return s.times; }), [undefined, undefined, undefined, undefined], 'a song with more than one section keeps its lengths');
+
 /* ---- joins: the strongest arrival leads ---- */
 eq([['G', 'C'], ['F', 'C'], ['A', 'D'], ['Am', 'F'], ['C', 'C'], ['F#', 'C']].map(function (p) { return R.lead(p[0], p[1], 'C'); }), [4, 3, 3, 2, 1, 0]);
 eq([R.lead('G', 'Cm', 'C'), R.lead(null, 'C', 'C'), R.lead('A#', 'F', 'C')], [4, 0, 2], 'quality does not matter; no previous section is neutral');

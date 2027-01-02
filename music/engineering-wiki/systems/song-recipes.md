@@ -51,8 +51,9 @@
   every other section is written around them, and the song opens. On the song page it is
   **Finish the song**, above the board. The player's first section gets what the form has before
   it, a short one is its own intro, and a four-bar one plays twice unless they chose
-  (`timesSet`). No written part repeats chords they already have. Undo takes back what was
-  written and keeps theirs. Hidden when nothing is missing.
+  (`timesSet`). No written part repeats chords they already have, and only a chorus comes back
+  with its words. Undo takes back what was written, and once more puts their chords back in
+  the strip. Hidden when nothing is missing.
 - **The same part changes together.** Bars per chord and Swap chords apply to
   every section with the same label and chords. Repeats are per section.
 - **Suggestions stay in the song's key.** In a minor key, a minor loop is built on

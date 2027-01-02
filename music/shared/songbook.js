@@ -3653,7 +3653,7 @@
       forgetPast();
     }
     // Undo, a waiting chord change and the band's place all belong to one song.
-    function forgetPast() { songPast = []; songTurn = null; clearTimeout(songRetune); }
+    function forgetPast() { songPast = []; stripBack = null; songTurn = null; clearTimeout(songRetune); }
     // S-SECTION-EDIT (operator UAT 2026-07-17): which buffered section is being
     // refined in the builder right now (index into songSections), or null. Set
     // by editSection() when its ✎ is tapped; consumed by addSongSection() to
@@ -3761,7 +3761,7 @@
     var SONG_SECTIONS = ['Intro', 'Verse', 'Pre-Chorus', 'Chorus', 'Bridge', 'Solo', 'Outro'];
     var songTrayEl = null, songTrayCueEl = null, songSectSelEl = null, songAddRowEl = null, songMapEl = null,
         songSectionsEl = null, songAssembleBtnEl = null,
-        draftChipEl = null, progDraftChipEl = null, songCanvasDivEl = null,
+        draftChipEl = null, draftRowEl = null, songNewBtnEl = null, progDraftChipEl = null, songCanvasDivEl = null,
         songSuggestEl = null, songSuggestLabelsEl = null, songSuggestChipsEl = null,
         // S-SONG-MODE chrome: the wrap (mode class host), the top-level toggle,
         // and the full-screen Song canvas the tray's builder pieces moved into.
@@ -3825,7 +3825,9 @@
       draftChipEl = document.createElement('button');
       draftChipEl.type = 'button'; draftChipEl.id = 'draftChip'; draftChipEl.className = 'draftChip'; draftChipEl.hidden = true;
       composeWireTap(draftChipEl, function () { setComposeMode('song'); });
-      el.prog.parentNode.appendChild(draftChipEl);
+      draftRowEl = document.createElement('div'); draftRowEl.className = 'draftRow'; draftRowEl.hidden = true;
+      draftRowEl.appendChild(draftChipEl); draftRowEl.appendChild(newSongBtn('draftNewBtn', 'New song'));
+      el.prog.parentNode.appendChild(draftRowEl);
       // Operator UAT 2026-07-20 ("also show draft message for progressions...
       // immediately after save"): the progression-side counterpart to the song
       // draft chip. A saved progression had NO persistent "which draft am I on"
@@ -3911,7 +3913,7 @@
       songAssembleBtnEl = document.createElement('button');
       // copy-coach: "Assemble" was builder jargon; the outcome is a saved song.
       songAssembleBtnEl.type = 'button'; songAssembleBtnEl.id = 'songAssembleBtn'; songAssembleBtnEl.className = 'btn ghost songAssembleBtn';
-      songAssembleBtnEl.textContent = 'Save song'; songAssembleBtnEl.hidden = true;
+      songAssembleBtnEl.textContent = 'Save'; songAssembleBtnEl.hidden = true;
       songAssembleBtnEl.onclick = function () { assembleSong(); };
       songSetupEl = document.createElement('div'); songSetupEl.className = 'songSetup';
       songStyleSelEl = styleSelect('songStyleSel');
@@ -3943,7 +3945,7 @@
       songSoloBtnEl.setAttribute('aria-label', 'Solo over this song on the fretboard');
       composeWireTap(songSoloBtnEl, soloSong);
       songDockEl.appendChild(songUndoBtnEl); songDockEl.appendChild(songPlayBtnEl); songDockEl.appendChild(songSoloBtnEl);
-      songHeadEl.appendChild(songCloseEl); songHeadEl.appendChild(songMetaBtnEl); songHeadEl.appendChild(songAssembleBtnEl);
+      songHeadEl.appendChild(songCloseEl); songHeadEl.appendChild(songMetaBtnEl); songHeadEl.appendChild(songNewBtnEl = newSongBtn('songNewBtn', 'New')); songHeadEl.appendChild(songAssembleBtnEl);
       var songTopEl = document.createElement('div'); songTopEl.className = 'songTop';
       songTopEl.appendChild(songHeadEl); songTopEl.appendChild(songSetupEl); songTopEl.appendChild(songBoard.now);
       composeSongEl.appendChild(songTopEl);
@@ -4013,7 +4015,7 @@
     }
     // Every change to the song goes through here, so Undo always knows the way
     // back. `msg` is said with an Undo beside it, null for a change you can see.
-    var songPast = [], songSetupOpen = false;
+    var songPast = [], stripBack = null, songSetupOpen = false;
     function songShot() { return JSON.stringify([songSections, songRecipe, builderSourceId]); }
     function changeSong(msg, fn) {
       var was = songShot(), had = songSections.length, depth = songPast.length;
@@ -4029,6 +4031,43 @@
       rememberPlace();
       songSections = old[0]; songRecipe = old[1]; builderSourceId = old[2]; saveBuilderSource();
       settleSong();
+      // Back before the wand took the chords in the strip: they go back in it.
+      if (stripBack && stripBack.was === shot && !progression.length) {
+        restoreStrip(stripBack.snap);
+        if (!songSections.length) setComposeMode('chords');
+      }
+    }
+    // Put this song away and start the next one, in one tap. Nothing is lost: a song
+    // not saved yet is saved under a plain name, and one that would not come back
+    // from its sheet as it was is kept as a second song.
+    function newSong() {
+      if (!songSections.length) return;
+      var inSong = composeMode === 'song', e = editingSectionIdx, loose = !inSong && progression.length && e == null;
+      stopSectPlay();
+      if (e != null && songSections[e] && progression.length) { // chords changed in the strip belong to their section
+        var was = songSections[e], same = was.seq.join(' ') === progression.join(' ');
+        songSections[e] = Object.assign({}, was, { label: (songSectSelEl && songSectSelEl.value) || was.label, seq: progression.slice() });
+        if (!same) { delete songSections[e].lens; delete songSections[e].from; delete songSections[e].was; }
+      }
+      var src = builderSourceId != null ? customById(builderSourceId) : null, made = songRecord(), kept = src;
+      var sig = function (list) { return JSON.stringify(list.map(function (x) { return [x.label, x.seq, x.words, RECIPES.beatsOf(x), RECIPES.timesOf(x), RECIPES.lensOf(x)]; })); };
+      if (src && savesItself()) kept = updateCustomItem(src.id, made, { quiet: true });
+      else if (!src || sig(songParts(src)) !== sig(songSections) || (made.bpm && src.bpm && made.bpm !== src.bpm)) {
+        var base = src ? src.t : made.key ? 'Song in ' + made.key : 'My song', name = base, n = 2;
+        var taken = function (t) { return customSongs.some(function (c) { return c.t === t; }); };
+        while (taken(name)) name = base + ' ' + n++;
+        kept = createCustomItem(Object.assign({ title: name }, made), { quiet: true });
+        if (kept) { recordComp('comp-song-form'); recordComp('comp-progressions'); recordRepertoire(); }
+      }
+      if (!kept) { showToast(SAVE_FAIL_MSG, 'warn'); return; }
+      var back = JSON.stringify([songSections, songRecipe, kept.id]), np = nowTrack(), msg = 'Saved ' + kept.t + ' in Songs.';
+      if (np && !np.paused && togglePlayCb) togglePlayCb();
+      clearDraft();
+      returnToSong = false; wandOn = false;
+      if (loose) clearProgression(msg + ' Strip cleared - Undo to get those chords back.');
+      else if (e != null) { clearProgression(); hideClearUndoBanner(); }
+      settleSong();
+      if (!loose) showToast(msg, false, { label: 'Undo', fn: function () { if (!songSections.length) { backTo(back); setComposeMode('song'); } } });
     }
     function undoSong() { if (songPast.length) backTo(songPast.pop()); }
     function settleSong() {
@@ -4108,6 +4147,13 @@
     // what was written and keeps the player's own.
     var WAND = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5 14 10M17 3v5M14.5 5.5h5M20 12v3M18.5 13.5h3M8.5 3.5v3M7 5h3"/></svg>';
     var wandOn = false;
+    function newSongBtn(id, text) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = id; b.className = 'btn ghost songNewBtn'; b.textContent = text;
+      b.setAttribute('aria-label', 'New song. This one stays in Songs');
+      composeWireTap(b, newSong);
+      return b;
+    }
     function songLeft() { return RECIPES.rest(songStyle(), songSections.map(function (x) { return x.label; })); }
     function wandSong() {
       if (!progression.length) { wandOn = true; wandWrite(); return; }
@@ -4121,7 +4167,8 @@
     function wandWrite() {
       if (!wandOn) return;
       wandOn = false;
-      hideClearUndoBanner(); // one Undo, the song's own
+      // One Undo, the song's own. It keeps the strip for the way back.
+      if (clearUndoSnapshot) { stripBack = { was: songPast[songPast.length - 1], snap: clearUndoSnapshot }; hideClearUndoBanner(); }
       setComposeMode('song');
       writeSong();
     }
@@ -4252,7 +4299,7 @@
       songMetaBtnEl.setAttribute('aria-expanded', String(!songSetupEl.hidden));
       songUndoBtnEl.disabled = !songPast.length;
       songSoloBtnEl.disabled = !songScore();
-      songAssembleBtnEl.textContent = savesItself() ? 'Done' : 'Save song';
+      songAssembleBtnEl.textContent = savesItself() ? 'Done' : 'Save';
       paintOwnPlayer();
     }
     // While the song on screen is the one playing, this screen is its player.
@@ -4545,7 +4592,7 @@
       // came from a saved song (Continue building), generic otherwise.
       if (draftChipEl) {
         var showChip = !inSong && !inFlight && hasSections;
-        draftChipEl.hidden = !showChip;
+        draftChipEl.hidden = draftRowEl.hidden = !showChip;
         if (showChip) {
           var chipSrc = (builderSourceId != null && typeof songById === 'function') ? songById(builderSourceId) : null;
           var chipName = chipSrc && chipSrc.t ? chipSrc.t : null;
@@ -4599,6 +4646,7 @@
             composeWireTap(chip, function () { editSection(i); });
             songMapEl.appendChild(chip);
           });
+          songMapEl.appendChild(newSongBtn('mapNewBtn', 'New song'));
         }
       }
       // UAT r2: cues render as dismissible one-shot tips (see renderCue). The
@@ -4614,8 +4662,7 @@
       // primary content there).
       if (songCanvasDivEl) songCanvasDivEl.hidden = !(inSong && hasSections);
       renderPulljamCue(inSong);
-      // The line steps aside while Finish the song is on the screen: that says it.
-      renderCue(songCueEl, hasSections ? 'canvas-live' : 'canvas-empty', inSong && !(hasSections && songLeft().length) ? songCanvasCue(hasSections) : '');
+      renderCue(songCueEl, hasSections ? 'canvas-live' : 'canvas-empty', inSong ? songCanvasCue(hasSections) : '');
       // Name the song being built at the top of the canvas (operator UAT). The
       // song being continued (builderSourceId), else "New song" for a fresh draft.
       // Canvas-only; the Chords surface has the draft chip.
@@ -4628,7 +4675,7 @@
           songCanvasTitleEl.hidden = true;
         }
       }
-      songAssembleBtnEl.hidden = !hasSections;
+      songAssembleBtnEl.hidden = songNewBtnEl.hidden = !hasSections;
       songDockEl.hidden = !hasSections;
       var km = suggestKey();
       if (inSong) {
@@ -4953,7 +5000,7 @@
       if (Array.isArray(s.parts) && s.parts.length === secs.length) secs.forEach(function (x, i) {
         var p = s.parts[i] || {};
         if (p.beats && p.beats !== 4) x.beats = p.beats;
-        if (p.times > 1) x.times = p.times;
+        if (p.times > 0) x.times = p.times;
         if (Array.isArray(p.lens) && p.lens.length === x.seq.length) x.lens = p.lens.slice();
       });
       return M.keepWords(s.sheet, secs);
@@ -6151,6 +6198,15 @@
       hideSaveDoneBanner(); // #265-C: a stale "Saved X" banner must not outlive the next edit
       if (!keepRemoveUndo) invalidateRemoveUndo();
     }
+    function restoreStrip(snap) {
+      var restored = applyClearSnapshot(snap);
+      progression = restored.progression; cTpose = restored.cTpose;
+      songKey.root = restored.songKey.root; songKey.mode = restored.songKey.mode; songKey.explicit = restored.songKey.explicit; songKey.defaulted = !!restored.songKey.defaulted;
+      savedComposeId = restored.savedComposeId;
+      hideClearUndoBanner();
+      renderProg(); renderKey();
+      if (el.keyRoots) { buildKeyPicker(); renderKeyView(); buildGrid(); }
+    }
     function showClearUndoBanner(bannerMsg) {
       if (!ensureClearUndoBanner() || !clearUndoSnapshot) return;
       clearUndoBanner.hidden = false;
@@ -6165,14 +6221,7 @@
       var undoBtn = document.createElement('button');
       undoBtn.type = 'button'; undoBtn.className = 'btn ghost ctrlBtn'; undoBtn.textContent = 'Undo';
       undoBtn.onclick = function () {
-        var snap = clearUndoSnapshot; if (!snap) return;
-        var restored = applyClearSnapshot(snap);
-        progression = restored.progression; cTpose = restored.cTpose;
-        songKey.root = restored.songKey.root; songKey.mode = restored.songKey.mode; songKey.explicit = restored.songKey.explicit; songKey.defaulted = !!restored.songKey.defaulted;
-        savedComposeId = restored.savedComposeId;
-        hideClearUndoBanner();
-        renderProg(); renderKey();
-        if (el.keyRoots) { buildKeyPicker(); renderKeyView(); buildGrid(); }
+        if (clearUndoSnapshot) restoreStrip(clearUndoSnapshot);
       };
       btnRow.appendChild(undoBtn);
       clearUndoBanner.appendChild(msg); clearUndoBanner.appendChild(btnRow);
