@@ -143,6 +143,7 @@ Source: [docs/plans/ux-sprint-1-20260703.md](../../docs/plans/ux-sprint-1-202607
 | D-SONG-RECIPES | A new song never starts from a question. Style, key, tempo and song form are chosen already, a tap writes the whole song and a tap plays it on the built-in band. The app rewrites only the sections it wrote. A suggestion is added in one tap instead of filling the chord strip first | operator ask 2027-01-01 with a screenshot of F minor suggestions in a D minor song (PR #402) | song-recipes |
 | D-SONG-BOARD | The song view is one screen for building, hearing, changing and soloing: the Board on phones, the Timeline on laptops and tablets. A saved song saves itself, and a chord change never loses a word of it | operator pick 2027-01-02, from three prototypes | song-board |
 | D-TRACKS-FIRST | Making and playing your own tracks is the main feature. The first screen offers, in order, an original song, writing your own, the songs you wrote, then a YouTube playlist. It shows while the built-in band is on | operator direction 2027-01-02 | songs-home |
+| D-BAND-ON-NEW | A device that has never opened the app starts with the built-in band on, and downloads its instruments once (about 12 MB). Nobody else's setting changes. NOT YET CONFIRMED by the operator, so it is its own commit | proposed 2027-01-02 | songs-home |
 
 ## Related
 

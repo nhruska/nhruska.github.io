@@ -1,7 +1,7 @@
 {
   "name": "persona-firsttimer-journey",
   "firstRun": true,
-  "note": "P1 First-Timer goalpost, v2 (UAT 2026-08-09 single-panel tour + auto-jam). The old journey was 'tour -> Library -> hears a song' with a 5-tap budget to Compose sound; the tour now ENDS in the featured jam's Studio, so 'hears a song' is the tour's own payoff - sound is ONE tap away the moment the tour is over (honest unstarted embed post-reload). New tap budget: Start playing (1) -> jam on screen; back (2) -> Compose tab (3) -> one starter card (4) = compose sound in four. This scenario still owns the SAFE-DEFAULT path: the single-panel tour has NO level ask, so unset level must behave as beginner (starter cards present, nothing dense).",
+  "note": "P1 First-Timer goalpost, v2 (UAT 2026-08-09 single-panel tour + auto-jam). The old journey was 'tour -> Library -> hears a song' with a 5-tap budget to Compose sound; the tour now ENDS in an original song's Studio (the built-in band is on for a new device; first-session and welcome-tour keep the band off and own the YouTube jam), so 'hears a song' is the tour's own payoff - sound is ONE tap away the moment the tour is over (it waits for Play after the reload). New tap budget: Start playing (1) -> jam on screen; back (2) -> Compose tab (3) -> one starter card (4) = compose sound in four. This scenario still owns the SAFE-DEFAULT path: the single-panel tour has NO level ask, so unset level must behave as beginner (starter cards present, nothing dense).",
   "viewport": {
     "width": 412,
     "height": 915
@@ -27,8 +27,8 @@
     },
     {
       "action": "evalAssert",
-      "label": "ONE tap ends the tour IN A JAM: the featured backing track's Studio is open with its embed mounted - sound is a single play-tap away",
-      "js": "(function(){var f=document.querySelector('.bt-player iframe');return !!f && /\\/embed\\//.test(f.src) && document.body.classList.contains('studioopen');})()"
+      "label": "ONE tap ends the tour IN A SONG: an original with the whole band, no video - sound is a single play-tap away",
+      "js": "(function(){var p=document.querySelector('.bt-player.studio');return !!p && !!p.querySelector('[data-band]') && !p.querySelector('iframe') && /Signal Alley/.test(p.textContent) && p.querySelector('[data-nppp]').getAttribute('aria-label')==='Play' && document.body.classList.contains('studioopen') && localStorage.getItem('music.band.v1')==='1';})()"
     },
     {
       "action": "evalAssert",

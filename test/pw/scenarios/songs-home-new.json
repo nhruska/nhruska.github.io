@@ -1,10 +1,7 @@
 {
   "name": "songs-home-new",
-  "note": "A first visit with the band on: the tour ends in an original song, and Songs opens on Home - play an original, write your own, a YouTube playlist, then the originals. One tap plays, one tap writes a whole song and one more plays it.",
+  "note": "A first visit, where the band is on already: the tour ends in an original song, and Songs opens on Home - play an original, write your own, a YouTube playlist, then the originals. One tap plays, one tap writes a whole song and one more plays it.",
   "firstRun": true,
-  "seed": {
-    "music.band.v1": "1"
-  },
   "viewport": {
     "width": 412,
     "height": 915

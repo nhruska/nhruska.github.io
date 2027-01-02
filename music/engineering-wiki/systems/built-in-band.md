@@ -1,6 +1,6 @@
 # Built-in band - fifty backing tracks with no video and no network
 
-> Settings has a **Built-in band** switch, off by default. On, it adds fifty
+> Settings has a **Built-in band** switch, off unless the device is new ([songs-home.md](songs-home.md)). On, it adds fifty
 > original songs to Songs (**Home**, with five stations, see [songs-home.md](songs-home.md), and the end
 > of All). Each opens in the Practice Studio, plays as drums, bass, keys and
 > guitar from real recordings, and shows the chord, the next chord and a note to

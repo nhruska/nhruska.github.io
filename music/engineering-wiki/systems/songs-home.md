@@ -39,6 +39,12 @@ Home is the `band` segment of `#songsSeg`, drawn first. `renderHome()` in
   jam (`openWelcomeJam`). After an instrument change the page reloads, so the song
   waits for Play: a browser allows no sound before a tap.
 
+## On for somebody new
+
+A device that has never opened the app starts with the band on (the `BAND ON FOR
+NEW PEOPLE` block in `play/index.html`, D-BAND-ON-NEW). Anybody who was here before
+keeps their own setting. Delete the block and everybody starts with it off.
+
 ## Evidence
 
 | Checks | Where |

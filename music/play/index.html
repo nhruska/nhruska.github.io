@@ -704,6 +704,13 @@
   // Captured here, consumed by initWelcome().
   var hadProfileKey = false;
   try { hadProfileKey = !!localStorage.getItem(PROFILE_KEY); } catch (e) {}
+  // BAND ON FOR NEW PEOPLE. A device that has never opened the app starts with the
+  // built-in band on, so Home can play an original. It downloads the instruments
+  // once (about 12 MB). Anybody who has been here before keeps their own setting.
+  // To undo it, delete this block: nothing else depends on it.
+  try {
+    if (!hadProfileKey && localStorage.getItem('music.band.v1') === null && !localStorage.getItem('music.welcomeDone.v1') && !localStorage.getItem('music.guidanceLevel.v1') && window.BandUI) BandUI.setOn(true);
+  } catch (e) {}
   function activeId(profiles, manifestOrder) {
     var qp = new URLSearchParams(location.search).get('p');
     var hp = (location.hash || '').replace(/^#/, '');

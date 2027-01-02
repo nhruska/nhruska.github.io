@@ -1,6 +1,9 @@
 {
   "name": "welcome-tour",
   "firstRun": true,
+  "seed": {
+    "music.band.v1": "0"
+  },
   "note": "S-WELCOME v2 (UAT 2026-08-09, supersedes the 3-panel tour): orientation is ONE panel - instrument pick (guitar-standard preselected) + the promise that Start playing ends in a jam. Finishing sets the music.welcomeJam.v1 intent flag; the fresh-device path RELOADS into the chosen instrument (?p=guitar-standard), where tracksCtl onReady consumes the flag and opens the FEATURED jam's Studio honestly unstarted (a load is not a gesture - one tap starts sound). The library callout defers to the Studio's first leave so its show-once is never burned under the sheet. Landing is JAMS-first (segJams default, featured jam pinned to row 1). Settings replay copy is timeless (no panel-count). 'firstRun': true opts OUT of the runner's welcomeDone seeding - every other scenario models a returning user. Keeps the appbar-chrome, Preferences-first, About-last, and setlist scroll-model asserts from v1.",
   "viewport": {
     "width": 412,
