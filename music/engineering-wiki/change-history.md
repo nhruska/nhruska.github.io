@@ -840,3 +840,8 @@ music.bandview.v1 (D-BAND-STAGE). Tapped nylon, steel,
 electric and banjo ring as long as the original's (band-neck RING). Full screen
 sideways, the neck lies as it is held: G on top, nut on the right
 (D-BAND-NECK-HELD). A held finger no longer selects text. [#402]
+M-SONG-PLAYERS (2027-01-02, PR #404): v402-25->v404 - a new Pop or Rock song
+has its own players: every chord on its beat, steel strumming with piano or
+driven electric with organ (D-SONG-PLAYERS). Chords that change twice a bar are
+struck where they start, in every style. Tapped chords use the recordings once
+a song you wrote has played. The 50 shipped songs are unchanged, note for note. [#404]

@@ -85,8 +85,10 @@
     changed();
   }
   function simple() { try { return global.localStorage.getItem(SOUND_KEY) === 'simple'; } catch (e) { return false; } }
-  // Every chord and note a tap plays is a recording while the band is on. Simple asks for no download.
-  function recorded() { return on() && !simple(); }
+  // Every chord and note a tap plays is a recording while the band is on, and once a
+  // song somebody wrote has played: its instruments are here by then. Simple asks for no download.
+  var played = false;
+  function recorded() { return (on() || played) && !simple(); }
   // While there is a connection, so the band is there when it is gone.
   function fetchSounds() { if (Recorder()) Recorder().prefetch().catch(function () {}); }
   // Closed before the download finished: pick it up the next time the app opens.
@@ -312,6 +314,7 @@
       if (d.status === 'error') say(d.tap || !band.recorded() ? 'The sound did not start. Tap Play to try again.' : 'The instruments did not load. Check your connection and tap Play, or open Mix and pick Simple.');
       else if (d.status === 'paused') say('');
       else if (d.status === 'playing') {
+        if (mine && band.recorded()) played = true;
         say(band.recorded() && !toldUnsaved && Recorder().saved && !Recorder().saved() ? 'This phone could not keep the instruments, so the band needs a connection next time.' : '');
         if (band.recorded() && Recorder().saved && !Recorder().saved()) toldUnsaved = true;
       }
@@ -458,7 +461,7 @@
       names = Score().laneNames(now.genre);
       function named(list) { return list.map(function (x) { return [x.id, x.name]; }); }
       var picks = {
-        genre: [P.STYLES.map(function (s) { return [s, s]; }), now.genre],
+        genre: [P.SONG_STYLES.concat(P.STYLES).map(function (s) { return [s, s]; }), now.genre],
         take: [Presets().TAKES.map(function (t) { return [t, TAKES[t]]; }), now.take],
         bass: [named(P.BASSES), now.bass == null ? own.bass : now.bass], keys: [named(P.KEYS), now.keys == null ? own.keys : now.keys],
         feel: [FEELS, now.feel], energy: [ENERGY, now.energy]

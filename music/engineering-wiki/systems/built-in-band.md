@@ -63,6 +63,8 @@ velocities, timing and mix are the musical reference the operator approved.
   changes every note after it.
 - The bundled songs are credited to Nikolaus Hruska (`ARTIST`). A person's own song never is.
 - A written song goes to the same players (`BandUI.own`). Sections over 12 bars are cut into blocks.
+- Two things are this app's and not the original's, and no shipped song reaches either: the Pop and Rock
+  players, and chords shorter than a bar. See [song-recipes.md](song-recipes.md).
 
 ## The recordings
 

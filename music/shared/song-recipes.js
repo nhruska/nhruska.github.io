@@ -134,8 +134,8 @@
   var HEAD_FORM = ['Intro', 'Verse', 'Verse', 'Bridge', 'Verse', 'Solo', 'Verse', 'Outro'];
   // [id, name, band, bpm, home mode, major tonic, minor tonic, minor mode, form, major, minor]
   var STYLES = [
-    ['pop', 'Pop', 'Groove', 92, 'major', 'C', 'A', 'minor', VERSE_CHORUS, POP_MAJOR, POP_MINOR],
-    ['rock', 'Rock', 'Jam', 112, 'major', 'A', 'E', 'minor', ROCK_FORM, ROCK_MAJOR, POP_MINOR],
+    ['pop', 'Pop', 'Pop', 92, 'major', 'C', 'A', 'minor', VERSE_CHORUS, POP_MAJOR, POP_MINOR],
+    ['rock', 'Rock', 'Rock', 112, 'major', 'A', 'E', 'minor', ROCK_FORM, ROCK_MAJOR, POP_MINOR],
     ['folk', 'Folk', 'Folk', 100, 'major', 'G', 'A', 'minor', FOLK_FORM, FOLK_MAJOR, FOLK_MINOR],
     ['blues', 'Blues', 'Blues', 96, 'blues', 'A', 'A', 'minor', BLUES_FORM, BLUES_MAJOR, BLUES_MINOR],
     ['funk', 'Funk', 'Funk', 104, 'dorian', 'E', 'E', 'dorian', VERSE_CHORUS, FUNK_MAJOR, FUNK_MINOR],
