@@ -211,6 +211,11 @@
       "js": "(function(){var b=document.querySelector('.nk-board').getBoundingClientRect(),p=Array.from(document.querySelectorAll('.nk-board .nk-pad')).map(function(e){return e.getBoundingClientRect()});return b.bottom<=innerHeight+0.5&&p.length===48&&p.every(function(r){return r.width>=36&&r.height>=32&&r.top>=b.top-1&&r.bottom<=b.bottom+1})})()"
     },
     {
+      "action": "evalAssert",
+      "label": "the keyboard is on Nut on the left",
+      "js": "(function(){document.querySelector('[data-nk=options]').click();var c=document.querySelector('[data-nk=nutLeft]');c.focus();return document.activeElement===c})()"
+    },
+    {
       "action": "resize",
       "width": 412,
       "height": 923
@@ -218,6 +223,11 @@
     {
       "action": "wait",
       "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "turning upright never leaves the keyboard on a hidden control",
+      "js": "(function(){var a=document.activeElement,ok=a!==document.body&&a.getClientRects().length>0;document.querySelector('[data-nk=options]').click();return ok})()"
     },
     {
       "action": "evalAssert",

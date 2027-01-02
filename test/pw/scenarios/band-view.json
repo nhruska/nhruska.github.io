@@ -182,6 +182,29 @@
       "js": "localStorage.getItem('music.bandview.v1')==='frets'"
     },
     {
+      "action": "resize",
+      "width": 1000,
+      "height": 500
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a short laptop window keeps the card's neck upright, nut on the left",
+      "js": "(function(){var p=document.querySelector('.nk-board .nk-pad');return p.getClientRects().length>0&&p.getAttribute('data-row')==='0'&&p.getAttribute('data-fret')==='0'&&!document.querySelector('.nutRight')})()"
+    },
+    {
+      "action": "resize",
+      "width": 412,
+      "height": 915
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
       "action": "tap",
       "selector": "[data-bdview] [data-len=lanes]"
     },

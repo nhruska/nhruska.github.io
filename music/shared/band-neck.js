@@ -371,7 +371,7 @@
     /* The neck. On a phone held sideways, and full screen sideways anywhere, it lies as the instrument
        does when it is held: the string nearest the ceiling on top (G, C, E, A), the nut on the right,
        so higher frets run left. */
-    var turned = global.matchMedia ? global.matchMedia('(orientation: landscape)' + (o.leave ? '' : ' and (max-height: 520px)')) : null;
+    var turned = global.matchMedia ? global.matchMedia('(orientation: landscape)' + (o.leave ? '' : ' and (max-height: 600px) and (pointer: coarse)')) : null;
     function inHand() { return !!(turned && turned.matches); }
     function build() {
       var l = pick(LAYOUTS, choice.layout), out = '', nums = '';
@@ -397,7 +397,9 @@
     // The phone turned: the same neck, lying the other way, with the keyboard still on its note.
     function turn() {
       var at = document.activeElement, was = board.contains(at) ? '[data-row="' + at.getAttribute('data-row') + '"][data-fret="' + at.getAttribute('data-fret') + '"]' : '';
+      var chip = at === act('nutLeft');
       build();
+      if (chip && at.hidden && scaleBtn) scaleBtn.focus({ preventScroll: true }); // upright has no nut to place
       if (was) { at = board.querySelector(was); board.querySelector('[tabindex="0"]').tabIndex = -1; at.tabIndex = 0; at.focus({ preventScroll: true }); }
     }
     if (turned && turned.addEventListener) turned.addEventListener('change', turn);
