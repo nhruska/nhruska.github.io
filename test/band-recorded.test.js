@@ -179,6 +179,14 @@ process.on('exit', function (code) { if (!finished && !code) { console.error('ba
   var drops = r.bars.filter(function (b) { return b.tick === 0; }).map(function (b) { return JSON.parse(JSON.stringify(b.spec)).direction || ''; });
   eq(drops.filter(function (d) { return d === 'Break'; }).length, 1, 'one stripped-back pass, not every one: ' + drops);
 
+  // The picture is drawn from the very notes the recorded bar was made of.
+  r = rig(); r.t.play(); await flush(); await flush(); r.run(4.3);
+  var pos = r.t.position(), pic = r.t.notes(), bar = r.bars.filter(function (b) { return b.when <= r.now; }).pop();
+  var spb = S.BAR * S.secondsPerTick(r.t.bpm()), want = L.arrange(bar.spec).E.filter(function (e) { return e[1] < bar.at + spb && e[1] + e[4] > bar.at; });
+  eq(pic.notes.length, want.length); ok(want.length > 5 && pos.barTicks === S.BAR);
+  eq(pic.notes.map(function (x) { return [x.lane, x.midi, +(x.at * spb + bar.at).toFixed(6)]; }), want.map(function (e) { return [L.LANES ? L.LANES[e[5]] : ['drums', 'bass', 'keys', 'guitar'][e[5]], e[2], +e[1].toFixed(6)]; }));
+  ok(r.t.notes() === pic, 'drawn once a bar');
+
   // A download that goes quiet is given up on.
   var PK = require('../music/shared/band-pack.js'), realFetch = global.fetch;
   global.fetch = function (u) { return /index/.test(u) ? Promise.resolve({ ok: true, json: function () { return Promise.resolve({ bytes: 9, keys: [] }); } }) : Promise.resolve({ ok: true, body: { getReader: function () { return { read: function () { return new Promise(function () {}); }, cancel: function () { return Promise.resolve(); } }; } } }); };

@@ -1,16 +1,19 @@
 /* =====================================================================
- * band-neck.js  -  a fretboard you play along on, over the built-in band
+ * band-neck.js  -  the band's fretboard, the one you play
  * ---------------------------------------------------------------------
- * A full screen neck (.nk, styles in band.css). Touch a string and it rings at
- * once, with the band's own recordings. Slide along a string, hold and pull to
- * bend, rock for vibrato, touch twice on one string to hammer on or pull off.
- * The dots are the Studio's: same colours, same meaning (legend.js).
+ * One neck, two places: on the band card (mount, called by band-ui.js) and over the
+ * whole screen (open). Touch a string and it rings at once, with the band's own
+ * recordings. Slide along a string, hold and pull to bend, rock for vibrato, touch
+ * twice on one string to hammer on or pull off. A filled fret is a note of the chord
+ * sounding now, a quiet one belongs to the scale, an outline is where to land next.
  *
  * It owns no song and no clock. o.now() is the song playing (BandUI.now), asked
- * again on every look, so the neck carries on into the next song by itself and
- * closes when there is no band left to follow.
+ * again on every look, so the full screen neck carries on into the next song by
+ * itself and closes when there is no band left to follow.
  *
- *   open({ now, icons, profile })   isOpen()   close()
+ *   mount(root, { now, icons, profile, scaleBtn, changed })  ->  { show(on), options(), look(), reload(), dispose() }
+ *       scaleBtn opens the options and carries the scale's name
+ *   open({ now, icons, profile, closed })   isOpen()   close()
  *
  * Pure, for the tests and for the DOM half below:
  *   LAYOUTS, SOUNDS, source(note, sound, layout) -> [recording, speed]
@@ -37,7 +40,7 @@
   function mod12(n) { return ((n % 12) + 12) % 12; }
 
   /* ---- the instruments ---- */
-  // First string on top, as in a tab. down: how far Palm bass drops this neck.
+  // First string on top, as in a tab. short: for a narrow screen. down: how far Palm bass drops this neck.
   var LAYOUTS = [
     { id: 'ukulele', name: 'Ukulele, GCEA', strings: [69, 64, 60, 67], down: 24 },
     { id: 'guitar', name: 'Guitar, EADGBE', strings: [64, 59, 55, 50, 45, 40], down: 12 },
@@ -45,9 +48,9 @@
   ];
   // set: which recordings. ring: seconds a note may sound. gain: how loud.
   var SOUNDS = [
-    { id: 'nylon', name: 'Nylon guitar', set: 10, low: 44, high: 88, ring: 3.6, gain: 0.37 },
-    { id: 'steel', name: 'Steel guitar', set: 8, low: 44, high: 88, ring: 3.6, gain: 0.32 },
-    { id: 'electric', name: 'Electric guitar', set: 3, low: 52, high: 84, ring: 3.6, gain: 0.31 },
+    { id: 'nylon', name: 'Nylon', set: 10, low: 44, high: 88, ring: 3.6, gain: 0.37 },
+    { id: 'steel', name: 'Steel', set: 8, low: 44, high: 88, ring: 3.6, gain: 0.32 },
+    { id: 'electric', name: 'Electric', set: 3, low: 52, high: 84, ring: 3.6, gain: 0.31 },
     { id: 'banjo', name: 'Banjo', set: 9, low: 44, high: 88, ring: 1.1, gain: 0.28 },
     { id: 'piano', name: 'Piano', ring: 3.6, gain: 0.44 },
     { id: 'palm', name: 'Palm bass', ring: 0.8, gain: 0.32 }
@@ -214,83 +217,91 @@
 
   /* ---- the screen ---- */
   var notes = []; // what was played while practicing, kept until the page closes, so Back loses nothing
-  var shown = null;
+  var shown = null, inline = null; // the full screen neck, and the one on the card
   function esc(s) { return dep('Esc', './esc.js').esc(s); }
   function chip(what, label) { return '<button class="chip" type="button" data-nk="' + what + '" aria-pressed="false">' + label + '</button>'; }
   function field(what, label) { return '<label class="filterField"><span class="filterFieldLbl">' + label + '</span><select class="filterSel" data-nksel="' + what + '"></select></label>'; }
-  function html(icons) {
+  function key(cls, label) { return '<span class="nk-key"><i class="nk-pad ' + cls + '"></i>' + label + '</span>'; }
+  function neckHtml() {
+    return '<div class="nk-frets" data-nkfrets aria-hidden="true"></div>'
+      + '<div class="nk-board" data-nkboard role="group"></div>'
+      + '<div class="nk-bar" data-nkbar><select class="filterSel" data-nksel="sound" aria-label="Sound"></select>'
+      + '<button class="chip" type="button" data-nk="range"></button>' + chip('guided', '') + chip('snap', '') + '</div>'
+      + '<p class="bd-say" role="status" data-nksay></p>'
+      + '<div class="nk-opts" data-nkopts hidden><div class="bd-picks">' + field('layout', 'Strings') + field('scale', 'Scale') + '</div>'
+      + '<p class="bd-hint" data-nkhint></p>'
+      + '<div class="nk-chips">' + chip('hear', 'Hear the scale') + chip('target', 'Show the next note') + chip('express', 'Slides and bends') + chip('drill', 'Practice changes') + '</div>'
+      + '<div class="bd-row"><p class="bd-hint" data-nktally></p><button class="chip" type="button" data-nk="export" hidden>Save practice notes</button></div>'
+      + '<div class="nk-chips">' + key('nk-tone', 'In the chord') + key('nk-scale', 'In the scale') + key('nk-home nk-scale', 'Home note') + key('nk-tone nk-next', 'Land here next') + key('nk-scale nk-color', 'Colors the scale') + key('nk-ghost', 'In the chord, not the scale') + '</div>'
+      + '<p class="bd-hint">Slide along a string. Hold, then pull up or down to bend, or rock for vibrato. Touch a second fret on the same string to hammer on. Lift it to pull off.</p></div>';
+  }
+  function fullHtml(icons) {
     return '<div class="nk-top">'
       + '<button class="iconBtn backArrowBtn" type="button" data-nk="back" aria-label="Back to the song"><span aria-hidden="true">\u2190</span></button>'
-      + '<div class="nk-now"><p class="nk-chords"><b class="bd-chord" data-nkchord></b> <span class="bd-rn" data-nkrn></span>'
-      + '<span class="nk-then"><span class="bd-lbl" data-nkin></span> <b data-nknext></b> <span class="bd-rn" data-nknextrn></span></span></p>'
+      + '<div class="nk-now"><p class="nk-chords"><b class="bd-rn" data-nkrn></b> <span class="bd-chord" data-nkchord></span>'
+      + '<span class="nk-then"><span class="bd-lbl" data-nkin></span> <b class="bd-rn" data-nknextrn></b> <span class="bd-chord" data-nknext></span></span></p>'
       + '<p class="bd-cue" data-nkcue></p></div>'
+      + '<div class="nk-tools"><button class="chip bd-scale" type="button" data-nk="options" aria-expanded="false"></button>'
       + '<button class="iconBtn" type="button" data-nk="play" aria-label="Play">' + icons.play + '</button>'
-      + '<button class="iconBtn" type="button" data-nk="full" aria-label="Full screen, sideways" title="Full screen, sideways"><span aria-hidden="true">\u26F6</span></button>'
-      + '<div class="nk-tools"><span class="bd-lbl nk-scale" data-nkscale></span>'
-      + '<div class="transposeChip"><button type="button" data-nk="down" aria-label="Lower frets">\u2212</button><span class="v" data-nkrange></span>'
-      + '<button type="button" data-nk="up" aria-label="Higher frets">+</button></div>'
-      + '<button class="chip" type="button" data-nk="options" aria-expanded="false">Options</button></div>'
-      + '</div>'
-      + '<p class="bd-say" role="status" data-nksay></p>'
-      + '<div class="nk-frets" data-nkfrets aria-hidden="true"></div>'
-      + '<div class="nk-board" data-nkboard role="group"></div>'
-      + '<div class="nk-opts" data-nkopts hidden><div class="bd-picks">' + field('layout', 'Strings') + field('sound', 'Sound') + field('scale', 'Scale') + '</div>'
-      + '<div class="nk-chips">' + chip('guided', 'Only notes that fit') + chip('target', 'Show the next note') + chip('express', 'Slides and bends') + chip('snap', 'Snap to the beat') + chip('drill', 'Practice changes') + '</div>'
-      + '<p class="bd-hint" data-nkhint></p><div data-nklegend></div>'
-      + '<p class="bd-hint">Slide along a string. Hold, then pull up or down to bend, or rock for vibrato. Touch a second fret on the same string to hammer on. Lift it to pull off.</p>'
-      + '<div class="bd-row"><p class="bd-hint" data-nktally></p><button class="chip" type="button" data-nk="export" hidden>Save practice notes</button></div></div>';
+      + '<button class="iconBtn" type="button" data-nk="full" aria-label="Full screen, sideways" title="Full screen, sideways"><span aria-hidden="true">\u26F6</span></button></div>'
+      + '</div>' + neckHtml();
   }
 
-  function open(o) {
-    if (shown || !o.now()) return false;
-    var choice = load(o.profile), first = 0, song = null, v = null, seen = '', drawn = '', timer = null, closed = false;
-    var root = document.createElement('div'), from = document.activeElement;
-    root.className = 'nk'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Play along');
-    root.innerHTML = html(o.icons);
-    document.body.appendChild(root);
-    var $ = function (s) { return root.querySelector(s); }, board = $('[data-nkboard]'), act = function (n) { return $('[data-nk="' + n + '"]'); };
-    var drill = false, goal = null, landed = 0, tries = 0;
-
-    /* sound: its own context, tuned for touch. The band's is tuned for not dropping out. */
-    var AC = global.AudioContext || global.webkitAudioContext, ctx = null, strings = null, buffers = {}, loading = 0, failed = false;
-    function say(t) { var el = $('[data-nksay]'); if (el.textContent !== t) el.textContent = t; }
-    function wakeSound() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(function () {}); }
-    function fetchSound() {
-      var need = keysFor(choice.layout, choice.sound).filter(function (k) { return !buffers[k]; }), turn = ++loading;
-      failed = false;
-      if (!need.length) { say(''); return; }
-      var slow = setTimeout(function () { if (turn === loading && !closed) say('Getting this instrument ready.'); }, 400);
-      global.BandRecorder.samples(need).then(function (got) {
-        clearTimeout(slow);
-        if (closed) return;
-        Object.keys(got).forEach(function (k) {
-          var b = ctx.createBuffer(1, got[k].length, global.BandPlayers.RATE);
-          if (b.copyToChannel) b.copyToChannel(got[k], 0); else b.getChannelData(0).set(got[k]);
-          buffers[k] = b;
-        });
-        if (turn === loading) say('');
-      }, function () { clearTimeout(slow); if (!closed && turn === loading) { failed = true; say('The instrument did not load. Check your connection, then touch a fret to try again.'); } });
+  /* One touch sound for the page, tuned for speed. The band's is tuned for not dropping out. */
+  var touch = { ctx: null, strings: null, buffers: {}, turn: 0, failed: false, users: 0 };
+  function wakeSound() { var c = touch.ctx; if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(function () {}); }
+  function useSound(on) {
+    touch.users += on ? 1 : -1;
+    if (on && !touch.ctx) {
+      touch.ctx = new (global.AudioContext || global.webkitAudioContext)({ latencyHint: 'interactive' });
+      touch.strings = player(touch.ctx, function (k) { return touch.buffers[k]; });
     }
-    try {
-      ctx = new AC({ latencyHint: 'interactive' });
-      strings = player(ctx, function (k) { return buffers[k]; });
-      wakeSound(); fetchSound();
-    } catch (e) { say('This browser cannot play the fretboard.'); }
+    clearTimeout(touch.rest);
+    if (on) wakeSound();
+    else if (!touch.users) touch.rest = setTimeout(function () { touch.ctx.suspend().catch(function () {}); }, 800); // after the last note
+  }
+  function fetchSound(choice, say) {
+    var all = keysFor(choice.layout, choice.sound), need = all.filter(function (k) { return !touch.buffers[k]; }), turn = ++touch.turn;
+    touch.failed = false;
+    if (!need.length) { say(''); return; }
+    var slow = setTimeout(function () { if (turn === touch.turn) say('Getting this instrument ready.'); }, 400);
+    global.BandRecorder.samples(need).then(function (got) {
+      clearTimeout(slow);
+      if (turn !== touch.turn) return;
+      var kept = {};
+      all.forEach(function (k) { if (touch.buffers[k]) kept[k] = touch.buffers[k]; });
+      Object.keys(got).forEach(function (k) {
+        var b = kept[k] = touch.ctx.createBuffer(1, got[k].length, global.BandPlayers.RATE);
+        if (b.copyToChannel) b.copyToChannel(got[k], 0); else b.getChannelData(0).set(got[k]);
+      });
+      touch.buffers = kept; say(''); // only the instrument in hand
+    }, function () { clearTimeout(slow); if (turn === touch.turn) { touch.failed = true; say('The instrument did not load. Check your connection, then touch a fret to try again.'); } });
+  }
+
+  /* o.leave is set on the full screen neck only. */
+  function mount(root, o) {
+    var choice = load(o.profile), first = 0, song = null, v = null, seen = '', drawn = '', timer = null, on = false, usable = true;
+    if (!o.leave) root.innerHTML = neckHtml();
+    var $ = function (s) { return root.querySelector(s); }, board = $('[data-nkboard]'), act = function (n) { return $('[data-nk="' + n + '"]'); };
+    var scaleBtn = o.scaleBtn || act('options');
+    var drill = false, goal = null, landed = 0, tries = 0, open = false;
+    function say(t) { var el = $('[data-nksay]'); if (el.textContent !== t) el.textContent = t; }
 
     /* the neck */
     function build() {
       var l = pick(LAYOUTS, choice.layout), out = '', nums = '';
       liftAll();
+      board.classList.toggle('many', l.strings.length > 4);
       for (var f = first; f < first + SPAN; f++) nums += '<span' + ([3, 5, 7, 9, 12, 15, 17, 19].indexOf(f) >= 0 ? ' class="on"' : '') + '>' + f + '</span>';
       l.strings.forEach(function (open, row) {
-        for (var i = first; i < first + SPAN; i++) out += '<button class="nk-pad" type="button" tabindex="-1" data-note="' + (open + i) + '" data-row="' + row + '" data-fret="' + i + '"><i></i></button>';
+        for (var i = first; i < first + SPAN; i++) out += '<button class="nk-pad" type="button" tabindex="-1" data-note="' + (open + i) + '" data-row="' + row + '" data-fret="' + i + '"></button>';
       });
       $('[data-nkfrets]').innerHTML = nums;
       board.innerHTML = out;
       board.setAttribute('aria-label', l.name + ', frets ' + first + ' to ' + (first + SPAN - 1));
       board.firstChild.tabIndex = 0;
-      $('[data-nkrange]').textContent = first + '-' + (first + SPAN - 1);
-      act('down').disabled = first === 0; act('up').disabled = first === LAST;
+      act('range').textContent = first + '-' + (first + SPAN - 1);
+      act('range').setAttribute('aria-label', 'Frets ' + first + ' to ' + (first + SPAN - 1) + (first === LAST ? ', back to the nut' : ', move up'));
       drawn = ''; if (v) paintPads();
     }
     function paintPads() {
@@ -301,9 +312,10 @@
       Array.prototype.forEach.call(board.children, function (b) {
         var pc = +b.getAttribute('data-note') % 12, kind = v.kind(pc), name = v.name(pc);
         var next = choice.target && pc === v.next, was = b.classList.contains('ringing');
-        b.className = 'nk-pad nk-' + kind + (next ? ' nk-next' : '') + (choice.target && pc === v.color ? ' nk-color' : '') + (was ? ' ringing' : '');
+        // Filled: in the chord. The ring is the scale's own home note.
+        b.className = 'nk-pad nk-' + (kind === 'root' || kind === 'chord' ? (v.tones.indexOf(pc) >= 0 ? 'tone' : 'scale') : kind) + (pc === v.scale.pc ? ' nk-home' : '') + (next ? ' nk-next' : '') + (choice.target && pc === v.color ? ' nk-color' : '') + (was ? ' ringing' : '');
         b.disabled = choice.guided && kind === 'off' && !next;
-        b.firstChild.textContent = name;
+        b.textContent = name;
         b.setAttribute('aria-label', name + ', string ' + (+b.getAttribute('data-row') + 1) + ', fret ' + b.getAttribute('data-fret')
           + (kind === 'off' ? '' : ', ' + { root: 'root', chord: 'chord note', scale: 'scale note', ghost: 'chord note outside the scale' }[kind]) + (next ? ', next' : ''));
       });
@@ -311,24 +323,23 @@
       if (!stop || stop.disabled) { if (stop) stop.tabIndex = -1; stop = board.querySelector('.nk-pad:not(:disabled)'); if (stop) stop.tabIndex = 0; }
       if (here && at.disabled && stop) stop.focus({ preventScroll: true }); // the note it was on left the scale
     }
-    function text(sel, t) { var el = $(sel); if (el.textContent !== t) el.textContent = t; }
-    function roman(ev) { var C = global.Circle; return ev && C && C.romanFor ? C.romanFor(ev.chord, song.score.tonic) : ''; }
+    function text(sel, t) { var el = $(sel); if (el && el.textContent !== t) el.textContent = t; }
     function look() {
       var s = o.now();
-      if (!s) { clearInterval(timer); leave(); return; }
+      if (!s) { if (o.leave) { clearInterval(timer); o.leave(); } return; }
       if (!song || s.transport !== song.transport) { song = s; seen = ''; goal = null; fillOptions(); }
-      var p = song.transport.position(), on = /^(playing|preparing)$/.test(song.transport.status());
+      var p = song.transport.position(), going = /^(playing|preparing)$/.test(song.transport.status());
       if (!p) return;
-      if (!on) goal = null; // stopped: the change it was waiting for has moved
-      var key = [p.inst.index, p.inst.chart, p.inst.role, p.chordIndex, p.next && p.next.chord, on].join();
+      if (!going) goal = null; // stopped: the change it was waiting for has moved
+      var key = [p.inst.index, p.inst.chart, p.inst.role, p.chordIndex, p.next && p.next.chord, going].join();
       if (key !== seen) {
         seen = key;
         v = view(p, song.score, choice);
-        text('[data-nkchord]', p.chord.name); text('[data-nkrn]', roman(p.chord));
-        text('[data-nknext]', p.next ? p.next.name : 'End'); text('[data-nknextrn]', roman(p.next));
-        text('[data-nkscale]', v.scale.name);
+        text('[data-nkchord]', p.chord.name); text('[data-nkrn]', UI().roman(p.chord, song.score));
+        text('[data-nknext]', p.next ? p.next.name : 'End'); text('[data-nknextrn]', UI().roman(p.next, song.score));
+        if (!open) scaleBtn.textContent = v.scale.name;
         text('[data-nkcue]', v.cue);
-        var b = act('play'); b.innerHTML = on ? o.icons.pause : o.icons.play; b.setAttribute('aria-label', on ? 'Pause' : 'Play');
+        var b = act('play'); if (b) { b.innerHTML = going ? o.icons.pause : o.icons.play; b.setAttribute('aria-label', going ? 'Pause' : 'Play'); }
         paintPads();
       }
       text('[data-nkin]', p.beatsLeft > 4 ? 'in ' + Math.ceil(p.beatsLeft / 4) + ' bars' : 'in ' + p.beatsLeft);
@@ -355,13 +366,13 @@
       if (!choice.snap || song.transport.status() !== 'playing') return 0;
       var p = song.transport.position(), spt = Score().secondsPerTick(song.transport.bpm()), step = Score().PPQ / 4;
       var to = Math.ceil((p.tick - 0.024 / spt) / step) * step;
-      return Math.max(0, (to - p.tick) * spt - (ctx.outputLatency || ctx.baseLatency || 0));
+      return Math.max(0, (to - p.tick) * spt - (touch.ctx.outputLatency || touch.ctx.baseLatency || 0));
     }
     function strike(b, pressure, art) {
       var note = +b.getAttribute('data-note');
-      var voice = strings && strings.pluck({ note: note, sound: choice.sound, layout: choice.layout, string: b.getAttribute('data-row'), pressure: pressure, art: art, delay: wait() });
+      var voice = touch.strings && touch.strings.pluck({ note: note, sound: choice.sound, layout: choice.layout, string: b.getAttribute('data-row'), pressure: pressure, art: art, delay: wait() });
       if (voice) { b.classList.add('ringing'); touched(note); } // no recording yet: nothing was played
-      else if (failed) fetchSound();
+      else if (touch.failed) fetchSound(choice, say);
       return voice;
     }
     function expressive() { return choice.express && choice.sound !== 'piano'; }
@@ -379,7 +390,7 @@
       var under = others(id, h.row, h.pad).pop(); // a finger still down on this string: pull off to it
       if (under && !under.pad.disabled) under.voice = strike(under.pad, 0.5, 'pull');
     }
-    function liftAll() { Object.keys(held).forEach(function (id) { lift({ pointerId: id, type: 'cancel' }); }); if (strings) strings.hush(); }
+    function liftAll() { Object.keys(held).forEach(function (id) { lift({ pointerId: id, type: 'cancel' }); }); if (touch.strings) touch.strings.hush(); }
     function move(e) {
       var id = String(e.pointerId), h = held[id], now = performance.now();
       if (h && h.voice && expressive()) {
@@ -417,12 +428,12 @@
       setTimeout(function () { b.classList.remove('ringing'); if (voice) voice.damp(true); }, 350);
     });
     root.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { // Options first, then the neck
+      if (e.key === 'Escape' && (open || o.leave)) { // Options first, then the neck
         e.preventDefault(); e.stopPropagation();
-        if ($('[data-nkopts]').hidden) leave(); else { toggleOptions(false); act('options').focus(); }
+        if (open) { toggleOptions(false); scaleBtn.focus(); } else o.leave();
         return;
       }
-      if (e.key === 'Tab') { // the song behind is covered: stay in here
+      if (e.key === 'Tab' && o.leave) { // the song behind is covered: stay in here
         var all = Array.prototype.filter.call(root.querySelectorAll('button,select'), function (x) { return !x.disabled && x.tabIndex >= 0 && x.getClientRects().length; });
         var end = e.shiftKey ? all[0] : all[all.length - 1];
         if (document.activeElement === end) { e.preventDefault(); (e.shiftKey ? all[all.length - 1] : all[0]).focus(); }
@@ -452,10 +463,10 @@
         var is = k === 'drill' ? drill : choice[k], b = act(k);
         b.classList.toggle('on', is); b.setAttribute('aria-pressed', String(is));
       });
+      act('guided').textContent = choice.guided ? 'Guided' : 'All notes';
+      act('snap').textContent = choice.snap ? 'On the beat' : 'Free time';
       act('express').disabled = choice.sound === 'piano';
       if (v) text('[data-nkhint]', v.scale.name + '.' + (v.color != null ? ' The dotted note, ' + v.name(v.color) + ', gives it its sound.' : ''));
-      var L = global.Legend && global.Legend.render(['root', 'chord', 'ghost'].concat(choice.target ? 'next' : [])), box = $('[data-nklegend]');
-      box.innerHTML = ''; if (L) box.appendChild(L);
       text('[data-nktally]', drill || notes.length ? 'Play the first note of the line under the chord, then the second as the chord changes. Landed ' + landed + ' of ' + tries + '.' : '');
       act('export').hidden = !notes.length;
     }
@@ -464,15 +475,21 @@
       if (!k) return;
       choice[k] = e.target.value; save(choice); seen = '';
       if (k === 'layout') { first = 0; build(); }
-      if (k !== 'scale') { liftAll(); wakeSound(); if (ctx) fetchSound(); }
-      look(); paintOptions();
+      if (k !== 'scale') { liftAll(); wakeSound(); fetchSound(choice, say); }
+      look(); paintOptions(); if (o.changed) o.changed();
     });
     function toggleOptions(show) {
-      var box = $('[data-nkopts]');
       liftAll();
-      box.hidden = !show; board.hidden = show; $('[data-nkfrets]').hidden = show;
-      act('options').textContent = show ? 'Done' : 'Options'; act('options').classList.toggle('on', show); act('options').setAttribute('aria-expanded', String(show));
-      if (show) paintOptions();
+      open = show;
+      $('[data-nkopts]').hidden = !show; board.hidden = $('[data-nkfrets]').hidden = $('[data-nkbar]').hidden = show;
+      scaleBtn.textContent = show ? 'Done' : v ? v.scale.name : ''; scaleBtn.classList.toggle('on', show); scaleBtn.setAttribute('aria-expanded', String(show));
+      paintOptions();
+    }
+    // Up one octave from the scale's home note, on the sound in hand.
+    function hearScale() {
+      var low = Math.min.apply(null, pick(LAYOUTS, choice.layout).strings), at = low + mod12(v.scale.pc - low), steps = v.scale.pcs.map(function (pc) { return mod12(pc - v.scale.pc); }).sort(function (a, b) { return a - b; }).concat(12);
+      wakeSound(); touch.strings.hush();
+      steps.forEach(function (s, i) { touch.strings.pluck({ note: at + s, sound: choice.sound, layout: choice.layout, string: 'hear', pressure: 0.5, art: '', delay: 0.03 + i * 0.3 }); });
     }
     function exportNotes() {
       var link = document.createElement('a');
@@ -488,51 +505,80 @@
         if (so && so.lock) return so.lock('landscape');
       }).catch(function () {});
     }
-    act('full').hidden = !document.fullscreenEnabled;
+    if (act('full')) act('full').hidden = !document.fullscreenEnabled;
     root.addEventListener('click', function (e) {
       var b = e.target.closest('[data-nk]'), k = b && b.getAttribute('data-nk');
       if (!k) return;
-      if (k === 'back') leave();
+      if (k === 'back') o.leave();
       else if (k === 'play') { wakeSound(); song.transport.toggle(); look(); }
       else if (k === 'full') full();
-      else if (k === 'up' || k === 'down') { first = Math.max(0, Math.min(LAST, first + (k === 'up' ? 4 : -4))); build(); }
-      else if (k === 'options') toggleOptions($('[data-nkopts]').hidden);
+      else if (k === 'range') { first = first >= LAST ? 0 : first + 4; build(); }
+      else if (k === 'options') toggleOptions(!open);
+      else if (k === 'hear') hearScale();
       else if (k === 'export') exportNotes();
       else {
         if (k === 'drill') { drill = !drill; goal = null; if (drill) { landed = tries = 0; choice.target = true; } else say(''); }
         else choice[k] = !choice[k];
-        save(choice); seen = ''; look(); paintOptions();
+        save(choice); seen = ''; look(); paintOptions(); if (o.changed) o.changed();
       }
     });
     function onHide() { if (document.visibilityState !== 'visible') liftAll(); }
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('blur', liftAll);
 
+    function show(yes) { // only the neck on screen looks, listens and holds sound
+      if (yes === on) return;
+      on = yes;
+      clearInterval(timer); timer = null;
+      if (!yes) { liftAll(); if (open) toggleOptions(false); if (usable) useSound(false); return; }
+      try { useSound(true); fetchSound(choice, say); } catch (e) { usable = false; say('This browser cannot play the fretboard.'); }
+      seen = ''; look(); timer = setInterval(look, 50);
+    }
+    build(); paintOptions();
+    var me = {
+      show: show, look: look, options: function () { toggleOptions(!open); }, full: full, focus: function () { act('back').focus({ preventScroll: true }); },
+      // The other neck changed a choice: both are the same fretboard.
+      reload: function () { choice = load(o.profile); song = null; build(); look(); paintOptions(); if (o.changed) o.changed(); },
+      dispose: function () {
+        show(false);
+        document.removeEventListener('visibilitychange', onHide);
+        window.removeEventListener('blur', liftAll);
+        if (inline === me) inline = null;
+      }
+    };
+    if (!o.leave) inline = me;
+    return me;
+  }
+
+  function open(o) {
+    if (shown || !o.now()) return false;
+    var root = document.createElement('div'), from = document.activeElement, closed = false;
+    root.className = 'nk'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Fretboard');
+    root.innerHTML = fullHtml(o.icons);
+    document.body.appendChild(root);
     function finish() { // the one way out: Back, the button and the end of the band all get here
       if (closed) return;
       closed = true; shown = null;
-      clearInterval(timer); liftAll();
-      document.removeEventListener('visibilitychange', onHide);
-      window.removeEventListener('blur', liftAll);
+      neck.dispose();
       if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-      var c = ctx; ctx = null; buffers = {};
-      if (c) setTimeout(function () { c.close().catch(function () {}); }, 200);
       root.remove();
+      if (inline) inline.reload();
       if (from && from.isConnected) from.focus({ preventScroll: true });
       if (o.closed) o.closed();
     }
     function leave() { if (global.NavHistory) global.NavHistory.dismiss(); else finish(); }
-
-    shown = { leave: leave, finish: finish };
+    var neck = mount(root, { now: o.now, icons: o.icons, profile: o.profile, leave: leave });
+    shown = { leave: leave };
     if (global.NavHistory) global.NavHistory.open('band-neck', finish);
-    build(); look(); timer = setInterval(look, 50);
-    act('back').focus({ preventScroll: true });
+    neck.show(true); neck.focus();
+    // A phone goes sideways at once, while the tap still counts as one.
+    if (document.fullscreenEnabled && global.matchMedia && matchMedia('(pointer:coarse)').matches) neck.full();
     return true;
   }
 
   var API = {
     LAYOUTS: LAYOUTS, SOUNDS: SOUNDS, KEY: KEY, source: source, keysFor: keysFor, views: views, view: view, judge: judge, player: player, bendCents: bendCents, load: load,
-    open: open, isOpen: function () { return !!shown; }, close: function () { if (shown) shown.leave(); }
+    mount: mount, open: open, isOpen: function () { return !!shown; }, close: function () { if (shown) shown.leave(); }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof window !== 'undefined') window.BandNeck = API;

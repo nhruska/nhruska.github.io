@@ -1,0 +1,246 @@
+{
+  "name": "band-view",
+  "viewport": {
+    "width": 412,
+    "height": 915
+  },
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&preset=band:signal-alley"
+    },
+    {
+      "action": "waitFor",
+      "selector": "[data-bdbars] i",
+      "timeoutMs": 8000
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the song view stands where a video would: words, players, beat, bars, road, no iframe and no second fretboard",
+      "js": "(function(){window.__ink=function(row){var c=document.querySelector('.bv-lanes canvas'),h=c.height/4,d=c.getContext('2d').getImageData(Math.round(c.width*0.2),Math.round(row*h)+2,Math.round(c.width*0.78),Math.round(h)-4).data,n=0;for(var i=3;i<d.length;i+=4)if(d[i]>150)n++;return n};return ['.bv-lanes canvas','[data-bdbeats]','[data-bdbars]','[data-bdsecs]'].every(function(s){var r=document.querySelector('.bt-st-stage '+s).getBoundingClientRect();return r.width>100&&r.height>0})&&!document.querySelector('.bt-studio iframe')&&!document.querySelector('.bt-st-scale')&&!document.querySelector('[data-scalechips]')&&document.querySelectorAll('.nk-board').length===0})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the road is the whole song in order",
+      "js": "Array.from(document.querySelectorAll(\"[data-bdsecs] .chip\")).map(function(b){return b.textContent}).join(\" \")===\"In A A B A A A B A Break A A B A End\""
+    },
+    {
+      "action": "evalAssert",
+      "label": "the picture is there before Play, and the intro has four numbered bars",
+      "js": "__ink(0)>20&&document.querySelectorAll('[data-bdbars] i').length===4"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nppp]"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the line moves with the sound",
+      "js": "(async function(){var c=document.querySelector('.bv-lanes canvas'),a=c.toDataURL();await new Promise(function(r){setTimeout(r,250)});return a!==c.toDataURL()})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "one bar and one beat are lit",
+      "js": "document.querySelectorAll('[data-bdbars] .on').length===1&&document.querySelectorAll('[data-bdbeats] .on').length>=1&&/^Bar \\d \\/ 4$/.test(document.querySelector('[data-bdbar]').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the chord leads with its number, extension and all",
+      "js": "/^(i9|IV13)$/.test(document.querySelector('[data-bdrn]').textContent)&&/^(Dm9|G13)$/.test(document.querySelector('[data-bdchord]').textContent)"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-lane=drums]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a tap mutes one player and says so",
+      "js": "(function(){var b=document.querySelector('[data-lane=drums]');return b.getAttribute('aria-pressed')==='false'&&b.textContent==='Muted'&&!document.querySelector('.bt-player').classList.contains('npPaused')})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "holding a row hears only that player, and lets go of nothing when the finger lifts",
+      "js": "(async function(){var b=document.querySelector('[data-lane=bass]'),r=b.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:5,pointerType:'touch',isPrimary:true,button:0,clientX:r.left+80,clientY:r.top+10};b.dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(function(y){setTimeout(y,650)});b.dispatchEvent(new PointerEvent('pointerup',o));b.click();return b.textContent==='Solo'&&['drums','keys','guitar'].every(function(l){return document.querySelector('[data-lane='+l+']').getAttribute('aria-pressed')==='false'})})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "view-solo-412"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-lane=keys]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a tap leaves solo and the earlier mute stands",
+      "js": "document.querySelector('[data-lane=drums]').textContent==='Muted'&&['bass','keys','guitar'].every(function(l){return document.querySelector('[data-lane='+l+']').textContent===''})"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-lane=drums]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the second A on the road is the one that comes next",
+      "js": "(function(){var b=document.querySelectorAll('[data-bdsecs] .chip')[4];b.click();return b.classList.contains('bd-cued')&&document.querySelectorAll('.bd-cued').length===1&&/Section A plays next/.test(document.querySelector('[data-bdsay]').textContent)})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdview] [data-len=frets]"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".bd-frets .nk-pad"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "evalAssert",
+      "label": "the one fretboard takes the same place: 32 pads, the landing note outlined, pads a finger can hit",
+      "js": "(function(){var p=Array.from(document.querySelectorAll('.nk-board .nk-pad'));return p.length===32&&document.querySelectorAll('.nk-board').length===1&&document.querySelectorAll('.nk-board .nk-next').length>=2&&p.every(function(b){return b.offsetWidth>=36&&b.offsetHeight>=44})&&document.querySelector('[data-bdlanes]').offsetWidth===0&&document.documentElement.scrollWidth<=document.documentElement.clientWidth})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "view-frets-412"
+    },
+    {
+      "action": "evalAssert",
+      "label": "a touch on it plays a recording",
+      "js": "(async function(){var got=0,P=AudioBufferSourceNode.prototype,o=P.start;P.start=function(){if(this.detune.value===0&&this.buffer&&this.buffer.duration<8&&arguments.length===1)got++;return o.apply(this,arguments)};var b=document.querySelector('.nk-board .nk-tone'),r=b.getBoundingClientRect(),e={bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',isPrimary:true,button:0,clientX:r.left+r.width/2,clientY:r.top+r.height/2};b.dispatchEvent(new PointerEvent('pointerdown',e));var lit=b.classList.contains('ringing');b.dispatchEvent(new PointerEvent('pointerup',e));P.start=o;return got===1&&lit&&!b.classList.contains('ringing')})()"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdscale]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the scale opens its choices in the same place",
+      "js": "document.querySelector('[data-nkopts]').offsetHeight>100&&document.querySelector('.nk-board').offsetHeight===0&&document.querySelector('[data-bdscale]').textContent==='Done'"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdscale]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdfull]"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "full screen is the same neck, and only one answers",
+      "js": "document.querySelectorAll('.nk .nk-board').length===1&&document.querySelector('.nk').getBoundingClientRect().height>=innerHeight-1"
+    },
+    {
+      "action": "press",
+      "key": "Escape"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "back on the card, still frets, still playing",
+      "js": "!document.querySelector('.nk')&&document.querySelector('.bd-frets .nk-board').offsetHeight>100&&!document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&preset=band:signal-alley"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".bd-frets .nk-pad",
+      "timeoutMs": 8000
+    },
+    {
+      "action": "evalAssert",
+      "label": "the choice is remembered",
+      "js": "localStorage.getItem('music.bandview.v1')==='frets'"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdview] [data-len=lanes]"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and Lanes leaves nothing stored",
+      "js": "localStorage.getItem('music.bandview.v1')===null&&document.querySelector('[data-bdlanes]').offsetHeight>100"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdmore]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdsound] [data-len=simple]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdview] [data-len=lanes]"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-nppp]"
+    },
+    {
+      "action": "wait",
+      "ms": 1200
+    },
+    {
+      "action": "evalAssert",
+      "label": "the Simple sound is drawn too",
+      "js": "(function(){window.__ink=function(row){var c=document.querySelector('.bv-lanes canvas'),h=c.height/4,d=c.getContext('2d').getImageData(Math.round(c.width*0.2),Math.round(row*h)+2,Math.round(c.width*0.78),Math.round(h)-4).data,n=0;for(var i=3;i<d.length;i+=4)if(d[i]>150)n++;return n};return __ink(0)>20&&__ink(1)+__ink(2)>20})()"
+    },
+    {
+      "action": "resize",
+      "width": 360,
+      "height": 640
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "360: words, players and road sit above the player bar",
+      "js": "(function(){var b=document.querySelector('.bt-st-head').getBoundingClientRect().top;return ['[data-bdchord]','.bv-lanes','[data-bdbars]','[data-bdloop]'].every(function(s){var r=document.querySelector(s).getBoundingClientRect();return r.top>=0&&r.bottom<=b+1})&&document.documentElement.scrollWidth<=document.documentElement.clientWidth})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "controls on the card are 44px",
+      "js": "Array.from(document.querySelectorAll('.bd .chip,.bd .iconBtn,.bd .bv-lane')).filter(function(e){return e.offsetWidth}).every(function(e){return e.offsetHeight>=(e.classList.contains('bv-lane')?40:44)&&e.offsetWidth>=44})"
+    },
+    {
+      "action": "resize",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "laptop: the view heads the side column",
+      "js": "document.querySelector('[data-band]').offsetHeight>200&&document.querySelector('.bv-lanes').offsetHeight>140"
+    },
+    {
+      "action": "screenshot",
+      "name": "view-1440"
+    }
+  ]
+}

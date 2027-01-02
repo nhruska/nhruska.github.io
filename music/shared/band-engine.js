@@ -9,11 +9,14 @@
  *
  *   play / pause / toggle / dispose     pause resumes from the top of that bar
  *   cue(chartId)   jump there when this section ends (the bass walk-up into it is
- *                  rewritten to the real next chord)
+ *                  rewritten to the real next chord). '#3' is a place in the plan.
  *   loop(on)       stay in this section      finish()  ending, then stop
  *   seek(fraction) to a bar                  setBpm(n) from the next note not yet handed over
  *   setMute(lane, on)  a gain only: muting never changes what is played
  *   position()     { inst, tick, bar, beat, chord, next, elapsed, total, ... }
+ *   notes()        { id, notes } the bar sounding now, to draw. Each note is
+ *                  { lane, at, len, midi, vel }, at and len in bars. at is below
+ *                  0 for a note held over from the bar before. The same object until the bar or its players change.
  *
  *   setSound(o)    the recorded players' instruments and feel, from the next bar
  *   direct(kind)   'Build' or 'Break' for the next section, '' takes it back
@@ -73,6 +76,7 @@
       return n && !settled ? S.directed(n, direction) : n;
     }
     function cuedInstance(inst, chartId) {
+      if (/^#\d+$/.test(chartId)) return S.planAt(score, mode, +chartId.slice(1));
       var i, x, span = score.order.length * 2 + 3;
       for (i = inst.index + 1; i <= inst.index + span && (x = S.planAt(score, mode, i)); i++) if (x.role === 'form' && x.chart === chartId) return x;
       for (i = inst.index; i >= 0; i--) { x = S.planAt(score, mode, i); if (x && x.role === 'form' && x.chart === chartId) return x; }
@@ -258,14 +262,41 @@
       return Promise.resolve();
     }
 
-    function position() {
-      var seg = null, tick, i;
-      if (status === 'playing' && segs.length) {
-        var t = sink.time() - (sink.latency ? sink.latency() : 0);
-        seg = segs[0];
-        for (i = 0; i < segs.length; i++) if (segs[i].t0 <= t) seg = segs[i];
-        tick = Math.max(seg.tick0, Math.min(seg.inst.ticks - 1, seg.tick0 + (t - seg.t0) / seg.spt));
+    function heard() { return sink.time() - (sink.latency ? sink.latency() : 0); }
+    function segNow() { // the one being heard, or null when stopped
+      if (status !== 'playing' || !segs.length) return null;
+      var t = heard();
+      return segs.reduce(function (seg, x) { return x.t0 <= t ? x : seg; }, segs[0]);
+    }
+    /* ---- the bar on screen, as notes ---- */
+    var DRUM = { kick: 36, snare: 38, rim: 38, clap: 38 }; // the simple band names its drums, a picture needs heights
+    var LANE = ['drums', 'bass', 'keys', 'guitar'], drawn = { id: '', notes: [] }, arranged = {};
+    function notes() {
+      var p = position(), seg = segNow(), bar, id, out;
+      if (!p) return drawn;
+      if (sink.recorded) {
+        var ev = (seg || part(p.inst)).evs[p.bar], secs = S.BAR * S.secondsPerTick((seg || { bpm: bpm }).bpm || bpm);
+        id = p.bar + '|' + ev.key;
+        if (id === drawn.id) return drawn;
+        if (!arranged[ev.key]) {
+          if (Object.keys(arranged).length > 7) arranged = {};
+          arranged[ev.key] = dep('BandPlayers', './band-players.js').arrange(ev.spec).E;
+        }
+        out = arranged[ev.key].map(function (e) { return { lane: LANE[e[5]], at: (e[1] - ev.at) / secs, len: e[4] / secs, midi: e[2], vel: e[3] }; });
+      } else {
+        bar = p.bar * S.BAR;
+        id = ['simple', p.inst.index, p.inst.occurrence, p.bar, p.next && p.next.chord].join('|');
+        if (id === drawn.id) return drawn;
+        out = (seg ? seg.evs : S.compile(score, p.inst, nextChordOf(p.inst)))
+          .map(function (e) { return { lane: e.lane, at: (e.tick - bar) / S.BAR, len: e.dur / S.BAR, midi: e.lane === 'drums' ? DRUM[e.patch] || 42 : e.midi, vel: e.vel }; });
       }
+      // A note held over the line is in both bars.
+      return (drawn = { id: id, notes: out.filter(function (n) { return n.at < 1 && n.at + n.len > 0; }) });
+    }
+
+    function position() {
+      var seg = segNow(), tick, i;
+      if (seg) tick = Math.max(seg.tick0, Math.min(seg.inst.ticks - 1, seg.tick0 + (heard() - seg.t0) / seg.spt));
       var inst = seg ? seg.inst : at.inst;
       if (!inst) return null;
       if (!seg) tick = at.tick;
@@ -280,7 +311,7 @@
       if (isFinite(total)) for (i = 0; i < inst.index; i++) { var pi = S.planAt(score, mode, i); before += pi ? pi.ticks : 0; }
       var chordEnd = c.event.startTick + c.event.durationTicks;
       return {
-        status: status, inst: inst, tick: tick, bar: Math.floor(tick / S.BAR), beat: Math.floor((tick % S.BAR) / S.PPQ),
+        status: status, inst: inst, tick: tick, barTicks: S.BAR, bar: Math.floor(tick / S.BAR), beat: Math.floor((tick % S.BAR) / S.PPQ),
         chordIndex: c.index, chord: c.event, next: after, beatsLeft: Math.ceil((chordEnd - tick) / S.PPQ),
         elapsed: isFinite(total) ? (before + tick) * spt : null, total: isFinite(total) ? total * spt : null,
         cued: cued, looping: looping, finishing: finishing, direction: direction
@@ -288,7 +319,7 @@
     }
 
     return {
-      score: score, play: play, pause: pause, position: position,
+      score: score, play: play, pause: pause, position: position, notes: notes,
       toggle: function () { if (status === 'playing' || status === 'preparing') { pause(); return Promise.resolve(); } return play(); },
       status: function () { return status; }, mode: function () { return mode; }, bpm: function () { return bpm; },
       muted: function (lane) { return !!muted[lane]; },
@@ -299,7 +330,7 @@
       setSound: function (o) { Object.assign(sound, o); soundId++; },
       direct: function (kind) { direction = direction === kind ? '' : kind || ''; replan(); emit('chord', position()); },
       cue: function (chartId) {
-        if (!score.charts[chartId]) return;
+        if (!score.charts[chartId] && !(/^#\d+$/.test(chartId) && S.planAt(score, mode, +chartId.slice(1)))) return;
         if (status !== 'playing' && status !== 'preparing') {
           var x = cuedInstance({ index: -1, role: 'form' }, chartId);
           cued = null; looping = false; finishing = false; // a jump replaces what was pending

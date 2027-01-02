@@ -1,0 +1,144 @@
+{
+  "name": "band-own-songs",
+  "viewport": {
+    "width": 412,
+    "height": 923
+  },
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "a setlist with two band songs and one the player wrote",
+      "js": "(function(){localStorage.setItem('roadcase-ukulele-gcea.setlist.v1',JSON.stringify(['band:signal-alley','c-mine1','band:penn-avenue-cut']));localStorage.setItem('roadcase-ukulele-gcea.custom.v1',JSON.stringify([{\"id\": \"c-mine1\", \"t\": \"My Own Tune\", \"a\": \"\", \"custom\": true, \"seq\": [\"C\", \"Am\", \"F\", \"G\"], \"sheet\": [[\"Verse\", \"[C]la [Am]la [F]la [G]la\"], [\"Chorus\", \"[F]la [G]la [C]la [C]la\"]], \"key\": \"C\", \"mode\": \"major\", \"bpm\": 200, \"y\": 2026}]));return true})()"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "tap",
+      "selector": "#segSet"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "every row can play, with the Band switch off",
+      "js": "document.querySelectorAll('#setBody [data-npkey]').length===3&&!BandUI.on()"
+    },
+    {
+      "action": "tap",
+      "selector": "#setBody [data-sid=\"c-mine1\"] .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a tap on your own song plays it in the bar, and the list stays",
+      "js": "(function(){var n=BandUI.now();return !!n&&n.title==='My Own Tune'&&/playing|preparing/.test(n.transport.status())&&document.querySelector('.bt-player').classList.contains('mini')&&document.querySelector('#setBody').offsetWidth>0})()"
+    },
+    {
+      "action": "evalAssert",
+      "label": "its row is the one marked as playing",
+      "js": "(function(){var r=document.querySelectorAll('#setBody .isPlaying');return r.length===1&&r[0].getAttribute('data-sid')==='c-mine1'})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#setBody [data-sid=\"c-mine1\"] .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 400
+    },
+    {
+      "action": "evalAssert",
+      "label": "a second tap pauses it",
+      "js": "BandUI.now().title==='My Own Tune'&&BandUI.now().transport.status()==='paused'"
+    },
+    {
+      "action": "tap",
+      "selector": "#setBody [data-sid=\"band:penn-avenue-cut\"] .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "evalAssert",
+      "label": "the band's own songs do the same",
+      "js": "BandUI.now().title==='Penn Avenue Cut'&&/playing|preparing/.test(BandUI.now().transport.status())&&document.querySelector('.bt-player').classList.contains('mini')"
+    },
+    {
+      "action": "tap",
+      "selector": "#setBody [data-sid=\"c-mine1\"] .li-body"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "evalAssert",
+      "label": "near the end of your song",
+      "js": "(function(){BandUI.now().transport.seek(0.97);return true})()"
+    },
+    {
+      "action": "wait",
+      "ms": 6000
+    },
+    {
+      "action": "evalAssert",
+      "label": "when it ends the set goes on to the next song",
+      "js": "BandUI.now().title==='Penn Avenue Cut'"
+    },
+    {
+      "action": "tap",
+      "selector": "#setBody [data-sid=\"c-mine1\"] .li-lead"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "the number still opens its chords",
+      "js": "document.querySelector('.songActRow').offsetWidth>0"
+    },
+    {
+      "action": "goto",
+      "path": "/music/play/"
+    },
+    {
+      "action": "wait",
+      "ms": 1000
+    },
+    {
+      "action": "evalAssert",
+      "label": "Jams stays for videos",
+      "js": "(function(){document.querySelector('#segJams').click();return document.querySelectorAll('#songsList .listItem').length>5&&!document.querySelector('#songsList [data-sid=\"c-mine1\"]')})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#segAll"
+    },
+    {
+      "action": "wait",
+      "ms": 600
+    },
+    {
+      "action": "evalAssert",
+      "label": "and your song plays from the songbook too",
+      "js": "(function(){var r=document.querySelector('#songsList [data-sid=\"c-mine1\"]');return !!r&&r.hasAttribute('data-npkey')})()"
+    }
+  ]
+}

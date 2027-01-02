@@ -828,3 +828,10 @@ full-screen fretboard you play by touch over a band song: ukulele, guitar or
 bass strings, six recorded sounds, slides, bends, vibrato, hammer-ons, snap to
 the beat and a landing drill. New module band-neck, in CORE. One additive key,
 music.neck.v1. The speed button is hidden on band songs, whose tempo is in Mix. [#402]
+M-BAND-STAGE (2027-01-02, PR #402): v402-15->v402-16 - a band song's Studio
+shows the original page's song view in place of a video: four drawn players
+(tap mutes, hold solos), the beat, numbered bars and the whole road. The
+playable fretboard and the Studio's note view are one neck now, on the card and
+full screen, with the original's pads. Songs you wrote play from a tap, the
+setlist and Next. New module band-lanes, in CORE. One additive key,
+music.bandview.v1 (D-BAND-STAGE). [#402]

@@ -24,9 +24,10 @@
 | `music/shared/band-guide.js` (`BandGuide`) | The scale for a section, the landing note, borrowed notes, and how each is spelled | no |
 | `music/shared/band-voices.js` (`BandVoices`) | The simple band: each instrument as math, one note to samples | no |
 | `music/shared/band-engine.js` (`BandEngine`) | `transport` (the clock, cue, loop, finish, sound) and the simple `sink` | no |
-| `music/shared/band-ui.js` (`BandUI`) | The switch, the song records, the links, the Studio panel | yes |
-| `music/shared/band-neck.js` (`BandNeck`) | The full-screen fretboard you play along on | yes |
-| `music/shared/band.css` | The panel (`.bd*`), station strip (`.bandBar`) and fretboard (`.nk*`) | - |
+| `music/shared/band-ui.js` (`BandUI`) | The switch, the song records, the links, the song view (the card in the Studio) | yes |
+| `music/shared/band-lanes.js` (`BandLanes`) | The bar being played, drawn: four players, the beat, numbered bars | yes |
+| `music/shared/band-neck.js` (`BandNeck`) | The one fretboard: on the card, and over the whole screen | yes |
+| `music/shared/band.css` | The stage palette, the card (`.bd*`), lanes (`.bv*`), station strip (`.bandBar`) and fretboard (`.nk*`) | - |
 
 tracks.js stays the one playback owner. It calls `BandUI.wire()` when a band
 song opens and `stopBand()` before anything else may sound.
@@ -100,20 +101,42 @@ into the pack, undecoded. It refuses a license outside CC0-1.0, CC-BY-3.0 and MI
 - **Spelling follows the key.** Tokens are canonical-sharp (`A#m9`), `name` is
   the display spelling (`Bbm9`), `shape` is the 7th chord the packs can draw.
 
+## The song view
+
+It stands where a YouTube track has its video, and looks and works like the Band Library
+page the band came from (operator, 2027-01-02). Top to bottom: where the song is (bar, section,
+beat), the chord and the next one with the number first, the landing line, the picture, the beat,
+the numbered bars, the road.
+
+- **The picture is Lanes or Frets**, one place, remembered (`music.bandview.v1`). Lanes draws
+  the bar that sounds from `transport.notes()`, the very notes the players were given.
+  It reads the same clock as the sound. Never draw from a second timer.
+- **A lane is also the player's button.** Tap mutes, hold (or Shift+Enter) solos. Solo lies
+  over the mutes, so leaving it brings them back.
+- **The road is every stop of the song in order** (`S.plan`), not one chip a section. A tap cues
+  that stop (`cue('#4')`). A jam has no order, so it shows one of each.
+- **A band song has no Studio scale section and no dot fretboard.** One fretboard, this one.
+  The scale's name on the card opens its options.
+- **It is a stage: dark in both themes, like a video.** One block in `band.css` re-points the
+  app's tokens on `.bd,.nk` and is the only place a color is written. The lint holds that.
+- Reduced motion: no moving line, one drawing a bar. Scrolled away or paused: nothing is drawn.
+- A phone on its side puts words, bars and road on the left and the picture on the right.
+
 ## What the person controls
 
 | Control | What it does |
 |---|---|
-| Section (A, B, C) | Playing: a cue, so that section comes next. Paused: jumps there |
+| A player's lane | Tap: on or off. Hold: only that player |
+| A stop on the road | Playing: a cue, so that stop comes next. Paused: jumps there |
 | Loop | Stays in this section |
-| Mix | Lanes on or off, length (Short, Song, Jam: starts the song over), End, tempo |
+| Mix | Length (Short, Song, Jam: starts the song over), End, tempo |
 | Mix, Build and Break | The next section gets bigger, or strips back |
 | Mix, New take | Same chords, new performance, from the next bar |
 | Mix, Style, Arrangement, Bass, Keys, Timing, Energy | Who plays and how. Kept until the song is closed |
 | Mix, Recorded or Simple | Which band. Remembered (`music.bandsound.v1`) |
 | Bar: next, shuffle, x | The same transport the YouTube tracks use |
 
-The solo scale follows the section until the person picks one. It changes only
+The scale follows the section until the person picks one. It changes only
 when at least two chords fight the home scale and another scale on the same
 tonic fixes at least two notes (`BandGuide.sectionMode`).
 
@@ -121,31 +144,33 @@ tonic fixes at least two notes (`BandGuide.sectionMode`).
 
 | Shown | Rule |
 |---|---|
-| Roman numeral beside each chord | `Circle.romanFor` against the song's tonic |
+| Roman numeral before each chord, with the chord's color on it (i9, IV13) | `BandUI.roman`, from `Circle.romanFor` against the song's tonic |
 | "C down to B, 3rd of G13. Hold F." | `BandGuide.landing`: the smallest move between the notes that name the two chords, and a note they share |
 | "Bb here, not B." | `BandGuide.borrowed`: a chord note the section's scale lacks. The scale itself stays |
-| A ring on the neck | The landing note, drawn even when it is outside the scale (`.kx-next`) |
+| A violet outline on the neck | The landing note, drawn even when it is outside the scale (`.nk-next`) |
 
 - **A note is named from its chord**, by letter: the 3rd of D7 is F#, never Gb. A double
   accidental falls back to the plain name. The neck takes its out-of-scale names from the same place.
 - Nothing to say (a repeated chord, the end) leaves the line empty. It never moves the page.
 - A screen reader hears the section name once a section, not every chord.
 
-## The playable fretboard
+## The fretboard
 
-**Play along** in a band song's Studio opens `BandNeck` over the whole screen: eight frets,
-every string, played by touch with the band's own recordings. Strings (ukulele, guitar,
-bass) and sound are picked apart, so a ukulele can sound like a banjo.
+`BandNeck` is one neck in two places: **Frets** on the card (`mount`) and, from the corner button,
+over the whole screen (`open`, which turns a phone sideways). Eight frets, every string, each fret
+a pad that sounds the band's own recordings. Strings (ukulele, guitar, bass) and sound are picked
+apart, so a ukulele can sound like a banjo.
 
 - **It owns no song.** It reads `BandUI.now()` and follows into the next song. Back closes
-  the neck only, and the band plays on.
-- **Its own audio context**, set for the shortest delay. A touch sounds at once unless Snap
-  to the beat is on (then on the next sixteenth). No recording, no sound: nothing is made up.
+  the full screen only, and the band plays on.
+- **Its own audio context**, one for both places, set for the shortest delay. A touch sounds at once on Free time.
+  On the beat holds it to the next sixteenth. No recording, no sound: nothing is made up.
 - **Strings behave.** One note per string. Slide along it (7 frets at most), hold then pull
   to bend (2 frets), rock for vibrato, touch a second fret to hammer on, lift it to pull off.
   Piano takes none of these.
-- **Dots mean what the Studio's mean** ([legend.js](../../shared/legend.js)), plus a small mark on
-  the note that gives the mode its sound. Only notes that fit is a guide, and off it plays every fret.
+- **What a pad says:** filled, in the chord now. Quiet, in the scale. White edge, the home note.
+  Violet outline, land here next. Blue dot, the note that gives the mode its sound. Amber outline, in
+  the chord but not the scale. Guided plays only the notes that fit, All notes plays every fret.
 - **Scale:** home (default), each chord's own, home five notes, the seven modes of the same
   notes, or three five-note shapes. A landing outside a five-note shape is not asked for.
 - **Practice changes** scores a landing: play the note that moves, then the ringed one, from
@@ -158,7 +183,7 @@ A hidden page pauses the band. The next tap on Play starts from the top of that 
 
 ## Which primitive draws what [STABLE]
 
-The sounds and recipes came from outside this repo. Nothing on screen did: every control is an existing class from [component-conventions.md](../ux-philosophy/component-conventions.md), and `band.css` only lays them out. `test/band-css-lint.test.js` fails on a colour or radius literal, a button that is not a shared primitive, or a rule that repaints one.
+The sounds and recipes came from outside this repo. Nothing on screen did: every control is an existing class from [component-conventions.md](../ux-philosophy/component-conventions.md), and `band.css` only lays them out. `test/band-css-lint.test.js` fails on a color outside the stage palette, a radius literal, a button that is not a shared primitive, or a rule that repaints one.
 
 | On screen | Primitive |
 |---|---|
@@ -166,13 +191,14 @@ The sounds and recipes came from outside this repo. Nothing on screen did: every
 | Stations | `.chips` in `.chipScrollWrap` (the scroll chevrons come with it) |
 | Shuffle | `.iconBtn` with the player's own shuffle glyph (`Tracks.ICON_SHUFFLE`) |
 | Chord now and next | Space Mono, as every chord name |
-| Sections, Loop, Mix, End | `.chip` |
-| Players | `.chips` (outline when on) |
+| Road, Loop, Mix, End, scale | `.chip` (the stop playing now takes the lit bar's color) |
+| One player's lane | `.bv-lane`, its own: a row of the picture that is also its mute |
+| Lanes or Frets | `.modeSwitch` |
 | Length, tempo | `.modeSwitch` beside `.transposeChip`, the song view's own row |
 | Style, bass, keys and the rest | `.filterField` + `.filterSel` |
 | Recorded or Simple | `.modeSwitch` |
 | Settings switch | `.themeSeg` / `.thSeg` |
-| Fretboard header and options | `.backBtn`, `.iconBtn`, `.transposeChip`, `.chip`, `.filterSel` |
+| Fretboard header, bar and options | `.iconBtn`, `.chip`, `.filterSel` |
 | One fret of one string | `.nk-pad`, its own: no other control is played |
 
 ## Switch, records and storage
@@ -185,6 +211,8 @@ The sounds and recipes came from outside this repo. Nothing on screen did: every
 - They list in Band and at the end of All. Jams stays the video list, and its
   Next never leads to a band song. With the switch on, a band song still playing
   while Jams is open is followed by another band song.
+- **A tap on a row plays it, your own songs too.** A song you wrote with chords and no video is
+  played by the band from its row, the setlist and Next, with the switch on or off (`playTarget` in songbook.js).
 - There is no Edit on a band song: a copy would lose its band.
 - Turning the switch off while the band plays closes the player.
 
@@ -218,7 +246,10 @@ Your own songs: [song-recipes.md](song-recipes.md).
 | Download once, recorded with the network off, restyle, your own song on the same players | `test/pw/scenarios/band-recorded.json` |
 | Switch, records, links, one-player wiring | `test/band-ui.test.js` |
 | Which recording each fret plays, what each dot means, landings, bends and slides | `test/band-neck.test.js` |
-| Open, touch, play along, options, five screen sizes, back | `test/pw/scenarios/band-neck.json` |
+| Full screen: touch, play along, options, five screen sizes, back | `test/pw/scenarios/band-neck.json` |
+| The song view: lanes, mute, solo, road, frets on the card, both sounds, 360 and laptop | `test/pw/scenarios/band-view.json` |
+| Where a mark sits, how bars wrap | `test/band-lanes.test.js` |
+| Your own song plays from its row, the setlist and Next | `test/pw/scenarios/band-own-songs.json` |
 | Off by default, play with the network off, cue, mix, YouTube takes over, links | `test/pw/scenarios/band-play.json` |
 
 How it sounds on a real phone is a listening check. No test covers it.

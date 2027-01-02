@@ -259,6 +259,25 @@ async function start(r) { r.t.play(); await flush(); assert.strictEqual(r.t.stat
   r = rig(preset('signal-alley'), { mode: 'groove' }); await start(r); r.run(120);
   eq(r.t.status(), 'ended'); r.t.seek(0.2); eq([r.t.status(), r.t.position().tick > 0], ['paused', true]);
 
+  // A place on the road, by number: the second A, not just any A.
+  r = rig(preset('signal-alley'), { mode: 'song' }); r.t.cue('#4');
+  eq([r.t.position().inst.index, r.t.status()], [4, 'idle'], 'stopped: it goes there and waits');
+  r = rig(preset('signal-alley'), { mode: 'song' }); await start(r); r.run(3); r.t.cue('#4');
+  eq([r.t.position().inst.index, r.t.position().cued], [0, '#4']); r.run(11);
+  eq([r.t.position().inst.index, r.t.position().cued], [4, null], 'playing: it goes there when this section ends');
+  r.t.cue('#999'); r.t.cue('#-1'); r.t.cue('#x'); eq(r.t.position().cued, null, 'no such place');
+
+  // The bar on screen is the bar that sounds: same notes, same moments, drawn once.
+  r = rig(preset('signal-alley'), { mode: 'song' }); await start(r); r.run(4.3);
+  var pos = r.t.position(), pic = r.t.notes(), line = pos.bar * S.BAR;
+  eq(pos.barTicks, S.BAR); ok(r.t.notes() === pic, 'the same picture until the bar changes');
+  r.run(2); // the whole of that bar has been handed over now
+  var heardThen = r.played.filter(function (p) { return p.ev.tick >= line && p.ev.tick < line + S.BAR; });
+  eq(pic.notes.filter(function (x) { return x.at >= 0; }).map(function (x) { return x.lane + Math.round(x.at * S.BAR); }).sort(), heardThen.map(function (p) { return p.ev.lane + (p.ev.tick - line); }).sort());
+  ok(pic.notes.every(function (x) { return x.at < 1 && x.at + x.len > 0 && x.midi > 0 && x.vel > 0; }));
+  ok(r.t.notes() !== pic, 'the next bar is a new picture');
+  eq(rig(preset('signal-alley')).t.notes().notes.length > 0, true, 'and there is one before Play');
+
   // A slow start that is overtaken by pause or dispose stays silent.
   r = rig(preset('signal-alley')); var open; r.hold = new Promise(function (y) { open = y; });
   r.t.play(); eq(r.t.status(), 'preparing'); r.t.pause(); open(); await flush();

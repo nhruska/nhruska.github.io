@@ -592,9 +592,27 @@
     // player's content (no video), so they never light up.
     function npKeyFor(rec) {
       if (!global.Tracks || !global.Tracks.trackKey) return null;
-      var t = studioTarget(rec);
+      var t = playTarget(rec);
       if (!t || !(t.yt || t.video || t.band)) return null;
       return global.Tracks.trackKey(t);
+    }
+    // What a tap on a row plays: the Studio's record, and for a song the player wrote
+    // (chords, no video) the built-in band playing it. Kept per song until its words,
+    // chords or key change: every render asks for every row.
+    var ownPlays = {};
+    function playTarget(rec) {
+      var t = studioTarget(rec);
+      if (!t || !rec.custom || rec.id == null || t.yt || t.video || t.band) return t;
+      var s = songById(rec.id);
+      if (!s || !s.custom || s.forkOf || !s.sheet || !s.sheet.length) return t;
+      var sig = JSON.stringify([s.t, s.seq, s.sheet, s.parts, s.key, s.mode, s.bpm, s.genre]), kept = ownPlays[s.id];
+      if (!kept || kept.sig !== sig) kept = ownPlays[s.id] = { sig: sig, play: ownSong(s, soloKeyFor(s, s.seq || [], 0), 0) };
+      return kept.play || t;
+    }
+    // The player's own song in the key it is showing, as a track the band can play, or null.
+    function ownSong(s, k, transpose) {
+      return ownBand({ id: s.id, title: s.t, key: k.key, mode: k.mode, bpm: s.bpm, genre: s.genre,
+        sections: songParts(s).map(function (x) { return Object.assign({}, x, { seq: x.seq.map(function (c) { return tpose(c, transpose); }) }); }) });
     }
     // M2: the unified Add/Edit form (repertoire-form.js) - one mounted overlay reused
     // for create + edit of custom ("Mine") songs/tracks. Absent (no-op guarded below)
@@ -1016,7 +1034,7 @@
       // the exact npKeyFor predicate that lights the row - a song whose video
       // lives on its linked track plays like any other playable row (batch 4:
       // the setlist path hands raw song records straight in).
-      var t = studioTarget(rec);
+      var t = playTarget(rec);
       if (t && (t.yt || t.video || t.band) && openStudioCb) {
         var np = getNowPlayingCb ? getNowPlayingCb() : null;
         var nk = npKeyFor(rec);
@@ -1033,6 +1051,8 @@
     // Setlist segment walks the set in its hand order. A band song still playing
     // under the Jams list keeps the band's queue while the switch is on.
     // Search/genre/key filters apply exactly as rendered.
+    // Jams are videos to play along with. What the band plays has its own segment.
+    function inJams(rec) { var t = playTarget(rec); return !!t && !t.band; }
     function nowKey() { var np = getNowPlayingCb ? getNowPlayingCb() : null; return np ? np.key : null; }
     function bandQueue() { return songsSeg === 'band' || (songsSeg === 'jams' && bandOn() && !!global.BandUI.song(nowKey())); }
     function playablePool() {
@@ -1043,20 +1063,22 @@
         buildRepertoire();
         recs = libraryFilter(global.Repertoire, REPERTOIRE, { q: STATE.search, genre: STATE.genre, key: STATE.key, mine: STATE.mineOnly });
         if (bandQueue()) recs = recs.filter(inBandView);
-        else if (songsSeg === 'jams') recs = recs.filter(function (r) { return !r.band; });
+        else if (songsSeg === 'jams') recs = recs.filter(inJams);
       }
       return recs.filter(function (r) { return npKeyFor(r) != null; });
     }
     // dir 'next'|'prev'; shuffle picks a random OTHER pool member. Returns
     // true if it started something (the player uses false to fall back to an
     // honest end-state). Keeps the caller's surface: expanded stays expanded,
-    // mini stays the bar.
-    function playNeighbor(dir, shuffle, currentKey) {
+    // mini stays the bar. listed: only when what plays now is in this list (a song
+    // being written in Compose is not, and must not start somebody else's).
+    function playNeighbor(dir, shuffle, currentKey, listed) {
       if (!openStudioCb) return false;
       var pool = playablePool();
       if (!pool.length) return false;
       var idx = -1;
       for (var i = 0; i < pool.length; i++) { if (npKeyFor(pool[i]) === currentKey) { idx = i; break; } }
+      if (listed && idx < 0) return false;
       var rec;
       if (shuffle && bandQueue() && pool.length > 1) {
         // Every song in the station once before any comes round again.
@@ -1072,7 +1094,7 @@
         rec = pool[((idx < 0 ? 0 : idx + (dir === 'prev' ? -1 : 1)) + pool.length) % pool.length];
       }
       var keepExpanded = !!(getStudioExpandedCb && getStudioExpandedCb());
-      openStudioCb(studioTarget(rec), { startMini: !keepExpanded });
+      openStudioCb(playTarget(rec), { startMini: !keepExpanded });
       deskFollow(rec);
       return true;
     }
@@ -1222,7 +1244,7 @@
       // now-playing (studio target with a video), so "in Jams" and "can play"
       // can never drift apart.
       if (songsSeg === 'jams') {
-        filtered = filtered.filter(function (rec) { return npKeyFor(rec) != null && !rec.band; }); // the band has its own segment
+        filtered = filtered.filter(function (rec) { return npKeyFor(rec) != null && inJams(rec); });
         // UAT 2026-08-09 (round 5): the 'welcome' jam (the tour's landing
         // track - the ad-free reggae original) leads the list, then
         // 'featured' rows (Harry Hood), then the rest. Data-driven stable
@@ -1416,8 +1438,7 @@
       var payload = { id: s.id, title: s.t, artist: s.a, key: sk.key, mode: sk.mode, yt: (csv && csv.yt) || s.yt || null };
       if (s.custom) payload.custom = true;
       // The player's own song: the band can play it, in the key it is showing.
-      if (s.custom && !s.forkOf && s.sheet) payload.ownBand = ownBand({ id: s.id, title: s.t, key: sk.key, mode: sk.mode, bpm: s.bpm, genre: s.genre,
-        sections: songParts(s).map(function (x) { return Object.assign({}, x, { seq: x.seq.map(function (c) { return tpose(c, STATE.transpose); }) }); }) });
+      if (s.custom && !s.forkOf && s.sheet) payload.ownBand = ownSong(s, sk, STATE.transpose);
       if (s.band) Object.assign(payload, { band: s.band, bpm: s.bpm, genre: s.genre, seq: seq });
       return payload;
     }
@@ -1448,7 +1469,7 @@
     }
     // One tap on a row: play it if it can play, and show what there is to read.
     function deskOpen(rec) {
-      var t = studioTarget(rec), nk = npKeyFor(rec), np = getNowPlayingCb ? getNowPlayingCb() : null;
+      var t = playTarget(rec), nk = npKeyFor(rec), np = getNowPlayingCb ? getNowPlayingCb() : null;
       var s = rec.id != null ? songById(rec.id) : null;
       var showing = hasChordSheet(s) ? (global.Desk.mid() === 'song' && STATE.current && STATE.current.id === s.id) : global.Desk.mid() === 'jam';
       if (np && nk && np.key === nk) {

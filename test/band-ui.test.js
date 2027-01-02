@@ -132,7 +132,9 @@ test('band songs are appended after your own, and only when switched on', () => 
 test('a band song is never copied, and lives in Band and All, not in Jams', () => {
   assert.strictEqual((book.match(/openForkForm\(/g) || []).length, 2, 'one caller and the function');
   assert.ok(/else if \(act && !s\.custom && !s\.band\) \{/.test(book));
-  assert.ok(/songsSeg === 'jams'\) \{\s*filtered = filtered\.filter\(function \(rec\) \{ return npKeyFor\(rec\) != null && !rec\.band; \}\)/.test(book));
+  assert.ok(/songsSeg === 'jams'\) \{\s*filtered = filtered\.filter\(function \(rec\) \{ return npKeyFor\(rec\) != null && inJams\(rec\); \}\)/.test(book));
+  assert.ok(/function inJams\(rec\) \{ var t = playTarget\(rec\); return !!t && !t\.band; \}/.test(book), 'what the band plays is never a jam, a song the player wrote included');
+  assert.ok(/songsSeg === 'jams'\) recs = recs\.filter\(inJams\)/.test(book), 'the queue and the list agree');
 });
 test('only a real band song keeps the band queue under Jams, and only when switched on', () => {
   const own = require(shared('tracks-model.js')).trackKey({ title: 'Band: Little Wing', artist: 'me', key: 'E', mode: 'minor' });

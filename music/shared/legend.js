@@ -3,11 +3,10 @@
  *
  * ONE component, reused wherever a dot-class caption is needed, so a
  * caption never gets hand-rolled as prose (Element Consistency Law, see
- * music/CLAUDE.md). It captions the fixed vocabulary of 7 dot classes a
+ * music/CLAUDE.md). It captions the fixed vocabulary of 6 dot classes a
  * fretboard render (diagram.js / key-explorer.js) can show: root, chord
  * (targeted chord tone), blue (blue note), ghost (a target chord's tone
- * OUTSIDE the scale), rub (the dominant-quality tension note), next (where
- * to land on the band's next chord), sounding
+ * OUTSIDE the scale), rub (the dominant-quality tension note), sounding
  * (the class key-explorer.js swaps in while a scale audition plays).
  *
  * Pattern: each swatch is a REAL tiny inline SVG dot using the SAME kx-*
@@ -26,7 +25,7 @@
  *     empty/falsy - nothing to render.
  *
  * No esc() calls: every label/markup string here is a fixed internal
- * literal (LEGEND_ORDER's 7 keys), never user-controlled data, so there is
+ * literal (LEGEND_ORDER's 6 keys), never user-controlled data, so there is
  * nothing to escape.
  *
  * Exposes window.Legend; require()-able in Node (no jsdom dependency).
@@ -54,12 +53,12 @@
   // always has), then the same root > chord > blue > ghost targeting
   // precedence diagram.js/tracks.js use, then rub + sounding last (both are
   // MODIFIERS layered on a base dot, not base fills of their own).
-  var LEGEND_ORDER = ['root', 'chord', 'blue', 'ghost', 'rub', 'next', 'sounding'];
+  var LEGEND_ORDER = ['root', 'chord', 'blue', 'ghost', 'rub', 'sounding'];
 
   var DEFS = {
     // Matches diagram.js's isRoot fill/stroke.
     root: {
-      label: 'Root - home of the scale, or of the chord',
+      label: 'Root - the scale\'s home note',
       swatch: function () { return dotSvg('kxDot kx-root', 'fill:var(--accent);stroke:var(--accent-dim)'); }
     },
     // Matches diagram.js's 'chord' class fill/stroke.
@@ -85,11 +84,6 @@
     rub: {
       label: 'Rub - a tension note that resolves into the chord',
       swatch: function () { return dotSvg('kxDot kx-scale kx-rub', 'fill:var(--dg-dot);stroke:var(--dg-dot-line)', RUB_DASH); }
-    },
-    // The note to land on when the band's next chord arrives: a ring on any dot.
-    next: {
-      label: 'Next - land here when the chord changes',
-      swatch: function () { return dotSvg('kxDot kx-scale kx-next', 'fill:var(--dg-dot);stroke:var(--dg-dot-line)'); }
     },
     // setSounding() adds ONLY this class post-render, and its !important
     // tracks.css rule wins over whatever base fill/stroke the dot already

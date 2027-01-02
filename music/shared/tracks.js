@@ -871,7 +871,6 @@
             rubPc = tt.rubPc;
             ghostPcs = tt.ghostPcs || [];
           }
-          if (bandNext != null && scalePcs.indexOf(bandNext) < 0 && ghostPcs.indexOf(bandNext) < 0) ghostPcs = ghostPcs.concat(bandNext);
         }
         return (Object.keys(merged).length || rubPc != null || ghostPcs.length)
           ? { byPc: merged, rubPc: rubPc, ghostPcs: ghostPcs } : null;
@@ -913,23 +912,11 @@
         if (!container || !global.KeyExplorer) return;
         try {
           container.innerHTML = '';
-          nameMap = [];
+          var nameMap = [];
           bundle.notes.forEach(function (nm, i) { nameMap[bundle.pcs[i]] = nm; });
-          nameOutside(bundle);
           scaleBoxWrap = global.KeyExplorer.renderScale(container, pack, th.rootPc, bundle.pcs,
             scaleRenderOpts(nameMap, computeTones(bundle, scaleId)));
-          ringNext();
         } catch (e) {}
-      }
-      // A chord tone outside the scale is named from its chord (Bbmaj7 shows Bb,
-      // not A#). The neck reads nameMap again on every repaint.
-      var nameMap = [], bandNames = null, bandNext = null;
-      function nameOutside(bundle) {
-        for (var pc = 0; pc < 12; pc++) if (bundle.pcs.indexOf(pc) < 0) { if (bandNames && bandNames[pc]) nameMap[pc] = bandNames[pc]; else delete nameMap[pc]; }
-      }
-      function ringNext() {
-        if (bandNext == null || !activeTargetChord) return;
-        Array.prototype.forEach.call(elPlayer.querySelectorAll('[data-scale] [data-pc="' + bandNext + '"]'), function (el) { el.classList.add('kx-next'); });
       }
       // Renders the 5 labeled SoloGuide.card lines into the Guide box (guarded -
       // solo-guide.js may not have loaded). Called on Studio open + every chip
@@ -993,7 +980,6 @@
           if (hasChord) classes.push('chord');
           if (tones.ghostPcs && tones.ghostPcs.length) classes.push('ghost');
           if (tones.rubPc != null) classes.push('rub');
-          if (bandNext != null && activeTargetChord) classes.push('next');
         }
         if (defaultTones(bundle)) classes.push('blue');
         if (isSounding) classes.push('sounding');
@@ -1104,7 +1090,6 @@
       // Re-tapping the active target clears it; tapping a different chord switches.
       function toggleTarget(chordName, tileEl) {
         activeTargetChord = (activeTargetChord === chordName) ? null : chordName;
-        bandNames = bandNext = null; nameOutside(curBundle);
         // F19 (operator UAT 2026-07-05): chord tiles are now flat name-only
         // chips (.bt-st-chordchip), not the old diagram-cell structure.
         var cells = elPlayer.querySelectorAll('.bt-st-chordchip');
@@ -1366,7 +1351,7 @@
       // every state), so DOM order is for the mini CSS (hide the sheet, keep
       // the bar + clipped media), not layout.
       elPlayer.innerHTML =
-        '<div class="bt-studio" role="dialog" aria-label="Practice studio">'
+        '<div class="bt-studio' + (t.band ? ' band stview-cof' : '') + '" role="dialog" aria-label="Practice studio">'
         + '<div class="bt-st-stage">'
         + '<div class="bt-st-topbar"><button class="iconBtn backArrowBtn bt-st-back" type="button" title="Back" aria-label="Back"><span aria-hidden="true">←</span></button>'
         // (Shuffle moved to the now-playing bar's transport cluster - UAT
@@ -1389,10 +1374,9 @@
         // Fast segmented control). Sits at the TOP of the solo
         // section, ahead of the notes line, so it reads as the section's
         // primary controls rather than one more inline label decoration.
-        + '<div class="bt-st-sec"><div class="bt-st-ctrlrow' + (t.band ? ' band' : '') + '" data-ctrlrow>'
-        + (t.band ? '<button class="chip" data-bandneck type="button">Play along</button>' : '')
-        // Beside the band this is the second thing to play, so it says which one it is.
-        + '<button class="' + (t.band ? 'chip' : 'iconBtn soundToggle bt-st-soundtoggle') + '" data-soundtoggle type="button" aria-label="Hear this scale" aria-pressed="false">' + (t.band ? 'Scale' : PLAY_SVG) + '</button>'
+        // A band song's fretboard and scale are on its own card, above.
+        + (t.band ? '' : '<div class="bt-st-sec"><div class="bt-st-ctrlrow" data-ctrlrow>'
+        + '<button class="iconBtn soundToggle bt-st-soundtoggle" data-soundtoggle type="button" aria-label="Hear this scale" aria-pressed="false">' + PLAY_SVG + '</button>'
         + '<button class="bt-st-speedbtn" data-speedtoggle type="button">' + esc(TEMPO_LABEL[tempo] || TEMPO_LABEL[TEMPO_DEFAULT]) + '</button>'
         // Round 7 ("need to toggle between COF and fretboard, leaving
         // play/tempo always shown"): one theory visual at a time on a phone.
@@ -1426,7 +1410,7 @@
         + '<div class="bt-st-why" data-guide></div>'
         + '<div data-legend></div>'
         + '</div>'
-        + '</div>'
+        + '</div>')
         // Circle-of-fifths wheel - BELOW the fretboard (operator UAT
         // 2026-08-09; supersedes the v-crown placement). The fretboard is the
         // practice surface you play against while the track runs, so it leads
@@ -1951,8 +1935,7 @@
         soundToggleEl.classList.toggle('on', on);
         soundToggleEl.setAttribute('aria-pressed', on ? 'true' : 'false');
         soundToggleEl.setAttribute('aria-label', on ? 'Stop' : 'Hear this scale');
-        if (t.band) soundToggleEl.textContent = on ? 'Stop' : 'Scale';
-        else soundToggleEl.innerHTML = on ? STOP_SVG : PLAY_SVG;
+        soundToggleEl.innerHTML = on ? STOP_SVG : PLAY_SVG;
       }
       // Studio close (closePlayer, above) still stops outright (implementation
       // note #3, M-EAR wave 1 spec). A scale-chip switch WHILE playing no
@@ -2021,7 +2004,6 @@
         if (!nth) return; // unresolvable key - keep the current surfaces on screen
         th = nth; // REASSIGN the shared var - every closure now reads the new key
         curBundle = th; curScaleId = 'mode'; activeTargetChord = null;
-        bandMode = null;
         var onSong = (th.key === songRoot && th.scaleMode === songScaleMode);
         // On the song key, restore the exact original soloKey/soloMode (raw
         // t.key/t.mode) so the scale-chip machinery + any persistence match a
@@ -2050,30 +2032,18 @@
         renderLegend();
         var resetWrap = elPlayer.querySelector('[data-cofreset]');
         if (resetWrap) resetWrap.hidden = onSong; // reset control only off-song
-        startAudition();               // audition the new key's scale on the synth
+        if (!t.band) startAudition();  // audition the new key's scale on the synth
         if (onSong && bandCtl) bandCtl.refresh();
       }
-      // The band moved on. bandScale: this section's scale goes on the neck,
-      // unless the player picked another scale chip or another key. bandTarget:
-      // the chord sounding now lights its own notes.
-      var bandMode = null;
+      // The band moved on: the chord sounding now lights up in the row of chords.
       function onSongKey() { return th.key === songRoot && th.scaleMode === songScaleMode; }
-      function bandScale(mode) {
-        if (!onSongKey() || mode === bandMode) return;
-        bandMode = mode;
-        if (curScaleId === 'mode') elPlayer.querySelector('[data-scaleid="mode"]').onclick(null);
-      }
-      function bandTarget(chord, next, names) {
+      function bandTarget(chord) {
         if (!onSongKey()) return;
-        activeTargetChord = chord; bandNext = next == null ? null : next; bandNames = names || null;
-        nameOutside(curBundle);
+        activeTargetChord = null;
         var base = function (c) { var m = /^([A-G][#b]?)(dim|m(?!aj))?/.exec(c); return m ? normRoot(m[1]) + (m[2] || '') : ''; };
         Array.prototype.forEach.call(elPlayer.querySelectorAll('.bt-st-chordchip'), function (el) {
           el.classList.toggle('targeted', base(el.getAttribute('data-chord')) === base(chord));
         });
-        renderLegend();
-        if (scaleBoxWrap && typeof scaleBoxWrap.setTones === 'function') scaleBoxWrap.setTones(computeTones(curBundle, curScaleId));
-        ringNext();
       }
       var cofResetBtn = elPlayer.querySelector('[data-cofresetbtn]');
       // Reset re-tunes to the song's own key+mode; retuneTo detects onSong and
@@ -2100,7 +2070,8 @@
       // them, so they get the same one-tap-gone-for-good affordance). The
       // scale hint (data-hint, above) is not one of these: it is quiet, always
       // there and opened by the user, so it has no dismiss.
-      try {
+      // They teach the scale picture, which a band song does not have here.
+      if (!t.band) try {
         var wnOpts = whynoteBanner(th);
         if (wnOpts) wnOpts.onDismiss = function () { if (wnEl && wnEl.parentNode) wnEl.parentNode.removeChild(wnEl); };
         var wnEl = wnOpts ? notablesRef().renderBanner(wnOpts) : null;
@@ -2213,13 +2184,12 @@
         var curId = forceMode ? 'mode'
           : (storedScaleId != null && chipIds.indexOf(storedScaleId) >= 0)
             ? storedScaleId
-            : t.band ? 'mode' : inferSoloDefault(t.key, t.mode, t.seq);
+            : inferSoloDefault(t.key, t.mode, t.seq);
         if (chipIds.indexOf(curId) < 0) {
           curId = chipIds.indexOf('pentMajor') >= 0 ? 'pentMajor'
             : chipIds.indexOf('pentMinor') >= 0 ? 'pentMinor' : 'mode';
         }
         function render() {
-          if (bandMode) CHIPS[0].label = studioTheory(soloKey, bandMode).label;
           chipsEl.innerHTML = CHIPS.map(function (c) {
             return '<button class="bt-st-scalechip' + (curId === c.id ? ' on' : '') + '" data-scaleid="' + esc(c.id) + '" type="button">'
               + esc(c.label) + '</button>';
@@ -2229,14 +2199,13 @@
             // select() call below (the initial default landing) passes no 2nd
             // arg, so opening the Studio never writes an inferred default as if
             // it were a deliberate pick.
-            // No event = the band asking for its section's scale, not a choice to keep.
-            b.onclick = function (e) { select(b.getAttribute('data-scaleid'), !!e); };
+            b.onclick = function () { select(b.getAttribute('data-scaleid'), true); };
           });
         }
         function select(scaleId, persist) {
           // S-COF-INTERACTIVE: bundle from the CURRENT key (soloKey/soloMode),
           // so an explored-key chip tap gives that key's scales, not the song's.
-          var bundle = soloBundle(soloKey, (scaleId === 'mode' && bandMode) || soloMode, scaleId);
+          var bundle = soloBundle(soloKey, soloMode, scaleId);
           if (!bundle) return;
           // M-EAR wave 1.5 (U11): a scale-chip switch WHILE auditioning
           // retargets the live loop at the next note boundary instead of
@@ -2279,7 +2248,7 @@
           // scale-reactive note names live in the "Solo over it" label. There is
           // no whyBox to sync, so the #6 refresh is moot here and removed to avoid
           // a dangling reference to the deleted panel.)
-          renderGuide(scaleKeyFor(scaleId, bandMode || th.scaleMode), bundle.notes);
+          renderGuide(scaleKeyFor(scaleId, th.scaleMode), bundle.notes);
           // M-TRACKLIB wave 1: the jam-discovery panel is scale-context-reactive
           // too - a chip switch re-derives its genre list + query LIVE (the spec's
           // own words), never a show/hide of the panel itself (D-HERO-REMOVED).
@@ -2612,14 +2581,11 @@
       }
       // o.cue (a link, so no tap yet) opens the band ready but silent.
       if (t.band) {
-        var neckBtn = elPlayer.querySelector('[data-bandneck]');
-        if (neckBtn) neckBtn.onclick = function () { global.BandNeck.open({ now: global.BandUI.now, icons: { play: ICON_PLAY, pause: ICON_PAUSE }, profile: pack && pack.id, closed: neckClosed }); };
         bandCtl = global.BandUI.wire(elPlayer, t, {
           state: function (playing) { if (userPaused === !playing) return; userPaused = !playing; dispatchNowPlaying(); },
-          scale: bandScale,
           target: bandTarget,
-          end: function () { if (advanceCb && !t.score) advanceCb('next', shuffleOn, trackKey(t)); }
-        }, { play: !o.cue, section: o.section, occurrence: o.occurrence, practice: o.practice, icons: { play: ICON_PLAY, pause: ICON_PAUSE } });
+          end: function () { if (advanceCb) advanceCb('next', shuffleOn, trackKey(t), !!t.score); }
+        }, { play: !o.cue, section: o.section, occurrence: o.occurrence, practice: o.practice, profile: pack && pack.id, neckClosed: neckClosed, icons: { play: ICON_PLAY, pause: ICON_PAUSE } });
       }
     }
 

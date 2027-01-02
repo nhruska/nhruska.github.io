@@ -116,7 +116,7 @@
     {
       "action": "evalAssert",
       "label": "now, next and the landing note are on the first screen",
-      "js": "['[data-bdchord]','[data-bdnext]','[data-bdcue]','[data-bdloop]','.bt-st-scale svg'].every(function(s){var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight;})"
+      "js": "['[data-bdchord]','[data-bdnext]','[data-bdcue]','[data-bdloop]','.bv-lanes canvas','[data-bdbars]'].every(function(s){var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.top>=0&&r.bottom<=innerHeight;})"
     },
     {
       "action": "screenshot",
@@ -133,16 +133,16 @@
     },
     {
       "action": "tap",
-      "selector": "[data-bdmore]"
-    },
-    {
-      "action": "tap",
       "selector": "[data-lane=drums]"
     },
     {
       "action": "evalAssert",
       "label": "drums off is remembered by the panel and never stops the song",
       "js": "document.querySelector('[data-lane=drums]').getAttribute('aria-pressed')==='false'&&!document.querySelector('.bt-player').classList.contains('npPaused')"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-bdmore]"
     },
     {
       "action": "screenshot",
@@ -207,7 +207,7 @@
     {
       "action": "evalAssert",
       "label": "a practice link opens at B with Loop on, silent until play is tapped",
-      "js": "/^Section B 1\\//.test(document.querySelector('[data-bdwhere]').textContent)&&document.querySelector('[data-bdloop]').getAttribute('aria-pressed')==='true'&&document.querySelector('.bt-player').classList.contains('npPaused')"
+      "js": "document.querySelector('[data-bdwhere]').textContent==='Section B'&&/^Bar 1 \\//.test(document.querySelector('[data-bdbar]').textContent)&&document.querySelector('[data-bdloop]').getAttribute('aria-pressed')==='true'&&document.querySelector('.bt-player').classList.contains('npPaused')"
     },
     {
       "action": "screenshot",
