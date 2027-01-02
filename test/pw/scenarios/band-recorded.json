@@ -87,7 +87,7 @@
     {
       "action": "evalAssert",
       "label": "another style: the song restyles and picks that style's own players",
-      "js": "(function(){window.__long=0;var s=document.querySelector('[data-bdpick=\"genre\"]');s.value='Reggae';s.dispatchEvent(new Event('change'));return s.options.length===11;})()"
+      "js": "(function(){window.__long=0;var s=document.querySelector('[data-bdpick=\"genre\"]');s.value='Reggae';s.dispatchEvent(new Event('change'));return s.options.length===13;})()"
     },
     {
       "action": "wait",
