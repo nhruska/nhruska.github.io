@@ -18,7 +18,7 @@
     {
       "action": "evalAssert",
       "label": "four tabs fit at 360: each at least 44px, inside the screen, label not clipped, in order",
-      "js": "(function(){var b=[].slice.call(document.querySelectorAll('.tabbar button'));return b.length===4&&b.every(function(x){var r=x.getBoundingClientRect();var l=x.querySelector('.lbl');return x.offsetHeight>=44&&x.offsetWidth>=44&&r.left>=0&&r.right<=window.innerWidth+0.5&&r.bottom<=window.innerHeight+0.5&&l.scrollWidth<=l.clientWidth+1;})&&b.map(function(x){return x.textContent.trim();}).join('|')==='Songs|Compose|Tune|Practice';})()"
+      "js": "(function(){var b=[].slice.call(document.querySelectorAll('.tabbar button'));return b.length===4&&b.every(function(x){var r=x.getBoundingClientRect();var l=x.querySelector('.lbl');return x.offsetHeight>=44&&x.offsetWidth>=44&&r.left>=0&&r.right<=window.innerWidth+0.5&&r.bottom<=window.innerHeight+0.5&&l.scrollWidth<=l.clientWidth+1;})&&b.map(function(x){return x.textContent.trim();}).join('|')==='Songs|Compose|Practice|Tune';})()"
     },
     {
       "action": "assertText",
