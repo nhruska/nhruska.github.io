@@ -58,6 +58,22 @@ var again = R.rewrite(R.byId('jazz'), dm, [mine].concat(R.write(R.byId('pop'), d
 eq(again[0], mine); eq(again[2].seq, mine.seq);
 ok(again[1].from === 'jazz' && /7$/.test(again[1].seq[0]), 'the chorus is a jazz one now');
 
+var pop = R.byId('pop'), own = { label: 'Verse', seq: ['Dm', 'Am', 'A#', 'F7'] }, whole = R.finish(pop, dm, [own]);
+eq(whole.map(function (s) { return s.label; }), pop.form, 'the wand writes the whole form, intro too');
+eq(whole.filter(function (s) { return s.label === 'Verse'; }).map(function (s) { return [s.seq, s.times, s.from]; }), [[own.seq, 2, undefined], [own.seq, 2, undefined]], 'both verses are the player\'s, twice round');
+eq([whole[0].seq, whole[0].times, own.times], [own.seq, 1, undefined], 'the intro is their idea once, and what they had is not changed in place');
+R.STYLES.forEach(function (st) {
+  ['minor', 'major', 'dorian', 'mixolydian'].forEach(function (m) {
+    ['Verse', 'Chorus', 'Bridge'].forEach(function (l) {
+      var k = { root: 'D', mode: m }, o = R.options(st, k, l)[0], w = R.finish(st, k, [{ label: l, seq: o.seq }]);
+      ok(R.rest(st, w.map(function (s) { return s.label; })).length === 0 || st.form.indexOf(l) < 0, st.id + ' ' + m + ' ' + l + ' is complete');
+      ok(w.every(function (s) { return s.label === l || s.label === 'Intro' || s.label === 'Outro' || s.seq.join() !== o.seq.join() || R.options(st, k, s.label).length === 1; }), st.id + ' ' + m + ' ' + l + ': no other part repeats their chords');
+    });
+  });
+});
+eq(R.finish(pop, dm, [Object.assign({ timesSet: true, times: 1 }, own)])[1].times, 1, 'a repeat count they chose stays');
+eq(R.finish(pop, dm, [R.section('Verse', R.options(pop, dm, 'Verse')[0], pop)])[0].label, 'Verse', 'nothing goes before a section the app wrote: they may have removed it');
+
 /* ---- joins: the strongest arrival leads ---- */
 eq([['G', 'C'], ['F', 'C'], ['A', 'D'], ['Am', 'F'], ['C', 'C'], ['F#', 'C']].map(function (p) { return R.lead(p[0], p[1], 'C'); }), [4, 3, 3, 2, 1, 0]);
 eq([R.lead('G', 'Cm', 'C'), R.lead(null, 'C', 'C'), R.lead('A#', 'F', 'C')], [4, 0, 2], 'quality does not matter; no previous section is neutral');

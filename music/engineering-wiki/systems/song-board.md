@@ -13,6 +13,7 @@ What a style suggests and how a song is stored: [song-recipes.md](song-recipes.m
 | Part | Phone (Board) | Laptop, tablet (Timeline, `.desk`) |
 |---|---|---|
 | Top, pinned | Song name with style, key and tempo (tap to change), Save, then the chord now, its place, the next one and the beat | Same |
+| Finish the song | Above the sections while any is missing. Below the board it was under the fold on a phone, and people took it for gone | Same |
 | Sections | A strip, one color a label. Tap to open, tap again for its sheet | Columns side by side. A chord is as wide as it is long |
 | Chords | The open section: numeral, name, shape, beats | Every section, above its bars |
 | Players | The player's own four lanes, tap to mute, hold to solo (`BandLanes`) | Every note the band will play, one row a player, tap a name to mute |

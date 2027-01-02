@@ -19,6 +19,10 @@
 .sbInk-keys{color:var(--kx-blue);}
 .sbInk-guitar{color:var(--sound-line);}
 
+/* ---- the wand: one tap writes the sections that are missing ---- */
+.wandBtn,.songWriteBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.wandBtn[hidden],.songWriteBtn[hidden]{display:none;}
+
 /* ---- top: which song, and what is sounding ---- */
 .songTop{position:sticky;top:0;z-index:4;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;padding-bottom:6px;background:var(--bg);}
 .songHead{display:flex;align-items:center;gap:4px;}

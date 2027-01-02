@@ -1072,6 +1072,9 @@
         recs = songsSeg === 'band' ? REPERTOIRE.slice() : libraryFilter(global.Repertoire, REPERTOIRE, { q: STATE.search, genre: STATE.genre, key: STATE.key, mine: STATE.mineOnly });
         if (bandQueue()) recs = recs.filter(inBandView);
         else if (songsSeg === 'jams') recs = recs.filter(inJams);
+        // Playing one of your own from Home, Next stays with your own.
+        var mine = songsSeg === 'band' ? mySongs() : [], now = nowKey();
+        if (now != null && mine.some(function (r) { return npKeyFor(r) === now; })) recs = mine;
       }
       return recs.filter(function (r) { return npKeyFor(r) != null; });
     }
@@ -1219,7 +1222,7 @@
         var own = document.createElement('div'), head = document.createElement('div');
         own.className = 'homeMine'; head.className = 'homeRow';
         head.appendChild(homeLabel('Your songs'));
-        if (mine.length > HOME_MINE) head.appendChild(homeBtn('homeAllMine', 'chip', 'All ' + mine.length, function () {
+        if (mine.length > HOME_MINE) head.appendChild(homeBtn('homeAllMine', 'chip', 'See all', function () {
           clearAllFilters(); STATE.mineOnly = true; renderFilterChips(); setSongsSeg('all');
         }));
         own.appendChild(head);
@@ -1258,6 +1261,7 @@
     function setBandStation(slug) { bandStation = slug; renderBandBar(); renderSongs(); }
     // A tapped chord whose recordings are still on the way, or did not come (band-neck.js).
     document.addEventListener('band:trouble', function (e) { showToast(e.detail.text, e.detail.failed ? 'err' : ''); });
+    var bandWas = bandOn();
     document.addEventListener('music:band', function () {
       rebuildAll(); buildRepertoire();
       // A genre or key only the band had must not keep filtering once it is gone.
@@ -1265,6 +1269,8 @@
       if (!bandOn() && global.Repertoire.keys(REPERTOIRE).indexOf(STATE.key) < 0) STATE.key = 'all';
       renderFilterChips();
       if (!bandOn() && songsSeg === 'band') songsSeg = 'jams';
+      if (bandOn() && !bandWas && songsSeg === 'jams') songsSeg = 'band'; // they turned it on to see it
+      bandWas = bandOn();
       applySongsSeg();
       if (songsSeg === 'set') renderSetlist(); else renderSongs();
     });
@@ -1599,7 +1605,7 @@
       var np = getNowPlayingCb ? getNowPlayingCb() : null;
       var btn = np && document.querySelector(dir > 0 ? '.bt-player [data-npnext]' : '.bt-player [data-npprev]');
       if (btn) { btn.click(); return; }
-      var host = songsSeg === 'set' ? el.setBody : el.songsList;
+      var host = songsSeg === 'set' ? el.setBody : el.libSongs || el.songsList; // Home's own rows too
       var rows = host ? [].slice.call(host.querySelectorAll('.listItem')) : [];
       if (!rows.length) return;
       var at = -1;
@@ -3942,9 +3948,10 @@
       songTopEl.appendChild(songHeadEl); songTopEl.appendChild(songSetupEl); songTopEl.appendChild(songBoard.now);
       composeSongEl.appendChild(songTopEl);
       composeSongEl.appendChild(songCueEl);
+      // Above the board: below it, a phone shows it only after a scroll.
+      composeSongEl.appendChild(songWriteBtnEl);
       composeSongEl.appendChild(songBoard.row);
       composeSongEl.appendChild(songBoard.panel);
-      composeSongEl.appendChild(songWriteBtnEl);
       // Operator UAT 2026-07-20 ("horiz divider needed"): the section cards
       // ran straight into the add-a-section templates below with no break. A
       // labeled hairline splits "your song so far" from "add the next section"
@@ -4093,8 +4100,30 @@
       var fresh = !songSections.length, style = songStyle(), key = suggestKey();
       changeSong(fresh ? 'Wrote a ' + style.name + ' song. Tap any chords to change them.' : 'Finished your song.', function () {
         songRecipe.style = style.id; songRecipe.root = key.root; songRecipe.mode = key.mode;
-        songSections = songSections.concat(RECIPES.write(style, key, songSections));
+        songSections = RECIPES.finish(style, key, songSections);
       });
+    }
+    // The wand on the Chords screen: the chords in the strip become a section, the
+    // app writes every other one around it, and the song opens. Undo takes back
+    // what was written and keeps the player's own.
+    var WAND = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5 14 10M17 3v5M14.5 5.5h5M20 12v3M18.5 13.5h3M8.5 3.5v3M7 5h3"/></svg>';
+    var wandOn = false;
+    function songLeft() { return RECIPES.rest(songStyle(), songSections.map(function (x) { return x.label; })); }
+    function wandSong() {
+      if (!progression.length) { wandOn = true; wandWrite(); return; }
+      if (editingSectionIdx == null && !returnToSong && songSectSelEl) {
+        var have = songSections.map(function (x) { return x.label; });
+        songSectSelEl.value = have.length ? songLeft().filter(function (l) { return have.indexOf(l) < 0; })[0] || 'Verse' : 'Verse';
+      }
+      wandOn = true;
+      addSongSection();
+    }
+    function wandWrite() {
+      if (!wandOn) return;
+      wandOn = false;
+      hideClearUndoBanner(); // one Undo, the song's own
+      setComposeMode('song');
+      writeSong();
     }
     // The player's own song as a track the built-in band can play, or null.
     function ownBand(f) {
@@ -4542,6 +4571,11 @@
         }
       }
       songAddRowEl.hidden = !hasProg;
+      if (el.songWandBtn) {
+        if (!el.songWandBtn.firstChild) { el.songWandBtn.innerHTML = WAND + '<span>Song</span>'; composeWireTap(el.songWandBtn, wandSong); }
+        el.songWandBtn.hidden = !(hasProg || hasSections) || !songLeft().length;
+        el.songWandBtn.setAttribute('aria-label', hasSections ? 'Write the rest of the song' : 'Write a song around these chords');
+      }
       // #262: the tappable song map - one chip per section, in song order,
       // duplicates numbered ("Verse 2") so every chip names a distinct target.
       // Tap = editSection (the #261 path): chords load into the strip in
@@ -4580,7 +4614,8 @@
       // primary content there).
       if (songCanvasDivEl) songCanvasDivEl.hidden = !(inSong && hasSections);
       renderPulljamCue(inSong);
-      renderCue(songCueEl, hasSections ? 'canvas-live' : 'canvas-empty', inSong ? songCanvasCue(hasSections) : '');
+      // The line steps aside while Finish the song is on the screen: that says it.
+      renderCue(songCueEl, hasSections ? 'canvas-live' : 'canvas-empty', inSong && !(hasSections && songLeft().length) ? songCanvasCue(hasSections) : '');
       // Name the song being built at the top of the canvas (operator UAT). The
       // song being continued (builderSourceId), else "New song" for a fresh draft.
       // Canvas-only; the Chords surface has the draft chip.
@@ -4603,8 +4638,8 @@
         songStyleSelEl.value = songStyle().id;
         songKeySelEl.value = km.root + '|' + km.mode;
         fillSelect(songTempoSelEl, steps, function (v) { return v + ' bpm'; }, bpm);
-        songWriteBtnEl.hidden = !RECIPES.rest(songStyle(), songSections.map(function (x) { return x.label; })).length;
-        songWriteBtnEl.textContent = hasSections ? 'Finish the song' : 'Write a whole song';
+        songWriteBtnEl.hidden = !songLeft().length;
+        songWriteBtnEl.innerHTML = WAND + '<span>' + (hasSections ? 'Finish the song' : 'Write a whole song') + '</span>';
         songWriteBtnEl.className = 'btn songWriteBtn ' + (hasSections ? 'ghost' : 'red');
         paintSongHead();
       }
@@ -4667,6 +4702,7 @@
         recordComp('comp-song-form');
         clearProgression('Updated ' + label + ' in your song. Strip cleared - Undo to keep editing.');
         renderSongTray();
+        wandWrite();
         return;
       }
       // S-COMPOSE-CALM slice 2 (songwriting-coach: key consistency): a pull
@@ -4721,7 +4757,7 @@
         // surface for when the user returns there.
         returnToSong = false;
         clearProgression('Added ' + label + ' to the song. Strip cleared - Undo to keep editing.');
-        setComposeMode('song'); return;
+        setComposeMode('song'); wandWrite(); return;
       }
       // UAT r2 (2026-07-16): a captured section now CLEARS the strip so the next
       // section starts FRESH. The operator hit "new-section chords append to the
@@ -4733,6 +4769,7 @@
       // clear snapshots for undo, so nothing is ever lost.
       clearProgression('Added ' + label + ' to your song. Strip cleared for your next section - Undo to edit these chords.');
       renderSongTray();
+      wandWrite();
     }
     // S-COMPOSE-CALM slice 2 (P5 pedagogy, design doc): a songwriter with a
     // SAVED progression learns, once, that it can become a section. Fires on
@@ -4783,6 +4820,7 @@
         if (delivered) return; delivered = true;
         if (choice === 'shift') commitSongSection(label, pulled.map(function (c) { return tpose(c, delta); }));
         else if (choice === 'keep') commitSongSection(label, pulled);
+        else wandOn = false;
         // 'cancel': the add aborts; the strip is untouched (returnToSong, if
         // armed by the sheet, stays armed for the next attempt - harmless).
       }

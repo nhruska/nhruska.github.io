@@ -46,6 +46,13 @@
   the song plays from its sections, so chords typed there would never be heard.
   A song whose chords were once cleared in that form keeps the box, and chords typed
   into it replace its old sections.
+- **The wand writes what is missing, from either screen** (`wandSong`, `RECIPES.finish`). On
+  the Chords screen it is beside Solo: the chords in the strip become a section as they are,
+  every other section is written around them, and the song opens. On the song page it is
+  **Finish the song**, above the board. The player's first section gets what the form has before
+  it, a short one is its own intro, and a four-bar one plays twice unless they chose
+  (`timesSet`). No written part repeats chords they already have. Undo takes back what was
+  written and keeps theirs. Hidden when nothing is missing.
 - **The same part changes together.** Bars per chord and Swap chords apply to
   every section with the same label and chords. Repeats are per section.
 - **Suggestions stay in the song's key.** In a minor key, a minor loop is built on
@@ -113,6 +120,7 @@ section takes the defaults.
 | Every style in every key and mode plays, ends at home and runs 90 to 180 s. Own-song timing, endings, ids | `test/song-recipes.test.js` |
 | Every chord lands on its beat, in every style, and a hand can hold the guitar's chords | `test/band-song-styles.test.js` |
 | New player: write, play, undo. Pick suggestions only | `compose-write-song.json`, `compose-pick-suggestions.json` |
+| The wand, from a verse, from a bare progression, and Undo | `compose-wand.json`, `compose-wand-jam.json` |
 | The D minor report | `compose-minor-key-suggestions.json` |
 | Intermediate: bars, swap, key, style, undo | `compose-edit-suggestions.json` |
 | Advanced: own chords, own tempo, save, reopen | `compose-own-chords.json` |

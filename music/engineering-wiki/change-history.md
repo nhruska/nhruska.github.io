@@ -855,3 +855,7 @@ M-SONGS-HOME (2027-01-02, PR #406): v405-3->v406 - Songs opens on Home while the
 band is on: play an original, write your own, your newest songs, then a YouTube
 playlist (D-TRACKS-FIRST). The tour ends in an original. A device new to the app
 starts with the band on, in its own commit (D-BAND-ON-NEW, not confirmed yet). [#406]
+M-SONG-WAND (2027-01-02, PR #406): v406->v406-2 - a wand beside Solo on the Chords
+screen writes the rest of the song around the chords in the strip, and Finish the
+song sits above the board (D-SONG-WAND). From Home, Next after one of your own
+songs is your next song. [#406]

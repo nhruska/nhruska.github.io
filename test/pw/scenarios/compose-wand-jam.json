@@ -1,0 +1,92 @@
+{
+  "name": "compose-wand-jam",
+  "note": "The wand from nothing but a progression: no song yet, no section. Also with a song parked and a new idea in the strip, and it is gone when there is nothing to write.",
+  "viewport": {
+    "width": 360,
+    "height": 740
+  },
+  "seed": {
+    "music.calloutsShown.v1": "{\"library\":1,\"compose\":1}"
+  },
+  "steps": [
+    {
+      "action": "tap",
+      "selector": ".tabbar [data-tab=\"compose\"]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#suggest .progPick",
+      "timeoutMs": 15000
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "nothing to write from, no wand",
+      "js": "document.getElementById('songWandBtn').offsetWidth===0"
+    },
+    {
+      "action": "tap",
+      "selector": "#suggest .progPick"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "chords in the strip: the wand is there and the row fits a small phone",
+      "js": "(function(){var b=document.getElementById('songWandBtn'),r=b.getBoundingClientRect(),s=document.getElementById('soloBackingBtn').getBoundingClientRect();return r.width>0&&r.height>=44&&s.right<=innerWidth-8&&b.getAttribute('aria-label')==='Write a song around these chords'&&[].every.call(document.querySelectorAll('#catChips button'),function(x){return x.scrollWidth<=x.clientWidth+1;});})()"
+    },
+    {
+      "action": "screenshot",
+      "name": "wand-jam-360"
+    },
+    {
+      "action": "evalAssert",
+      "label": "remember them",
+      "js": "(function(){window.__n=document.getElementById('prog').querySelectorAll('.slot').length;return window.__n>=3;})()"
+    },
+    {
+      "action": "tap",
+      "selector": "#songWandBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 700
+    },
+    {
+      "action": "evalAssert",
+      "label": "their chords are the verse of a whole song in the same key",
+      "js": "JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1')).map(function(s){return s.label;}).join()==='Intro,Verse,Chorus,Verse,Chorus,Bridge,Chorus,Outro'&&JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[1].seq.length===window.__n&&!JSON.parse(localStorage.getItem('roadcase-ukulele-gcea.builderBuffer.v1'))[1].from"
+    },
+    {
+      "action": "tap",
+      "selector": "#songPlayBtn"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "and it plays",
+      "js": "!!document.querySelector('.bt-player.mini')&&/New song/.test(document.querySelector('.bt-player').textContent)"
+    },
+    {
+      "action": "tap",
+      "selector": ".songCanvasClose"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a finished song leaves the wand nothing to do",
+      "js": "document.getElementById('songWandBtn').offsetWidth===0"
+    }
+  ]
+}

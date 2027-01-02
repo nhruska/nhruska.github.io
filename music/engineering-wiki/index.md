@@ -69,7 +69,7 @@
 | Practice tab / a drill marks a note wrong or right unfairly / the mic stays on / which items come back / "Still mixing up" | systems/practice-drills.md |
 | The first screen / Home / the big Play button / where the tour ends / `#homeTop` | systems/songs-home.md |
 | The song view / drag a chord or section / Undo in Compose / `body.songview` / `lens` | systems/song-board.md |
-| Write a song / a suggestion in the wrong key / Play song / bars per chord / `builderRecipe.v1` | systems/song-recipes.md |
+| The wand / Finish the song / Write a song / a suggestion in the wrong key / Play song / bars per chord / `builderRecipe.v1` | systems/song-recipes.md |
 | Built-in band / a band song sounds wrong, will not stop or is missing / `?band=1` / `music.band.v1` / band-pack, sample licenses | systems/built-in-band.md |
 | Anything on a laptop or tablet / the wide layout / a keyboard shortcut / `.desk` | systems/desktop-layout.md |
 | Compare two or three FEELS of a feature on the phone | workflows/branch-prototypes.md |

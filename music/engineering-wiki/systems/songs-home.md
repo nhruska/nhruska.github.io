@@ -13,7 +13,7 @@ tracks is the main feature, YouTube import is second (D-TRACKS-FIRST).
 
 | Order | Somebody new | Somebody with songs of their own |
 |---|---|---|
-| 1 | One big Play button on the first original | Up to three of their songs, newest first, and **All N** |
+| 1 | One big Play button on the first original | Up to three of their songs, newest first, and **See all** |
 | 2 | **Write your own song** (filled) and **YouTube playlist** (quiet) | Same |
 | 3 | Originals: stations, shuffle, all fifty | Same |
 
@@ -32,9 +32,10 @@ Home is the `band` segment of `#songsSeg`, drawn first. `renderHome()` in
 
 ## Rules [STABLE]
 
-- **Home follows the band switch.** Off, none of it shows and nothing else moves.
+- **Home follows the band switch.** Off, none of it shows and nothing else moves. Turning it on goes from Jams to Home.
 - **One big Play button, for people with no songs yet.** Their own songs replace it.
-- **Nothing here is a second player.** Every Play goes through `playInBar`.
+- **Nothing here is a second player.** Every Play goes through `playInBar`. Next
+  after one of their own songs is their next song, and after an original the next original.
 - **The tour ends in an original** when the band is on, in place of the YouTube
   jam (`openWelcomeJam`). After an instrument change the page reloads, so the song
   waits for Play: a browser allows no sound before a tap.
@@ -50,5 +51,5 @@ keeps their own setting. Delete the block and everybody starts with it off.
 | Checks | Where |
 |---|---|
 | First visit: tour, original, one tap to play, a whole song in three more | `songs-home-new.json` |
-| Coming back: own songs lead, All N, filters, band off again | `songs-home-returning.json` |
+| Coming back: own songs lead, Next, See all, filters, band off again | `songs-home-returning.json` |
 | Laptop column, `/` | `songs-home-desk.json` |
