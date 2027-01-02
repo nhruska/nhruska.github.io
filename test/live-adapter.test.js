@@ -65,6 +65,22 @@ var CPA = require('../music/shared/chord-pack-adapter.js');
 var gPack = CPA.buildAdapter(GUITAR);
 var ukePack = CPA.buildAdapter(UKE);
 
+/* ---------- the band is on: a tap is a recording, not a tone ---------- */
+test('with the band on, every chord and note tap goes to its recordings, and with it off to the app\'s own tone', function () {
+  var struck = [], toned = 0, was = global.window.ChordAudio, on = true;
+  global.window.ChordAudio = { strum: function () { toned++; }, tone: function () { toned++; } };
+  global.window.BandUI = { recorded: function () { return on; } };
+  global.window.BandNeck = { strum: function (notes) { struck.push(notes); } };
+  ukePack.playChord('C'); gPack.playChord('D'); ukePack.playNote('A'); ukePack.playFreq(440);
+  assert.deepStrictEqual(struck[0], [67, 60, 64, 72]);          // 0003
+  assert.deepStrictEqual(struck[1], [50, 57, 62, 66]);          // xx0232, muted strings left out
+  assert.strictEqual(struck[2].length, 1); assert.deepStrictEqual(struck[3], [69]);
+  assert.strictEqual(toned, 0);
+  on = false; ukePack.playChord('C'); ukePack.playNote('A'); ukePack.playFreq(440);
+  assert.deepStrictEqual([struck.length, toned], [4, 3]);
+  delete global.window.BandUI; delete global.window.BandNeck; global.window.ChordAudio = was;
+});
+
 /* ---------- extraction/wiring guard: the module is actually wired up ---------- */
 test('play/index.html still script-tags chord-pack-adapter.js and calls its buildAdapter', function () {
   var html = fs.readFileSync(path.join(__dirname, '..', 'music', 'play', 'index.html'), 'utf8');

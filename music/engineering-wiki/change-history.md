@@ -833,6 +833,7 @@ shows the original page's song view in place of a video: four drawn players
 (tap mutes, hold solos), the beat, numbered bars and the whole road. The
 playable fretboard and the Studio's note view are one neck now, on the card and
 full screen, with the original's pads. All of it in the app's own theme,
-accent and note colors, held by band-css-lint. Songs you wrote play from a tap, the
+accent and note colors, held by band-css-lint. Every chord tapped while the
+band is on plays its recordings, never a generated tone (D-BAND-TAPS). Songs you wrote play from a tap, the
 setlist and Next. New module band-lanes, in CORE. One additive key,
 music.bandview.v1 (D-BAND-STAGE). [#402]

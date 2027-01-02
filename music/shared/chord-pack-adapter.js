@@ -283,6 +283,17 @@
       if (size !== 'big') return false;
       return !!(window.DiagramPref && typeof window.DiagramPref.get === 'function' && window.DiagramPref.get() === 'patterns');
     }
+    // While the band is on, a tapped chord or note is one of its recordings, never a
+    // generated tone. hz: what to sound, in the order a pick meets the strings.
+    function recorded(hz) {
+      if (!(window.BandUI && window.BandNeck && window.BandUI.recorded && window.BandUI.recorded())) return false;
+      window.BandNeck.strum(hz.map(function (f) { return Math.round(69 + 12 * Math.log2(f / 440)); }));
+      return true;
+    }
+    function strumFrets(fr) {
+      if (!recorded(openFreqs.map(function (f, s) { return fr[s] >= 0 ? f * Math.pow(2, fr[s] / 12) : 0; }).filter(Boolean))) window.ChordAudio.strum(fr, openFreqs);
+    }
+    function ring(hz, dur) { if (!recorded([hz])) window.ChordAudio.tone(hz, dur); }
     var adapter = {
       meta: { instrument: profile.instrument, tuning: profile.tuning, strings: profile.strings.length, stringNames: profile.strings.map(function (s) { return s.n; }) },
       hasChord: function (name) { return !!voicingFor(name); },
@@ -327,9 +338,9 @@
         var openPcs = profile.strings.map(function (s) { return freqPc(s.f); });
         return window.Diagram.scale({ openPcs: openPcs, scalePcs: scalePcs, rootPc: rootPc, frets: frets || 7, startFret: startFret || 0, names: names, tones: tones });
       },
-      playChord: function (name) { var fr = voicingFor(name); if (fr) window.ChordAudio.strum(fr, openFreqs); else window.ChordAudio.tone(rootFreq(name)); },
-      playNote: function (name) { window.ChordAudio.tone(rootFreq(name), 1.1); },
-      playFreq: function (freq, dur) { window.ChordAudio.tone(freq, dur || 1.1); },
+      playChord: function (name) { var fr = voicingFor(name); if (fr) strumFrets(fr); else ring(rootFreq(name)); },
+      playNote: function (name) { ring(rootFreq(name), 1.1); },
+      playFreq: function (freq, dur) { ring(freq, dur || 1.1); },
       onLeaveTuner: function () { if (window.Tuner) window.Tuner.stop(); },
       init: function (engine) {
         if (window.Tuner) window.Tuner.mount({ strings: profile.strings });

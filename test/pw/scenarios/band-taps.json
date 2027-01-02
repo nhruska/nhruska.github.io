@@ -1,0 +1,97 @@
+{
+  "name": "band-taps",
+  "viewport": {
+    "width": 412,
+    "height": 923
+  },
+  "persona": "Nik",
+  "steps": [
+    {
+      "action": "goto",
+      "path": "/music/play/?band=1&preset=band:signal-alley"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "watch for generated tones and for recordings",
+      "js": "(function(){window.__gen=0;window.__rec=[];['strum','tone'].forEach(function(k){var f=ChordAudio[k];ChordAudio[k]=function(){window.__gen++;return f.apply(this,arguments)}});var c=BaseAudioContext.prototype.createOscillator;BaseAudioContext.prototype.createOscillator=function(){window.__gen++;return c.apply(this,arguments)};var P=AudioBufferSourceNode.prototype,o=P.start;P.start=function(t){if(this.buffer&&this.buffer.duration<4&&this.buffer.sampleRate===24000){var d=this.buffer.getChannelData(0),m=0;for(var i=0;i<d.length;i+=7)m=Math.max(m,Math.abs(d[i]));window.__rec.push({peak:m,len:+this.buffer.duration.toFixed(2),rate:this.playbackRate.value})}return o.apply(this,arguments)};return true})()"
+    },
+    {
+      "action": "waitFor",
+      "selector": "[data-chords] .bt-st-chordchip"
+    },
+    {
+      "action": "evalAssert",
+      "label": "seven chords to tap",
+      "js": "document.querySelectorAll('[data-chords] .bt-st-chordchip').length===7"
+    },
+    {
+      "action": "tap",
+      "selector": "[data-chords] .bt-st-chordchip:nth-child(1)"
+    },
+    {
+      "action": "wait",
+      "ms": 2500
+    },
+    {
+      "action": "evalAssert",
+      "label": "a chord chip plays four strings of the neck's recorded nylon, no tone is generated",
+      "js": "window.__gen===0&&window.__rec.length===4&&window.__rec.every(function(r){return r.peak>0.05&&r.len===1.18})"
+    },
+    {
+      "action": "evalAssert",
+      "label": "and they are the ukulele's Dm, 2210: A D F A, low string first",
+      "js": "document.querySelector('[data-chords] .bt-st-chordchip').dataset.chord==='Dm'&&window.__rec.map(function(r){return Math.round(12*Math.log2(r.rate))}).join()==='1,-2,1,1'"
+    },
+    {
+      "action": "evalAssert",
+      "label": "every other chip too",
+      "js": "(function(){window.__rec=[];document.querySelectorAll('[data-chords] .bt-st-chordchip').forEach(function(b){b.click()});return true})()"
+    },
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "evalAssert",
+      "label": "seven chords, all recordings, at once",
+      "js": "window.__gen===0&&window.__rec.length===28"
+    },
+    {
+      "action": "evalAssert",
+      "label": "with the recordings out of reach nothing plays and the app says why",
+      "js": "(function(){window.__rec=[];localStorage.setItem('music.neck.v1',JSON.stringify({sound:'steel'}));window.__s=BandRecorder.samples;BandRecorder.samples=function(){return Promise.reject(new Error('offline'))};document.querySelector('[data-chords] .bt-st-chordchip').click();return true})()"
+    },
+    {
+      "action": "wait",
+      "ms": 300
+    },
+    {
+      "action": "evalAssert",
+      "label": "silence, and a message",
+      "js": "window.__gen===0&&window.__rec.length===0&&/did not load/.test(document.querySelector('.toast.on').textContent)"
+    },
+    {
+      "action": "evalAssert",
+      "label": "the next tap tries again, now on steel",
+      "js": "(function(){BandRecorder.samples=window.__s;document.querySelector('[data-chords] .bt-st-chordchip').click();return true})()"
+    },
+    {
+      "action": "wait",
+      "ms": 1500
+    },
+    {
+      "action": "evalAssert",
+      "label": "it plays",
+      "js": "window.__gen===0&&window.__rec.length===4"
+    },
+    {
+      "action": "evalAssert",
+      "label": "control: with the band off a tap makes its tone again, so the watch works",
+      "js": "(function(){localStorage.removeItem('music.band.v1');BandUI.recorded=function(){return false};var b=document.querySelector('[data-chords] .bt-st-chordchip');b.click();return window.__gen>0})()"
+    }
+  ]
+}

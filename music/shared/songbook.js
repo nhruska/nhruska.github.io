@@ -1190,6 +1190,8 @@
       }, global.Tracks && global.Tracks.ICON_SHUFFLE);
     }
     function setBandStation(slug) { bandStation = slug; renderBandBar(); renderSongs(); }
+    // A tapped chord whose recordings are still on the way, or did not come (band-neck.js).
+    document.addEventListener('band:trouble', function (e) { showToast(e.detail.text, e.detail.failed ? 'err' : ''); });
     document.addEventListener('music:band', function () {
       rebuildAll(); buildRepertoire();
       // A genre or key only the band had must not keep filtering once it is gone.

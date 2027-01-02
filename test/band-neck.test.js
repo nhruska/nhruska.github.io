@@ -105,6 +105,16 @@ test('never more than twelve notes at once', () => {
   for (let i = 0; i < 40; i++) p.pluck(note({ string: String(i), sound: 'piano' }));
   assert.ok(p.count() <= 12, p.count());
 });
+test('a pad or a chord asks for the same recording whatever is playing: no sound is ever computed', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../music/shared/band-neck.js'), 'utf8');
+  assert.ok(!/createOscillator|createPeriodicWave|ChordAudio|new AudioBuffer\b/.test(src));
+});
+test('notes struck together stay under full scale, whatever the chord', () => {
+  // Each nylon string peaks near 1 before its gain of 0.37.
+  for (let n = 1; n <= 6; n++) assert.ok(n * 0.37 * N.chordLevel(n) < 1, n);
+  const c = ctx(); let gain = null; const make = c.createGain; c.createGain = () => (gain = make());
+  N.player(c, () => ({})).pluck(note({ level: 0.5 })); assert.strictEqual(gain.gain.log[0][1], 0.185);
+});
 test('stored choices are checked, and a guitar player starts on a guitar', () => {
   let raw = null; global.localStorage = { getItem: () => raw, setItem() {} };
   assert.strictEqual(N.load('guitar-standard').layout, 'guitar'); assert.strictEqual(N.load('ukulele-gcea').layout, 'ukulele');

@@ -84,6 +84,8 @@
     changed();
   }
   function simple() { try { return global.localStorage.getItem(SOUND_KEY) === 'simple'; } catch (e) { return false; } }
+  // Every chord and note a tap plays is a recording while the band is on. Simple asks for no download.
+  function recorded() { return on() && !simple(); }
   // While there is a connection, so the band is there when it is gone.
   function fetchSounds() { if (Recorder()) Recorder().prefetch().catch(function () {}); }
   // Closed before the download finished: pick it up the next time the app opens.
@@ -567,7 +569,7 @@
   }
 
   var API = {
-    FLAG: FLAG, on: on, setOn: setOn, startVisit: startVisit, songs: songs, song: song, own: own, inStation: inStation,
+    FLAG: FLAG, on: on, recorded: recorded, setOn: setOn, startVisit: startVisit, songs: songs, song: song, own: own, inStation: inStation,
     link: link, renderStations: renderStations, panelHtml: panelHtml, cueText: cueText, wire: wire,
     now: function () { return current; }, roman: roman,
     bag: function (r) { return Score().bag(r); }

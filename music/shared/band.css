@@ -64,7 +64,7 @@
 .bv-lane span{display:inline-block;padding:3px 6px;border-radius:var(--r-btn-sm);background:var(--surface);border:1px solid var(--line-strong);color:var(--txt-soft);font-size:.72rem;font-weight:700;}
 .bv-lane span:empty{display:none;}
 .bv-lane[data-state="solo"] span{background:var(--accent);border-color:var(--accent-ink);color:var(--on-accent);}
-.bv-lane:focus-visible,.nk-pad:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px;}
+.bv-lane:focus-visible{outline:2px solid var(--accent-ink);outline-offset:-2px;}
 .bv-pulse{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
 .bv-pulse i{height:5px;border-radius:var(--r-btn-sm);background:var(--line);}
 .bv-pulse i.on{background:var(--accent);}
@@ -96,14 +96,16 @@
 .nk-pad[data-fret="0"]{border-right:3px solid var(--dg-nut);}
 .nk-off{background:var(--surface-2);color:var(--txt-dim);}
 .nk-off:disabled{opacity:.5;cursor:default;}
-.nk-home{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 2px var(--txt);}
 .nk-tone{background:var(--kx-chord);color:var(--kx-chord-ink);}
-.nk-ghost{background:var(--surface);color:var(--kx-chord);box-shadow:inset 0 0 0 1px var(--kx-chord);}
+.nk-home{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 2px var(--txt);}
+.nk-ghost{background:var(--surface);color:var(--kx-ghost);box-shadow:inset 0 0 0 1px var(--kx-ghost);}
 /* A gap in the sheet's own color keeps the ring clear on any fill. */
 .nk-next{outline:3px solid var(--accent-ink);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--surface);animation:nkArrive .5s ease-out;}
+.nk-home.nk-next{box-shadow:inset 0 0 0 5px var(--surface),inset 0 0 0 7px var(--txt);}
+.nk-pad:focus-visible{outline:2px solid var(--txt);outline-offset:1px;z-index:2;}
 @keyframes nkArrive{from{outline-offset:-8px;}to{outline-offset:-3px;}}
 .nk-color::after{content:'';position:absolute;top:12%;left:10%;width:8px;height:8px;border-radius:50%;background:var(--kx-blue);border:1px solid var(--surface);}
-.nk-pad.ringing{background:var(--sound-bg);color:var(--sound-line);box-shadow:inset 0 0 0 3px var(--sound-line);}
+.nk-pad.ringing{z-index:2;background:var(--sound-bg);color:var(--sound-line);box-shadow:inset 0 0 0 3px var(--sound-line);}
 @media (prefers-reduced-motion:reduce){.nk-pad{transition:none;}.nk-next{animation:none;}}
 .nk-bar{flex:0 0 auto;display:flex;gap:6px;}
 .nk-bar .filterSel{flex:1 1 0;width:auto;min-width:0;text-overflow:ellipsis;}
@@ -150,4 +152,4 @@
 .bandBar .chipScrollWrap{flex:1 1 auto;min-width:0;margin-bottom:0;}
 .bandBar .chips{padding-bottom:0;}
 /* Wide screens have no sheet to open: the panel heads the side column. */
-.desk[data-tab="library"] .bt-player.studio.mini .bt-st-stage > .bd{--bv-h:clamp(150px,calc(100dvh - 620px),300px);display:flex;margin:0 0 var(--k-gap);}
+.desk[data-tab="library"] .bt-player.studio.mini .bt-st-stage > .bd{--bv-h:clamp(150px,calc(100dvh - 620px),300px);display:flex;margin:0 0 var(--k-gap);padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);}

@@ -14,6 +14,8 @@
  *   mount(root, { now, icons, profile, scaleBtn, changed })  ->  { show(on), options(), look(), reload(), dispose() }
  *       scaleBtn opens the options and carries the scale's name
  *   open({ now, icons, profile, closed })   isOpen()   close()
+ *   strum(midi notes)   every other tap that plays a chord or a note while the band is
+ *       on (chord-pack-adapter.js), with the recordings of the neck's own sound
  *
  * Pure, for the tests and for the DOM half below:
  *   LAYOUTS, SOUNDS, source(note, sound, layout) -> [recording, speed]
@@ -21,6 +23,7 @@
  *   views(score) -> { modes, shapes }   the seven relative modes, the three pairs
  *   view(p, score, choice)   what the neck shows now: scale, chord, landing, cue
  *   judge(goal, pc, at)      a landing in Practice changes: 'hit', 'miss' or ''
+ *   chordLevel(n)            how loud each of n notes struck together is
  *   player(ctx, sampleOf)    the strings: pluck() -> { bend, glide, lift, damp }
  *
  * Storage: music.neck.v1, one object of choices, every read checked. Every touch
@@ -153,12 +156,12 @@
   var MOST = 12; // notes sounding at once
   function player(ctx, sampleOf) {
     var live = [], strings = {};
-    // o: { note, sound, layout, string, pressure, art: '' | 'hammer' | 'pull', delay }
+    // o: { note, sound, layout, string, pressure, art: '' | 'hammer' | 'pull', delay, level (1) }
     function pluck(o) {
       var s = pick(SOUNDS, o.sound), got = source(o.note, o.sound, o.layout), buffer = sampleOf(got[0]);
       if (!buffer) return null;
       var src = ctx.createBufferSource(), gain = ctx.createGain(), at = ctx.currentTime + (o.delay || 0);
-      var level = s.gain * (o.pressure > 0 && o.pressure !== 0.5 ? 0.72 + Math.min(o.pressure, 1) * 0.52 : 1);
+      var level = s.gain * (o.level || 1) * (o.pressure > 0 && o.pressure !== 0.5 ? 0.72 + Math.min(o.pressure, 1) * 0.52 : 1);
       var ended = false, damped = false, anchor = o.note;
       src.buffer = buffer; src.playbackRate.value = got[1];
       gain.gain.setValueAtTime(o.art ? level * 0.36 : level, at);
@@ -195,6 +198,8 @@
     }
     return { pluck: pluck, hush: function () { live.slice().forEach(function (v) { v.damp(); }); strings = {}; }, count: function () { return live.length; } };
   }
+  // Together they peak about as loud as one string does alone.
+  function chordLevel(n) { return 1 / Math.sqrt(Math.max(1, n)); }
   // A held string pulled up or down the screen: up to two frets' worth, still at rest.
   function bendCents(dy, height) {
     var c = Math.max(-200, Math.min(200, -dy * 240 / Math.max(22, height)));
@@ -249,16 +254,54 @@
 
   /* One touch sound for the page, tuned for speed. The band's is tuned for not dropping out. */
   var touch = { ctx: null, strings: null, buffers: {}, turn: 0, failed: false, users: 0 };
+  var chord = { buffers: {}, sound: '', turn: 0, voices: [] }; // the recordings a tapped chord uses
   function wakeSound() { var c = touch.ctx; if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(function () {}); }
   function useSound(on) {
     if (on && !touch.ctx) {
       touch.ctx = new (global.AudioContext || global.webkitAudioContext)({ latencyHint: 'interactive' });
-      touch.strings = player(touch.ctx, function (k) { return touch.buffers[k]; });
+      touch.strings = player(touch.ctx, function (k) { return touch.buffers[k] || chord.buffers[k]; });
     }
     touch.users += on ? 1 : -1;
     clearTimeout(touch.rest);
     if (on) wakeSound();
     else if (!touch.users) touch.rest = setTimeout(function () { touch.ctx.suspend().catch(function () {}); }, 800); // after the last note
+  }
+  function toBuffer(data) {
+    var b = touch.ctx.createBuffer(1, data.length, global.BandPlayers.RATE);
+    if (b.copyToChannel) b.copyToChannel(data, 0); else b.getChannelData(0).set(data);
+    return b;
+  }
+  /* Notes struck together, low string first as a pick meets them. The newest tap wins, and
+     with no recordings nothing sounds: the page is told why instead. */
+  var STAGGER = 0.016;
+  function strum(midis) {
+    var sound = load().sound, turn = ++chord.turn, all = {};
+    if (sound === 'palm') sound = 'nylon'; // a palm-muted bass has no chords
+    LAYOUTS.forEach(function (l) { keysFor(l.id, sound).forEach(function (k) { all[k] = true; }); });
+    midis.forEach(function (n) { all[source(n, sound)[0]] = true; });
+    useSound(true);
+    function done(ms) { setTimeout(function () { useSound(false); }, ms); }
+    function tell(text, failed) { try { document.dispatchEvent(new CustomEvent('band:trouble', { detail: { text: text, failed: !!failed } })); } catch (e) {} }
+    function play() {
+      if (turn !== chord.turn) { done(0); return; }
+      chord.voices.forEach(function (v) { v.damp(); });
+      chord.voices = midis.map(function (n, i) {
+        return touch.strings.pluck({ note: n, sound: sound, string: 'chord' + i, pressure: 0.5, delay: i * STAGGER, level: chordLevel(midis.length) });
+      }).filter(Boolean);
+      done(4000);
+    }
+    if (chord.sound !== sound) { chord.sound = sound; chord.buffers = {}; }
+    var need = Object.keys(all).filter(function (k) { return !chord.buffers[k]; });
+    if (!need.length) { play(); return; }
+    var slow = setTimeout(function () { if (turn === chord.turn) tell('Getting the recordings ready.'); }, 600);
+    global.BandRecorder.samples(need).then(function (got) {
+      clearTimeout(slow);
+      if (chord.sound === sound) Object.keys(got).forEach(function (k) { chord.buffers[k] = toBuffer(got[k]); });
+      play();
+    }).catch(function () {
+      clearTimeout(slow); done(0);
+      if (turn === chord.turn) tell('The recordings did not load. Check your connection, then tap again.', true);
+    });
   }
   function fetchSound(choice, say) {
     var all = keysFor(choice.layout, choice.sound), need = all.filter(function (k) { return !touch.buffers[k]; }), turn = ++touch.turn;
@@ -271,8 +314,7 @@
       var kept = {};
       all.forEach(function (k) { if (touch.buffers[k]) kept[k] = touch.buffers[k]; });
       Object.keys(got).forEach(function (k) {
-        var b = kept[k] = touch.ctx.createBuffer(1, got[k].length, global.BandPlayers.RATE);
-        if (b.copyToChannel) b.copyToChannel(got[k], 0); else b.getChannelData(0).set(got[k]);
+        kept[k] = toBuffer(got[k]);
       });
       touch.buffers = kept; say(''); // only the instrument in hand
     }, function () { clearTimeout(slow); if (turn === touch.turn) { touch.failed = true; say('The instrument did not load. Check your connection, then touch a fret to try again.'); } });
@@ -371,9 +413,14 @@
     function strike(b, pressure, art) {
       var note = +b.getAttribute('data-note');
       var voice = touch.strings && touch.strings.pluck({ note: note, sound: choice.sound, layout: choice.layout, string: b.getAttribute('data-row'), pressure: pressure, art: art, delay: wait() });
-      if (voice) { b.classList.add('ringing'); touched(note); } // no recording yet: nothing was played
+      if (voice) { b.classList.add('ringing'); spring(b); touched(note); } // no recording yet: nothing was played
       else if (touch.failed) fetchSound(choice, say);
       return voice;
+    }
+    // The pad gives under the finger and springs back.
+    function spring(b) {
+      if (!b.animate || (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      b.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 260 });
     }
     function expressive() { return choice.express && choice.sound !== 'piano'; }
     function others(id, row, but) {
@@ -578,7 +625,7 @@
   }
 
   var API = {
-    LAYOUTS: LAYOUTS, SOUNDS: SOUNDS, KEY: KEY, source: source, keysFor: keysFor, views: views, view: view, judge: judge, player: player, bendCents: bendCents, load: load,
+    LAYOUTS: LAYOUTS, SOUNDS: SOUNDS, KEY: KEY, source: source, keysFor: keysFor, views: views, view: view, judge: judge, player: player, chordLevel: chordLevel, strum: strum, bendCents: bendCents, load: load,
     mount: mount, open: open, isOpen: function () { return !!shown; }, close: function () { if (shown) shown.leave(); }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

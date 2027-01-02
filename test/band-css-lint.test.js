@@ -29,7 +29,7 @@ test('the stylesheet has real rules and its comments strip clean', () => {
   assert.ok(css.indexOf('*/') < 0 && (css.match(/\{/g) || []).length > 20);
 });
 test('the band writes no color, script included: it follows the theme and the accent', () => {
-  assert.deepStrictEqual(js.match(/['"]#[0-9a-fA-F]{3,8}['"]|\b(?:rgb|hsl)a?\(/g) || [], []);
+  assert.deepStrictEqual(js.match(/['"`]#[0-9a-fA-F]{3,8}['"`]|\b(?:rgb|hsl)a?\(|(?:fillStyle|strokeStyle|shadowColor)\s*=\s*['"`]/g) || [], []);
   assert.deepStrictEqual(css.match(/#[0-9a-fA-F]{3,8}\b(?![^{}]*\{)|\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\s*\(/g) || [], []);
   const painted = css.match(/(?:color|background|border|outline|box-shadow|fill|stroke)[\w-]*\s*:[^;}]*/g) || [];
   assert.ok(painted.length > 30, 'found only ' + painted.length);

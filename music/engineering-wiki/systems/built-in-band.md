@@ -171,9 +171,14 @@ apart, so a ukulele can sound like a banjo.
 - **Strings behave.** One note per string. Slide along it (7 frets at most), hold then pull
   to bend (2 frets), rock for vibrato, touch a second fret to hammer on, lift it to pull off.
   Piano takes none of these.
-- **What a pad says:** filled, in the chord now. Quiet, in the scale. White edge, the home note.
-  Violet outline, land here next. Blue dot, the note that gives the mode its sound. Amber outline, in
-  the chord but not the scale. Guided plays only the notes that fit, All notes plays every fret.
+- **Every tap is a recording.** While the band is on, each chord and note tapped anywhere (the key's
+  chords, a chord sheet, Compose, Practice) goes through `chord-pack-adapter.js` to `BandNeck.strum`,
+  in the fretboard's own sound. If the recordings cannot load it stays silent and a message says why.
+  Only the Simple sound keeps the app's generated tones. Hear this scale, in Compose and on a YouTube
+  track, is still the app's synth.
+- **What a pad says:** chord color, in the chord now. Quiet, in the scale. Accent with an edge, the home
+  note, in the chord or not. Accent outline, land here next. Blue dot, the note that gives the mode its
+  sound. Gray outline, in the chord but not the scale. A struck pad gives and springs back. Guided plays only the notes that fit, All notes plays every fret.
 - **Scale:** home (default), each chord's own, home five notes, the seven modes of the same
   notes, or three five-note shapes. A landing outside a five-note shape is not asked for.
 - **Practice changes** scores a landing: play the note that moves, then the ringed one, from
@@ -253,6 +258,7 @@ Your own songs: [song-recipes.md](song-recipes.md).
 | Switch, records, links, one-player wiring | `test/band-ui.test.js` |
 | Which recording each fret plays, what each dot means, landings, bends and slides | `test/band-neck.test.js` |
 | Full screen: touch, play along, options, five screen sizes, back | `test/pw/scenarios/band-neck.json` |
+| Every chord chip plays recordings, no tone is generated, a failed load is silent and says so | `test/pw/scenarios/band-taps.json` |
 | The song view: lanes, mute, solo, road, frets on the card, both sounds, 360 and laptop | `test/pw/scenarios/band-view.json` |
 | Where a mark sits, how bars wrap | `test/band-lanes.test.js` |
 | Your own song plays from its row, the setlist and Next | `test/pw/scenarios/band-own-songs.json` |
