@@ -129,7 +129,7 @@ test('a tapped string keeps ringing: the free recordings are evened out, never p
     for (let i = 1; i < x.length; i++) if (Math.abs(raw[i]) > 0.01) assert.ok(x[i] / raw[i] > 0.49 && x[i] / raw[i] < 4, k + ' at ' + i);
   });
   assert.strictEqual(shaped, 45);
-  [['10_64', 1, 12], ['8_76', 1, 12], ['9_76', 0.5, 9]].forEach(([k, to, more]) => {
+  [['10_64', 1, 12], ['8_76', 1, 12], ['9_60', 0.5, 4], ['9_76', 0.5, 9]].forEach(([k, to, more]) => {
     const raw = bank.sample(k), gain = held(N.evened(raw, k), to) - held(raw, to);
     assert.ok(gain > more, k + ' rings only ' + gain.toFixed(1) + ' dB longer');
   });
